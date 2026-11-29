@@ -245,7 +245,7 @@ function liteTable(heads: [string, string][], bodyRows: string[][]): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>${th}</tr>${tr}</table>`;
 }
 
-/** 마이너스 연차 표: 이름(부서) | 생성 | 사용 | 예정 | 잔여(빨간색) */
+/** 초과 연차 표: 이름(부서) | 생성 | 사용 | 예정 | 잔여(빨간색) */
 function negativeTable(xs: NonNullable<ReportHome["negatives"]>): string {
   const f = (v: number) => `${Math.round(v * 10000) / 10000}`;
   const R = (h: string) => `<span style="display:block;text-align:right">${h}</span>`;
@@ -253,7 +253,7 @@ function negativeTable(xs: NonNullable<ReportHome["negatives"]>): string {
     [...xs].sort((a, b) => a.remain - b.remain).map((x) => [
       `<b>${esc(x.name)}</b>${x.dept ? ` <span style="${TXT}font-size:11px;color:${SUB}">${esc(x.dept)}</span>` : ""}`,
       R(`${f(x.total)}일`), R(`${f(x.used)}일`), R(x.planned ? `${f(x.planned)}일` : "-"),
-      R(`<span style="${TXT}font-size:13px;font-weight:800;color:${RED};background:#fff0f0;border-radius:999px;padding:1px 8px">${f(x.remain)}일</span>`),
+      R(`<span style="${TXT}font-size:13px;font-weight:800;color:${RED};background:#fff0f0;border-radius:999px;padding:1px 8px;white-space:nowrap">${f(x.remain)}일</span>`),
     ]));
 }
 
@@ -262,7 +262,7 @@ function section(title: string, count: number, inner: string): string {
     + `<tr><td style="padding:12px 16px 8px">`
     + `<span style="display:inline-block;width:4px;height:16px;background:${NAVY};border-radius:2px;vertical-align:-2px;margin-right:8px"></span>`
     + `<span style="${TXT}font-size:15px;font-weight:800">${title}</span>`
-    + `<span style="${TXT}font-size:12px;font-weight:700;color:${NAVY};background:#eaf0fc;border-radius:999px;padding:2px 9px;margin-left:8px">${count}명</span></td></tr>`
+    + `<span style="${TXT}font-size:12px;font-weight:700;color:${NAVY};background:#eaf0fc;border-radius:999px;padding:2px 9px;margin-left:8px;white-space:nowrap">${count}명</span></td></tr>`
     + `<tr><td style="padding:0 16px 12px">${inner}</td></tr></table>`;
 }
 
@@ -282,10 +282,16 @@ function scheduleCalendar(day: DateStr, sub: ReportRow[], remain?: Record<string
   type P = { r: ReportRow; pills: [string, string, string, string][]; notes: string[]; first: string };
   const people = new Map<string, P>();
   const marks = new Map<DateStr, string[]>();
-  for (const r of sub) {
-    const ds = [...new Set(splitReportTypes(r.types).filter(isDateStr))].sort();
+  // 같은 사람의 같은 휴가가 두 줄에 겹쳐 적혀 있으면 한 번만 (2026-11-30): 날짜 많은 줄부터 보고, 이미 나온 날짜뿐인 휴가는 건너뛴다
+  const daysOf = (r: ReportRow) => [...new Set(splitReportTypes(r.types).filter(isDateStr))].sort();
+  const seen = new Set<string>();
+  for (const r of [...sub].sort((a, b) => daysOf(b).length - daysOf(a).length)) {
+    const ds = daysOf(r);
     const kind = r.title.trim() || "휴가";
-    ds.forEach((d) => marks.set(d, [...(marks.get(d) ?? []), kind]));
+    const key = (d: string) => `${r.name.trim()}|${kind}|${isPartialSchedule(kind) ? r.detail.trim() : ""}|${d}`;
+    if (ds.length && ds.every((d) => seen.has(key(d)))) continue;
+    const dup = new Set(ds.filter((d) => seen.has(key(d))));
+    ds.forEach((d) => { if (!dup.has(d)) marks.set(d, [...(marks.get(d) ?? []), kind]); seen.add(key(d)); });
     const p = people.get(r.name) ?? { r, pills: [], notes: [], first: ds[0] ?? "9999" };
     if (ds[0] && ds[0] < p.first) p.first = ds[0];
     if (!ds.length) { // 예전 형식: 날짜 없이 비고에만 적힌 일정
@@ -297,6 +303,7 @@ function scheduleCalendar(day: DateStr, sub: ReportRow[], remain?: Record<string
     } else {
       const runs = scheduleRuns(r);
       if (runs) for (const [run, b] of runs) {
+        if (run.every((d) => dup.has(d))) continue;
         p.pills.push([kind, `${kind} ${run.length > 1 ? `${dayLabel(run[0])} ~ ${dayLabel(run[run.length - 1])} · ${run.length}일` : dayLabel(run[0])}`, run[0], b]);
       } else {
         p.pills.push([kind, `${kind} ${ds.map((d) => dayLabel(d)).join(", ")}`, ds[0], r.value]);
@@ -355,40 +362,46 @@ function scheduleCalendar(day: DateStr, sub: ReportRow[], remain?: Record<string
   const left = (nm: string, key: string) => {
     const v = remainMonths?.[nm]?.[key] ?? remain?.[nm];
     if (v === undefined || v === null || Number.isNaN(v)) return "";
-    const n = Math.round(v * 10000) / 10000, neg = n < 0; // 외출(30분 = 0.0625일)까지 그대로
-    return ` <span style="${TXT}display:inline-block;font-size:11px;font-weight:700;color:${neg ? RED : NAVY};background:${neg ? "#fff0f0" : "#eef2fb"};border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px"><b>${n}</b>일</span>`;
+    const n = Math.round(v * 10000) / 10000; // 외출(30분 = 0.0625일)까지 그대로
+    return `<span style="color:${n < 0 ? RED : NAVY};white-space:nowrap">${n}일</span>`;
   };
-  const cardsOf = (key: string) => list
-    .map((p) => [p, p.pills.filter((x) => monthOf(x[2]) === key).sort((a, b) => a[2].localeCompare(b[2]))] as const)
+  // 2026-11-30 다시 짬: 사람마다 카드 → 달마다 표 하나. 휴가 한 건이 한 줄이라 출근 예정이 그 휴가와 나란히 선다.
+  // 칸 너비를 고정하고 글자는 줄바꿈하지 않는다 (이미지로 저장할 때 너비가 조금 달라져도 겹치지 않게).
+  const TH = `${TXT}font-size:11px;color:${SUB};white-space:nowrap;padding:9px 0;border-bottom:1px solid #d6dce8;`;
+  const rowsOf = (key: string) => list
+    .map((p) => [p, p.pills.filter((x) => monthOf(x[2]) === key).sort((x, y) => x[2].localeCompare(y[2]))] as const)
     .filter(([, mine]) => mine.length)
-    .sort((a, b) => (a[1][0][2] || "").localeCompare(b[1][0][2] || ""))
-    .map(([p, mine]) => {
-    const nm = p.r.name.trim();
-    const pills = mine.map(([k, t, d0]) => {
-      const [fg, bg] = leavePill(k);
-      const txt = isPartialSchedule(k) || !d0 ? t : `${t} · 종일`;
-      return `<span style="${TXT}display:inline-block;font-size:12px;font-weight:800;color:${fg};background:${bg};border-radius:999px;padding:3px 10px;margin:4px 5px 0 0;white-space:nowrap">${esc(txt)}</span>`;
+    .sort((x, y) => (x[1][0][2] || "").localeCompare(y[1][0][2] || ""))
+    .map(([p, mine], pi) => {
+      const nm = p.r.name.trim();
+      const who = [p.r.dept, p.r.rank].filter(Boolean).join(" · ");
+      const firstMonth = monthOf([...p.pills].sort((x, y) => x[2].localeCompare(y[2]))[0][2]) === key;
+      const note = firstMonth && p.notes.length ? esc([...new Set(p.notes)].join(" / ")) : "";
+      const top = pi ? `border-top:1px solid ${LINE};` : "";
+      const span = mine.length + (note ? 1 : 0);
+      const lines = mine.map(([k, t, d0, b], i) => {
+        const [fg, bg] = leavePill(k);
+        const txt = isPartialSchedule(k) || !d0 ? t : `${t} · 종일`;
+        const last = i === mine.length - 1 && !note;
+        const pad = `padding-top:${i ? 3 : 10}px;padding-bottom:${last ? 10 : 3}px;${i ? "" : top}`;
+        return `<tr>` + (i ? "" : `<td rowspan="${span}" style="${top}padding:10px 0 10px 14px;vertical-align:top">`
+            + `<div style="${TXT}font-size:15px;font-weight:800;line-height:22px;white-space:nowrap">${esc(nm)}</div>`
+            + (who ? `<div style="${TXT}font-size:11px;line-height:16px;color:${SUB};white-space:nowrap">${esc(who)}</div>` : "") + `</td>`
+            + `<td rowspan="${span}" style="${TXT}${top}padding:10px 14px 10px 0;vertical-align:top;text-align:right;font-size:13px;font-weight:800;line-height:22px;white-space:nowrap">${left(nm, key)}</td>`)
+          + `<td style="${pad}vertical-align:top;white-space:nowrap"><span style="${TXT}display:inline-block;font-size:12px;font-weight:700;line-height:16px;color:${fg};background:${bg};border-radius:999px;padding:3px 10px;white-space:nowrap">${esc(txt)}</span></td>`
+          + `<td style="${TXT}${pad}padding-right:14px;vertical-align:top;text-align:right;font-size:13px;font-weight:800;line-height:22px;white-space:nowrap;color:${b && b !== "당일 근무" ? NAVY : SUB}">${esc(b || "-")}</td></tr>`;
+      }).join("");
+      return lines + (note ? `<tr><td colspan="2" style="${TXT}font-size:12px;line-height:18px;color:${SUB};padding:2px 14px 10px 2px;word-break:keep-all">${note}</td></tr>` : "");
     }).join("");
-    const backs = [...new Set(mine.map((x) => x[3]).filter(Boolean))];
-    const real = backs.filter((b) => b !== "당일 근무");
-    const back = real.length ? real.join(" · ") : backs.length ? "당일 근무" : "-";
-    const who = [p.r.dept, p.r.rank].filter(Boolean).join(" · ");
-    const firstMonth = monthOf([...p.pills].sort((a, b) => a[2].localeCompare(b[2]))[0][2]) === key;
-    const note = firstMonth && p.notes.length ? `<div style="${TXT}font-size:12px;color:${SUB};margin-top:4px">${esc([...new Set(p.notes)].join(" / "))}</div>` : "";
-    return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid ${LINE};border-radius:12px;margin-bottom:8px;background:#ffffff">`
-      + `<tr>`
-      + `<td style="padding:12px 12px 12px 16px;vertical-align:middle"><div style="${TXT}font-size:15px;font-weight:800">${esc(nm)}`
-      + (who ? ` <span style="${TXT}font-size:12px;font-weight:500;color:${SUB}">${esc(who)}</span>` : "") + left(nm, key) + `</div>${pills}${note}</td>`
-      + `<td style="padding:12px 14px 12px 0;text-align:right;vertical-align:middle;white-space:nowrap">`
-      + `<div style="${TXT}font-size:11px;color:${SUB}">출근 예정</div>`
-      + `<div style="${TXT}font-size:15px;font-weight:800;color:${back === "당일 근무" ? SUB : NAVY}">${esc(back)}</div></td></tr></table>`;
-  }).join("");
+  const tableOf = (key: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid ${LINE};border-radius:12px;background:#ffffff">`
+    + `<tr><td width="104" style="${TH}width:104px;padding-left:14px">이름</td><td width="82" style="${TH}width:82px;text-align:right;padding-right:14px">잔여 연차</td>`
+    + `<td style="${TH}">휴가</td><td width="92" style="${TH}width:92px;text-align:right;padding-right:14px">출근 예정</td></tr>${rowsOf(key)}</table>`;
 
   const blocks = months.map(([y, m], i) => {
     const key = `${y}-${String(m).padStart(2, "0")}`;
-    return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;${i ? "margin-top:14px;" : ""}"><tr>`
-      + `<td style="width:250px;vertical-align:top;background:${NAVY};border-radius:14px;padding:16px 14px">${calOf(y, m)}</td>`
-      + `<td style="width:14px"></td><td style="vertical-align:top">${cardsOf(key)}</td></tr></table>`;
+    return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse;${i ? "margin-top:14px;" : ""}"><tr>`
+      + `<td width="214" style="width:214px;box-sizing:border-box;vertical-align:top;background:${NAVY};border-radius:14px;padding:16px 12px">${calOf(y, m)}</td>`
+      + `<td width="12" style="width:12px"></td><td style="vertical-align:top">${tableOf(key)}</td></tr></table>`;
   }).join("");
 
   return section(SECTION_TITLES.휴가일정, list.length, blocks);
@@ -555,8 +568,8 @@ export function renderReportHtml(day: DateStr, input: ReportRow[], withTitle = t
   let sub = rows.filter((r) => r.section === "휴가일정");
   if (sub.length) parts.push(scheduleCalendar(day, sub, home?.remain, home?.remainMonths));
 
-  // 마이너스 연차 (2026-11-26): 전 직원 중 잔여 연차가 마이너스인 사람 (잡힌 휴가까지 뺀 숫자)
-  if (home?.negatives?.length) parts.push(section("마이너스 연차", home.negatives.length, negativeTable(home.negatives)));
+  // 초과 연차 (2026-11-26, 이름은 11-30에 바꿈): 전 직원 중 잔여 연차가 마이너스인 사람 (잡힌 휴가까지 뺀 숫자)
+  if (home?.negatives?.length) parts.push(section("초과 연차", home.negatives.length, negativeTable(home.negatives)));
 
   // 휴일·연장 근무 (2026-11-23 C안): 위에 주간 띠(근무 있는 날만 색·인원), 아래에 한 줄씩 목록 (휴일 주황 · 연장 빨강 왼쪽 띠)
   sub = rows.filter((r) => r.section === "휴일근무");

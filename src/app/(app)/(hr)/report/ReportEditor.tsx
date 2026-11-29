@@ -294,6 +294,9 @@ export default function ReportEditor(p: Props) {
   async function image(kind: "png" | "copy") {
     if (!cap.current) return;
     await document.fonts.ready;
+    // 미리보기는 62%로 줄여 보이는데, 그 크기로 뜨면 글자 너비가 어긋나 줄이 밀린다. 뜨는 동안만 원래 크기로.
+    const zoom = cap.current.parentElement;
+    if (zoom) zoom.style.zoom = "1";
     try {
       if (kind === "png") {
         const a = document.createElement("a");
@@ -308,6 +311,8 @@ export default function ReportEditor(p: Props) {
       }
     } catch {
       setShot("이 브라우저에서는 복사가 막혀 있습니다 (http 접속). 이미지로 저장을 써 주세요.");
+    } finally {
+      if (zoom) zoom.style.zoom = "";
     }
   }
 
