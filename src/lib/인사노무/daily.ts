@@ -686,7 +686,7 @@ function attPanels(groups: ReportRow[][]): string {
     const head = (title: string, right: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%"><tr>`
       + `<td style="${TXT}font-size:14px;font-weight:800;line-height:1.35;vertical-align:top">${title}</td>`
       + `<td style="text-align:right;vertical-align:top;white-space:nowrap;padding-left:6px">${right}</td></tr></table>`;
-    const line = (t: string) => `<div style="${TXT}font-size:12.5px;color:#3b4558;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t || "&nbsp;"}</div>`;
+    const line = (t: string) => `<div style="${TXT}font-size:12.5px;color:#3b4558;margin-top:3px;line-height:1.5;white-space:normal;word-break:keep-all;overflow-wrap:anywhere">${t || "&nbsp;"}</div>`; // 길면 자르지 않고 줄바꿈
     const foot = (inner: string) => `<div style="border-top:1px dashed ${bd};margin-top:8px;padding-top:6px">${inner}</div>`;
     const box = (inner: string) => `<div style="background:${bg};border:1px solid ${bd};border-radius:10px;padding:10px 12px;min-height:86px;box-sizing:border-box">${inner}</div>`;
     if (panel === "휴가") {
@@ -701,7 +701,7 @@ function attPanels(groups: ReportRow[][]): string {
     const when = v.from && v.to ? `${md(v.from)}~${md(v.to)}` : "당일";
     const extra = splitReportTypes(r.types).filter((t) => t !== panel && !(panel === "휴일근무" && t === "연장근무"));
     return box(head(esc(r.title.trim() || "-"), `<span style="${small}font-weight:700">${when}</span>`)
-      + line(esc(r.detail.trim()) + (extra.length ? ` ${extra.map(badge).join("")}` : ""))
+      + line(esc(r.detail.trim()).split(String.fromCharCode(10)).join("<br>") + (extra.length ? ` ${extra.map(badge).join("")}` : ""))
       + foot(ppl(g)));
   };
   // 휴가 (2026-11-23 1안): 메모지 대신 한 사람 한 줄 표 — 종류(묶음 첫 줄에만, 인원) | 이름 직급 | 부서 | 시간·사유, 세로로 줄 맞춤
