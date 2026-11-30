@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   addWorkHours, attCat, attValue, isOtRow, isPartialSchedule, otUntil, parseAttValue, parsePlan, planNote, LEAVE_TYPES, leaveUnit, renderReportHtml, type ReportHome, type ReportRow, returnDays, SCHEDULE_TYPES, scheduleText, splitReportTypes,
-  tidySchedule, timeLabel,
+  sameSchedule, tidySchedule, timeLabel,
 } from "@/lib/인사노무/daily";
 import { addDays, dayLabel, isDateStr, weekday } from "@/lib/time";
 import { carryAction, deleteReportAction, prefillAction, saveReportAction, sendReportMail } from "./actions";
@@ -265,9 +265,16 @@ export default function ReportEditor(p: Props) {
     const addG = only(groups, c.groups), addH = only(hgroups, c.hgroups);
     const schKey = (r: ReportRow) => `${r.name}\u0000${splitReportTypes(r.types).sort().join(",")}`;
     const haveDoje = new Set(rows.filter((r) => r.section === "도제").map((r) => r.name));
-    const haveSch = new Set(rows.filter((r) => r.section === "휴가일정").map(schKey));
+    const mine = rows.filter((r) => r.section === "휴가일정");
+    const haveSch = new Set(mine.map(schKey));
     const addDoje = doje.filter((r) => !haveDoje.has(r.name));
-    const addSch = tidySchedule(keep, p.day).filter((r) => !haveSch.has(schKey(r)));
+    // 이미 적힌 날짜는 빼고 남은 날짜만 더한다 (같은 휴가가 두 줄이 되지 않게)
+    const addSch = tidySchedule(keep, p.day).filter((r) => !haveSch.has(schKey(r))).flatMap((r) => {
+      if (!r.types) return [r];
+      const have = new Set(mine.filter((x) => sameSchedule(x, r)).flatMap((x) => splitReportTypes(x.types)));
+      const types = splitReportTypes(r.types).filter((d) => !have.has(d)).join(",");
+      return types ? [{ ...r, types }] : [];
+    });
     setGroups((gs) => [...gs, ...addG]);
     setHGroups((hs) => [...hs, ...addH]);
     setRows((rs) => [...rs, ...addDoje, ...addSch]);

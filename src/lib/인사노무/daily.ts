@@ -928,7 +928,34 @@ export function tidySchedule(rows: ReportRow[], reportDay: DateStr): ReportRow[]
     if (same) same.types = [...splitReportTypes(same.types), d].sort().join(",");
     else out.push({ ...r, title: m[3], types: d, detail: time, note: m[5].trim(), value: "" });
   }
-  return out;
+  return dropPastSchedule(out, reportDay);
+}
+
+/** 휴가일정에서 지난 날짜(보고일 앞)와 겹쳐 적힌 줄을 뺀다 (2026-11-30). 보고일 당일은 남긴다 (근태현황 '휴가'·휴가 관리에 쓰임).
+ *  휴가 관리는 보고일 이후 날짜만 다시 맞추므로, 지난 날짜를 빼도 이미 등록된 휴가는 그대로다. */
+function dropPastSchedule(rows: ReportRow[], reportDay: DateStr): ReportRow[] {
+  const dated = (r: ReportRow) => r.section === "휴가일정" && splitReportTypes(r.types).some(isDateStr);
+  const left = rows.flatMap((r) => {
+    if (!dated(r)) return [r];
+    const types = [...new Set(splitReportTypes(r.types).filter((d) => isDateStr(d) && d >= reportDay))].sort().join(",");
+    return types ? [{ ...r, types }] : [];
+  });
+  const gone = new Set<number>();
+  left.forEach((r, i) => {
+    if (!dated(r)) return;
+    const ds = splitReportTypes(r.types);
+    const j = left.findIndex((x, k) => k !== i && !gone.has(k) && dated(x) && sameSchedule(x, r) && ds.every((d) => splitReportTypes(x.types).includes(d)));
+    if (j < 0) return;
+    gone.add(i);
+    if (!left[j].note.trim()) left[j] = { ...left[j], note: r.note };
+  });
+  return left.filter((_, i) => !gone.has(i));
+}
+
+/** 같은 사람의 같은 휴가 종류(반차·반반차·외출은 시간까지)인 휴가일정 줄인지 */
+export function sameSchedule(a: ReportRow, b: ReportRow): boolean {
+  return a.name.trim() === b.name.trim() && (a.title.trim() || "휴가") === (b.title.trim() || "휴가")
+    && (!isPartialSchedule(a.title) || a.detail.trim() === b.detail.trim());
 }
 
 /** 메일 제목·미리보기용 한 줄 요약: '연차 1, 반차 1, 출장 3' */
