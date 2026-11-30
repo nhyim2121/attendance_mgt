@@ -34,6 +34,8 @@ export interface EditRow {
   pay: Pay; // 근무 시간과 확인할 근무
   repText?: string; // 일일 근태 보고서에 적힌 내용
   mateOut?: Record<string, string>; // 같이 근무한 사람의 그날 퇴근 시각
+  std: [string, string]; // 출근·퇴근 기준 시각 (08:30, 17:30)
+  tripPlace?: string; // 일일 근태현황에 적힌 출장 근무지
 }
 
 export const WORK_KINDS: [kind: string, label: string][] = [["조기출근", "조출"], ["연장근무", "연장"], ["휴일근무", "휴일"]];
@@ -44,6 +46,7 @@ const isWork = (k: string) => WORK_KINDS.some(([x]) => x === k);
 export interface LedgerRow {
   day: string; wd: string; holiday: boolean; trip: boolean; in: string; out: string; noOut: boolean;
   leave: string[]; place: string; work: string; mates: string[]; pay: Pay; form: string;
+  inStd: string; outStd: string; // 근무형태 시각 (작은 글씨)
 }
 export const hm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : t.trim(); };
 export const num = (h: number) => (h ? (Math.round(h * 10) / 10).toFixed(1) : "");
@@ -53,14 +56,24 @@ export const noOutOf = (r: EditRow, today: string) => !!r.clock_in && !r.clock_o
 /** 신청서 칸: 확인할 근무가 있는 날만 */
 export const formOf = (r: EditRow) => {
   if (!r.pay.items.length) return "";
-  const f = r.pay.items.filter((x) => x.how === "proof");
+  const on = r.pay.items.filter((x) => x.state !== "N");
+  if (!on.length) return "미인정";
+  const f = on.filter((x) => x.how === "proof");
   if (!f.length) return "불필요";
   const got = f.every((x) => x.state === "Y") || (r.files ?? []).some((a) => f.some((x) => x.kind === a.type));
   return got ? "있음" : "없음";
 };
+/** 근무지 고르기: 1공장·2공장·출장 (출장은 일일 근태현황의 근무지) */
+export const FACTORIES = ["1공장", "2공장"];
+export const isTripRow = (r: { kinds: string[]; place: string }) => r.kinds.includes("출장") || r.place.trim().startsWith("출장");
+/** 근무형태에 적힌 시각, 없으면 평일은 기준 시각 */
+const stdTime = (label: string, std: string, holiday: boolean) => { const m = /(\d{1,2}):(\d{2})/.exec(label); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : holiday ? "" : std; };
+/** 휴가 날 업무내용에 시간만 적힌 것((1시간), 15:30~17:30)은 보이지 않는다 */
+export const ONLY_TIME = /^\(?\s*(\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}|\d+(\.\d+)?\s*시간)\s*\)?$/;
 export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow {
-  return { day: r.day, wd: r.wd, holiday: r.holiday, trip: r.kinds.includes("출장"), in: hm(r.clock_in), out: hm(r.clock_out), noOut: noOutOf(r, today),
-    leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: r.work.trim(), mates, pay: r.pay, form: formOf(r) };
+  return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), noOut: noOutOf(r, today),
+    leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: ONLY_TIME.test(r.work.trim()) ? "" : r.work.trim(), mates, pay: r.pay, form: formOf(r),
+    inStd: r.clock_in ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : "", outStd: r.clock_out ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : "" };
 }
 /** 인쇄·엑셀: 인정한 근무만 남긴다 */
 export const onlyApproved = (l: LedgerRow): LedgerRow => {

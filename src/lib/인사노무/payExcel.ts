@@ -15,7 +15,7 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
     pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: 0.2, right: 0.2, top: 0.2, bottom: 0.2, header: 0, footer: 0 } },
     views: [{ showGridLines: false, state: "frozen", ySplit: 6 }],
   });
-  [5, 5, 8, 8, 7, 7, 7, 7, 42, 22, 9, 10].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  [5, 5, 9, 9, 7, 7, 7, 7, 17, 30, 20, 9, 10].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
   const put = (r: number, c: number, v: ExcelJS.CellValue, st: Partial<ExcelJS.Style> = {}) => { const x = ws.getCell(r, c); x.value = v; Object.assign(x, st); return x; };
   const mid = (h: "center" | "left" | "right" = "center", wrap = false): Partial<ExcelJS.Style> => ({ alignment: { horizontal: h, vertical: "middle", wrapText: wrap } });
   // 제목·결재 칸
@@ -27,12 +27,12 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
   const box = { top: thin, left: thin, bottom: thin, right: thin };
   CLOSE_STEPS.forEach(([k, l], i) => {
     const s = close[k];
-    put(1, 10 + i, l, { fill: fill(HEAD), border: box, font: { size: 10 }, ...mid() });
-    put(2, 10 + i, s ? `${s.by}\n${s.at}` : "", { border: box, font: { size: 10 }, ...mid("center", true) });
+    put(1, 11 + i, l, { fill: fill(HEAD), border: box, font: { size: 10 }, ...mid() });
+    put(2, 11 + i, s ? `${s.by}\n${s.at}` : "", { border: box, font: { size: 10 }, ...mid("center", true) });
   });
   // 합계
   const sums: [string, number, string][] = [...WORK_KINDS.map(([k, l]): [string, number, string] => [`${l}근무`, sumKind(rows, k), COLOR[l]]), ["야간", nightOf(rows), "FF1A1B1D"]];
-  const span: [number, number][] = [[1, 3], [4, 8], [9, 9], [10, 12]];
+  const span: [number, number][] = [[1, 4], [5, 9], [10, 10], [11, 13]];
   sums.forEach(([l, h, c], i) => {
     const [a, b] = span[i];
     if (b > a) ws.mergeCells(4, a, 4, b);
@@ -41,32 +41,33 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
   });
   ws.getRow(4).height = 28; ws.getRow(3).height = 6; ws.getRow(5).height = 6;
   // 표
-  ["일", "요일", "출근", "퇴근", "조출", "연장", "휴일", "야간", "근무지 · 업무내용", "같이 근무", "신청서", "확인"].forEach((h, i) =>
-    put(6, i + 1, h, { fill: fill(HEAD), font: { size: 10 }, border: { top: thick, bottom: thick, left: i ? thin : thick, right: i === 11 ? thick : thin }, ...mid(i === 8 || i === 9 ? "left" : "center") }));
+  ["일", "요일", "출근", "퇴근", "조출", "연장", "휴일", "야간", "근무지", "업무내용", "인원", "신청서", "확인"].forEach((h, i) =>
+    put(6, i + 1, h, { fill: fill(HEAD), font: { size: 10 }, border: { top: thick, bottom: thick, left: i ? thin : thick, right: i === 12 ? thick : thin }, ...mid(i >= 8 && i <= 10 ? "left" : "center") }));
   ws.getRow(6).height = 28;
   let r = 7;
   weeksOf(rows).forEach((w, n) => {
     for (const d of w) {
       const idle = !d.in && !d.out && !d.leave.length && !d.work && !d.place;
       const red = d.wd === "일" || (d.holiday && d.wd !== "토") ? RED : d.wd === "토" ? BLUE : "FF1A1B1D";
-      const text = [d.leave.join(", "), d.place, d.work].filter(Boolean).join(" · ");
-      const vals: ExcelJS.CellValue[] = [+d.day.slice(8), d.wd, d.in, d.noOut ? "없음" : d.out,
+      const text = [d.leave.join(", "), d.work].filter(Boolean).join(" · ");
+      const time = (t: string, std: string): ExcelJS.CellValue => (std ? { richText: [{ text: t, font: { size: 12 } }, { text: `\n(${std})`, font: { size: 8.5, italic: true, color: { argb: GRAY } } }] } : t);
+      const vals: ExcelJS.CellValue[] = [+d.day.slice(8), d.wd, time(d.in, d.inStd), d.noOut ? "없음" : time(d.out, d.outStd),
         ...WORK_KINDS.map(([k]) => { const x = d.pay.items.find((i) => i.kind === k && i.state === "Y"); return x ? r1(x.hours) : null; }),
-        d.pay.items.some((x) => x.state === "Y") ? r1(d.pay.night) : null, text, d.mates.join(", "), d.form, d.pay.items.length ? "인정" : ""];
+        d.pay.items.some((x) => x.state === "Y") ? r1(d.pay.night) : null, d.place, text, d.mates.join(", "), d.form, d.pay.items.length ? "인정" : ""];
       vals.forEach((v, i) => put(r, i + 1, v === "" ? null : v, {
-        font: { size: 10.5, bold: i === 0 || (i >= 4 && i <= 7) || i === 11, color: { argb: i < 2 ? red : i >= 4 && i <= 6 ? COLOR[WORK_KINDS[i - 4][1]] : i === 11 || (i === 3 && d.noOut) || v === "없음" ? RED : "FF1A1B1D" } },
-        border: { top: thin, bottom: thin, left: i ? thin : thick, right: i === 11 ? thick : thin },
-        numFmt: i >= 4 && i <= 7 ? "0.0" : "General", ...(d.trip ? { fill: fill(TRIP) } : {}), ...mid(i === 8 || i === 9 ? "left" : "center", i === 8 || i === 9),
+        font: { size: i < 8 ? 12 : 11, bold: i === 0 || (i >= 4 && i <= 7) || i === 12, color: { argb: i < 2 ? red : i >= 4 && i <= 6 ? COLOR[WORK_KINDS[i - 4][1]] : i === 12 || (i === 3 && d.noOut) || v === "없음" ? RED : "FF1A1B1D" } },
+        border: { top: thin, bottom: thin, left: i ? thin : thick, right: i === 12 ? thick : thin },
+        numFmt: i >= 4 && i <= 7 ? "0.0" : "General", ...(d.trip ? { fill: fill(TRIP) } : {}), ...mid(i >= 8 && i <= 10 ? "left" : "center", i === 2 || i === 3 || (i >= 8 && i <= 10)),
       }));
-      ws.getRow(r).height = idle ? 22 : Math.max(32, Math.ceil(text.length / 28) * 15 + 4, Math.ceil(d.mates.join(", ").length / 15) * 15 + 4);
+      ws.getRow(r).height = idle ? 22 : Math.max(36, ...([[text, 18], [d.place, 10], [d.mates.join(", "), 12]] as [string, number][]).map(([t, w]) => Math.ceil(t.length / w) * 15 + 4));
       r++;
     }
-    ws.mergeCells(r, 1, r, 4); ws.mergeCells(r, 9, r, 12);
+    ws.mergeCells(r, 1, r, 4); ws.mergeCells(r, 9, r, 13);
     put(r, 1, `${n + 1}주  근무 ${w.filter((d) => d.in || d.out).length}일`);
     WORK_KINDS.forEach(([k], i) => put(r, 5 + i, r1(sumKind(w, k))));
     put(r, 8, r1(nightOf(w))); put(r, 9, `주 근로 ${weekHours(w).toFixed(1)}시간 / 52시간`);
-    for (let c = 1; c <= 12; c++) Object.assign(ws.getCell(r, c), { fill: fill(HEAD), font: { size: 10, bold: c >= 5 && c <= 8 }, numFmt: c >= 5 && c <= 8 ? "0.0" : "General",
-      border: { top: thin, bottom: thick, left: c === 1 ? thick : thin, right: c === 12 ? thick : thin }, ...mid(c <= 4 || c >= 9 ? "left" : "center") });
+    for (let c = 1; c <= 13; c++) Object.assign(ws.getCell(r, c), { fill: fill(HEAD), font: { size: 10, bold: c >= 5 && c <= 8 }, numFmt: c >= 5 && c <= 8 ? "0.0" : "General",
+      border: { top: thin, bottom: thick, left: c === 1 ? thick : thin, right: c === 13 ? thick : thin }, ...mid(c <= 4 || c >= 9 ? "left" : "center") });
     ws.getRow(r).height = 25;
     r++;
   });

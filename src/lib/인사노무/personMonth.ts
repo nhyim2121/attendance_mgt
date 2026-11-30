@@ -3,7 +3,7 @@ import "server-only";
 import { isHoliday } from "./analytics";
 import { computeDays, getHolidays, getRecords, getRule, loadBase } from "./data";
 import { employeeRows, SHEET_COLUMNS } from "./splitter";
-import { daysInMonth, makeDate, shortKst, todayKst, tsHM, weekdayKr } from "../time";
+import { daysInMonth, hhmm, makeDate, shortKst, todayKst, tsHM, weekdayKr } from "../time";
 import { splitReportTypes } from "./daily";
 import { VACATION_TYPES } from "./vacation";
 import * as store from "../store";
@@ -65,6 +65,7 @@ export async function personMonth(month: string) {
     };
 
     // 일일 근태 보고서에서 그 직원·날짜의 근무지·업무내용·인원 (근태현황 줄, 휴일 근태 줄)
+    const tripPlaceOf = new Map<string, string>(); // 일일 근태현황의 출장 근무지
     const fromReport = new Map<string, { place: string; work: string; mates: string[] }>();
     const add = (d: string, place: string, work: string, mates: string[]) => {
       const cur = fromReport.get(d) ?? { place: "", work: "", mates: [] };
@@ -78,6 +79,7 @@ export async function personMonth(month: string) {
     for (const r of rep.filter((x) => x.name === emp)) {
       if (r.section === "근태" && r.day?.startsWith(month)) {
         if (isLeaveTypes(r.types)) continue; // 휴가 보고 줄은 근태 구분 칸에만
+        if (r.types.includes("출장") && r.title.trim()) tripPlaceOf.set(r.day, tripPlaceOf.get(r.day) ?? r.title.trim());
         add(r.day, r.title.trim(), r.detail.trim(), rep.filter((x) => x.name !== emp && sameAtt(x, r)).map((x) => x.name));
       } else if (r.section === "휴일근무") {
         for (const d of splitReportTypes(r.types).filter((x) => x.startsWith(month))) {
@@ -104,11 +106,12 @@ export async function personMonth(month: string) {
         clock_out: outs?.[C("발생시각")] ?? "", out_type: outs?.[C("근무형태")] ?? "",
         inAuto: ins?.[C("근무형태")] ?? "", outAuto: outs?.[C("근무형태")] ?? "",
         // 근무지·인원·업무내용: 직접 기입한 값 > 일일 근태 보고서에 적은 값 (하이웍스 등 그 밖의 자동 값은 넣지 않음)
-        place: noLeave(d, o?.place ?? fromReport.get(d)?.place ?? ""), note: noLeave(d, o?.note ?? fromReport.get(d)?.mates.join(" ") ?? ""),
-        // 업무내용: 직접 적은 값 > 보고서 > 휴가 사유
-        work: o?.work ?? (fromReport.get(d)?.work || dayOf.get(d)?.leaveReason || ""), work_ot: o?.workOt ?? "",
+        // 출장 간 날 근무지를 비워 두었으면 일일 근태현황의 근무지를 넣는다 (2026-12)
+        place: noLeave(d, o?.place || (tripPlaceOf.get(d) ?? (o?.place == null ? fromReport.get(d)?.place : "") ?? "")), note: noLeave(d, o?.note ?? fromReport.get(d)?.mates.join(" ") ?? ""),
+        // 업무내용: 직접 적은 값 > 보고서 (휴가는 종류만 보이고 사유·시간은 넣지 않는다, 2026-11-30)
+        work: o?.work ?? fromReport.get(d)?.work ?? "", work_ot: o?.workOt ?? "",
         fromRep: [
-          ...(o?.place == null && fromReport.get(d)?.place ? ["place"] : []),
+          ...(!o?.place && (tripPlaceOf.get(d) || (o?.place == null && fromReport.get(d)?.place)) ? ["place"] : []),
           ...(o?.note == null && fromReport.get(d)?.mates.length ? ["note"] : []),
           ...(o?.work == null && fromReport.get(d)?.work ? ["work"] : []),
         ],
@@ -118,6 +121,7 @@ export async function personMonth(month: string) {
         kinds: kindsOf(dayOf.get(d), outs?.[C("근무형태")] ?? "", isHoliday(d, rule, holidays, emp), ins?.[C("근무형태")] ?? ""),
         edited: o ? `${o.editedBy} ${shortKst(o.editedAt)}` : "",
         pay: { reg: 0, night: 0, items: [] },
+        std: [hhmm(er.start), hhmm(er.end)] as [string, string], tripPlace: tripPlaceOf.get(d) ?? "",
         repText: (() => { const x = fromReport.get(d); return x ? [x.place, x.work, x.mates.length ? `함께 ${x.mates.join(", ")}` : ""].filter(Boolean).join(" · ") : ""; })(),
       };
     }).map((r) => {
@@ -161,12 +165,12 @@ export async function personMonth(month: string) {
     // 인쇄·PDF의 근무지·인원·업무내용은 근태 기입에 직접 적은 값만 (일일 근태 보고서·하이웍스 자동 값은 넣지 않음)
     const typed = (d: string) => {
       const o = ov.get(d);
-      return { place: noLeave(d, o?.place ?? ""), note: noLeave(d, o?.note ?? ""), work: o?.work ?? "", work_ot: o?.workOt ?? "" };
+      return { place: noLeave(d, o?.place || (tripPlaceOf.get(d) ?? "")), note: noLeave(d, o?.note ?? ""), work: o?.work ?? "", work_ot: o?.workOt ?? "" };
     };
-    /** 장부(인쇄·엑셀): 한 달 전체, 인정한 근무만. 근무지·인원·업무내용은 직접 적은 값만 */
+    /** 장부(인쇄·엑셀): 한 달 전체, 인정한 근무만. 근무지·인원·업무내용은 직접 적은 값만 (출장 근무지는 일일 근태현황 값도) */
     const ledger = (): LedgerRow[] => rows.map((r) => {
       const t = typed(r.day), sp = split(t.note);
-      const work = [t.work || sp.rest || dayOf.get(r.day)?.leaveReason || "", t.work_ot && t.work_ot !== t.work ? `연장: ${t.work_ot}` : ""].filter(Boolean).join(" / ");
+      const work = [t.work || sp.rest, t.work_ot && t.work_ot !== t.work ? `연장: ${t.work_ot}` : ""].filter(Boolean).join(" / ");
       return onlyApproved(toLedger({ ...r, place: t.place, work }, sp.names.split(" ").filter(Boolean), todayKst()));
     });
     return { mine, me, rows, ledger, close: closes[closeKey(emp, month)] ?? {} };

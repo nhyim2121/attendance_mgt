@@ -55,7 +55,9 @@ export async function syncReports(changes: SyncChange[], user: string, info: (na
       }
       for (const r of mine) {
         const work = otOnly(r) ? c.work_ot : c.work;
-        if (c.place !== undefined && r.title !== c.place) { r.title = c.place; dirty.add(c.day); }
+        // 출장 줄의 근무지는 공장·빈칸으로 덮지 않는다 (근태 기입에서 다시 출장을 고르면 그 근무지를 쓰므로)
+        const keep = r.types.includes("출장") && ["", "1공장", "2공장", "출장"].includes(c.place ?? "");
+        if (c.place !== undefined && !keep && r.title !== c.place) { r.title = c.place; dirty.add(c.day); }
         if (work !== undefined && r.detail !== work) { r.detail = work; dirty.add(c.day); }
       }
     }
