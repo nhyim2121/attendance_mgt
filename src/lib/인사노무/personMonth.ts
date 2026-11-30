@@ -4,7 +4,7 @@ import { isHoliday } from "./analytics";
 import { computeDays, getHolidays, getRecords, getRule, loadBase } from "./data";
 import { employeeRows, SHEET_COLUMNS } from "./splitter";
 import { daysInMonth, hhmm, makeDate, shortKst, todayKst, tsHM, weekdayKr } from "../time";
-import { splitReportTypes } from "./daily";
+import { splitPlaceWork, splitReportTypes } from "./daily";
 import { VACATION_TYPES } from "./vacation";
 import * as store from "../store";
 import { kindsOf, offKey, PROOF_CHECK_NAME, PROOF_FROM, PROOF_NO_KEY, PROOF_OFF_KEY, proofOf } from "./proof";
@@ -84,7 +84,8 @@ export async function personMonth(month: string) {
       } else if (r.section === "휴일근무") {
         for (const d of splitReportTypes(r.types).filter((x) => x.startsWith(month))) {
           const mates = rep.filter((x) => x.section === "휴일근무" && x.name !== emp && x.title === r.title && splitReportTypes(x.types).includes(d));
-          add(d, "", r.title.trim(), mates.map((x) => x.name));
+          const [place, work] = splitPlaceWork(r.title); // 근무지·업무내용을 나눠 넣는다 (2026-12)
+          add(d, place, work, mates.map((x) => x.name));
         }
       }
     }
@@ -162,16 +163,11 @@ export async function personMonth(month: string) {
       };
     });
 
-    // 인쇄·PDF의 근무지·인원·업무내용은 근태 기입에 직접 적은 값만 (일일 근태 보고서·하이웍스 자동 값은 넣지 않음)
-    const typed = (d: string) => {
-      const o = ov.get(d);
-      return { place: noLeave(d, o?.place || (tripPlaceOf.get(d) ?? "")), note: noLeave(d, o?.note ?? ""), work: o?.work ?? "", work_ot: o?.workOt ?? "" };
-    };
-    /** 장부(인쇄·엑셀): 한 달 전체, 인정한 근무만. 근무지·인원·업무내용은 직접 적은 값만 (출장 근무지는 일일 근태현황 값도) */
+    /** 장부(인쇄·엑셀): 화면과 같은 값(직접 적은 값 > 일일 근태 보고서), 한 달 전체, 인정한 근무만 (2026-12-01 보고서 값도 인쇄) */
     const ledger = (): LedgerRow[] => rows.map((r) => {
-      const t = typed(r.day), sp = split(t.note);
-      const work = [t.work || sp.rest, t.work_ot && t.work_ot !== t.work ? `연장: ${t.work_ot}` : ""].filter(Boolean).join(" / ");
-      return onlyApproved(toLedger({ ...r, place: t.place, work }, sp.names.split(" ").filter(Boolean), todayKst()));
+      const sp = split(r.note);
+      const work = [r.work || sp.rest, r.work_ot && r.work_ot !== r.work ? `연장: ${r.work_ot}` : ""].filter(Boolean).join(" / ");
+      return onlyApproved(toLedger({ ...r, work }, sp.names.split(" ").filter(Boolean), todayKst()));
     });
     return { mine, me, rows, ledger, close: closes[closeKey(emp, month)] ?? {} };
   };

@@ -47,6 +47,15 @@ export function splitReportTypes(v: string | string[] | null | undefined): strin
 export const isOtRow = (r: Pick<ReportRow, "section" | "value">) => r.section === "휴일근무" && String(r.value ?? "").startsWith("연장");
 export const otUntil = (r: Pick<ReportRow, "value">) => /~(\d{2}:\d{2})/.exec(String(r.value ?? ""))?.[1] ?? "";
 
+/** 휴일·연장 근무 줄의 제목 '근무지 / 작업내용' 나누기 (근무지를 안 적은 제목은 작업내용으로 본다) */
+export function splitPlaceWork(title: string): [place: string, work: string] {
+  const t = title.trim();
+  if (/^[12]공장$/.test(t)) return [t, ""];
+  const m = /^([12]공장)\s*\/\s*([\s\S]*)$/.exec(t) ?? /^(.+?)\s+\/\s+([\s\S]+)$/.exec(t);
+  return m ? [m[1].trim(), m[2].trim()] : ["", t];
+}
+export const joinPlaceWork = (place: string, work: string) => [place.trim(), work.trim()].filter(Boolean).join(" / ");
+
 /** 연속 출장·교육·외근에서 날짜마다 근무지가 다를 때의 일정표. 근태현황 줄의 note(비고 칸은 안 씀)에 넣어 둔다.
  *  형식: '#일정' + JSON [[날짜, 근무장소, 목적/작업내용], ...] */
 const PLAN_MARK = "#일정";

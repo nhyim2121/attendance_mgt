@@ -9,11 +9,12 @@ import PrintButton from "@/components/PrintButton";
 import { isHoliday } from "@/lib/인사노무/analytics";
 import { getHolidays, getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
 import { groupTrips } from "@/lib/인사노무/evidence";
+import { joinPlaceWork, splitPlaceWork } from "@/lib/인사노무/daily";
 import { DEPT_COLORS } from "@/lib/인사노무/org";
 import { addDays, dayLabel, daysInMonth, makeDate, todayKst } from "@/lib/time";
 
 export const metadata = { title: "근태 캘린더 · 근태관리통합시스템" };
-const TYPES = ["출장", "교육", "휴일근무", "연장근무"];
+const TYPES = ["출장", "외근", "교육", "휴일근무", "연장근무"];
 const NAME_ONLY = new Set(["휴일근무", "연장근무"]); // 이름만 보여 주는 유형
 const TYPE_SET = new Set(TYPES);
 const firstLine = (s: string) => String(s).split("\n")[0].trim();
@@ -33,7 +34,10 @@ export default async function AttendanceCalendar({ searchParams }: { searchParam
     if (!o) return l;
     const [title, ...rest] = String(l.content).split("\n");
     const work = l.type === "연장근무" ? o.workOt ?? o.work : o.work;
-    if (l.type === "휴일근무" || l.type === "연장근무") return work != null ? { ...l, content: work } : l;
+    if (l.type === "휴일근무" || l.type === "연장근무") {
+      const [p0, w0] = splitPlaceWork(title);
+      return { ...l, content: joinPlaceWork(o.place || p0, work || w0) };
+    }
     return { ...l, content: [o.place ?? title, work ?? rest.join(" ")].filter(Boolean).join("\n") };
   });
   const deptOf = new Map(base.employees.map((e) => [e.name, e.dept]));
@@ -48,7 +52,8 @@ export default async function AttendanceCalendar({ searchParams }: { searchParam
   // 출장·교육: 같은 날·유형·목적지끼리 한 줄 (부서가 달라도) / 휴일·연장근무: 그날 일한 사람 이름만 한 줄
   const groups = new Map<string, { day: string; type: string; title: string; dept: string; names: string[]; details: string[] }>();
   for (const l of mine) {
-    const title = NAME_ONLY.has(l.type) ? "" : firstLine(l.content);
+    // 휴일·연장근무는 근무지(1공장·2공장…)끼리 묶는다 (2026-12)
+    const title = NAME_ONLY.has(l.type) ? splitPlaceWork(firstLine(l.content))[0] : firstLine(l.content);
     const k = `${l.day}|${l.type}|${title}`;
     const g = groups.get(k) ?? { day: l.day, type: l.type, title, dept: "", names: [], details: [] };
     if (!g.names.includes(l.name)) g.names.push(l.name);
@@ -75,7 +80,7 @@ export default async function AttendanceCalendar({ searchParams }: { searchParam
         day: g.day, type: g.type,
         color: g.dept ? deptColor(g.dept) : undefined,
         text: NAME_ONLY.has(g.type)
-          ? <><b>{g.type}</b> {names}</>
+          ? <><b>{g.type}</b> {g.title && <>{g.title} · </>}{names}</>
           : <><b>{g.type}</b> {g.title && <>{g.title} · </>}{names}</>,
         title: NAME_ONLY.has(g.type) ? `${g.type}\n${g.details.join("\n")}`
           : `${g.type} ${g.title}${g.details.length ? `\n${g.details.join(" / ")}` : ""}\n`

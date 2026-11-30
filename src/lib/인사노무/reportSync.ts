@@ -2,12 +2,12 @@
  *
  * 근태 기입에서 근무지·업무내용을 고치면, 이미 저장된 그날 보고서의 그 직원 줄도 같이 고친다.
  * - 근태 줄    : 제목 = 근무지, 상세 = 업무내용 (연장근무만 있는 줄은 연장 업무)
- * - 휴일근무 줄 : 제목 = 업무내용. 여러 날짜가 한 줄이면 그 날짜만 떼어 새 줄로.
+ * - 휴일근무 줄 : 제목 = 근무지 / 업무내용. 여러 날짜가 한 줄이면 그 날짜만 떼어 새 줄로.
  * - 같이 근무한 직원([+ 인원])이 그날 보고서에 줄이 없으면 고른 사람의 줄을 복사해 넣는다.
  * 보고서가 없는 날은 새로 만들지 않는다 (보고서가 생기면 그날 근태현황 파일 내용이 가려지므로).
  */
 import "server-only";
-import { type ReportRow, splitReportTypes } from "./daily";
+import { joinPlaceWork, type ReportRow, splitPlaceWork, splitReportTypes } from "./daily";
 import * as store from "../store";
 import type { DateStr } from "../time";
 
@@ -62,7 +62,7 @@ export async function syncReports(changes: SyncChange[], user: string, info: (na
       }
     }
     // 휴일근무 줄 (어느 날 보고서에 있든 이 날짜가 들어 있는 줄)
-    if (c.work === undefined) continue;
+    if (c.work === undefined && c.place === undefined) continue;
     let hol = holRows(c.employee, c.day);
     if (!hol.length && c.copyFrom) {
       for (const s of holRows(c.copyFrom, c.day)) {
@@ -75,12 +75,14 @@ export async function syncReports(changes: SyncChange[], user: string, info: (na
       hol = holRows(c.employee, c.day);
     }
     for (const r of hol) {
-      if (r.title === c.work) continue;
+      const [place, work] = splitPlaceWork(r.title);
+      const title = joinPlaceWork(c.place ?? place, c.work ?? work);
+      if (r.title === title) continue;
       const dates = splitReportTypes(r.types);
-      if (dates.length === 1) r.title = c.work;
+      if (dates.length === 1) r.title = title;
       else {
         r.types = dates.filter((x) => x !== c.day).join(",");
-        const row: Row = { ...r, types: c.day, title: c.work };
+        const row: Row = { ...r, types: c.day, title };
         all.push(row);
         byDay.get(r.day)!.push(row);
       }
