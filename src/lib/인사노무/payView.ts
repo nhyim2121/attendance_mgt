@@ -71,9 +71,11 @@ const stdTime = (label: string, std: string, holiday: boolean) => { const m = /(
 /** 휴가 날 업무내용에 시간만 적힌 것((1시간), 15:30~17:30)은 보이지 않는다 */
 export const ONLY_TIME = /^\(?\s*(\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}|\d+(\.\d+)?\s*시간)\s*\)?$/;
 export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow {
+  const work = r.pay.items.some((x) => x.state === "Y");
   return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), noOut: noOutOf(r, today),
     leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: ONLY_TIME.test(r.work.trim()) ? "" : r.work.trim(), mates, pay: r.pay, form: formOf(r),
-    inStd: r.clock_in ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : "", outStd: r.clock_out ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : "" };
+    // 작은 시각은 인정된 조출·연장·휴일근무가 있는 날만
+    inStd: r.clock_in && work ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : "", outStd: r.clock_out && work ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : "" };
 }
 /** 인쇄·엑셀: 인정한 근무만 남긴다 */
 export const onlyApproved = (l: LedgerRow): LedgerRow => {
