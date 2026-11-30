@@ -71,7 +71,7 @@ export function MonthTable({ rows, print, sel, onPick, stamp }: { rows: LedgerRo
                 <td className="l tx">{r.leave.length > 0 && <span className="lv">{r.leave.join(", ")}</span>}{r.place && <b>{r.place}</b>}{r.place && r.work ? " · " : ""}{r.work}</td>
                 <td className="l mt">{r.mates.length > 2 && !print ? `${r.mates.slice(0, 2).join(", ")} 외 ${r.mates.length - 2}명` : r.mates.join(", ")}</td>
                 <td className="fm">{r.form === "없음" ? <em>없음</em> : r.form}</td>
-                <td className="ok" onClick={(e) => stamp && e.stopPropagation()}>{r.pay.items.map((x) => <span key={x.kind}>{stamp ? stamp(r.day, x) : <Stamp x={x} />}</span>)}</td>
+                <td className="ok" onClick={stamp ? (e) => e.stopPropagation() : undefined}>{r.pay.items.map((x) => <span key={x.kind}>{stamp ? stamp(r.day, x) : <Stamp x={x} />}</span>)}</td>
               </tr>
             );
           })}
