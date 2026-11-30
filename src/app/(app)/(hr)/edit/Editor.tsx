@@ -1,6 +1,6 @@
 "use client";
-/** 근태 기입 (2026-11-30 다시 짬): 달력 카드 · 주간 카드(Cards.tsx) · 목록 세 가지 보기 + 하루 드로어.
- *  - 목록에서 바로 고치고(긴 글은 줄이 늘어남), [⤢]를 누르면 오른쪽 드로어에서 하루를 크게 적는다. 입력을 멈추면 1.5초 뒤 자동 저장.
+/** 근태 기입 (2026-11-30 다시 짬): 달력 카드 · 주간 카드(Cards.tsx) 두 가지 보기 + 하루 드로어. (목록 보기는 없앰)
+ *  - 카드를 누르면 오른쪽 드로어에서 하루를 적는다. 입력을 멈추면 1.5초 뒤 자동 저장.
  *  - 휴일·연장근무 신청서는 첨부하지 않고 [인정] 스위치만 (신청서를 받았으면 켠다). 여러 날을 골라 한꺼번에 인정할 수도 있다. */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,7 +9,7 @@ import { Badge, Bar, Steps, Tip, useSnack } from "@/components/ux/Kit";
 import { PROOF_CHECK_NAME, type Proof } from "@/lib/인사노무/proof";
 import { CalCards, WeekCards, type CardProps } from "./Cards";
 import { revertEdits, saveEdits, setProof } from "./actions";
-import { isTrip, Kinds, kindCls, noTrip } from "./kinds";
+import { Kinds } from "./kinds";
 
 export interface EditRow {
   day: string;
@@ -57,7 +57,7 @@ const worked = (r: EditRow) => !!(r.clock_in || r.clock_out || r.kinds.length);
 const isOt = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || missing(r).length > 0 || offs(r).length > 0;
 type Item = { day: string; kind: string };
 
-const VIEWS: [string, string][] = [["cal", "달력"], ["week", "주간"], ["list", "목록"]];
+const VIEWS: [string, string][] = [["cal", "달력"], ["week", "주간"]];
 const VIEW_KEY = "eg-view"; // 고른 보기는 이 브라우저에 기억
 const FILTERS: [string, string][] = [["all", "한 달 전체"], ["work", "근무한 날"], ["ot", "휴일·연장"], ["wait", "인정 대기"], ["out", "퇴근 누락"]];
 
@@ -80,7 +80,6 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
   const pickView = (v: string) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 무시 */ } };
   const [open, setOpen] = useState(-1); // 드로어로 연 날
   const [pick, setPick] = useState<string[]>([]); // 한꺼번에 인정할 날
-  const [mates, setMates] = useState(-1); // 같이 근무한 직원 모달
   const [undoOpen, setUndoOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [today, setToday] = useState("");
@@ -170,7 +169,6 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
   const noWork = rows.filter((r, i) => isOt(r) && !missing(r).length && !offs(r).length && !draft[i].work.trim());
   const at = outMiss.length ? 0 : waiting.length ? 1 : noWork.length ? 2 : 3;
   const show = (r: EditRow, i: number) => (filter === "work" ? worked(r) : filter === "ot" ? isOt(rows[i]) : filter === "wait" ? missing(rows[i]).length > 0 : filter === "out" ? outMiss.includes(r) : true);
-  const list = draft.map((r, i) => [r, i] as const).filter(([r, i]) => show(r, i));
   const count: Record<string, number> = { wait: waiting.length, out: outMiss.length };
   const types = useMemo(() => [...new Set(rows.flatMap((r) => [r.in_type, r.out_type, r.inAuto, r.outAuto]).filter(Boolean))].sort(), [rows]);
   const places = useMemo(() => {
@@ -288,50 +286,7 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
 
       {view === "cal" && <CalCards {...cards} />}
       {view === "week" && <WeekCards {...cards} />}
-      {view === "list" && <div className="eg-grid" role="table" aria-label={`${employee} ${month} 근태 기입`}>
-        <div className="eg-row eg-h" role="row">
-          <span role="columnheader">일자</span><span role="columnheader">근태</span><span role="columnheader">출근</span><span role="columnheader">퇴근</span>
-          <span role="columnheader">근무지</span><span role="columnheader" className="eg-tiph">같이 근무 <Tip text="이름을 고르면 그 직원의 같은 날에도 근무지·업무내용이 함께 저장됩니다." /></span><span role="columnheader">업무내용</span>
-          <span role="columnheader" className="eg-tiph">인정 <Tip text="휴일·연장근무 신청서를 받았으면 켭니다. 켜야 근태 구분과 인쇄에 나옵니다." /></span><span />
-        </div>
-        {list.map(([r, i], n) => {
-          const miss = missing(rows[i]);
-          const dirty = FIELDS.some((k) => changed(i, k));
-          const w = words(r.note), names = w.filter((x) => staff.includes(x)), rest = w.filter((x) => !staff.includes(x));
-          return (
-            <div key={r.day} id={`eg-${r.day}`} role="row"
-              className={`eg-row ${isTrip(r) ? "trip" : ""} ${kindCls(r)}${dirty ? " changed" : ""}${r.day === today ? " today" : ""}${r.wd === "월" && i > 0 ? " wk" : ""}${open === i ? " sel" : ""}${worked(r) || miss.length ? "" : " idle"}`}
-              style={n < 14 ? { animationDelay: `${n * 0.02}s` } : undefined}>
-              <span className={`eg-day${r.wd === "일" || (r.holiday && r.wd !== "토") ? " sun" : r.wd === "토" ? " sat" : ""}`} role="cell">
-                {miss.length > 0 ? <input type="checkbox" aria-label={`${label(r.day)} 고르기`} checked={pick.includes(r.day)} onChange={(e) => setPick((p) => (e.target.checked ? [...p, r.day] : p.filter((x) => x !== r.day)))} /> : <i />}
-                <b>{+r.day.slice(8)}</b><small>{r.wd}</small></span>
-              <span className="eg-kind" role="cell"><Kinds r={noTrip(r)} />{outMiss.includes(r) && <span className="eg-warn">퇴근 없음</span>}</span>
-              <span className="eg-time" role="cell" data-l="출근">{cell(i, "clock_in")}{cell(i, "in_type")}</span>
-              <span className="eg-time" role="cell" data-l="퇴근">{cell(i, "clock_out")}{cell(i, "out_type")}</span>
-              <span className="eg-txt" role="cell" data-l="근무지">{cell(i, "place", "", true)}</span>
-              <span className="eg-mates" role="cell" data-l="같이 근무">
-                {names.map((x) => <button key={x} type="button" className={`eg-name${r.fromRep?.includes("note") && !changed(i, "note") ? " from-rep" : ""}`} title={`${x} 빼기`} onClick={() => toggleMate(i, x)}>{x}<i aria-hidden="true">×</i></button>)}
-                {rest.length > 0 && <em>{rest.join(" ")}</em>}
-                {staff.length > 0 && <button type="button" className="eg-add" aria-label={`${label(r.day)} 같이 근무한 직원 고르기`} title="같이 근무한 직원 고르기" onClick={() => setMates(i)}>＋</button>}
-              </span>
-              <span className="eg-txt" role="cell" data-l="업무내용">{cell(i, "work", "", true)}</span>
-              <span className="eg-ok" role="cell">{approve(rows[i])}</span>
-              <span role="cell"><button type="button" className="eg-open" aria-label={`${label(r.day)} 크게 보기`} title={r.edited ? `크게 보기 · 최근 수정 ${r.edited}` : "크게 보기"} onClick={() => setOpen(i)}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></button></span>
-            </div>
-          );
-        })}
-        {!list.length && <p className="eg-empty">{filter === "wait" ? "인정을 기다리는 근무가 없습니다." : filter === "out" ? "퇴근 기록이 빠진 날이 없습니다." : "해당하는 날이 없습니다."}</p>}
-      </div>}
-
       {open >= 0 && draft[open] && <Drawer onClose={() => setOpen(-1)}>{drawer(open)}</Drawer>}
-      {mates >= 0 && draft[mates] && (
-        <Pop title={`${label(draft[mates].day)} (${draft[mates].wd}) 같이 근무한 직원`} onClose={() => setMates(-1)}>
-          <p className="ux-sub" style={{ margin: "0 0 10px" }}>고른 직원의 같은 날에도 근무지·업무내용·인원이 함께 저장됩니다.</p>
-          <MateGrid staff={staff.filter((n) => n !== employee)} on={words(draft[mates].note)} toggle={(n) => toggleMate(mates, n)} />
-          <div className="eg-pop-f"><button type="button" className="ux-btn primary" onClick={() => setMates(-1)}>다 골랐어요</button></div>
-        </Pop>
-      )}
       {undoOpen && <Pop title="수정 되돌리기" onClose={() => setUndoOpen(false)}><Revert rows={editedRows} busy={pending} onGo={(days) => start(async () => {
         const r = await revertEdits(employee, days);
         if (r.error) { snack({ text: r.error }); return; }

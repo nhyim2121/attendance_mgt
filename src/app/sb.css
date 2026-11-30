@@ -509,55 +509,20 @@ a.ux-fab, a.ux-fab:hover { color: #fff; text-decoration: none; }
 .eg-sum { display: flex; align-items: center; gap: 18px 32px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #eef1f6; }
 .eg-sum-l { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; }
 .eg-sum-r { margin-left: auto; min-width: 230px; font-size: 13px; color: #4b5563; display: flex; flex-direction: column; gap: 5px; }
-.eg-sum-r b { color: #1b2333; } .eg-sum-r .ux-tip { vertical-align: -3px; } .eg-tiph { display: inline-flex; align-items: center; gap: 4px; }
+.eg-sum-r b { color: #1b2333; } .eg-sum-r .ux-tip { vertical-align: -3px; }
 .eg-filter { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px 14px; }
 .eg-filter .ux-seg button { min-height: 36px; padding: 0 13px; font-size: 13.5px; }
 .eg-date { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #4b5563; }
 .eg-date input { height: 36px; border: 1px solid #cfd5df; border-radius: 9px; padding: 0 8px; }
 .eg-bulk { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 
-.eg-grid { border-top: 1px solid #e3e7ef; }
-.eg-row { display: grid; grid-template-columns: 78px minmax(92px, .62fr) 118px 118px minmax(110px, 1fr) minmax(120px, 1.05fr) minmax(160px, 2fr) 104px 36px; gap: 0 10px; align-items: center; padding: 5px 14px; border-bottom: 1px solid #eef1f6; min-height: 58px; }
-.eg-row:not(.eg-h) { animation: ux-rise .35s ease both; }
-.eg-row > span { min-width: 0; }
-.eg-h { min-height: 40px; background: #f6f8fc; font-size: 13px; font-weight: 700; color: #374151; position: sticky; top: calc(var(--tn-h, 104px) + 59px); z-index: 10; }
-.eg-h > span:is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(7)) { padding-left: 8px; }
-.eg-h > span:nth-child(8) .ux-tipbox { left: auto; right: -30px; transform: none; }
-.eg-h .ux-tipbox { bottom: auto; top: calc(100% + 8px); font-weight: 500; }
-.eg-row.wk { border-top: 2px solid #cdd6e6; }
-.eg-row.idle { min-height: 42px; background: #fafbfc; }
-.eg-row.trip { background: #fbe9c8; } /* 칸 색은 출장일 때만 (2026-11-30) */
-.eg-row:not(.eg-h):hover { box-shadow: inset 0 0 0 9999px rgba(12,57,148,.03); }
-.eg-row.changed { box-shadow: inset 4px 0 0 #e07b00; }
-.eg-row.today { box-shadow: inset 4px 0 0 #0c3994; } .eg-row.sel { outline: 2px solid #0c3994; outline-offset: -2px; }
-.eg-day { display: flex; align-items: center; gap: 6px; }
-.eg-day input { width: 17px; height: 17px; margin: 0; } .eg-day > i { width: 17px; }
-.eg-day b { font-family: var(--font-head); font-weight: 400; font-size: 18px; min-width: 24px; text-align: right; }
-.eg-day small { font-size: 13px; color: #5b6472; }
-.eg-day.sun b, .eg-day.sun small { color: #c8232c; } .eg-day.sat b, .eg-day.sat small { color: #1d5fd1; }
-.eg-kind { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 13px; }
-.eg-kind .kinds { display: flex; flex-wrap: wrap; gap: 3px; } .eg-kind .leave-info { display: block; width: 100%; font-size: 12px; color: #4b5563; line-height: 1.35; }
-.eg-warn { font-size: 12px; font-weight: 700; color: #be123c; }
 .eg :is(.t-연차, .t-월차, .t-반차, .t-반반차, .t-외출, .t-공가, .t-경조휴가, .t-병가, .t-포상) { color: #111827; background: #e5e7eb; }
 .eg .t-휴일근무 { color: #c81e1e; background: #fee2e2; } .eg .t-연장근무 { color: #1d4ed8; background: #dbeafe; } .eg .t-조기출근 { color: #0f6b4f; background: #d6f1e6; }
-.eg :is(.eg-time, .eg-txt) :is(input, textarea) { width: 100%; min-height: 0 !important; border: 1px solid transparent !important; border-radius: 8px; background: transparent !important; padding: 3px 7px !important; font: inherit; font-size: 14px; line-height: 1.45; color: #1b2333; box-shadow: none; }
-.eg-time { display: flex; flex-direction: column; gap: 1px; position: relative; }
-.eg .eg-time [data-k^="clock"] { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
-.eg .eg-time .ty { font-size: 12.5px; padding-top: 0 !important; padding-bottom: 0 !important; color: #5b6472; }
-.eg-row.idle .eg-time .ty { position: absolute; opacity: 0; pointer-events: none; } .eg-row.idle:focus-within .eg-time .ty { position: static; opacity: 1; pointer-events: auto; }
 .eg .ty-ot { color: #1d4ed8 !important; font-weight: 700; } .eg .ty-early { color: #0f6b4f !important; font-weight: 700; } .eg .ty-hol { color: #c81e1e !important; font-weight: 700; }
-.eg-time .ty::-webkit-calendar-picker-indicator { display: none !important; }
 .eg textarea { display: block; resize: none; overflow: hidden; field-sizing: content; word-break: keep-all; overflow-wrap: anywhere; }
-.eg .eg-row:hover :is(.eg-time, .eg-txt) :is(input, textarea) { border-color: #d3dbe9 !important; background: rgba(255,255,255,.85) !important; }
 .eg :is(input, textarea):focus { outline: none; border-color: #0c3994 !important; background: #fff !important; box-shadow: 0 0 0 3px rgba(12,57,148,.14); }
 .eg :is(input, textarea).bad { border-color: #be123c !important; background: #fff1f3 !important; }
 .eg :is(input, textarea).from-rep { color: #0c3994; }
-.eg-mates { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; } .eg-mates em { font-style: normal; color: #4b5563; }
-.eg-name { border: 1px solid #d6dce8; background: #fff; border-radius: 99px; padding: 2px 8px 2px 10px; font-size: 13px; color: #1b2333; cursor: pointer; white-space: nowrap; }
-.eg-name i { font-style: normal; margin-left: 4px; color: #8a93a3; } .eg-name:hover { border-color: #be123c; } .eg-name:hover i { color: #be123c; } .eg-name.from-rep { color: #0c3994; }
-.eg-add, .eg-open { width: 30px; height: 30px; border: 1px solid #d6dce8; border-radius: 8px; background: #fff; color: #4b5563; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.eg-add { border-style: dashed; } .eg-row.idle .eg-add { opacity: .45; } .eg-row:hover .eg-add { opacity: 1; }
-:is(.eg-add, .eg-open):hover { border-color: #0c3994; color: #0c3994; }
 .eg-ok { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .eg-ok.lg { gap: 8px; }
 .eg-sw { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 3px 0; font-size: 12.5px; font-weight: 700; color: #b45309; cursor: pointer; white-space: nowrap; }
 .eg-sw i { width: 30px; height: 18px; border-radius: 99px; background: #cfd5df; position: relative; flex: none; transition: background .2s; }
@@ -585,12 +550,5 @@ a.ux-fab, a.ux-fab:hover { color: #fff; text-decoration: none; }
 .eg-pop-f { display: flex; justify-content: flex-end; margin-top: 16px; }
 /* 좁은 화면: 한 날이 카드 한 장 */
 @media (max-width: 1120px) {
-  .eg-h { display: none; }
-  .eg-row { grid-template-columns: 78px 1fr 1fr 36px; gap: 8px 10px; align-items: start; padding: 12px 14px; }
-  .eg-row .eg-day { grid-column: 1; } .eg-row .eg-kind { grid-column: 2; } .eg-row .eg-ok { grid-column: 3; grid-row: 1; } .eg-row > span:last-child { grid-column: 4; grid-row: 1; }
-  .eg-row .eg-time { grid-column: span 2; } .eg-row .eg-txt, .eg-row .eg-mates { grid-column: 1 / -1; }
-  .eg-row [data-l]::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 700; color: #5b6472; } .eg-mates[data-l]::before { width: 100%; }
-  .eg .eg-row :is(.eg-time, .eg-txt) :is(input, textarea) { border-color: #e3e7ef !important; background: #fff !important; }
-  .eg-row.idle :is(.eg-time, .eg-txt, .eg-mates) { display: none; }
   .eg-bulk, .eg-sum-r, .eg-state { margin-left: 0; }
 }
