@@ -7,6 +7,7 @@ import "./u-bid.css";
 import "./u-work.css";
 import "./u-page.css";
 import "./sb.css";
+import "./fonts.css";
 import "./type.css";
 
 export const metadata: Metadata = {
