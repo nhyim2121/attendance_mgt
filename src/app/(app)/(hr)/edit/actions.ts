@@ -3,8 +3,9 @@ import { requirePerm } from "@/lib/auth";
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { loadBase } from "@/lib/인사노무/data";
-import { PROOF_CHECK_NAME, PROOF_KINDS } from "@/lib/인사노무/proof";
+import { getRule, loadBase } from "@/lib/인사노무/data";
+import { noProofFor } from "@/lib/config";
+import { offKey, PROOF_CHECK_NAME, PROOF_KINDS, PROOF_OFF_KEY, proofNeedFor } from "@/lib/인사노무/proof";
 import { syncReports } from "@/lib/인사노무/reportSync";
 import * as store from "@/lib/store";
 import { dayLabel, isDateStr, parseClock } from "@/lib/time";
@@ -79,6 +80,15 @@ export async function setProof(employee: string, items: { day: string; kind: str
   if (!employee || !list.length) return { error: "인정할 근무를 골라 주세요." };
   const days = list.map((x) => x.day).sort();
   const atts = (await store.loadAttachments(days[0], days[days.length - 1])).filter((a) => a.name === employee && a.fileName === PROOF_CHECK_NAME);
+  // 신청서 없이 인정되는 근무는 '끈 목록'(설정)에 넣고 뺀다
+  const [rule, base] = await Promise.all([getRule(), loadBase()]);
+  const need = proofNeedFor(employee, base.employees.find((e) => e.name === employee)?.dept ?? "").filter((k) => !noProofFor(rule, employee).includes(k));
+  const free = list.filter((x) => !need.includes(x.kind));
+  if (free.length) {
+    const cur = await store.getSetting<string[]>(PROOF_OFF_KEY, []);
+    const keys = free.map((x) => offKey(employee, x.day, x.kind));
+    await store.setSetting(PROOF_OFF_KEY, on ? cur.filter((k) => !keys.includes(k)) : [...new Set([...cur, ...keys])]);
+  }
   let n = 0;
   for (const { day, kind } of list) {
     const mine = atts.filter((a) => a.type === kind && a.dayFrom <= day && a.dayTo >= day);

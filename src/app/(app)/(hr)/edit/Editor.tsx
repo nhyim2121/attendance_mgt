@@ -47,11 +47,14 @@ const isTime = (k: Field) => k === "clock_in" || k === "clock_out";
 const norm = (k: Field, v: string) => { const t = String(v).trim(); return isTime(k) && /^\d{1,2}:\d{2}$/.test(t) ? `${t}:00`.padStart(8, "0") : isTime(k) ? t.padStart(t ? 8 : 0, "0") : t; };
 const typeCls = (v: string) => (v.startsWith("연장") ? " ty-ot" : v.startsWith("휴일") || v.startsWith("특근") ? " ty-hol" : v.startsWith("조출") ? " ty-early" : "");
 const hm = (t: string) => t.slice(0, 5);
+/** 인정 스위치가 있는 근무 = 신청서가 필요한 것 + 신청서 없이 인정되는 것(auto) */
 const needs = (r?: EditRow) => r?.proof?.need ?? [];
+const autos = (r?: EditRow) => r?.proof?.auto ?? [];
+const offs = (r?: EditRow) => r?.proof?.off ?? [];
 const missing = (r?: EditRow) => r?.proof?.missing ?? [];
 const noOut = (r: EditRow) => !!r.clock_in && !r.clock_out && !r.kinds.some((k) => ["연차", "월차", "공가", "경조휴가", "병가"].includes(k));
 const worked = (r: EditRow) => !!(r.clock_in || r.clock_out || r.kinds.length);
-const isOt = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || missing(r).length > 0;
+const isOt = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || missing(r).length > 0 || offs(r).length > 0;
 type Item = { day: string; kind: string };
 
 const FILTERS: [string, string][] = [["all", "한 달 전체"], ["work", "근무한 날"], ["ot", "휴일·연장"], ["wait", "인정 대기"], ["out", "퇴근 누락"]];
@@ -159,7 +162,7 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
 
   // ------------------------------------------------------------ 요약·마감
   const outMiss = draft.filter((r) => noOut(r) && (!today || r.day < today));
-  const noWork = rows.filter((r, i) => isOt(r) && !missing(r).length && !draft[i].work.trim());
+  const noWork = rows.filter((r, i) => isOt(r) && !missing(r).length && !offs(r).length && !draft[i].work.trim());
   const at = outMiss.length ? 0 : waiting.length ? 1 : noWork.length ? 2 : 3;
   const show = (r: EditRow, i: number) => (filter === "work" ? worked(r) : filter === "ot" ? isOt(rows[i]) : filter === "wait" ? missing(rows[i]).length > 0 : filter === "out" ? outMiss.includes(r) : true);
   const list = draft.map((r, i) => [r, i] as const).filter(([r, i]) => show(r, i));
@@ -190,16 +193,17 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
   };
   /** 인정 스위치: 신청서가 필요한 근무마다 하나 */
   const approve = (r: EditRow, big = false) => {
-    const nd = needs(r);
+    const nd = [...needs(r), ...autos(r)];
     if (!nd.length) return big ? <span className="ux-sub">인정이 필요한 근무가 없습니다.</span> : null;
     return nd.map((k) => {
-      const on = !missing(r).includes(k);
-      const byFile = on && !(r.files ?? []).some((f) => f.type === k && f.fileName === PROOF_CHECK_NAME);
+      const free = autos(r).includes(k);
+      const on = free ? !offs(r).includes(k) : !missing(r).includes(k);
+      const byFile = on && (r.files ?? []).some((f) => f.type === k && f.fileName !== PROOF_CHECK_NAME); // 전에 붙인 파일로 인정된 것은 여기서 끄지 않는다
       return (
         <button key={k} type="button" role="switch" aria-checked={on} disabled={pending || byFile} className={`eg-sw${on ? " on" : ""}${big ? " lg" : ""}`}
-          title={byFile ? "전에 첨부한 신청서로 인정된 근무입니다" : on ? "누르면 인정을 취소합니다" : "신청서를 받았으면 눌러 인정합니다"}
+          title={byFile ? "전에 첨부한 신청서로 인정된 근무입니다" : free ? (on ? "신청서 없이 인정되는 근무입니다. 누르면 인정을 끕니다" : "누르면 인정합니다") : on ? "누르면 인정을 취소합니다" : "신청서를 받았으면 눌러 인정합니다"}
           onClick={() => apply([{ day: r.day, kind: k }], !on, `${label(r.day)} ${k}${on ? " 인정을 취소했어요" : "를 인정했어요"}`)}>
-          <i aria-hidden="true" /><span>{k.replace("근무", "").replace("조기출근", "조출")} {on ? "인정" : "대기"}</span>
+          <i aria-hidden="true" /><span>{k.replace("근무", "").replace("조기출근", "조출")} {on ? "인정" : free ? "안 함" : "대기"}</span>
         </button>
       );
     });

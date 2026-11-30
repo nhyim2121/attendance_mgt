@@ -12,7 +12,7 @@ import PrintButton from "@/components/PrintButton";
 import { splitReportTypes } from "@/lib/인사노무/daily";
 import { VACATION_TYPES } from "@/lib/인사노무/vacation";
 import * as store from "@/lib/store";
-import { kindsOf, proofOf } from "@/lib/인사노무/proof";
+import { PROOF_FROM, PROOF_OFF_KEY, kindsOf, offKey, proofOf } from "@/lib/인사노무/proof";
 import { noProofFor } from "@/lib/config";
 import Editor, { type EditRow } from "./Editor";
 import { Kinds, rowTone, kindCls, isLeaveText } from "./kinds";
@@ -58,6 +58,7 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
 
   const days = await computeDays(records, rule);
   const atts = await store.loadAttachments(`${month}-01`, `${month}-${String(n).padStart(2, "0")}`);
+  const proofOff = new Set(await store.getSetting<string[]>(PROOF_OFF_KEY, []));
   const rep = (await store.loadReportRows()).filter((r) => r.day?.startsWith(month) || r.section === "휴일근무");
   // 인원 칸에는 직원 이름만. 그 밖의 글(하이웍스 사유 등)은 업무내용 쪽으로
   const allNames = new Set(base.employees.map((e) => e.name));
@@ -149,18 +150,24 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
         edited: o ? `${o.editedBy} ${shortKst(o.editedAt)}` : "",
       };
     }).map((r) => {
-      const proof = proofOf(emp, r.day, r.kinds, atts, noProofFor(rule, emp), me?.dept ?? "");
+      const o = ov.get(r.day);
+      const base0 = proofOf(emp, r.day, r.kinds, atts, noProofFor(rule, emp), me?.dept ?? "");
+      // 신청서 없이 인정되는 사람의 휴일·연장근무도 스위치로 끌 수 있다. 근무형태를 직접 지운 날은 꺼진 것으로 본다 (2026-11-30)
+      const auto = r.day >= PROOF_FROM ? ["휴일근무", "연장근무"].filter((k) => r.kinds.includes(k) && !base0.need.includes(k)) : [];
+      const erased = (k: string) => (k === "연장근무" ? o?.outType === "" : o?.inType === "" && o?.outType === "");
+      const off = auto.filter((k) => !base0.files.some((f) => f.type === k) && (proofOff.has(offKey(emp, r.day, k)) || erased(k)));
+      const proof = { ...base0, auto, off };
+      const hide = [...proof.missing, ...off];
       const files = atts.filter((a) => a.name === emp && a.dayFrom <= r.day && a.dayTo >= r.day).map((a) => ({ id: a.id, fileName: a.fileName, type: a.type }));
-      if (!proof.missing.length) return { ...r, proof, files };
+      if (!hide.length) return { ...r, proof, files };
       // (2026-11-19 사용자 결정) 신청서가 없어 인정되지 않은 휴일·연장근무·조출은 보이지 않게: 근태 구분·줄 색·자동 근무형태에서 뺀다.
       // 직접 적은 근무형태는 그대로 두고, 인정 칸의 스위치로 언제든 인정할 수 있다.
-      const o = ov.get(r.day);
-      const pre = proof.missing.map((k) => (k === "휴일근무" ? "휴일" : k === "연장근무" ? "연장" : "조출"));
+      const pre = hide.map((k) => (k === "휴일근무" ? "휴일" : k === "연장근무" ? "연장" : "조출"));
       const strip = (v: string, typed: string | null | undefined) => (typed == null && pre.some((p) => v.startsWith(p)) ? "" : v);
-      const kinds = r.kinds.filter((k) => !proof.missing.includes(k));
+      const kinds = r.kinds.filter((k) => !hide.includes(k));
       return {
         ...r, proof, files, kinds,
-        status: proof.missing.includes(r.status) ? (r.holiday ? "휴일" : "정상") : r.status,
+        status: hide.includes(r.status) ? (r.holiday ? "휴일" : "정상") : r.status,
         in_type: strip(r.in_type, o?.inType), out_type: strip(r.out_type, o?.outType),
         inAuto: strip(r.inAuto, o?.inType), outAuto: strip(r.outAuto, o?.outType),
       };
