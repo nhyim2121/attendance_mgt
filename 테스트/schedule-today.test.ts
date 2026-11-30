@@ -1,6 +1,7 @@
 /** 휴가일정의 보고일 휴가 → 근태현황 '휴가'로 올리고, 휴가일정에서는 그 날짜(와 지난 날짜)만 뺀다 */
 import { describe, expect, it } from "vitest";
-import { renderReportHtml, type ReportRow, scheduleToday } from "@/lib/인사노무/daily";
+import { type ReportRow, scheduleToday } from "@/lib/인사노무/daily";
+import { renderReportHtml } from "@/lib/인사노무/reportPaper";
 
 const S = (p: Partial<ReportRow>): ReportRow => ({ section: "휴가일정", ord: 1, dept: "연구소", rank: "사원", name: "가나다",
   types: "", title: "연차", detail: "", value: "", note: "", ...p });
@@ -33,7 +34,7 @@ describe("휴가일정 → 근태현황 (보고일)", () => {
   });
   it("보고서: 휴가 칸에 나오고 요약 숫자도 셈", () => {
     const html = renderReportHtml("2026-11-23", [S({ types: "2026-11-23", value: "11/24(화)" })]);
-    expect(html).toContain(">휴가<span");
+    expect(html).toContain("<b>연차</b>");
     expect(html).not.toContain("휴가 일정");
   });
 });

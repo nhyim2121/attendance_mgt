@@ -3,9 +3,11 @@ import { requirePerm } from "@/lib/auth";
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { escapeHtml, parseAttValue, parsePlan, prefillFromLeaves, renderReportHtml, type ReportRow } from "@/lib/인사노무/daily";
+import { escapeHtml, parseAttValue, parsePlan, prefillFromLeaves, type ReportRow } from "@/lib/인사노무/daily";
 import { isHoliday } from "@/lib/인사노무/analytics";
 import { getHolidays, getRule, loadBase } from "@/lib/인사노무/data";
+import { donutPng } from "@/lib/인사노무/donutPng";
+import { renderReportHtml } from "@/lib/인사노무/reportPaper";
 import { reportHome } from "@/lib/인사노무/reportHome";
 import { friendlyError, loadMailConfig, parseAddresses, sendMail } from "@/lib/mailer";
 import * as store from "@/lib/store";
@@ -74,13 +76,16 @@ export async function sendReportMail(day: string, toText: string, ccText: string
   if (!(await store.reportInfo(day))) return { error: "저장된 보고서만 보낼 수 있습니다. 먼저 저장해 주세요." };
 
   const saved = await store.loadReportRows(day);
+  const home = await reportHome(day).catch(() => null);
+  // 메일에서는 SVG가 안 보이는 곳이 많아 둥근 그래프는 그림으로 넣는다
+  const images = home ? [{ cid: "leave-usage", filename: "연차사용률.png", content: donutPng(home.usedRate) }] : [];
   const html = greeting.split("\n").map((line) =>
     `<p style="font-family:Malgun Gothic,sans-serif;font-size:14px;margin:0 0 4px">${escapeHtml(line)}</p>`).join("")
-    + '<div style="height:12px"></div>' + renderReportHtml(day, saved, true, await reportHome(day).catch(() => null));
+    + '<div style="height:12px"></div>' + renderReportHtml(day, saved, home, home ? "cid:leave-usage" : undefined);
   const text = `${greeting}\n\n${saved.map((r) =>
     `- ${r.name}(${r.dept}) ${r.types || r.section} ${r.title} ${r.detail}`.trimEnd()).join("\n")}`;
   try {
-    await sendMail(cfg, subject, html, text, to, cc);
+    await sendMail(cfg, subject, html, text, to, cc, images);
   } catch (exc) {
     await store.logMail(day, subject, to.join(", "), cc.join(", "), `실패: ${(exc as Error).message}`.slice(0, 300), user.loginId);
     return { error: friendlyError(exc) };

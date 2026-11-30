@@ -38,26 +38,28 @@ export function parseAddresses(text: string): [string[], string[]] {
   return [[...new Set(items.filter((t) => EMAIL.test(t)))], items.filter((t) => !EMAIL.test(t))];
 }
 
-export function buildMessage(cfg: MailConfig, subject: string, html: string, text: string, to: string[], cc: string[]) {
+export interface InlineImage { cid: string; filename: string; content: Buffer }
+export function buildMessage(cfg: MailConfig, subject: string, html: string, text: string, to: string[], cc: string[], images: InlineImage[] = []) {
   return {
     from: { name: cfg.senderName, address: cfg.user },
     to,
     cc: cc.length ? cc : undefined,
     subject,
     text,
+    ...(images.length ? { attachments: images.map((x) => ({ ...x, contentType: "image/png", contentDisposition: "inline" as const })) } : {}),
     html: `<!doctype html><html><body style="margin:0;padding:16px;background:#fff">${html}</body></html>`,
   };
 }
 
 /** 실패하면 예외를 그대로 올린다 (화면에서 사유를 보여 줌). */
 export async function sendMail(cfg: MailConfig, subject: string, html: string, text: string, to: string[],
-  cc: string[]): Promise<void> {
+  cc: string[], images: InlineImage[] = []): Promise<void> {
   if (!to.length) throw new Error("받는 사람이 없습니다.");
   const transport = nodemailer.createTransport({
     host: cfg.host, port: cfg.port, secure: cfg.port === 465, requireTLS: cfg.port !== 465,
     auth: { user: cfg.user, pass: cfg.password }, connectionTimeout: 30_000, socketTimeout: 30_000,
   });
-  await transport.sendMail(buildMessage(cfg, subject, html, text, to, cc));
+  await transport.sendMail(buildMessage(cfg, subject, html, text, to, cc, images));
 }
 
 export function friendlyError(exc: unknown): string {

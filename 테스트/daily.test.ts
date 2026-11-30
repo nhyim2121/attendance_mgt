@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import { boardCounts, buildDays, dailyBoard, type Override } from "@/lib/인사노무/analytics";
 import { HOLIDAYS_2026 } from "@/lib/config";
 import {
-  groupAttendance, mergeLeaves, prefillFromLeaves, renderReportHtml, reportCounts, reportToLeaves, type ReportRow, summaryText,
+  groupAttendance, mergeLeaves, prefillFromLeaves, reportCounts, reportToLeaves, type ReportRow, summaryText,
   weekendBefore,
 } from "@/lib/인사노무/daily";
+import { renderReportHtml } from "@/lib/인사노무/reportPaper";
 import { activeNames, applyEmployees, type Employee, employment, isEmployed } from "@/lib/인사노무/employees";
 import { employeeRows, SHEET_COLUMNS } from "@/lib/인사노무/splitter";
 import { ts } from "@/lib/time";
@@ -59,16 +60,14 @@ describe("일일 근태현황 보고서", () => {
   });
 
   it("요약 카드와 표", () => {
-    expect(reportCounts(rows())).toEqual({ 휴가: 2, 출장: 2, 교육: 0, 외근: 0, "휴일·연장": 1 });
+    expect(reportCounts(rows())).toEqual({ 휴가: 2, 출장: 2, 교육: 0, 휴일: 1, 연장: 0 });
     const html = renderReportHtml(DAY, rows());
-    for (const text of ["2026년 10월 26일(월) 근태현황", "근태 현황", "휴가 일정", "휴일·연장", "일학습병행(도제)",
+    for (const text of ["2026년 10월 26일(월)", "근태현황", "근태 현황", "휴가 일정", "휴일·연장", "일학습병행(도제)",
       "10/24(토)", "김포발전소", "신품 전동기 납품", "10/30(금)"]) expect(html).toContain(text);
     expect(html.split("김포발전소").length - 1).toBe(1); // 같은 출장은 한 줄로 묶음
-    expect(html).toMatch(/>생산팀<\/span>[\s\S]*>영업팀<\/span>/); // 한 메모지(출장 건)에 부서 둘 (생산팀·영업팀)
+    expect(html).toMatch(/>생산팀<\/span>[\s\S]*>영업팀<\/span>/); // 한 줄(출장 건)에 부서 둘 (생산팀·영업팀)
     expect(html.indexOf("사아자")).toBeLessThan(html.indexOf("차카타"));
-    expect(html).toContain("DAILY ATTENDANCE REPORT"); // 남색 머리띠
-    expect(html).toContain("width:20%"); // 한 줄 요약 (5칸)
-    expect(html).not.toContain(">교육</td>"); // 없는 종류 칸은 그리지 않음
+    expect(html).not.toContain("<b>교육</b>"); // 없는 종류 줄은 그리지 않음
     expect(html).not.toContain("display:grid"); // 메일에서 깨지는 CSS 안 씀
     expect(summaryText(rows())).toBe("연차 1, 반차 1, 출장 2");
   });
@@ -192,7 +191,7 @@ describe("기입값·직원 명부", () => {
 
 describe("휴가일정 묶음", () => {
   it("이어지는 휴가마다 출근일을 짝지어 나눈다", async () => {
-    const { scheduleRuns, renderReportHtml } = await import("@/lib/인사노무/daily");
+    const { scheduleRuns } = await import("@/lib/인사노무/daily");
     const r = { types: "2026-11-06,2026-11-09,2026-11-11,2026-11-13,2026-11-16", value: "11/10(화), 11/12(목), 11/17(화)" };
     expect(scheduleRuns(r)).toEqual([
       [["2026-11-06", "2026-11-09"], "11/10(화)"],

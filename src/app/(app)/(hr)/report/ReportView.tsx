@@ -51,15 +51,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
 
   return (
     <>
-      <p className="caption">매일 엑셀로 작성해 캡처하던 근태현황을 여기서 작성합니다. 저장하면 근태 판정(지각·조퇴 제외, 휴가 집계)에도 바로 반영되고, 이미지로 저장하거나 하이웍스 메일로 보낼 수 있습니다.</p>
-      <div className="filters">
-        <Suspense><ParamDate name="day" label="보고 일자" value={day} /></Suspense>
-        <div style={{ paddingBottom: 8 }}>
-          {info ? <><b>저장됨</b> · {info.sent_at ? "메일 발송 완료" : "메일 미발송"}</> : <b>새 보고서</b>}
-        </div>
-      </div>
-
-      <ReportEditor key={day} day={day} saved={saved.map(({ day: _d, ...r }) => r)}
+      <ReportEditor key={day} day={day} dateBox={<Suspense><ParamDate name="day" label="" value={day} /></Suspense>} mailState={info?.sent_at ? "메일 보냄" : "메일 보내지 않음"} saved={saved.map(({ day: _d, ...r }) => r)}
         isSaved={!!info} canDelete={user?.role === "관리자" || info?.author === user?.loginId}
         hasPrev={written.some((d) => d < day)} names={names}
         staff={base.employees.length ? activeNames(base.employees, day, day) : names} apprentices={apprentices}        deptOf={Object.fromEntries(base.roster.map((r) => [r.name, r.dept]))} ranks={rankMap(fileLeaves, allRows)}

@@ -1,6 +1,7 @@
 /** 휴일·연장 근무 탭의 연장근무 줄 → 근태(연장근무) + 퇴근 근무형태 '연장(HH:MM)' */
 import { describe, expect, it } from "vitest";
-import { isOtRow, otUntil, renderReportHtml, reportToLeaves, type ReportRow } from "@/lib/인사노무/daily";
+import { isOtRow, otUntil, reportToLeaves, type ReportRow } from "@/lib/인사노무/daily";
+import { renderReportHtml } from "@/lib/인사노무/reportPaper";
 
 const row = (p: Partial<ReportRow>): ReportRow => ({
   section: "휴일근무", ord: 1, dept: "생산팀", rank: "차장", name: "가나다", types: "2026-11-10", title: "1공장 / 모터조립",
@@ -24,8 +25,10 @@ describe("연장근무 (휴일·연장 근무 탭)", () => {
   it("보고서 표에 구분 배지", () => {
     const html = renderReportHtml("2026-11-10", [row({ value: "연장|~20:00" }), row({ name: "라마바", types: "2026-11-08" })]);
     expect(html).toContain("휴일·연장 근무");
-    expect(html).toContain(">연장근무</span>");
-    expect(html).toContain(">휴일근무</span>");
-    expect(html).not.toContain("~20:00");
+    expect(html).toContain(">연장</b>");
+    expect(html).toContain(">휴일</b>");
+    expect(html).toContain("(20:00까지)");
+    expect(html).toContain(">1공장</td>"); // 근무지와 업무내용을 나눔
+    expect(html).toContain("모터조립");
   });
 });

@@ -1,5 +1,5 @@
 /** 근태 홈과 근태현황 보고서가 함께 쓰는 숫자: 재직·출근·연차 사용률·이직률, 어제(직전 근무일) 부서별 출장·휴가·퇴근미체크·연장근무.
- *  (2026-11-17) 보고서 맨 위 '한눈에' 줄과 '어제 근무' 칸이 홈과 같은 숫자를 보이도록 한 곳에서 계산한다. */
+ *  (2026-11-17) 보고서 맨 위 '한눈에' 줄과 '작일 근무' 칸이 홈과 같은 숫자를 보이도록 한 곳에서 계산한다. */
 import type { WorkRule } from "@/lib/config";
 import { addDays, type DateStr, nowKst, parseTs, todayKst } from "@/lib/time";
 import { dailyBoard, type DayRow, isHoliday } from "./analytics";
@@ -91,7 +91,7 @@ export async function annualUsage(day: DateStr, policy: LeavePolicy) {
 
 const hm = (x: number) => `${Math.floor(x)}시간${Math.round((x % 1) * 60) ? ` ${Math.round((x % 1) * 60)}분` : ""}`;
 
-/** 보고서 '한눈에'·'어제 근무' 칸에 쓸 숫자 (보고일 기준). 기록이 없으면 null. */
+/** 보고서 '한눈에'·'작일 근무' 칸에 쓸 숫자 (보고일 기준). 기록이 없으면 null. */
 export async function reportHome(day: DateStr): Promise<ReportHome | null> {
   const [rule, holidays, base, policy] = await Promise.all([getRule(), getHolidays(), loadBase(), getLeavePolicy()]);
   if (!base.months.length) return null;
