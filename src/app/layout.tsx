@@ -7,6 +7,7 @@ import "./u-bid.css";
 import "./u-work.css";
 import "./u-page.css";
 import "./sb.css";
+import "./type.css";
 
 export const metadata: Metadata = {
   title: "통합관리시스템",
