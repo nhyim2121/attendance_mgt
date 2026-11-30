@@ -27,9 +27,11 @@ export function proofNeedFor(name: string, dept = ""): string[] {
 
 export interface ProofFile { id: number; fileName: string; type: string }
 /** auto = 신청서 없이 인정되는 사람의 그날 휴일·연장근무, off = 그중 인정을 끈 것 (2026-11-30, 근태 기입 스위치) */
-export interface Proof { need: string[]; ok: string[]; missing: string[]; files: ProofFile[]; auto?: string[]; off?: string[] }
+export interface Proof { need: string[]; ok: string[]; missing: string[]; files: ProofFile[]; auto?: string[]; off?: string[]; no?: string[] }
 /** 신청서 없이 인정되는 근무 중 인정을 끈 목록 (설정 proof_off): '이름|날짜|종류' */
 export const PROOF_OFF_KEY = "proof_off";
+/** 신청서가 필요한 근무 중 검토하고 인정하지 않기로 한 목록 (설정 proof_no, 2026-12): '이름|날짜|종류' */
+export const PROOF_NO_KEY = "proof_no";
 export const offKey = (name: string, day: string, kind: string) => `${name}|${day}|${kind}`;
 
 interface Att { id: number; name: string; dayFrom: string; dayTo: string; type: string; fileName: string }

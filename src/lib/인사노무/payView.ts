@@ -1,0 +1,92 @@
+/** 근무 확인부(직원별 근태) 공용 — 화면·인쇄·엑셀이 같이 쓰는 모양과 합계. 서버·브라우저 어디서나. */
+import type { Proof } from "./proof";
+
+/** Y = 인정, W = 확인 대기, N = 인정 안 함(검토하고 뺀 것) */
+export type PayState = "Y" | "W" | "N";
+/** how: proof = 신청서가 필요한 근무, free = 신청서 없이 인정되는 근무, fixed = 여기서 바꾸지 않는 근무(2026-10 이전 등) */
+export interface PayItem { kind: string; state: PayState; hours: number; calc: string; how: "proof" | "free" | "fixed"; why?: string }
+export interface Pay { reg: number; night: number; items: PayItem[] }
+
+export interface EditRow {
+  day: string;
+  wd: string;
+  status: string;
+  clock_in: string;
+  in_type: string;
+  clock_out: string;
+  out_type: string;
+  place: string;
+  note: string; // 인원
+  work: string; // 업무내용 (조출·휴일·출장 등)
+  work_ot: string; // 연장 업무내용
+  workHint: string; // 하이웍스·보고서의 사유 (업무내용이 비었을 때 회색으로)
+  placeHint: string; // 보고서·하이웍스에서 자동으로 채워지는 근무지 (회색 안내)
+  noteHint: string;
+  inAuto: string; // 자동 계산된 출근 근무형태
+  fromRep?: string[]; // 일일 근태 보고서에서 가져온 칸 (파란 글씨)
+  outAuto: string; // 자동 계산된 퇴근 근무형태
+  leaveInfo?: string; // 휴가 사유·시간
+  kinds: string[]; // 근태 구분: 휴가·출장 종류 + 인정된 휴일근무·연장근무·조기출근
+  holiday: boolean;
+  edited: string; // 최근 수정 (수정자 MM-DD HH:MM)
+  proof?: Proof; // 휴일·연장근무 신청서 확인 (2026-11부터)
+  files?: { id: number; fileName: string; type: string }[]; // 그날 첨부 (신청서·증빙)
+  pay: Pay; // 근무 시간과 확인할 근무
+  repText?: string; // 일일 근태 보고서에 적힌 내용
+  mateOut?: Record<string, string>; // 같이 근무한 사람의 그날 퇴근 시각
+}
+
+export const WORK_KINDS: [kind: string, label: string][] = [["조기출근", "조출"], ["연장근무", "연장"], ["휴일근무", "휴일"]];
+export const shortKind = (k: string) => WORK_KINDS.find(([x]) => x === k)?.[1] ?? k;
+const isWork = (k: string) => WORK_KINDS.some(([x]) => x === k);
+
+/** 장부 한 줄 */
+export interface LedgerRow {
+  day: string; wd: string; holiday: boolean; trip: boolean; in: string; out: string; noOut: boolean;
+  leave: string[]; place: string; work: string; mates: string[]; pay: Pay; form: string;
+}
+export const hm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : t.trim(); };
+export const num = (h: number) => (h ? (Math.round(h * 10) / 10).toFixed(1) : "");
+const FULL = ["연차", "월차", "공가", "경조휴가", "병가"];
+export const noOutOf = (r: EditRow, today: string) => !!r.clock_in && !r.clock_out && (!today || r.day < today) && !r.kinds.some((k) => FULL.includes(k));
+
+/** 신청서 칸: 확인할 근무가 있는 날만 */
+export const formOf = (r: EditRow) => {
+  if (!r.pay.items.length) return "";
+  const f = r.pay.items.filter((x) => x.how === "proof");
+  if (!f.length) return "불필요";
+  const got = f.every((x) => x.state === "Y") || (r.files ?? []).some((a) => f.some((x) => x.kind === a.type));
+  return got ? "있음" : "없음";
+};
+export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow {
+  return { day: r.day, wd: r.wd, holiday: r.holiday, trip: r.kinds.includes("출장"), in: hm(r.clock_in), out: hm(r.clock_out), noOut: noOutOf(r, today),
+    leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: r.work.trim(), mates, pay: r.pay, form: formOf(r) };
+}
+/** 인쇄·엑셀: 인정한 근무만 남긴다 */
+export const onlyApproved = (l: LedgerRow): LedgerRow => {
+  const items = l.pay.items.filter((x) => x.state === "Y");
+  return { ...l, pay: { ...l.pay, items, night: items.length ? l.pay.night : 0 }, form: items.length ? l.form : "" };
+};
+
+type WithPay = { pay: Pay };
+/** 종류별 시간 합 */
+export const sumKind = (rows: WithPay[], kind: string, state: PayState = "Y") => rows.reduce((t, r) => t + r.pay.items.filter((x) => x.kind === kind && x.state === state).reduce((s, x) => s + x.hours, 0), 0);
+export const cntKind = (rows: WithPay[], kind: string, state: PayState = "Y") => rows.reduce((t, r) => t + r.pay.items.filter((x) => x.kind === kind && x.state === state).length, 0);
+/** 야간은 인정한 근무가 있는 날만 */
+export const nightOf = (rows: WithPay[]) => rows.reduce((t, r) => t + (r.pay.items.some((x) => x.state === "Y") ? r.pay.night : 0), 0);
+export const nightCnt = (rows: WithPay[]) => rows.filter((r) => r.pay.night > 0 && r.pay.items.some((x) => x.state === "Y")).length;
+/** 일요일에 시작하는 주로 나눈다 (그 달 안의 날만) */
+export function weeksOf<T extends { wd: string }>(rows: T[]): T[][] {
+  const out: T[][] = [];
+  rows.forEach((r, i) => { if (!i || r.wd === "일") out.push([]); out[out.length - 1].push(r); });
+  return out;
+}
+/** 한 주의 근로시간 = 정규 시간 + 인정한 조출·연장·휴일 */
+export const weekHours = (rows: WithPay[]) => rows.reduce((t, r) => t + r.pay.reg, 0) + WORK_KINDS.reduce((t, [k]) => t + sumKind(rows, k), 0);
+
+// ------------------------------------------------------------ 확인 완료(마감)
+export const CLOSE_KEY = "person_close";
+export interface CloseStep { by: string; at: string }
+export interface Close { own?: CloseStep; team?: CloseStep; pay?: CloseStep }
+export const CLOSE_STEPS: [keyof Close, string][] = [["own", "담당 확인"], ["team", "팀장 확인"], ["pay", "급여 반영"]];
+export const closeKey = (emp: string, month: string) => `${emp}|${month}`;

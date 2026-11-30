@@ -1,70 +1,37 @@
 "use client";
-/** 근태 기입 (2026-11-30 다시 짬): 달력 카드 · 주간 카드(Cards.tsx) 두 가지 보기 + 하루 드로어. (목록 보기는 없앰)
- *  - 카드를 누르면 오른쪽 드로어에서 하루를 적는다. 입력을 멈추면 1.5초 뒤 자동 저장.
- *  - 휴일·연장근무 신청서는 첨부하지 않고 [인정] 스위치만 (신청서를 받았으면 켠다). 여러 날을 골라 한꺼번에 인정할 수도 있다. */
+/** 근무 확인부 (2026-12, 직원별 근태): 급여에 반영할 조출·연장·휴일근무를 확인하는 장부 화면.
+ *  - 왼쪽 달력(주 합계) · 오른쪽 고른 날의 근거와 [인정]/[인정 안 함] · 급여 반영 집계 · 아래 근무 내역(휴일·연장만 / 한 달 전체).
+ *  - 인정하지 않은 시간은 집계·인쇄에 들어가지 않는다. [담당 확인 완료]를 하면 그 달이 잠긴다.
+ *  - 시각·근무형태·근무지·업무내용·같이 근무한 직원은 [고치기] 드로어에서 적는다 (입력을 멈추면 1.5초 뒤 자동 저장). */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Badge, Bar, Steps, Tip, useSnack } from "@/components/ux/Kit";
-import { PROOF_CHECK_NAME, type Proof } from "@/lib/인사노무/proof";
-import { CalCards, WeekCards, type CardProps } from "./Cards";
-import { revertEdits, saveEdits, setProof } from "./actions";
+import { Tip, useSnack } from "@/components/ux/Kit";
+import { PROOF_CHECK_NAME } from "@/lib/인사노무/proof";
+import { type Close, CLOSE_STEPS, type EditRow, hm, noOutOf, num, type PayItem, type PayState, shortKind, sumKind, toLedger, weekHours, weeksOf, WORK_KINDS } from "@/lib/인사노무/payView";
+import { dayCls, MonthTable, Signs, Stamp, Totals } from "./Ledger";
+import { revertEdits, saveEdits, setClose, setPayState } from "./actions";
 import { Kinds } from "./kinds";
-
-export interface EditRow {
-  day: string;
-  wd: string;
-  status: string;
-  clock_in: string;
-  in_type: string;
-  clock_out: string;
-  out_type: string;
-  place: string;
-  note: string; // 인원
-  work: string; // 업무내용 (조출·휴일·출장 등)
-  work_ot: string; // 연장 업무내용
-  workHint: string; // 하이웍스·보고서의 사유 (업무내용이 비었을 때 회색으로)
-  placeHint: string; // 보고서·하이웍스에서 자동으로 채워지는 근무지 (회색 안내)
-  noteHint: string; // 자동으로 채워지는 같이 간 사람 (인쇄에만 씀)
-  inAuto: string; // 자동 계산된 출근 근무형태 (인쇄에만 씀)
-  fromRep?: string[]; // 일일 근태 보고서에서 가져온 칸 (파란 글씨)
-  outAuto: string; // 자동 계산된 퇴근 근무형태 (인쇄에만 씀)
-  leaveInfo?: string; // 휴가 사유·시간 (근태 구분 칸에만)
-  kinds: string[]; // 근태 구분: 휴가·출장 종류 + 휴일근무·연장근무
-  holiday: boolean;
-  edited: string; // 최근 수정 (수정자 MM-DD HH:MM)
-  proof?: Proof; // 휴일·연장근무 신청서 확인 (2026-11부터)
-  files?: { id: number; fileName: string; type: string }[]; // 그날 첨부 (신청서·증빙)
-}
 
 const FIELDS = ["clock_in", "in_type", "clock_out", "out_type", "place", "note", "work"] as const;
 type Field = (typeof FIELDS)[number];
 const TIME_RE = /^$|^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
-const WORK = ["휴일근무", "연장근무", "조기출근"];
 /** 인원 칸의 낱말 */
 const words = (s: string) => s.split(/[\s,·/]+/).map((x) => x.trim()).filter(Boolean);
 const isTime = (k: Field) => k === "clock_in" || k === "clock_out";
 /** 같은 값인지 (시각은 08:30 = 08:30:00) */
 const norm = (k: Field, v: string) => { const t = String(v).trim(); return isTime(k) && /^\d{1,2}:\d{2}$/.test(t) ? `${t}:00`.padStart(8, "0") : isTime(k) ? t.padStart(t ? 8 : 0, "0") : t; };
 const typeCls = (v: string) => (v.startsWith("연장") ? " ty-ot" : v.startsWith("휴일") || v.startsWith("특근") ? " ty-hol" : v.startsWith("조출") ? " ty-early" : "");
-/** 인정 스위치가 있는 근무 = 신청서가 필요한 것 + 신청서 없이 인정되는 것(auto) */
-const needs = (r?: EditRow) => r?.proof?.need ?? [];
-const autos = (r?: EditRow) => r?.proof?.auto ?? [];
-const offs = (r?: EditRow) => r?.proof?.off ?? [];
-const missing = (r?: EditRow) => r?.proof?.missing ?? [];
-const noOut = (r: EditRow) => !!r.clock_in && !r.clock_out && !r.kinds.some((k) => ["연차", "월차", "공가", "경조휴가", "병가"].includes(k));
-const worked = (r: EditRow) => !!(r.clock_in || r.clock_out || r.kinds.length);
-const isOt = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || missing(r).length > 0 || offs(r).length > 0;
 type Item = { day: string; kind: string };
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const FILTERS: [string, string][] = [["ot", "휴일·연장"], ["W", "대기"], ["Y", "인정"], ["N", "인정 안 함"], ["all", "한 달 전체"]];
+const trip = (r: EditRow) => r.kinds.includes("출장");
+const leaveOf = (r: EditRow) => r.kinds.filter((k) => k !== "출장" && !WORK_KINDS.some(([x]) => x === k));
 
-const VIEWS: [string, string][] = [["cal", "달력"], ["week", "주간"]];
-const VIEW_KEY = "eg-view"; // 고른 보기는 이 브라우저에 기억
-const FILTERS: [string, string][] = [["all", "한 달 전체"], ["work", "근무한 날"], ["ot", "휴일·연장"], ["wait", "인정 대기"], ["out", "퇴근 누락"]];
-
-export default function Editor({ employee, dept = "", month, rows, staff = [], prevHref, nextHref, picker, tools }: {
-  employee: string; dept?: string; month: string; rows: EditRow[]; staff?: string[]; prevHref?: string; nextHref?: string;
+export default function Editor({ employee, dept = "", month, rows, close, today, facts = "", staff = [], prevHref, nextHref, picker, tools }: {
+  employee: string; dept?: string; month: string; rows: EditRow[]; close: Close; today: string; facts?: string; staff?: string[]; prevHref?: string; nextHref?: string;
   picker?: ReactNode; // 월·직원 고르기
-  tools?: ReactNode; // ☰ 도구: 엑셀·인쇄·여러 명·직원 추가
+  tools?: ReactNode; // 저장·인쇄: 엑셀·인쇄·여러 명·직원 추가
 }) {
   const router = useRouter();
   const snack = useSnack();
@@ -74,16 +41,15 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
   const [autoAt, setAutoAt] = useState("");
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-  const [filter, setFilter] = useState("all");
-  const [view, setView] = useState("cal");
-  useEffect(() => { try { const v = localStorage.getItem(VIEW_KEY); if (v && VIEWS.some(([k]) => k === v)) setView(v); } catch { /* 기억 못 해도 달력으로 */ } }, []);
-  const pickView = (v: string) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 무시 */ } };
+  const [filter, setFilter] = useState("ot");
+  const locked = !!close.own;
+  const firstSel = () => { const w = rows.findIndex((r) => r.pay.items.some((x) => x.state === "W")); if (w >= 0) return w; const i = rows.findIndex((r) => r.pay.items.length); return i >= 0 ? i : Math.max(0, rows.findIndex((r) => r.day === today)); };
+  const [sel, setSel] = useState(firstSel);
   const [open, setOpen] = useState(-1); // 드로어로 연 날
-  const [pick, setPick] = useState<string[]>([]); // 한꺼번에 인정할 날
+  const [pick, setPick] = useState<string[]>([]); // 한꺼번에 인정할 근무 (날짜|종류)
+  const [unlock, setUnlock] = useState(false);
   const [undoOpen, setUndoOpen] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [today, setToday] = useState("");
-  useEffect(() => setToday(new Date().toLocaleDateString("sv-SE")), []);
 
   // 서버 값이 새로 오면(저장·인정 뒤) 손대지 않은 칸만 바꾼다. 입력 중인 칸은 그대로
   const first = useRef(true);
@@ -136,24 +102,42 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
   });
   // 자동 저장: 입력을 멈추고 1.5초 뒤 바뀐 날만
   useEffect(() => {
-    if (!changes.length || bad.length || pending || failed.current === draft) return;
+    if (locked || !changes.length || bad.length || pending || failed.current === draft) return;
     const t = setTimeout(save, 1500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, pending]);
 
-  // ------------------------------------------------------------ 인정
-  const apply = (items: Item[], on: boolean, text: string, undo = true) => start(async () => {
-    const r = await setProof(employee, items, on);
+  // ------------------------------------------------------------ 확인 도장
+  const apply = (items: Item[], state: PayState, text: string, back?: PayState) => start(async () => {
+    const r = await setPayState(employee, items, state);
     if (r.error) { snack({ text: r.error }); return; }
     setPick([]);
-    snack({ text, undo: undo ? () => apply(items, !on, on ? "인정을 되돌렸어요" : "다시 인정했어요", false) : undefined });
+    snack({ text, undo: back ? () => apply(items, back, "되돌렸어요") : undefined });
     router.refresh();
   });
   const label = (day: string) => `${+day.slice(5, 7)}/${+day.slice(8)}`;
-  const waiting: Item[] = rows.flatMap((r) => missing(r).map((kind) => ({ day: r.day, kind })));
-  const picked = waiting.filter((x) => pick.includes(x.day));
-  const needN = rows.reduce((t, r) => t + needs(r).length, 0), okN = needN - waiting.length;
+  const all = rows.flatMap((r, i) => r.pay.items.map((x) => ({ i, day: r.day, x })));
+  const waiting = all.filter((a) => a.x.state === "W");
+  const idOf = (a: { day: string; x: PayItem }) => `${a.day}|${a.x.kind}`;
+  const picked = waiting.filter((a) => pick.includes(idOf(a)));
+  const word = (st: PayState) => (st === "Y" ? "인정했어요" : st === "N" ? "인정하지 않기로 했어요" : "확인 대기로 되돌렸어요");
+  const mark = (day: string, x: PayItem, state: PayState) => {
+    apply([{ day, kind: x.kind }], state, `${label(day)} ${shortKind(x.kind)} ${word(state)}`, x.state);
+    // 처리했으면 다음 대기 건으로
+    if (state !== "W" && x.state === "W") {
+      const rest = waiting.filter((a) => !(a.day === day && a.x.kind === x.kind));
+      const nx = rest.find((a) => a.day >= day) ?? rest[0];
+      if (nx) setSel(nx.i);
+    }
+  };
+  const toggle = (day: string, x: PayItem) => mark(day, x, x.state === "Y" ? (x.how === "free" ? "N" : "W") : x.state === "W" ? "Y" : x.how === "free" ? "Y" : "W");
+  const stampOf = (day: string, x: PayItem, big = false) => <Stamp x={x} big={big} disabled={pending || locked} onClick={() => toggle(day, x)} />;
+  const closeStep = (k: keyof Close, on: boolean) => start(async () => {
+    const r = await setClose(employee, month, k, on);
+    snack({ text: r.error ?? r.ok ?? "" });
+    if (!r.error) { setUnlock(false); router.refresh(); }
+  });
 
   // ------------------------------------------------------------ 인원
   const toggleMate = (i: number, name: string) => {
@@ -164,12 +148,13 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
     set(i, "note", [...staff.filter((s) => next.includes(s)), ...rest].join(" "));
   };
 
-  // ------------------------------------------------------------ 요약·마감
-  const outMiss = draft.filter((r) => noOut(r) && (!today || r.day < today));
-  const noWork = rows.filter((r, i) => isOt(r) && !missing(r).length && !offs(r).length && !draft[i].work.trim());
-  const at = outMiss.length ? 0 : waiting.length ? 1 : noWork.length ? 2 : 3;
-  const show = (r: EditRow, i: number) => (filter === "work" ? worked(r) : filter === "ot" ? isOt(rows[i]) : filter === "wait" ? missing(rows[i]).length > 0 : filter === "out" ? outMiss.includes(r) : true);
-  const count: Record<string, number> = { wait: waiting.length, out: outMiss.length };
+  // ------------------------------------------------------------ 요약
+  const outMiss = draft.filter((r) => noOutOf(r, today));
+  const cur: EditRow = { ...draft[sel], pay: rows[sel]?.pay ?? { reg: 0, night: 0, items: [] }, kinds: rows[sel]?.kinds ?? [] };
+  const shown = all.filter((a) => filter === "ot" || a.x.state === filter);
+  const count: Record<string, number> = { ot: all.length, W: waiting.length, Y: all.filter((a) => a.x.state === "Y").length, N: all.filter((a) => a.x.state === "N").length };
+  const led = (r: EditRow, i: number) => toLedger({ ...r, pay: rows[i].pay }, words(r.note), today);
+  const daysText = (l: string[]) => [...new Set(l)].slice(0, 6).map((d) => `${+d.slice(8)}일`).join(", ") + (new Set(l).size > 6 ? " …" : "");
   const types = useMemo(() => [...new Set(rows.flatMap((r) => [r.in_type, r.out_type, r.inAuto, r.outAuto]).filter(Boolean))].sort(), [rows]);
   const places = useMemo(() => {
     const m = new Map<string, number>();
@@ -194,99 +179,154 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
     return area ? <textarea rows={1} {...common} onChange={(e) => set(i, k, e.target.value)} />
       : <input type="text" list={k === "in_type" || k === "out_type" ? "eg-types" : undefined} {...common} onChange={(e) => set(i, k, e.target.value)} />;
   };
-  /** 인정 스위치: 신청서가 필요한 근무마다 하나 */
-  const approve = (r: EditRow, big = false) => {
-    const nd = [...needs(r), ...autos(r)];
-    if (!nd.length) return big ? <span className="ux-sub">인정이 필요한 근무가 없습니다.</span> : null;
-    return nd.map((k) => {
-      const free = autos(r).includes(k);
-      const on = free ? !offs(r).includes(k) : !missing(r).includes(k);
-      const byFile = on && (r.files ?? []).some((f) => f.type === k && f.fileName !== PROOF_CHECK_NAME); // 전에 붙인 파일로 인정된 것은 여기서 끄지 않는다
-      return (
-        <button key={k} type="button" role="switch" aria-checked={on} disabled={pending || byFile} className={`eg-sw${on ? " on" : ""}${big ? " lg" : ""}`}
-          title={byFile ? "전에 첨부한 신청서로 인정된 근무입니다" : free ? (on ? "신청서 없이 인정되는 근무입니다. 누르면 인정을 끕니다" : "누르면 인정합니다") : on ? "누르면 인정을 취소합니다" : "신청서를 받았으면 눌러 인정합니다"}
-          onClick={() => apply([{ day: r.day, kind: k }], !on, `${label(r.day)} ${k}${on ? " 인정을 취소했어요" : "를 인정했어요"}`)}>
-          <i aria-hidden="true" /><span>{k.replace("근무", "").replace("조기출근", "조출")} {on ? "인정" : free ? "안 함" : "대기"}</span>
-        </button>
-      );
-    });
-  };
-  const cards: CardProps = {
-    rows: draft, match: (i) => show(draft[i], i), idle: (i) => !worked(draft[i]) && !missing(rows[i]).length && (draft[i].holiday || !draft[i].status || draft[i].status === "휴일" || !today || draft[i].day > today),
-    waits: (i) => missing(rows[i]).length, noOut: (r) => outMiss.includes(r), dirty: (i) => FIELDS.some((k) => changed(i, k)),
-    mates: (r) => words(r.note), approve: (i) => approve(rows[i]), pick, onPick: (day, on) => setPick((p) => (on ? [...p, day] : p.filter((x) => x !== day))),
-    onOpen: setOpen, sel: open, today,
-  };
-  const go = (d: number) => setOpen((o) => { const j = o + d; return j >= 0 && j < draft.length ? j : o; });
-  const jump = (day: string) => {
-    const i = draft.findIndex((r) => r.day === day);
-    if (i < 0) return;
-    setFilter("all");
-    setOpen(i);
-    requestAnimationFrame(() => document.getElementById(`eg-${day}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
-  };
+  const go = (d: number) => setOpen((o) => { const j = o + d; if (j < 0 || j >= draft.length) return o; setSel(j); return j; });
+  const choose = (day: string) => { const i = rows.findIndex((r) => r.day === day); if (i >= 0) setSel(i); };
 
   return (
-    <div className="eg">
+    <div className="eg pw">
       <datalist id="eg-types">{types.map((t) => <option key={t} value={t} />)}</datalist>
 
-      {/* 고정헤더: 뒤로가기 · 이름 · 월/직원 · 저장 상태 · 도구 */}
-      <div className="eg-bar">
-        <button type="button" className="eg-ib" aria-label="뒤로가기" title="뒤로가기" onClick={() => router.back()}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-        <div className="eg-who"><b>{employee}</b><span>{dept} · {+month.slice(0, 4)}년 {+month.slice(5)}월</span></div>
-        <div className="eg-pick">
-          {prevHref ? <Link className="eg-ib" href={prevHref} aria-label="이전 직원" title="이전 직원" scroll={false}>‹</Link> : <span className="eg-ib off">‹</span>}
+      <div className="pw-head">
+        <div className="pw-who"><span>{+month.slice(0, 4)}년 {+month.slice(5)}월 1일 ~ {rows.length}일</span><h2>{employee} 근무 확인부</h2>
+          <small>{dept} · {facts}{all.length ? ` · 확인할 근무 ${all.length}건 중 ${all.length - waiting.length}건 처리` : ""}</small></div>
+        <div className="pw-nav">
+          {prevHref ? <Link className="pw-btn" href={prevHref} scroll={false}>‹ 앞 사람</Link> : <span className="pw-btn off">‹ 앞 사람</span>}
           {picker}
-          {nextHref ? <Link className="eg-ib" href={nextHref} aria-label="다음 직원" title="다음 직원" scroll={false}>›</Link> : <span className="eg-ib off">›</span>}
+          {nextHref ? <Link className="pw-btn" href={nextHref} scroll={false}>다음 사람 ›</Link> : <span className="pw-btn off">다음 사람 ›</span>}
+          <button type="button" className="pw-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>저장·인쇄</button>
         </div>
-        <span className="eg-state" role="status">
-          {pending ? <em>저장 중…</em> : bad.length ? <em className="bad">시각 형식 확인 (HH:MM): {bad.join(", ")}</em>
-            : changes.length ? <em>곧 자동 저장됩니다…</em> : autoAt ? <em className="ok">✓ 자동 저장됨 {autoAt}</em> : <em>고치면 자동 저장됩니다</em>}
-        </span>
-        {changes.length > 0 && <button type="button" className="ux-btn eg-sm" disabled={pending} onClick={() => setSt((s) => ({ ...s, draft: s.base }))}>편집 취소</button>}
-        <button type="button" className="ux-btn primary eg-sm" disabled={pending || !changes.length || bad.length > 0} onClick={save}>저장{changes.length ? ` ${changes.length}일` : ""}</button>
-        <button type="button" className="eg-ib" aria-label="도구 열기" aria-expanded={menu} title="엑셀·인쇄·직원 추가·되돌리기" onClick={() => setMenu(!menu)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+        <Signs close={close} cell={(k) => {
+          const i = CLOSE_STEPS.findIndex(([x]) => x === k);
+          if (close[k]) return null;
+          if (k === "own") return waiting.length ? <small>대기 {waiting.length}건<br />처리 후</small> : <button type="button" className="pw-link" disabled={pending || changes.length > 0} onClick={() => closeStep("own", true)}>확인</button>;
+          return close[CLOSE_STEPS[i - 1][0]] ? <button type="button" className="pw-link" disabled={pending} onClick={() => closeStep(k, true)}>{k === "pay" ? "반영" : "확인"}</button> : null;
+        }} />
       </div>
       {menu && (
-        <div className="eg-tools ux-rise">
+        <div className="pw-tools ux-rise">
           {tools}
-          <button type="button" className="btn" disabled={!editedRows.length} onClick={() => setUndoOpen(true)}>수정 되돌리기{editedRows.length ? ` (${editedRows.length}일)` : ""}</button>
+          <button type="button" className="pw-btn" disabled={locked || !editedRows.length} onClick={() => setUndoOpen(true)}>수정 되돌리기{editedRows.length ? ` (${editedRows.length}일)` : ""}</button>
         </div>
       )}
       {err && <div className="msg err">{err}</div>}
 
-      {/* 마감 단계 + 인정 진행 */}
-      <div className="eg-sum ux-rise">
-        <div className="eg-sum-l"><b>이 달 마감</b><Steps steps={["퇴근 기록 확인", "휴일·연장 인정", "업무내용 적기"]} at={at} /></div>
-        <div className="eg-sum-r"><span>인정 <b>{okN}</b> / {needN}건 <Tip text="신청서가 필요한 휴일·연장근무(직원별 기준) 중 인정한 건수. 인정하지 않은 근무는 근태 구분·인쇄에 나오지 않습니다." /></span>
-          <Bar pct={needN ? (okN / needN) * 100 : 100} color={waiting.length ? "#c2410c" : "#1f8a3b"} label="인정 진행률" /></div>
+      <div className="pw-note">
+        {locked ? <><b>담당 확인이 끝난 달입니다</b><span>기록을 고치려면 확인을 풀어야 합니다.</span></>
+          : waiting.length || outMiss.length ? <><b>마감 전에 볼 것</b>
+            {waiting.length > 0 && <span>확인 대기 <b>{waiting.length}건</b> <small>{daysText(waiting.map((a) => a.day))}</small></span>}
+            {outMiss.length > 0 && <span>퇴근 기록 없음 <b>{outMiss.length}일</b> <small>{daysText(outMiss.map((r) => r.day))}</small></span>}</>
+            : <><b>모두 확인했습니다</b><span>담당 확인을 하면 이 달 기록이 잠깁니다.</span></>}
+        <span className="pw-state" role="status">
+          {pending ? "저장 중…" : bad.length ? <em>시각 형식 확인 (HH:MM): {bad.join(", ")}</em> : locked ? "" : changes.length ? "곧 자동 저장됩니다…" : autoAt ? `자동 저장됨 ${autoAt}` : ""}</span>
+        {!locked && changes.length > 0 && <><button type="button" className="pw-btn" disabled={pending} onClick={() => setSt((s) => ({ ...s, draft: s.base }))}>편집 취소</button>
+          <button type="button" className="pw-btn" disabled={pending || bad.length > 0} onClick={save}>저장 {changes.length}일</button></>}
+        {locked ? <button type="button" className="pw-btn" disabled={pending} onClick={() => setUnlock(true)}>확인 풀기</button>
+          : <button type="button" className="pw-btn pri" disabled={pending || waiting.length > 0 || changes.length > 0} title={waiting.length ? "확인 대기를 모두 처리하면 누를 수 있습니다" : undefined} onClick={() => closeStep("own", true)}>담당 확인 완료</button>}
       </div>
 
-      <div className="eg-filter">
-        <div className="eg-view" role="radiogroup" aria-label="보기 방식">
-          {VIEWS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? "on" : ""} onClick={() => pickView(v)}>{l}</button>)}
+      <div className="pw-top">
+        <table className="pw-cal">
+          <thead><tr>{WD.map((w, i) => <th key={w} className={i === 0 ? "sun" : i === 6 ? "sat" : ""}>{w}</th>)}<th>주 합계</th></tr></thead>
+          <tbody>{weeksOf(rows).map((w, n) => {
+            const lead = n === 0 && w.length ? WD.indexOf(w[0].wd) : 0;
+            const tail = 7 - lead - w.length;
+            return (
+              <tr key={n}>
+                {lead > 0 && Array.from({ length: lead }, (_, i) => <td key={`a${i}`} className="x" />)}
+                {w.map((r0) => {
+                  const i = rows.indexOf(r0), r = draft[i], lv = leaveOf(r0), miss = outMiss.includes(r);
+                  const items = r0.pay.items.filter((x) => x.state !== "N");
+                  return (
+                    <td key={r0.day} className={`${dayCls(r0)}${trip(r0) ? " trip" : ""}${!r.clock_in && !r.clock_out && !lv.length ? " idle" : ""}${sel === i ? " sel" : ""}${r0.day === today ? " today" : ""}`}>
+                      <button type="button" className="pw-hit" aria-pressed={sel === i} aria-label={`${+r0.day.slice(8)}일 ${r0.wd}요일 보기`} onClick={() => setSel(i)} onDoubleClick={() => setOpen(i)}><b>{+r0.day.slice(8)}</b></button>
+                      <span className="t">{hm(r.clock_in)}{r.clock_in || r.clock_out ? "–" : ""}{miss ? <em>없음</em> : hm(r.clock_out)}</span>
+                      {lv.length > 0 && <span className="lv">{lv.join(", ")}</span>}
+                      {trip(r0) && r.place.trim() && <span className="pl">{r.place}</span>}
+                      {items.map((x) => (
+                        <span key={x.kind} className="it">{x.state === "Y" ? <b className={`k-${shortKind(x.kind)}`}>{shortKind(x.kind)} {num(x.hours) || "–"}</b> : <span className="wait">{shortKind(x.kind)} ({x.hours.toFixed(1)})</span>}{stampOf(r0.day, x)}</span>
+                      ))}
+                    </td>
+                  );
+                })}
+                {tail > 0 && Array.from({ length: tail }, (_, i) => <td key={`b${i}`} className="x" />)}
+                <td className="sum"><span><b>{weekHours(w).toFixed(1)}</b> 시간</span>{WORK_KINDS.map(([k, l]) => (sumKind(w, k) ? <small key={k}>{l} {sumKind(w, k).toFixed(1)}</small> : null))}</td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+        <div className="pw-side">
+          <section className="pw-one" aria-live="polite">
+            <div className="pw-oh"><b>{+cur.day.slice(5, 7)}월 {+cur.day.slice(8)}일 {cur.wd}요일</b>{cur.pay.items.map((x) => <b key={x.kind} className={`k-${shortKind(x.kind)}`}>{shortKind(x.kind)}근무</b>)}
+              <span>{waiting.some((a) => a.i === sel) ? `대기 ${waiting.findIndex((a) => a.i === sel) + 1} / ${waiting.length}` : ""}</span></div>
+            <table><tbody>
+              <tr><th>출입 기록</th><td>{cur.clock_in || cur.clock_out ? `${hm(cur.clock_in) || "--:--"} 출근, ${cur.clock_out ? `${hm(cur.clock_out)} 퇴근` : "퇴근 기록 없음"}` : "기록 없음"}</td></tr>
+              {cur.pay.items.map((x) => <tr key={x.kind}><th>{shortKind(x.kind)} 시간</th><td><b className="h">{x.hours ? x.hours.toFixed(1) : "–"}</b> 시간 <small>{x.calc}</small></td></tr>)}
+              {cur.pay.night > 0 && <tr><th>야간</th><td>{num(cur.pay.night)} 시간 <small>22시~06시</small></td></tr>}
+              {leaveOf(cur).length > 0 && <tr><th>근태</th><td>{leaveOf(cur).join(", ")}{cur.leaveInfo ? <small> {cur.leaveInfo}</small> : null}</td></tr>}
+              <tr><th>근무지</th><td>{cur.place.trim() || <small>적은 내용 없음</small>}</td></tr>
+              <tr><th>업무내용</th><td>{cur.work.trim() || <small>{cur.workHint || "적은 내용 없음"}</small>}</td></tr>
+              {words(cur.note).length > 0 && <tr><th>같이 근무</th><td>{words(cur.note).map((x) => <span key={x} className="mt">{x}{cur.mateOut?.[x] ? <small> {cur.mateOut[x]} 퇴근</small> : null}</span>)}</td></tr>}
+              {cur.pay.items.length > 0 && <tr><th>일일 보고서</th><td>{cur.repText || <small>적힌 내용 없음</small>}</td></tr>}
+              {cur.pay.items.some((x) => x.how === "proof") && <tr><th>신청서</th><td>{cur.pay.items.filter((x) => x.how === "proof").every((x) => x.state === "Y") ? "받음" : <em>받지 않음</em>}
+                {(cur.files ?? []).filter((f) => f.fileName !== PROOF_CHECK_NAME).map((f) => <a key={f.id} href={`/api/attachment/${f.id}`} target="_blank" rel="noreferrer">{f.type} 파일</a>)}</td></tr>}
+            </tbody></table>
+            <div className="pw-do">
+              {cur.pay.items.map((x) => (
+                <div key={x.kind}>
+                  {cur.pay.items.length > 1 && <span>{shortKind(x.kind)}</span>}
+                  {x.why ? <small>{x.why}</small> : <>
+                    <button type="button" className={`pw-btn${x.state === "Y" ? " on" : " pri"}`} disabled={pending || locked || x.state === "Y"} onClick={() => mark(cur.day, x, "Y")}>{x.state === "Y" ? "인정함" : "인정"}</button>
+                    <button type="button" className={`pw-btn${x.state === "N" ? " on" : ""}`} disabled={pending || locked || x.state === "N"} onClick={() => mark(cur.day, x, "N")}>인정 안 함</button></>}
+                </div>
+              ))}
+              <div><button type="button" className="pw-btn" onClick={() => setOpen(sel)}>{locked ? "자세히" : "고치기"}</button>
+                <button type="button" className="pw-btn sm" aria-label="전날" disabled={sel === 0} onClick={() => setSel(sel - 1)}>‹</button><button type="button" className="pw-btn sm" aria-label="다음날" disabled={sel >= rows.length - 1} onClick={() => setSel(sel + 1)}>›</button></div>
+            </div>
+          </section>
+          <Totals rows={rows} />
         </div>
-        <div className="ux-seg" role="tablist" aria-label="보기">
-          {FILTERS.map(([v, l]) => (
-            <button key={v} type="button" role="tab" aria-selected={filter === v} className={filter === v ? "on" : ""} onClick={() => setFilter(v)}>
-              {l}{count[v] ? <> <Badge bounce={v === "wait"}>{count[v]}</Badge></> : null}</button>
-          ))}
-        </div>
-        <label className="eg-date">날짜로 이동<input type="date" min={draft[0]?.day} max={draft[draft.length - 1]?.day} onChange={(e) => e.target.value && jump(e.target.value)} /></label>
-        {waiting.length > 0 && (
-          <span className="eg-bulk">
-            <label className="ux-check"><input type="checkbox" checked={picked.length === waiting.length} ref={(el) => { if (el) el.indeterminate = picked.length > 0 && picked.length < waiting.length; }}
-              onChange={(e) => setPick(e.target.checked ? [...new Set(waiting.map((x) => x.day))] : [])} />대기 {waiting.length}건 모두</label>
-            <button type="button" className="ux-btn primary eg-sm" disabled={pending || !picked.length} onClick={() => apply(picked, true, `${picked.length}건을 인정했어요`)}>{picked.length ? `고른 ${picked.length}건 인정` : "골라서 인정"}</button>
-          </span>
-        )}
       </div>
 
-      {view === "cal" && <CalCards {...cards} />}
-      {view === "week" && <WeekCards {...cards} />}
+      <div className="pw-bar">
+        <h3>근무 내역 <Tip text="괄호 안 시간은 아직 확인하지 않은 것이라 집계·인쇄에 들어가지 않습니다. 노란 칸은 출장입니다." /></h3>
+        <div className="pw-seg" role="tablist" aria-label="근무 내역 보기">
+          {FILTERS.map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={filter === v} className={filter === v ? "on" : ""} onClick={() => setFilter(v)}>{l}{v in count ? ` ${count[v]}` : ""}</button>)}
+        </div>
+        <label className="pw-date">날짜로 이동<input type="date" min={rows[0]?.day} max={rows[rows.length - 1]?.day} onChange={(e) => e.target.value && choose(e.target.value)} /></label>
+        {!locked && waiting.length > 0 && <span className="pw-bulk">
+          <label><input type="checkbox" checked={picked.length === waiting.length} ref={(el) => { if (el) el.indeterminate = picked.length > 0 && picked.length < waiting.length; }}
+            onChange={(e) => setPick(e.target.checked ? waiting.map(idOf) : [])} />대기 {waiting.length}건 모두</label>
+          <button type="button" className="pw-btn" disabled={pending || !picked.length} onClick={() => apply(picked.map((a) => ({ day: a.day, kind: a.x.kind })), "Y", `${picked.length}건을 인정했어요`, "W")}>{picked.length ? `고른 ${picked.length}건 인정` : "고른 것 인정"}</button></span>}
+      </div>
+      {filter === "all" ? <MonthTable rows={draft.map(led)} sel={rows[sel]?.day} onPick={choose} stamp={(d, x) => stampOf(d, x)} /> : (
+        <table className="pw-items">
+          <thead><tr><th>일자</th><th>구분</th><th>출퇴근 기록</th><th className="r">인정 시간</th><th>근무지 · 업무내용</th><th>같이 근무</th><th>신청서</th><th className="c">확인</th></tr></thead>
+          <tbody>{shown.map((a) => {
+            const r = draft[a.i], x = a.x, w = words(r.note), no = x.state === "N", id = idOf(a);
+            const form = x.how !== "proof" ? "불필요" : x.state === "Y" || (rows[a.i].files ?? []).some((f) => f.type === x.kind) ? "있음" : "없음";
+            return (
+              <tr key={id} className={`${dayCls(r)}${no ? " no" : ""}${x.state === "W" ? " w" : ""}${sel === a.i ? " sel" : ""}`} onClick={() => setSel(a.i)}>
+                <td className="nw">{x.state === "W" && !locked && <input type="checkbox" aria-label={`${label(a.day)} ${shortKind(x.kind)} 고르기`} checked={pick.includes(id)} onClick={(e) => e.stopPropagation()} onChange={(e) => setPick((p) => (e.target.checked ? [...p, id] : p.filter((y) => y !== id)))} />}
+                  <button type="button" className="dd" aria-label={`${label(a.day)} 보기`}><b>{label(a.day)}</b> <span>{r.wd}</span></button></td>
+                <td className="nw"><b className={`k-${shortKind(x.kind)}`}>{shortKind(x.kind)}근무</b></td>
+                <td className="nw">{hm(r.clock_in) || "--:--"} – {r.clock_out ? hm(r.clock_out) : <em>없음</em>}</td>
+                <td className="r nw">{no ? "–" : x.state === "Y" ? <b className="h">{num(x.hours) || "–"}</b> : `(${x.hours.toFixed(1)})`}{x.state === "Y" && rows[a.i].pay.night > 0 && <small>야간 {num(rows[a.i].pay.night)}</small>}</td>
+                <td className="tx">{r.place.trim() && <b>{r.place}</b>}<span>{r.work.trim() || (r.place.trim() ? "" : "적은 내용 없음")}</span></td>
+                <td>{w.length ? `${w.slice(0, 2).join(", ")}${w.length > 2 ? ` 외 ${w.length - 2}명` : ""}` : "–"}</td>
+                <td className="nw">{form === "없음" ? <em>없음</em> : form}</td>
+                <td className="c" onClick={(e) => e.stopPropagation()}>{stampOf(a.day, x, true)}</td>
+              </tr>
+            );
+          })}</tbody>
+          {!shown.length && <tbody><tr><td colSpan={8} className="c none">{filter === "W" ? "확인을 기다리는 근무가 없습니다." : "해당하는 근무가 없습니다."}</td></tr></tbody>}
+        </table>
+      )}
+
       {open >= 0 && draft[open] && <Drawer onClose={() => setOpen(-1)}>{drawer(open)}</Drawer>}
+      {unlock && <Pop title="담당 확인 풀기" onClose={() => setUnlock(false)}>
+        <p style={{ margin: "0 0 14px" }}>{employee}의 {+month.slice(5)}월 확인을 풀면 기록을 다시 고칠 수 있습니다.{close.team || close.pay ? " 팀장 확인과 급여 반영 표시도 함께 지워집니다." : ""}</p>
+        <div className="eg-pop-f"><button type="button" className="pw-btn" onClick={() => setUnlock(false)}>그대로 두기</button><button type="button" className="pw-btn pri" disabled={pending} onClick={() => closeStep("own", false)}>확인 풀기</button></div>
+      </Pop>}
       {undoOpen && <Pop title="수정 되돌리기" onClose={() => setUndoOpen(false)}><Revert rows={editedRows} busy={pending} onGo={(days) => start(async () => {
         const r = await revertEdits(employee, days);
         if (r.error) { snack({ text: r.error }); return; }
@@ -312,16 +352,19 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
           <button type="button" className="eg-ib" aria-label="닫기" onClick={() => setOpen(-1)} style={{ marginLeft: "auto" }}>×</button>
         </div>
         <div className="eg-d-b">
-          <div className="eg-d-k"><Kinds r={r} /></div>
+          <fieldset disabled={locked} className="pw-fs">
+          <div className="eg-d-k"><Kinds r={rows[i]} /></div>
           <div className="eg-two">{field("clock_in", "출근 시각", "08:30")}{field("clock_out", "퇴근 시각", "17:30")}</div>
           <div className="eg-two">{field("in_type", "출근 근무형태", r.inAuto || "예: 조출(08:00)")}{field("out_type", "퇴근 근무형태", r.outAuto || "예: 연장(20:00)")}</div>
-          <div className="eg-f"><span>휴일·연장근무 인정</span><div className="eg-ok lg">{approve(rows[i], true)}</div></div>
+          {rows[i].pay.items.length > 0 && <div className="eg-f"><span>확인</span><div className="pw-dk">{rows[i].pay.items.map((x) => <span key={x.kind}><b className={`k-${shortKind(x.kind)}`}>{shortKind(x.kind)} {num(x.hours) || "–"}</b>{stampOf(r.day, x, true)}</span>)}</div></div>}
           <div className="eg-f"><span>근무지</span>
             {places.length > 0 && <div className="eg-chips">{places.map((p) => <button key={p} type="button" className={r.place.trim() === p ? "on" : ""} onClick={() => set(i, "place", r.place.trim() === p ? "" : p)}>{p}</button>)}</div>}
             {cell(i, "place", r.placeHint || "직접 적기", true)}</div>
           {field("work", "업무내용", r.workHint || "그날 한 업무", true)}
           {staff.length > 0 && <div className="eg-f"><span>같이 근무한 직원</span><MateGrid staff={staff.filter((n) => n !== employee)} on={words(r.note)} toggle={(n) => toggleMate(i, n)} /></div>}
           {real.length > 0 && <div className="eg-f"><span>전에 첨부한 파일</span><div>{real.map((f) => <a key={f.id} href={`/api/attachment/${f.id}`} target="_blank" rel="noreferrer" style={{ marginRight: 10 }}>{f.type} · {f.fileName}</a>)}</div></div>}
+          </fieldset>
+          {locked && <p className="ux-sub">담당 확인이 끝난 달이라 고칠 수 없습니다.</p>}
           {r.edited && <p className="ux-sub">최근 수정 {r.edited}</p>}
         </div>
       </>
@@ -372,7 +415,7 @@ function Revert({ rows, busy, onGo }: { rows: EditRow[]; busy: boolean; onGo: (d
         <label key={r.day}><input type="checkbox" checked={sel.includes(r.day)} onChange={(e) => setSel((v) => (e.target.checked ? [...v, r.day] : v.filter((x) => x !== r.day)))} />
           <b>{+r.day.slice(5, 7)}/{+r.day.slice(8)} ({r.wd})</b><span className="ux-sub">{r.edited}</span></label>
       ))}</div>
-      <div className="eg-pop-f"><button type="button" className="ux-btn danger" disabled={busy || !sel.length} onClick={() => onGo(sel)}>{sel.length ? `${sel.length}일 되돌리기` : "되돌리기"}</button></div>
+      <div className="eg-pop-f"><button type="button" className="pw-btn pri" disabled={busy || !sel.length} onClick={() => onGo(sel)}>{sel.length ? `${sel.length}일 되돌리기` : "되돌리기"}</button></div>
     </>
   );
 }

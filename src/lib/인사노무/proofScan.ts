@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { isHoliday } from "./analytics";
 import { computeDays, getHolidays, getRecords, getRule } from "./data";
-import { kindsOf, PROOF_FROM, proofOf } from "./proof";
+import { kindsOf, offKey, PROOF_FROM, PROOF_NO_KEY, proofOf } from "./proof";
 import { employeeRows, SHEET_COLUMNS } from "./splitter";
 import { noProofFor } from "../config";
 import * as store from "../store";
@@ -20,6 +20,7 @@ export const missingProofs = cache(async (): Promise<Missing[]> => {
   const from = [PROOF_FROM, addDays(today, -62)].sort()[1];
   if (from > today) return [];
   const [rule, holidays, records, atts, emps] = await Promise.all([getRule(), getHolidays(), getRecords(from, today), store.loadAttachments(from, today), store.loadEmployees()]);
+  const no = new Set(await store.getSetting<string[]>(PROOF_NO_KEY, [])); // 인정하지 않기로 한 근무는 할 일에서 뺀다
   const deptOf = new Map(emps.map((e) => [e.name, e.dept]));
   const days = await computeDays(records, rule);
   const out: Missing[] = [];
@@ -34,7 +35,8 @@ export const missingProofs = cache(async (): Promise<Missing[]> => {
       const ins = r.find((x) => x[C("모드")] === "출근"), outs = r.find((x) => x[C("모드")] === "퇴근");
       const kinds = kindsOf(d, outs?.[C("근무형태")] ?? "", isHoliday(d.day, rule, holidays, emp), ins?.[C("근무형태")] ?? "");
       const p = proofOf(emp, d.day, kinds, atts, noProofFor(rule, emp), dept);
-      if (p.missing.length) out.push({ emp, day: d.day, kinds: p.missing });
+      const miss = p.missing.filter((k) => !no.has(offKey(emp, d.day, k)));
+      if (miss.length) out.push({ emp, day: d.day, kinds: miss });
     }
   }
   return out.sort((a, b) => b.day.localeCompare(a.day) || a.emp.localeCompare(b.emp));

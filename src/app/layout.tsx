@@ -10,6 +10,7 @@ import "./sb.css";
 import "./fonts.css";
 import "./type.css";
 import "./brand.css";
+import "./person.css";
 
 export const metadata: Metadata = {
   title: "통합관리시스템",

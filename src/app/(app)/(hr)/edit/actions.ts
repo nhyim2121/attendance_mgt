@@ -5,10 +5,19 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { getRule, loadBase } from "@/lib/인사노무/data";
 import { noProofFor } from "@/lib/config";
-import { offKey, PROOF_CHECK_NAME, PROOF_KINDS, PROOF_OFF_KEY, proofNeedFor } from "@/lib/인사노무/proof";
+import { offKey, PROOF_CHECK_NAME, PROOF_KINDS, PROOF_NO_KEY, PROOF_OFF_KEY, proofNeedFor } from "@/lib/인사노무/proof";
 import { syncReports } from "@/lib/인사노무/reportSync";
 import * as store from "@/lib/store";
-import { dayLabel, isDateStr, parseClock } from "@/lib/time";
+import { dayLabel, isDateStr, parseClock, todayKst } from "@/lib/time";
+import { type Close, CLOSE_KEY, CLOSE_STEPS, closeKey, type PayState } from "@/lib/인사노무/payView";
+import { personMonth } from "@/lib/인사노무/personMonth";
+
+/** 담당 확인이 끝난 달인가 (직원|월) */
+const closedSet = async () => {
+  const c = await store.getSetting<Record<string, Close>>(CLOSE_KEY, {});
+  return (emp: string, day: string) => !!c[closeKey(emp, day.slice(0, 7))]?.own;
+};
+const LOCKED = "담당 확인이 끝난 달이라 고칠 수 없습니다. 고치려면 먼저 확인을 풀어 주세요.";
 
 const FIELDS = ["clock_in", "in_type", "clock_out", "out_type", "place", "note", "work", "work_ot"] as const;
 
@@ -32,6 +41,9 @@ export async function saveEdits(changes: (store.OverrideChange & { mates?: strin
     return out;
   });
   if (bad.length) return { error: `시각 형식이 맞지 않습니다 (HH:MM): ${bad.join(", ")}` };
+  const closed = await closedSet();
+  if (clean.some((c) => closed(c.employee, c.day))) return { error: LOCKED };
+  const skipped = new Set<string>(); // 확인이 끝난 달이라 건드리지 않은 사람
   // 같이 근무한 직원: 같은 날 근무지(있으면)·업무내용(있으면)을 똑같이, 인원은 "나를 뺀 같이 일한 사람"으로
   // 예) 김환복이 이정헌·조승연을 고르면 이정헌 = 김환복 조승연, 조승연 = 김환복 이정헌
   const mateRows: store.OverrideChange[] = [];
@@ -44,6 +56,7 @@ export async function saveEdits(changes: (store.OverrideChange & { mates?: strin
     const words = String(c.note ?? "").split(/[\s,·/]+/).filter(Boolean);
     const rest = words.filter((w) => !group.includes(w)); // 이름이 아닌 글은 그대로 둔다
     for (const m of mates) {
+      if (closed(m, c.day)) { skipped.add(m); continue; }
       if ([...clean, ...mateRows].some((x) => x.employee === m && x.day === c.day)) continue;
       const note = [...group.filter((x) => x !== m), ...rest].join(" ");
       mateRows.push({ employee: m, day: c.day, note, ...(place ? { place } : {}), ...(work ? { work } : {}), ...(work_ot ? { work_ot } : {}) });
@@ -58,7 +71,7 @@ export async function saveEdits(changes: (store.OverrideChange & { mates?: strin
     user.loginId, info);
   revalidatePath("/", "layout");
   const who = [...new Set(mateRows.map((r) => r.employee))];
-  return { ok: `${clean[0]?.employee ?? ""}: ${n - mateRows.length}일을 저장했습니다.${who.length ? ` 같이 근무한 ${who.join(", ")}에게도 ${mateRows.length}건 반영했습니다.` : ""}${synced ? ` 일일 근태현황 보고서 ${synced}일치에도 반영했습니다.` : ""}` };
+  return { ok: `${clean[0]?.employee ?? ""}: ${n - mateRows.length}일을 저장했습니다.${who.length ? ` 같이 근무한 ${who.join(", ")}에게도 ${mateRows.length}건 반영했습니다.` : ""}${synced ? ` 일일 근태현황 보고서 ${synced}일치에도 반영했습니다.` : ""}${skipped.size ? ` 같이 근무한 ${[...skipped].join(", ")}은(는) 담당 확인이 끝난 달이라 바꾸지 않았습니다.` : ""}` };
 }
 
 export async function revertEdits(employee: string, days: string[]): Promise<{ ok?: string; error?: string }> {
@@ -66,6 +79,8 @@ export async function revertEdits(employee: string, days: string[]): Promise<{ o
   await requireUser();
   const ds = days.filter(isDateStr);
   if (!ds.length) return { error: "되돌릴 날짜를 골라 주세요." };
+  const closed = await closedSet();
+  if (ds.some((d) => closed(employee, d))) return { error: LOCKED };
   await store.clearOverrides(employee, ds);
   revalidatePath("/", "layout");
   return { ok: `${employee}: ${ds.map((d) => dayLabel(d)).join(", ")}을(를) 원래 값으로 되돌렸습니다.` };
@@ -73,7 +88,7 @@ export async function revertEdits(employee: string, days: string[]): Promise<{ o
 
 /** 휴일·연장근무 인정 (2026-11-30, 첨부 대신): 켜면 그날 그 근무를 '신청서 받음'으로 표시하고, 끄면 지운다. 여러 건을 한꺼번에.
  *  내용이 빈 증빙 한 줄(파일 이름 PROOF_CHECK_NAME)로 저장하므로, 근태 홈·할 일·근태 기입이 모두 '인정'으로 본다. 첨부 파일은 건드리지 않는다. */
-export async function setProof(employee: string, items: { day: string; kind: string }[], on: boolean): Promise<{ ok?: string; error?: string }> {
+async function setProof(employee: string, items: { day: string; kind: string }[], on: boolean): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
   const user = await requireUser();
   const list = items.filter((x) => isDateStr(x.day) && (PROOF_KINDS as readonly string[]).includes(x.kind)).slice(0, 200);
@@ -100,6 +115,44 @@ export async function setProof(employee: string, items: { day: string; kind: str
   }
   revalidatePath("/", "layout");
   return { ok: `${n}건` };
+}
+
+/** 근무 확인부의 확인 도장: Y = 인정, N = 인정 안 함, W = 확인 대기로 되돌림 (2026-12) */
+export async function setPayState(employee: string, items: { day: string; kind: string }[], state: PayState): Promise<{ ok?: string; error?: string }> {
+  await requirePerm("update");
+  const list = items.filter((x) => isDateStr(x.day) && (PROOF_KINDS as readonly string[]).includes(x.kind)).slice(0, 200);
+  if (!employee || !list.length) return { error: "확인할 근무를 골라 주세요." };
+  const closed = await closedSet();
+  if (list.some((x) => closed(employee, x.day))) return { error: LOCKED };
+  const keys = new Set(list.map((x) => offKey(employee, x.day, x.kind)));
+  const cur = await store.getSetting<string[]>(PROOF_NO_KEY, []);
+  const next = cur.filter((k) => !keys.has(k));
+  if (state === "N") next.push(...keys);
+  await store.setSetting(PROOF_NO_KEY, next);
+  return setProof(employee, list, state === "Y");
+}
+
+/** 담당 확인 → 팀장 확인 → 급여 반영. 담당 확인을 하면 그 달이 잠기고, 앞 단계를 풀면 뒤 단계도 풀린다. */
+export async function setClose(employee: string, month: string, step: keyof Close, on: boolean): Promise<{ ok?: string; error?: string }> {
+  await requirePerm("update");
+  const user = await requireUser();
+  const i = CLOSE_STEPS.findIndex(([k]) => k === step);
+  if (i < 0 || !employee || !/^\d{4}-\d{2}$/.test(month)) return { error: "잘못된 요청입니다." };
+  const all = await store.getSetting<Record<string, Close>>(CLOSE_KEY, {});
+  const key = closeKey(employee, month), cur: Close = { ...all[key] };
+  if (on) {
+    if (i > 0 && !cur[CLOSE_STEPS[i - 1][0]]) return { error: `${CLOSE_STEPS[i - 1][1]}을 먼저 해 주세요.` };
+    if (step === "own") {
+      const wait = (await personMonth(month)).build(employee).rows.reduce((t, r) => t + r.pay.items.filter((x) => x.state === "W").length, 0);
+      if (wait) return { error: `확인 대기 ${wait}건을 먼저 처리해 주세요.` };
+    }
+    cur[step] = { by: user.name, at: todayKst() };
+  } else for (const [k] of CLOSE_STEPS.slice(i)) delete cur[k];
+  const next = { ...all };
+  if (Object.keys(cur).length) next[key] = cur; else delete next[key];
+  await store.setSetting(CLOSE_KEY, next);
+  revalidatePath("/", "layout");
+  return { ok: on ? `${CLOSE_STEPS[i][1]} 했습니다.` : "확인을 풀었습니다." };
 }
 
 /** 휴일·연장 달력(cal)·근태 기입(edit)에 기본 범위 밖으로 더 보일 직원 (돋보기로 넣은 사람) */

@@ -213,14 +213,16 @@ export interface WorkbookInput {
   summary?: Value[][] | null; // SUMMARY_COLUMNS 순서
   label?: string;
   includeRaw?: boolean;
+  first?: (wb: ExcelJS.Workbook, used: Set<string>) => void; // 맨 앞에 넣을 시트 (근무 확인부)
 }
 
 /** [N월 전체] + [요약] + [확인 필요] + 직원별 시트 엑셀. 요약·확인 필요의 직원 이름을 누르면 그 시트로 간다. */
 export async function buildWorkbook(
-  { records, days, employees, rule, summary = null, label = "", includeRaw = true }: WorkbookInput,
+  { records, days, employees, rule, summary = null, label = "", includeRaw = true, first }: WorkbookInput,
 ): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   const used = new Set<string>();
+  first?.(wb, used);
   // 링크를 걸 수 있게 시트 이름을 먼저 정한다
   const rawName = includeRaw ? safeSheetName(`${label} 전체`.trim(), used) : "";
   const summaryName = summary?.length ? safeSheetName("요약", used) : "";
@@ -268,7 +270,7 @@ export async function buildWorkbook(
 
 /** 직원 한 명당 엑셀 파일 하나씩 묶은 ZIP. */
 export async function buildZip(records: CapsRecord[], days: DayRow[], employees: string[], rule: WorkRule,
-  label = ""): Promise<Buffer> {
+  label = "", first?: (emp: string) => WorkbookInput["first"]): Promise<Buffer> {
   const zip = new JSZip();
   const used = new Set<string>();
   for (const emp of employees) {
@@ -277,7 +279,7 @@ export async function buildZip(records: CapsRecord[], days: DayRow[], employees:
     while (used.has(fname.toLowerCase())) fname += "_";
     used.add(fname.toLowerCase());
     const data = await buildWorkbook({
-      records: records.filter((r) => r.emp === emp), days, employees: [emp], rule, label, includeRaw: false,
+      records: records.filter((r) => r.emp === emp), days, employees: [emp], rule, label, includeRaw: false, first: first?.(emp),
     });
     zip.file(`${fname}.xlsx`, data);
   }

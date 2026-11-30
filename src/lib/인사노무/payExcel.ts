@@ -1,0 +1,74 @@
+/** 근무 확인부 엑셀 시트: 화면의 [한 달 전체]·인쇄와 같은 칸·색·주 합계 (A4 세로 한 장). 서버 전용. */
+import type ExcelJS from "exceljs";
+import { type Close, CLOSE_STEPS, type LedgerRow, nightOf, sumKind, weekHours, weeksOf, WORK_KINDS } from "./payView";
+
+const COLOR: Record<string, string> = { 조출: "FF1D6B48", 연장: "FF1B4FA8", 휴일: "FFB8232A" };
+const HEAD = "FFF0F1F3", TRIP = "FFFBEAC4", RED = "FFB8232A", BLUE = "FF1B4FA8", GRAY = "FF585B60";
+const thin = { style: "thin" as const, color: { argb: "FFC4C7CC" } }, thick = { style: "medium" as const, color: { argb: "FF3A3C40" } };
+const fill = (argb: string) => ({ type: "pattern" as const, pattern: "solid" as const, fgColor: { argb } });
+const r1 = (h: number) => (h ? Math.round(h * 10) / 10 : null);
+
+export interface LedgerInfo { emp: string; dept: string; month: string; rows: LedgerRow[]; close: Close }
+
+export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, month, rows, close }: LedgerInfo): void {
+  const ws = wb.addWorksheet(name, {
+    pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: 0.2, right: 0.2, top: 0.2, bottom: 0.2, header: 0, footer: 0 } },
+    views: [{ showGridLines: false, state: "frozen", ySplit: 6 }],
+  });
+  [5, 5, 8, 8, 7, 7, 7, 7, 42, 22, 9, 10].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  const put = (r: number, c: number, v: ExcelJS.CellValue, st: Partial<ExcelJS.Style> = {}) => { const x = ws.getCell(r, c); x.value = v; Object.assign(x, st); return x; };
+  const mid = (h: "center" | "left" | "right" = "center", wrap = false): Partial<ExcelJS.Style> => ({ alignment: { horizontal: h, vertical: "middle", wrapText: wrap } });
+  // 제목·결재 칸
+  const [y, m] = month.split("-").map(Number);
+  ws.mergeCells(1, 1, 1, 8); ws.mergeCells(2, 1, 2, 8);
+  put(1, 1, `${emp} 근무 확인부`, { font: { bold: true, size: 18 }, ...mid("left") });
+  put(2, 1, `${dept}   ${y}년 ${m}월 1일 ~ ${rows.length}일`, { font: { color: { argb: GRAY } }, ...mid("left") });
+  ws.getRow(1).height = 30; ws.getRow(2).height = 36;
+  const box = { top: thin, left: thin, bottom: thin, right: thin };
+  CLOSE_STEPS.forEach(([k, l], i) => {
+    const s = close[k];
+    put(1, 10 + i, l, { fill: fill(HEAD), border: box, font: { size: 10 }, ...mid() });
+    put(2, 10 + i, s ? `${s.by}\n${s.at}` : "", { border: box, font: { size: 10 }, ...mid("center", true) });
+  });
+  // 합계
+  const sums: [string, number, string][] = [...WORK_KINDS.map(([k, l]): [string, number, string] => [`${l}근무`, sumKind(rows, k), COLOR[l]]), ["야간", nightOf(rows), "FF1A1B1D"]];
+  const span: [number, number][] = [[1, 3], [4, 8], [9, 9], [10, 12]];
+  sums.forEach(([l, h, c], i) => {
+    const [a, b] = span[i];
+    if (b > a) ws.mergeCells(4, a, 4, b);
+    put(4, a, { richText: [{ text: `${l}  `, font: { bold: true, color: { argb: c }, size: 11 } }, { text: h.toFixed(1), font: { bold: true, size: 16 } }, { text: " 시간", font: { size: 10, color: { argb: GRAY } } }] }, mid());
+    for (let x = a; x <= b; x++) ws.getCell(4, x).border = box;
+  });
+  ws.getRow(4).height = 28; ws.getRow(3).height = 6; ws.getRow(5).height = 6;
+  // 표
+  ["일", "요일", "출근", "퇴근", "조출", "연장", "휴일", "야간", "근무지 · 업무내용", "같이 근무", "신청서", "확인"].forEach((h, i) =>
+    put(6, i + 1, h, { fill: fill(HEAD), font: { size: 10 }, border: { top: thick, bottom: thick, left: i ? thin : thick, right: i === 11 ? thick : thin }, ...mid(i === 8 || i === 9 ? "left" : "center") }));
+  ws.getRow(6).height = 28;
+  let r = 7;
+  weeksOf(rows).forEach((w, n) => {
+    for (const d of w) {
+      const idle = !d.in && !d.out && !d.leave.length && !d.work && !d.place;
+      const red = d.wd === "일" || (d.holiday && d.wd !== "토") ? RED : d.wd === "토" ? BLUE : "FF1A1B1D";
+      const text = [d.leave.join(", "), d.place, d.work].filter(Boolean).join(" · ");
+      const vals: ExcelJS.CellValue[] = [+d.day.slice(8), d.wd, d.in, d.noOut ? "없음" : d.out,
+        ...WORK_KINDS.map(([k]) => { const x = d.pay.items.find((i) => i.kind === k && i.state === "Y"); return x ? r1(x.hours) : null; }),
+        d.pay.items.some((x) => x.state === "Y") ? r1(d.pay.night) : null, text, d.mates.join(", "), d.form, d.pay.items.length ? "인정" : ""];
+      vals.forEach((v, i) => put(r, i + 1, v === "" ? null : v, {
+        font: { size: 10.5, bold: i === 0 || (i >= 4 && i <= 7) || i === 11, color: { argb: i < 2 ? red : i >= 4 && i <= 6 ? COLOR[WORK_KINDS[i - 4][1]] : i === 11 || (i === 3 && d.noOut) || v === "없음" ? RED : "FF1A1B1D" } },
+        border: { top: thin, bottom: thin, left: i ? thin : thick, right: i === 11 ? thick : thin },
+        numFmt: i >= 4 && i <= 7 ? "0.0" : "General", ...(d.trip ? { fill: fill(TRIP) } : {}), ...mid(i === 8 || i === 9 ? "left" : "center", i === 8 || i === 9),
+      }));
+      ws.getRow(r).height = idle ? 22 : Math.max(32, Math.ceil(text.length / 28) * 15 + 4, Math.ceil(d.mates.join(", ").length / 15) * 15 + 4);
+      r++;
+    }
+    ws.mergeCells(r, 1, r, 4); ws.mergeCells(r, 9, r, 12);
+    put(r, 1, `${n + 1}주  근무 ${w.filter((d) => d.in || d.out).length}일`);
+    WORK_KINDS.forEach(([k], i) => put(r, 5 + i, r1(sumKind(w, k))));
+    put(r, 8, r1(nightOf(w))); put(r, 9, `주 근로 ${weekHours(w).toFixed(1)}시간 / 52시간`);
+    for (let c = 1; c <= 12; c++) Object.assign(ws.getCell(r, c), { fill: fill(HEAD), font: { size: 10, bold: c >= 5 && c <= 8 }, numFmt: c >= 5 && c <= 8 ? "0.0" : "General",
+      border: { top: thin, bottom: thick, left: c === 1 ? thick : thin, right: c === 12 ? thick : thin }, ...mid(c <= 4 || c >= 9 ? "left" : "center") });
+    ws.getRow(r).height = 25;
+    r++;
+  });
+  put(r + 1, 1, "위 근태 내용에 이상이 없음을 확인합니다.", { font: { size: 10 } });
+}
