@@ -1,5 +1,5 @@
 "use client";
-/** 근태 기입 (2026-11-30 다시 짬): 화면 너비에 맞는 한 달 목록 + 하루 드로어.
+/** 근태 기입 (2026-11-30 다시 짬): 달력 카드 · 주간 카드(Cards.tsx) · 목록 세 가지 보기 + 하루 드로어.
  *  - 목록에서 바로 고치고(긴 글은 줄이 늘어남), [⤢]를 누르면 오른쪽 드로어에서 하루를 크게 적는다. 입력을 멈추면 1.5초 뒤 자동 저장.
  *  - 휴일·연장근무 신청서는 첨부하지 않고 [인정] 스위치만 (신청서를 받았으면 켠다). 여러 날을 골라 한꺼번에 인정할 수도 있다. */
 import Link from "next/link";
@@ -7,8 +7,9 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Badge, Bar, Steps, Tip, useSnack } from "@/components/ux/Kit";
 import { PROOF_CHECK_NAME, type Proof } from "@/lib/인사노무/proof";
+import { CalCards, WeekCards, type CardProps } from "./Cards";
 import { revertEdits, saveEdits, setProof } from "./actions";
-import { Kinds, kindCls, rowTone } from "./kinds";
+import { isTrip, Kinds, kindCls, noTrip } from "./kinds";
 
 export interface EditRow {
   day: string;
@@ -46,7 +47,6 @@ const isTime = (k: Field) => k === "clock_in" || k === "clock_out";
 /** 같은 값인지 (시각은 08:30 = 08:30:00) */
 const norm = (k: Field, v: string) => { const t = String(v).trim(); return isTime(k) && /^\d{1,2}:\d{2}$/.test(t) ? `${t}:00`.padStart(8, "0") : isTime(k) ? t.padStart(t ? 8 : 0, "0") : t; };
 const typeCls = (v: string) => (v.startsWith("연장") ? " ty-ot" : v.startsWith("휴일") || v.startsWith("특근") ? " ty-hol" : v.startsWith("조출") ? " ty-early" : "");
-const hm = (t: string) => t.slice(0, 5);
 /** 인정 스위치가 있는 근무 = 신청서가 필요한 것 + 신청서 없이 인정되는 것(auto) */
 const needs = (r?: EditRow) => r?.proof?.need ?? [];
 const autos = (r?: EditRow) => r?.proof?.auto ?? [];
@@ -57,6 +57,8 @@ const worked = (r: EditRow) => !!(r.clock_in || r.clock_out || r.kinds.length);
 const isOt = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || missing(r).length > 0 || offs(r).length > 0;
 type Item = { day: string; kind: string };
 
+const VIEWS: [string, string][] = [["cal", "달력"], ["week", "주간"], ["list", "목록"]];
+const VIEW_KEY = "eg-view"; // 고른 보기는 이 브라우저에 기억
 const FILTERS: [string, string][] = [["all", "한 달 전체"], ["work", "근무한 날"], ["ot", "휴일·연장"], ["wait", "인정 대기"], ["out", "퇴근 누락"]];
 
 export default function Editor({ employee, dept = "", month, rows, staff = [], prevHref, nextHref, picker, tools }: {
@@ -73,6 +75,9 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   const [filter, setFilter] = useState("all");
+  const [view, setView] = useState("cal");
+  useEffect(() => { try { const v = localStorage.getItem(VIEW_KEY); if (v && VIEWS.some(([k]) => k === v)) setView(v); } catch { /* 기억 못 해도 달력으로 */ } }, []);
+  const pickView = (v: string) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* 무시 */ } };
   const [open, setOpen] = useState(-1); // 드로어로 연 날
   const [pick, setPick] = useState<string[]>([]); // 한꺼번에 인정할 날
   const [mates, setMates] = useState(-1); // 같이 근무한 직원 모달
@@ -208,6 +213,12 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
       );
     });
   };
+  const cards: CardProps = {
+    rows: draft, match: (i) => show(draft[i], i), idle: (i) => !worked(draft[i]) && !missing(rows[i]).length && (draft[i].holiday || !draft[i].status || draft[i].status === "휴일" || !today || draft[i].day > today),
+    waits: (i) => missing(rows[i]).length, noOut: (r) => outMiss.includes(r), dirty: (i) => FIELDS.some((k) => changed(i, k)),
+    mates: (r) => words(r.note), approve: (i) => approve(rows[i]), pick, onPick: (day, on) => setPick((p) => (on ? [...p, day] : p.filter((x) => x !== day))),
+    onOpen: setOpen, sel: open, today,
+  };
   const go = (d: number) => setOpen((o) => { const j = o + d; return j >= 0 && j < draft.length ? j : o; });
   const jump = (day: string) => {
     const i = draft.findIndex((r) => r.day === day);
@@ -256,6 +267,9 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
       </div>
 
       <div className="eg-filter">
+        <div className="eg-view" role="radiogroup" aria-label="보기 방식">
+          {VIEWS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? "on" : ""} onClick={() => pickView(v)}>{l}</button>)}
+        </div>
         <div className="ux-seg" role="tablist" aria-label="보기">
           {FILTERS.map(([v, l]) => (
             <button key={v} type="button" role="tab" aria-selected={filter === v} className={filter === v ? "on" : ""} onClick={() => setFilter(v)}>
@@ -272,7 +286,9 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
         )}
       </div>
 
-      <div className="eg-grid" role="table" aria-label={`${employee} ${month} 근태 기입`}>
+      {view === "cal" && <CalCards {...cards} />}
+      {view === "week" && <WeekCards {...cards} />}
+      {view === "list" && <div className="eg-grid" role="table" aria-label={`${employee} ${month} 근태 기입`}>
         <div className="eg-row eg-h" role="row">
           <span role="columnheader">일자</span><span role="columnheader">근태</span><span role="columnheader">출근</span><span role="columnheader">퇴근</span>
           <span role="columnheader">근무지</span><span role="columnheader" className="eg-tiph">같이 근무 <Tip text="이름을 고르면 그 직원의 같은 날에도 근무지·업무내용이 함께 저장됩니다." /></span><span role="columnheader">업무내용</span>
@@ -284,12 +300,12 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
           const w = words(r.note), names = w.filter((x) => staff.includes(x)), rest = w.filter((x) => !staff.includes(x));
           return (
             <div key={r.day} id={`eg-${r.day}`} role="row"
-              className={`eg-row ${rowTone(r)} ${kindCls(r)}${dirty ? " changed" : ""}${r.day === today ? " today" : ""}${r.wd === "월" && i > 0 ? " wk" : ""}${open === i ? " sel" : ""}${worked(r) || miss.length ? "" : " idle"}`}
+              className={`eg-row ${isTrip(r) ? "trip" : ""} ${kindCls(r)}${dirty ? " changed" : ""}${r.day === today ? " today" : ""}${r.wd === "월" && i > 0 ? " wk" : ""}${open === i ? " sel" : ""}${worked(r) || miss.length ? "" : " idle"}`}
               style={n < 14 ? { animationDelay: `${n * 0.02}s` } : undefined}>
               <span className={`eg-day${r.wd === "일" || (r.holiday && r.wd !== "토") ? " sun" : r.wd === "토" ? " sat" : ""}`} role="cell">
                 {miss.length > 0 ? <input type="checkbox" aria-label={`${label(r.day)} 고르기`} checked={pick.includes(r.day)} onChange={(e) => setPick((p) => (e.target.checked ? [...p, r.day] : p.filter((x) => x !== r.day)))} /> : <i />}
                 <b>{+r.day.slice(8)}</b><small>{r.wd}</small></span>
-              <span className="eg-kind" role="cell"><Kinds r={r} />{outMiss.includes(r) && <span className="eg-warn">퇴근 없음</span>}</span>
+              <span className="eg-kind" role="cell"><Kinds r={noTrip(r)} />{outMiss.includes(r) && <span className="eg-warn">퇴근 없음</span>}</span>
               <span className="eg-time" role="cell" data-l="출근">{cell(i, "clock_in")}{cell(i, "in_type")}</span>
               <span className="eg-time" role="cell" data-l="퇴근">{cell(i, "clock_out")}{cell(i, "out_type")}</span>
               <span className="eg-txt" role="cell" data-l="근무지">{cell(i, "place", "", true)}</span>
@@ -306,7 +322,7 @@ export default function Editor({ employee, dept = "", month, rows, staff = [], p
           );
         })}
         {!list.length && <p className="eg-empty">{filter === "wait" ? "인정을 기다리는 근무가 없습니다." : filter === "out" ? "퇴근 기록이 빠진 날이 없습니다." : "해당하는 날이 없습니다."}</p>}
-      </div>
+      </div>}
 
       {open >= 0 && draft[open] && <Drawer onClose={() => setOpen(-1)}>{drawer(open)}</Drawer>}
       {mates >= 0 && draft[mates] && (

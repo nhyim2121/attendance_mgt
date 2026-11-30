@@ -11,6 +11,9 @@ export function Kinds({ r }: { r: { kinds: string[]; status: string; leaveInfo?:
     {r.leaveInfo && <span className="leave-info">{r.leaveInfo}</span>}
   </>;
 }
+/** 출장은 칸 색으로 보이므로 칩에서 뺀다 (근태 기입 화면, 2026-11-30) */
+export const isTrip = (r: { kinds: string[] }) => r.kinds.includes("출장");
+export const noTrip = <T extends { kinds: string[]; status: string }>(r: T): T => (isTrip(r) ? { ...r, kinds: r.kinds.filter((k) => k !== "출장"), status: r.status === "출장" ? "" : r.status } : r);
 /** 줄에 붙이는 근태별 표시 (시각 색): 휴일근무 = 빨강, 연장·조출 = 파랑, 휴가 = 진한 검정 */
 export const kindCls = (r: { kinds: string[] }) => [
   r.kinds.includes("휴일근무") ? "k-hol" : "", r.kinds.includes("연장근무") ? "k-ot" : "",
