@@ -17,6 +17,7 @@ const closedSet = async () => {
   const c = await store.getSetting<Record<string, Close>>(CLOSE_KEY, {});
   return (emp: string, day: string) => !!c[closeKey(emp, day.slice(0, 7))]?.own;
 };
+const OWNER = "김도아"; // 담당 확인 칸에 남는 이름 (로그인 이름이 관리자라서)
 const LOCKED = "담당 확인이 끝난 달이라 고칠 수 없습니다. 고치려면 먼저 확인을 풀어 주세요.";
 
 const FIELDS = ["clock_in", "in_type", "clock_out", "out_type", "place", "note", "work", "work_ot"] as const;
@@ -146,7 +147,7 @@ export async function setClose(employee: string, month: string, step: keyof Clos
       const wait = (await personMonth(month)).build(employee).rows.reduce((t, r) => t + r.pay.items.filter((x) => x.state === "W").length, 0);
       if (wait) return { error: `확인 대기 ${wait}건을 먼저 처리해 주세요.` };
     }
-    cur[step] = { by: user.name, at: todayKst() };
+    cur[step] = { by: step === "own" ? OWNER : user.name, at: todayKst() };
   } else for (const [k] of CLOSE_STEPS.slice(i)) delete cur[k];
   const next = { ...all };
   if (Object.keys(cur).length) next[key] = cur; else delete next[key];
