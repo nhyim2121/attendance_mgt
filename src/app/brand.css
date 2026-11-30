@@ -1,0 +1,80 @@
+/* 회사 색 (2026-11-30): 로고의 남색 N(#0c3994) + 빨강 S(#e84340).
+ * 남색 = 뼈대(메뉴·화면 제목·표 머리·주요 버튼), 빨강 = 지금 위치·알림, 바탕 = 남색을 옅게. 글이 있는 카드는 흰 바탕.
+ * 화면에만 적용한다 (인쇄는 그대로). 맨 마지막에 불러온다 (layout.tsx). */
+@media screen {
+  :root { --bn: #0c3994; --bn-d: #0a2b70; --br: #e84340; --bt: #e6edfb; --bt2: #d5e0f7; --bl: #c3d1ef; --bbg: #eaf0fb; }
+  html:has(.shell.top), body:has(.shell.top) { background: var(--bbg); }
+  .shell.top, .shell.top > .main { background: var(--bbg); --u-bg: var(--bbg); --d-bg: var(--bbg); }
+
+  /* 위쪽 메뉴: 1줄 남색, 2줄 옅은 남색 */
+  .tn { background: var(--bn); border-bottom: 0; box-shadow: 0 6px 18px -10px rgba(10,43,112,.55); }
+  .tn-logo { background: #fff; border-radius: 9px; padding: 6px 11px; }
+  .tn-logo img { height: 24px; width: auto; display: block; }
+  .tn-areas a { color: #d7e1f8; border-bottom-width: 4px; }
+  .tn-areas a:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .tn-areas a.on { color: #fff; border-bottom-color: var(--br); background: rgba(255,255,255,.1); }
+  .tn-srch input { background: rgba(255,255,255,.16); color: #fff; }
+  .tn-srch input::placeholder { color: #cbd8f5; }
+  .tn-srch input:focus { background: #fff; color: #1b2333; outline: 2px solid var(--br); }
+  .tn-me { color: #d7e1f8; } .tn-me b { color: #fff; } .tn-1 .tn-more { color: #fff; }
+  .tn-me form button { background: transparent; border-color: rgba(255,255,255,.45); color: #fff; }
+  .tn-me form button:hover { background: rgba(255,255,255,.14); }
+  .tn-2 { background: var(--bt2); border-top: 0; }
+  .tn-2 a { color: #26396b; }
+  .tn-2 a:hover { background: #c2d2f2; }
+  .tn-2 a.on { background: #fff; color: var(--bn); box-shadow: inset 0 -3px 0 var(--br); border-radius: 9px; }
+
+  /* 바로가기 카드: 남색 아이콘 칸 */
+  .tn-tile { border-color: var(--bl); padding: 13px 15px 13px 62px; position: relative; min-height: 66px; justify-content: center; }
+  .tn-tile-t { color: var(--bn-d); }
+  .tn-tile-t .em { position: absolute; left: 13px; top: 50%; translate: 0 -50%; width: 38px; height: 38px; border-radius: 11px; background: var(--bt2); display: grid; place-items: center; font-size: 19px; }
+  .tn-tile-t .ar { color: var(--br); }
+  .tn-tile:hover { border-color: var(--bn); background: var(--bn); } .tn-tile:hover .tn-tile-t { color: #fff; } .tn-tile:hover .tn-tile-d { color: #d7e1f8; }
+  .tn-back { border-color: var(--bn); background: var(--bn); color: #fff; } .tn-back:hover { background: var(--bn-d); color: #fff; }
+  .tn-pills a { border-color: var(--bl); } .tn-pills a:hover { border-color: var(--bn); color: var(--bn); }
+  .tn-pills a.on, .ux-badge:not(.navy, .amber, .green) { background: #cf2f2c; border-color: #cf2f2c; color: #fff; } /* 흰 글자가 잘 읽히게 로고 빨강보다 조금 진하게 */
+
+  /* 화면 제목 띠 */
+  .ux-title { background: var(--bn); color: #fff; border-radius: 14px; padding: 16px 22px; border-bottom: 4px solid var(--br); }
+  .ux-title small { color: #cbd8f5 !important; } .ux-title h1 { color: #fff; } .ux-title .r { color: #d7e1f8; }
+  .u-hello.ar { border-bottom: 4px solid var(--br); }
+
+  /* 카드·칸 제목 */
+  .ux-panel, .ux-card, .ux-col { border-color: var(--bl); }
+  .shell.top .main .card { border-color: var(--bn); }
+  .ux-panel h2, .shell.top .card-title { color: var(--bn-d); }
+  .ux-panel h2::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--br); margin-right: 8px; }
+  .ux-card { background: #fff; box-shadow: inset 0 4px 0 var(--bn); padding-top: 19px; }
+  .ux-cards > :nth-child(even) .ux-card, .ux-cards > .ux-card:nth-child(even) { box-shadow: inset 0 4px 0 var(--br); }
+  .ux-card:hover { box-shadow: inset 0 4px 0 var(--bn), 0 10px 24px -14px rgba(12,57,148,.5); }
+  .ux-num { color: var(--bn); } .ux-num.zero { color: #a9b8d8; }
+  .ux-bar { background: var(--bt2); }
+  .ux-seg { background: var(--bt2); } .ux-seg button { color: #26396b; }
+  .ux-seg button.on { background: var(--bn); color: #fff; box-shadow: 0 2px 6px -2px rgba(12,57,148,.5); }
+  .ux-list th { color: var(--bn-d); background: var(--bt); border-bottom-color: var(--bn); }
+  .uw-tb { background: var(--bt2); }
+
+  /* 표 머리 · 탭 */
+  .shell.top .main .tbl th, .shell.top .main .report th, .shell.top .main .list-table th { background: var(--bt2); color: var(--bn-d); border-bottom: 2px solid var(--bn); }
+  .shell.top .main .tabs .on { color: var(--bn); border-bottom-color: var(--br); }
+  .shell.top .main :is(.filters, .row.end) select, .shell.top .main .field :is(select, input) { border-color: #a9bde6; }
+
+  /* 근태 기입 */
+  .eg { border-color: var(--bl); }
+  .eg-bar { background: var(--bt2); border-bottom: 3px solid var(--bn); }
+  .eg-who b { color: var(--bn-d); } .eg-who span, .eg-state { color: #34456f; }
+  .eg-bar .eg-ib, .eg-pick select { border-color: #a9bde6; }
+  .eg-tools { background: var(--bt); }
+  .eg-sum { background: #f6f9ff; }
+  .eg-h { background: var(--bn); color: #fff; }
+  .eg-h .ux-tip-i { border-color: #cbd8f5; color: #fff; }
+  .eg-row.wk { border-top-color: #9db3e0; }
+  .eg-row.idle { background: #f1f5fc; }
+  .eg-d-h { background: var(--bn); border-bottom: 4px solid var(--br); } .eg-d-h b { color: #fff; } .eg-d-h span { color: #d7e1f8; }
+
+  /* 모달·드로어 제목, 로그인 */
+  .ux-modal { border-top: 6px solid var(--bn); } .ux-modal-h b { color: var(--bn-d); }
+  .login { background: var(--bn); }
+  .login .card { border: 0; border-bottom: 6px solid var(--br); box-shadow: 0 24px 60px -20px rgba(0,0,0,.5); }
+  .login h1 { color: var(--bn); }
+}

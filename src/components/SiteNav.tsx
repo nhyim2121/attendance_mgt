@@ -50,7 +50,7 @@ export default function SiteNav({ admin, bid, areas, who, logout }: {
   return (
     <header className="tn noprint" ref={bar}>
       <div className="tn-1">
-        <Link href={admin ? "/" : "/bid"} className="tn-logo" title="처음 화면"><span className="tn-mark">SN</span><b>근태관리통합</b></Link>
+        <Link href={admin ? "/" : "/bid"} className="tn-logo" title="처음 화면"><img src="/logo.png" alt="주식회사 에쓰엔" /></Link>
         <nav className="tn-areas" aria-label="업무 영역">
           {admin && <Link href="/" className={path === "/" ? "on" : ""}>홈</Link>}
           {!admin && bid && <Link href="/bid" className={path.startsWith("/bid") ? "on" : ""}>입찰관리</Link>}
