@@ -273,16 +273,14 @@
 .rp-split.solo { grid-template-columns: minmax(0, 1fr); }
 .rp-split.solo .rp-side { display: none; }
 .rp-edit { min-width: 0; }
-.rp-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.rp-side { position: sticky; top: 116px; max-height: calc(100vh - 128px); overflow-y: auto; } /* 위쪽 메뉴(2줄) 아래에 붙게 */
 .u .main .rp-side .card.rp-prev-card { margin: 0; }
-.rp-prev { overflow-x: auto; }
-.rp-split:not(.solo) .rp-zoom { zoom: .62; } /* 캡처하는 칸(ref)은 그대로 두고 감싼 칸만 줄인다 */
+.rp-prev { overflow-x: hidden; }
 .rp-open { position: fixed; right: 0; top: 40%; z-index: 30; border: 2px solid #141a26; border-right: 0; border-radius: 10px 0 0 10px; background: #0c3994; color: #fff;
   font: inherit; font-weight: 700; font-size: .84rem; padding: 10px 8px; writing-mode: vertical-rl; cursor: pointer; box-shadow: -3px 3px 0 #141a26; }
 @media (max-width: 1280px) {
   .rp-split { grid-template-columns: minmax(0, 1fr); }
   .rp-side { position: static; max-height: none; }
-  .rp-split:not(.solo) .rp-zoom { zoom: 1; }
 }
 @media print { .rp-open { display: none; } }
 

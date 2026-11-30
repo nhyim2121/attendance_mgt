@@ -1,6 +1,6 @@
 "use client";
 
-import { toBlob, toPng } from "html-to-image";
+import { REPORT_W, reportImage } from "./capture";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -140,7 +140,16 @@ export default function ReportEditor(p: Props) {
   const [tab, setTab] = useState("근태");
   const [msg, setMsg] = useState<Res>(null);
   const [pending, start] = useTransition();
-  const cap = useRef<HTMLDivElement>(null);
+  // 미리보기: 보고서를 늘 REPORT_W 너비로 그리고, 칸에 맞게 통째로 줄여 보인다 (좁아도 배치가 찌그러지지 않게)
+  const prev = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(0.55);
+  useEffect(() => {
+    const el = prev.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => { if (el.clientWidth) setFit(Math.min(1, el.clientWidth / REPORT_W)); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [shot, setShot] = useState("");
   const [mail, setMail] = useState({ to: p.mail.to, cc: p.mail.cc, subject: p.mail.subject, greeting: p.mail.greeting, ok: false });
 
@@ -299,27 +308,23 @@ export default function ReportEditor(p: Props) {
   });
 
   async function image(kind: "png" | "copy") {
-    if (!cap.current) return;
-    await document.fonts.ready;
-    // 미리보기는 62%로 줄여 보이는데, 그 크기로 뜨면 글자 너비가 어긋나 줄이 밀린다. 뜨는 동안만 원래 크기로.
-    const zoom = cap.current.parentElement;
-    if (zoom) zoom.style.zoom = "1";
+    setShot("이미지를 만드는 중…");
     try {
       if (kind === "png") {
+        const url = URL.createObjectURL(await reportImage(html));
         const a = document.createElement("a");
         a.download = `근태현황_${p.day}.png`;
-        a.href = await toPng(cap.current, { pixelRatio: 2, backgroundColor: "#ffffff" });
+        a.href = url;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
         setShot("저장했습니다.");
       } else {
-        const b = await toBlob(cap.current, { pixelRatio: 2, backgroundColor: "#ffffff" });
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": b! })]);
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": await reportImage(html) })]);
         setShot("복사했습니다. 메일·메신저에 붙여넣기(Ctrl+V) 하세요.");
       }
     } catch {
-      setShot("이 브라우저에서는 복사가 막혀 있습니다 (http 접속). 이미지로 저장을 써 주세요.");
-    } finally {
-      if (zoom) zoom.style.zoom = "";
+      setShot(kind === "png" ? "이미지를 만들지 못했습니다. 새로고침 후 다시 눌러 주세요."
+        : "이 브라우저에서는 복사가 막혀 있습니다 (http 접속). 이미지로 저장을 써 주세요.");
     }
   }
 
@@ -734,8 +739,8 @@ export default function ReportEditor(p: Props) {
               <button className="btn sm" onClick={() => image("copy")}>이미지 복사</button>
               <span style={{ color: "#1f8a3b", fontSize: 13 }}>{shot}</span>
             </div>
-            <div className="rp-prev"><div className="rp-zoom">
-              <div ref={cap} style={{ display: "inline-block", width: "100%", maxWidth: 920 }} dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="rp-prev" ref={prev}><div style={{ zoom: fit }}>
+              <div style={{ width: REPORT_W }} dangerouslySetInnerHTML={{ __html: html }} />
             </div></div>
           </div>
         </aside>

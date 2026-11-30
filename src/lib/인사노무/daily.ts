@@ -393,9 +393,9 @@ function scheduleCalendar(day: DateStr, sub: ReportRow[], remain?: Record<string
       }).join("");
       return lines + (note ? `<tr><td colspan="2" style="${TXT}font-size:12px;line-height:18px;color:${SUB};padding:2px 14px 10px 2px;word-break:keep-all">${note}</td></tr>` : "");
     }).join("");
-  const tableOf = (key: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid ${LINE};border-radius:12px;background:#ffffff">`
+  const tableOf = (key: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;border-spacing:0;border:1px solid ${LINE};border-radius:12px;background:#ffffff">`
     + `<tr><td width="104" style="${TH}width:104px;padding-left:14px">이름</td><td width="82" style="${TH}width:82px;text-align:right;padding-right:14px">잔여 연차</td>`
-    + `<td style="${TH}">휴가</td><td width="92" style="${TH}width:92px;text-align:right;padding-right:14px">출근 예정</td></tr>${rowsOf(key)}</table>`;
+    + `<td style="${TH}width:auto">휴가</td><td width="92" style="${TH}width:92px;text-align:right;padding-right:14px">출근 예정</td></tr>${rowsOf(key)}</table>`;
 
   const blocks = months.map(([y, m], i) => {
     const key = `${y}-${String(m).padStart(2, "0")}`;
@@ -521,7 +521,7 @@ function yesterdayCards(h: ReportHome): string {
 /** 일일 근태현황 보고서 HTML (사이트 미리보기·이미지 저장·메일 본문 공용). */
 export function renderReportHtml(day: DateStr, input: ReportRow[], withTitle = true, home?: ReportHome | null): string {
   const rows = scheduleToday(day, clean(input));
-  const parts = [`<div style="background:${BG};padding:18px;${TXT}max-width:920px">`];
+  const parts = [`<div style="background:${BG};padding:18px;${TXT}max-width:920px;min-width:860px;box-sizing:border-box">`];
   if (withTitle) {
     // 머리띠: 왼쪽 보고서 이름·날짜, 오른쪽 작성 부서
     parts.push(`<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:${NAVY};border-radius:10px 10px 0 0">`
