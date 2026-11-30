@@ -70,19 +70,26 @@ export async function revertEdits(employee: string, days: string[]): Promise<{ o
   return { ok: `${employee}: ${ds.map((d) => dayLabel(d)).join(", ")}을(를) 원래 값으로 되돌렸습니다.` };
 }
 
-/** 신청서 있음 체크 (2026-11-19): 파일을 붙이지 않고 클릭으로 '신청서 받음'을 표시한다.
- *  내용이 빈 증빙 한 줄(파일 이름 PROOF_CHECK_NAME)로 저장하므로, 근태 홈·할 일·근태 기입이 모두 '인정'으로 본다. 다시 누르면 지운다. */
-export async function toggleProofCheck(employee: string, day: string, kind: string): Promise<{ ok?: string; error?: string }> {
+/** 휴일·연장근무 인정 (2026-11-30, 첨부 대신): 켜면 그날 그 근무를 '신청서 받음'으로 표시하고, 끄면 지운다. 여러 건을 한꺼번에.
+ *  내용이 빈 증빙 한 줄(파일 이름 PROOF_CHECK_NAME)로 저장하므로, 근태 홈·할 일·근태 기입이 모두 '인정'으로 본다. 첨부 파일은 건드리지 않는다. */
+export async function setProof(employee: string, items: { day: string; kind: string }[], on: boolean): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
   const user = await requireUser();
-  if (!employee || !isDateStr(day) || !(PROOF_KINDS as readonly string[]).includes(kind)) return { error: "잘못된 요청입니다." };
-  const mine = (await store.loadAttachments(day, day))
-    .filter((a) => a.name === employee && a.type === kind && a.fileName === PROOF_CHECK_NAME && a.dayFrom <= day && a.dayTo >= day);
-  if (mine.length) for (const a of mine) await store.deleteAttachment(a.id);
-  else await store.addAttachment({ name: employee, dayFrom: day, dayTo: day, type: kind, title: `${kind} 신청서 확인`, fileName: PROOF_CHECK_NAME,
-    mime: "text/plain", uploadedBy: user.name }, new Uint8Array());
+  const list = items.filter((x) => isDateStr(x.day) && (PROOF_KINDS as readonly string[]).includes(x.kind)).slice(0, 200);
+  if (!employee || !list.length) return { error: "인정할 근무를 골라 주세요." };
+  const days = list.map((x) => x.day).sort();
+  const atts = (await store.loadAttachments(days[0], days[days.length - 1])).filter((a) => a.name === employee && a.fileName === PROOF_CHECK_NAME);
+  let n = 0;
+  for (const { day, kind } of list) {
+    const mine = atts.filter((a) => a.type === kind && a.dayFrom <= day && a.dayTo >= day);
+    if (on && !mine.length) {
+      await store.addAttachment({ name: employee, dayFrom: day, dayTo: day, type: kind, title: `${kind} 신청서 확인`, fileName: PROOF_CHECK_NAME,
+        mime: "text/plain", uploadedBy: user.name }, new Uint8Array());
+      n++;
+    } else if (!on) for (const a of mine) { await store.deleteAttachment(a.id); n++; }
+  }
   revalidatePath("/", "layout");
-  return { ok: mine.length ? "체크를 풀었습니다." : "신청서 있음으로 체크했습니다." };
+  return { ok: `${n}건` };
 }
 
 /** 휴일·연장 달력(cal)·근태 기입(edit)에 기본 범위 밖으로 더 보일 직원 (돋보기로 넣은 사람) */

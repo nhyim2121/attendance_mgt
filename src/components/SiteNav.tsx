@@ -5,7 +5,7 @@
  *  하위 화면에서는 [‹ 묶음 대시보드]와 같은 묶음 화면 알약이 보인다. */
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { areaOfPath, emojiOf, isOn, menuFor, type MenuArea, type MenuGroup, type MenuItem } from "@/lib/대시/menu";
 
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
@@ -26,6 +26,15 @@ export default function SiteNav({ admin, bid, areas, who, logout }: {
   const path = usePathname();
   const router = useRouter();
   const [q, setQ] = useState("");
+  // 위쪽 메뉴 높이를 알려 준다 (화면 안 고정헤더가 그 아래에 붙게)
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--tn-h", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const menu = menuFor(admin, areas).filter((a) => a.groups.length);
   const curKey = path.startsWith("/g/") ? path.split("/")[2] : areaOfPath(path);
   const cur = menu.find((a) => a.key === curKey);
@@ -39,7 +48,7 @@ export default function SiteNav({ admin, bid, areas, who, logout }: {
   };
 
   return (
-    <header className="tn noprint">
+    <header className="tn noprint" ref={bar}>
       <div className="tn-1">
         <Link href={admin ? "/" : "/bid"} className="tn-logo" title="처음 화면"><span className="tn-mark">SN</span><b>근태관리통합</b></Link>
         <nav className="tn-areas" aria-label="업무 영역">

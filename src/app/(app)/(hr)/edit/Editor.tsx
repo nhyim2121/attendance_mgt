@@ -1,11 +1,14 @@
 "use client";
-
+/** 근태 기입 (2026-11-30 다시 짬): 화면 너비에 맞는 한 달 목록 + 하루 드로어.
+ *  - 목록에서 바로 고치고(긴 글은 줄이 늘어남), [⤢]를 누르면 오른쪽 드로어에서 하루를 크게 적는다. 입력을 멈추면 1.5초 뒤 자동 저장.
+ *  - 휴일·연장근무 신청서는 첨부하지 않고 [인정] 스위치만 (신청서를 받았으면 켠다). 여러 날을 골라 한꺼번에 인정할 수도 있다. */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { revertEdits, saveEdits, toggleProofCheck } from "./actions";
-import { Kinds, rowTone, kindCls } from "./kinds";
-import { AttachInline } from "../evidence/forms";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Badge, Bar, Steps, Tip, useSnack } from "@/components/ux/Kit";
 import { PROOF_CHECK_NAME, type Proof } from "@/lib/인사노무/proof";
+import { revertEdits, saveEdits, setProof } from "./actions";
+import { Kinds, kindCls, rowTone } from "./kinds";
 
 export interface EditRow {
   day: string;
@@ -33,320 +36,368 @@ export interface EditRow {
   files?: { id: number; fileName: string; type: string }[]; // 그날 첨부 (신청서·증빙)
 }
 
-const COLS: [keyof EditRow, string, string][] = [
-  ["clock_in", "출근 시각", "예: 08:00 또는 08:00:00. 비우면 기록 없음"],
-  ["in_type", "출근 근무형태", "예: 조출(08:00), 정상출근(08:30)"],
-  ["clock_out", "퇴근 시각", "예: 18:30"],
-  ["out_type", "퇴근 근무형태", "예: 연장(20:00), 휴일(17:30)"],
-  ["place", "근무지", ""],
-  ["note", "인원", "같이 근무한 직원 ([+ 인원]으로 고르기)"],
-  ["work", "업무내용", "조출·휴일근무·출장 등 그날 한 업무. 비우면 하이웍스·보고서의 사유가 회색으로 보입니다"],
-];
-const typeClass = (k: string, v: string) =>
-  (k === "in_type" || k === "out_type") && v ? (v.startsWith("연장") ? " ty-ot" : v.startsWith("휴일") || v.startsWith("특근") ? " ty-hol" : v.startsWith("조출") ? " ty-early" : "") : "";
+const FIELDS = ["clock_in", "in_type", "clock_out", "out_type", "place", "note", "work"] as const;
+type Field = (typeof FIELDS)[number];
 const TIME_RE = /^$|^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
-/** 비고(인원) 칸의 낱말 중 직원 이름 */
-const splitNote = (s: string) => s.split(/[\s,·/]+/).map((x) => x.trim()).filter(Boolean);
+const WORK = ["휴일근무", "연장근무", "조기출근"];
+/** 인원 칸의 낱말 */
+const words = (s: string) => s.split(/[\s,·/]+/).map((x) => x.trim()).filter(Boolean);
+const isTime = (k: Field) => k === "clock_in" || k === "clock_out";
+/** 같은 값인지 (시각은 08:30 = 08:30:00) */
+const norm = (k: Field, v: string) => { const t = String(v).trim(); return isTime(k) && /^\d{1,2}:\d{2}$/.test(t) ? `${t}:00`.padStart(8, "0") : isTime(k) ? t.padStart(t ? 8 : 0, "0") : t; };
+const typeCls = (v: string) => (v.startsWith("연장") ? " ty-ot" : v.startsWith("휴일") || v.startsWith("특근") ? " ty-hol" : v.startsWith("조출") ? " ty-early" : "");
+const hm = (t: string) => t.slice(0, 5);
+const needs = (r?: EditRow) => r?.proof?.need ?? [];
+const missing = (r?: EditRow) => r?.proof?.missing ?? [];
+const noOut = (r: EditRow) => !!r.clock_in && !r.clock_out && !r.kinds.some((k) => ["연차", "월차", "공가", "경조휴가", "병가"].includes(k));
+const worked = (r: EditRow) => !!(r.clock_in || r.clock_out || r.kinds.length);
+const isOt = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || missing(r).length > 0;
+type Item = { day: string; kind: string };
 
-export default function Editor({ employee, rows, staff = [], mode = "table" }: { employee: string; rows: EditRow[]; staff?: string[]; mode?: "table" | "cal" }) {
+const FILTERS: [string, string][] = [["all", "한 달 전체"], ["work", "근무한 날"], ["ot", "휴일·연장"], ["wait", "인정 대기"], ["out", "퇴근 누락"]];
+
+export default function Editor({ employee, dept = "", month, rows, staff = [], prevHref, nextHref, picker, tools }: {
+  employee: string; dept?: string; month: string; rows: EditRow[]; staff?: string[]; prevHref?: string; nextHref?: string;
+  picker?: ReactNode; // 월·직원 고르기
+  tools?: ReactNode; // ☰ 도구: 엑셀·인쇄·여러 명·직원 추가
+}) {
   const router = useRouter();
-  const [draft, setDraft] = useState(rows);
-  const [base, setBase] = useState(rows); // 마지막으로 저장한 값 (자동 저장 기준)
+  const snack = useSnack();
+  // draft = 화면 값, base = 마지막으로 저장된 값. 한 덩어리로 두어 서버 값이 새로 오면 함께 맞춘다
+  const [st, setSt] = useState({ draft: rows, base: rows });
+  const { draft, base } = st;
   const [autoAt, setAutoAt] = useState("");
-  const [msg, setMsg] = useState<{ ok?: string; error?: string } | null>(null);
-  const [revert, setRevert] = useState<string[]>([]);
+  const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-
-  const changed = (i: number, k: keyof EditRow) => String(draft[i][k]).trim() !== String(base[i][k]).trim();
-  const changes = draft.map((r, i) => {
-    const ch: Record<string, string> = {};
-    for (const [k] of COLS) if (changed(i, k)) ch[k] = String(r[k]).trim();
-    if (!Object.keys(ch).length) return null;
-    // 인원을 바꿨으면 같이 일한 사람에게도 같은 근무지·인원을 넣는다
-    const mates = "note" in ch ? splitNote(r.note).filter((n) => staff.includes(n) && n !== employee) : [];
-    return { employee, day: r.day, ...ch, ...(mates.length ? { mates, place: r.place.trim(), work: r.work.trim(), work_ot: r.work_ot.trim() } : {}) };
-  }).filter((x) => x !== null);
-  const bad = draft.flatMap((r) => (["clock_in", "clock_out"] as const).filter((k) => !TIME_RE.test(r[k].trim()))
-    .map((k) => `${r.day} ${r[k]}`));
-  const edited = rows.filter((r) => r.edited);
-  // 오늘 줄 표시 (브라우저에서만 계산: 서버와 날짜가 달라 화면이 어긋나지 않게)
+  const [filter, setFilter] = useState("all");
+  const [open, setOpen] = useState(-1); // 드로어로 연 날
+  const [pick, setPick] = useState<string[]>([]); // 한꺼번에 인정할 날
+  const [mates, setMates] = useState(-1); // 같이 근무한 직원 모달
+  const [undoOpen, setUndoOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [today, setToday] = useState("");
   useEffect(() => setToday(new Date().toLocaleDateString("sv-SE")), []);
 
-  // 보기 방식 (2026-11-23): 근태 기입 탭 = 표, 직원별 근태 첫 탭(휴일·연장 달력) = 달력 (휴일·연장근무 날만)
-  const view = mode;
-  const set = (i: number, k: keyof EditRow, v: string) => setDraft((d) => d.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
-  // 인원 체크: 비고 칸의 이름 목록에 넣고 뺀다 (이름이 아닌 글은 그대로 둔다)
-  const toggleMate = (i: number, name: string) => {
-    const words = splitNote(draft[i].note);
-    const has = words.includes(name);
-    const names = words.filter((w) => staff.includes(w));
-    const rest = words.filter((w) => !staff.includes(w));
-    const next = has ? names.filter((n) => n !== name) : [...names, name];
-    set(i, "note", [...staff.filter((s) => next.includes(s)), ...rest].join(" "));
-  };
-  // 저장·되돌리기 버튼은 서버 값으로 다시 채운다. 자동 저장은 화면을 그대로 둔다 (입력 중 커서가 튕기지 않게)
-  const reload = useRef(false);
+  // 서버 값이 새로 오면(저장·인정 뒤) 손대지 않은 칸만 바꾼다. 입력 중인 칸은 그대로
+  const first = useRef(true);
   useEffect(() => {
-    if (!reload.current) return;
-    reload.current = false;
-    setDraft(rows);
-    setBase(rows);
-    setRevert([]);
+    if (first.current) { first.current = false; return; }
+    setSt((s) => {
+      const b: EditRow[] = [], d: EditRow[] = [];
+      rows.forEach((r, i) => {
+        const db = s.base[i], dd = s.draft[i];
+        const nb = { ...r }, nd = { ...r };
+        for (const k of FIELDS) {
+          if (norm(k, dd[k]) === norm(k, r[k])) { nb[k] = dd[k]; nd[k] = dd[k]; }
+          else if (norm(k, dd[k]) !== norm(k, db[k])) nd[k] = dd[k];
+        }
+        b.push(nb); d.push(nd);
+      });
+      return { draft: d, base: b };
+    });
   }, [rows]);
-  const run = (fn: () => Promise<{ ok?: string; error?: string }>) => start(async () => {
-    reload.current = true;
-    const r = await fn();
-    setMsg(r);
-    if (r.ok) router.refresh();
-    else reload.current = false;
-  });
 
-  // 자동 저장: 입력을 멈추고 1.5초 뒤 바뀐 날만 저장 (화면은 그대로)
-  const autoSave = () => start(async () => {
+  const set = (i: number, k: Field, v: string) => setSt((s) => ({ ...s, draft: s.draft.map((r, j) => (j === i ? { ...r, [k]: v.replace(/\n/g, " ") } : r)) }));
+  const changed = (i: number, k: Field) => norm(k, draft[i][k]) !== norm(k, base[i][k]);
+  const changes = draft.map((r, i) => {
+    const ch: Record<string, string> = {};
+    for (const k of FIELDS) if (changed(i, k)) ch[k] = String(r[k]).trim();
+    if (!Object.keys(ch).length) return null;
+    // 인원을 바꿨으면 같이 일한 사람에게도 같은 근무지·인원을 넣는다
+    const m = "note" in ch ? words(r.note).filter((n) => staff.includes(n) && n !== employee) : [];
+    return { employee, day: r.day, ...ch, ...(m.length ? { mates: m, place: r.place.trim(), work: r.work.trim(), work_ot: r.work_ot.trim() } : {}) };
+  }).filter((x) => x !== null);
+  const bad = draft.flatMap((r) => (["clock_in", "clock_out"] as const).filter((k) => !TIME_RE.test(r[k].trim())).map((k) => `${+r.day.slice(8)}일 ${r[k]}`));
+
+  const failed = useRef<EditRow[] | null>(null); // 저장에 실패한 내용은 고치기 전까지 자동으로 다시 보내지 않는다
+  const save = () => start(async () => {
     const snap = draft;
+    const sent = new Map(changes.map((c) => [c.day, c as Record<string, unknown>]));
     const r = await saveEdits(changes as Parameters<typeof saveEdits>[0]);
-    if (r.ok) {
-      setBase(snap);
-      setAutoAt(new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }));
-      if (r.ok.includes("같이 근무한")) setMsg(r);
-    } else setMsg(r);
+    if (!r.ok) { failed.current = snap; setErr(r.error ?? "저장하지 못했습니다."); return; }
+    setErr("");
+    // 보낸 칸만 저장된 값으로 본다 (그 사이 더 친 글자·새로 온 자동 값은 그대로)
+    setSt((s) => ({ ...s, base: s.base.map((b, i) => {
+      const c = sent.get(b.day);
+      if (!c) return b;
+      const n = { ...b };
+      for (const k of FIELDS) if (k in c) n[k] = snap[i][k];
+      return n;
+    }) }));
+    setAutoAt(new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }));
+    if (r.ok.includes("같이 근무한")) snack({ text: r.ok });
   });
+  // 자동 저장: 입력을 멈추고 1.5초 뒤 바뀐 날만
   useEffect(() => {
-    if (!changes.length || bad.length || pending) return;
-    const t = setTimeout(autoSave, 1500);
+    if (!changes.length || bad.length || pending || failed.current === draft) return;
+    const t = setTimeout(save, 1500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, pending]);
+
+  // ------------------------------------------------------------ 인정
+  const apply = (items: Item[], on: boolean, text: string, undo = true) => start(async () => {
+    const r = await setProof(employee, items, on);
+    if (r.error) { snack({ text: r.error }); return; }
+    setPick([]);
+    snack({ text, undo: undo ? () => apply(items, !on, on ? "인정을 되돌렸어요" : "다시 인정했어요", false) : undefined });
+    router.refresh();
+  });
+  const label = (day: string) => `${+day.slice(5, 7)}/${+day.slice(8)}`;
+  const waiting: Item[] = rows.flatMap((r) => missing(r).map((kind) => ({ day: r.day, kind })));
+  const picked = waiting.filter((x) => pick.includes(x.day));
+  const needN = rows.reduce((t, r) => t + needs(r).length, 0), okN = needN - waiting.length;
+
+  // ------------------------------------------------------------ 인원
+  const toggleMate = (i: number, name: string) => {
+    const w = words(draft[i].note);
+    const names = w.filter((x) => staff.includes(x));
+    const rest = w.filter((x) => !staff.includes(x));
+    const next = names.includes(name) ? names.filter((n) => n !== name) : [...names, name];
+    set(i, "note", [...staff.filter((s) => next.includes(s)), ...rest].join(" "));
+  };
+
+  // ------------------------------------------------------------ 요약·마감
+  const outMiss = draft.filter((r) => noOut(r) && (!today || r.day < today));
+  const noWork = rows.filter((r, i) => isOt(r) && !missing(r).length && !draft[i].work.trim());
+  const at = outMiss.length ? 0 : waiting.length ? 1 : noWork.length ? 2 : 3;
+  const show = (r: EditRow, i: number) => (filter === "work" ? worked(r) : filter === "ot" ? isOt(rows[i]) : filter === "wait" ? missing(rows[i]).length > 0 : filter === "out" ? outMiss.includes(r) : true);
+  const list = draft.map((r, i) => [r, i] as const).filter(([r, i]) => show(r, i));
+  const count: Record<string, number> = { wait: waiting.length, out: outMiss.length };
+  const types = useMemo(() => [...new Set(rows.flatMap((r) => [r.in_type, r.out_type, r.inAuto, r.outAuto]).filter(Boolean))].sort(), [rows]);
+  const places = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const x of draft) if (x.place.trim()) m.set(x.place.trim(), (m.get(x.place.trim()) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]).map(([p]) => p).slice(0, 6);
   }, [draft]);
+  const editedRows = rows.filter((r) => r.edited);
+
+  // Enter = 아래 날 같은 칸으로
+  const onKey = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    const k = (e.target as HTMLElement).dataset.k;
+    const all = [...document.querySelectorAll<HTMLElement>(`.eg [data-k="${k}"]`)];
+    all[all.indexOf(e.target as HTMLElement) + (e.shiftKey ? -1 : 1)]?.focus();
+  };
+  const cell = (i: number, k: Field, ph = "", area = false) => {
+    const r = draft[i];
+    const cls = `${isTime(k) && !TIME_RE.test(r[k].trim()) ? "bad" : ""}${k === "in_type" || k === "out_type" ? ` ty${typeCls(r[k])}` : ""}${r.fromRep?.includes(k) && !changed(i, k) ? " from-rep" : ""}`;
+    const common = { value: r[k], "data-k": k, className: cls, placeholder: ph, onKeyDown: onKey, "aria-label": `${label(r.day)} ${NAME[k]}`,
+      title: r.fromRep?.includes(k) && !changed(i, k) ? "일일 근태 보고서에서 가져온 값 (고쳐 쓰면 근태 기입 값으로 저장)" : undefined };
+    return area ? <textarea rows={1} {...common} onChange={(e) => set(i, k, e.target.value)} />
+      : <input type="text" list={k === "in_type" || k === "out_type" ? "eg-types" : undefined} {...common} onChange={(e) => set(i, k, e.target.value)} />;
+  };
+  /** 인정 스위치: 신청서가 필요한 근무마다 하나 */
+  const approve = (r: EditRow, big = false) => {
+    const nd = needs(r);
+    if (!nd.length) return big ? <span className="ux-sub">인정이 필요한 근무가 없습니다.</span> : null;
+    return nd.map((k) => {
+      const on = !missing(r).includes(k);
+      const byFile = on && !(r.files ?? []).some((f) => f.type === k && f.fileName === PROOF_CHECK_NAME);
+      return (
+        <button key={k} type="button" role="switch" aria-checked={on} disabled={pending || byFile} className={`eg-sw${on ? " on" : ""}${big ? " lg" : ""}`}
+          title={byFile ? "전에 첨부한 신청서로 인정된 근무입니다" : on ? "누르면 인정을 취소합니다" : "신청서를 받았으면 눌러 인정합니다"}
+          onClick={() => apply([{ day: r.day, kind: k }], !on, `${label(r.day)} ${k}${on ? " 인정을 취소했어요" : "를 인정했어요"}`)}>
+          <i aria-hidden="true" /><span>{k.replace("근무", "").replace("조기출근", "조출")} {on ? "인정" : "대기"}</span>
+        </button>
+      );
+    });
+  };
+  const go = (d: number) => setOpen((o) => { const j = o + d; return j >= 0 && j < draft.length ? j : o; });
+  const jump = (day: string) => {
+    const i = draft.findIndex((r) => r.day === day);
+    if (i < 0) return;
+    setFilter("all");
+    setOpen(i);
+    requestAnimationFrame(() => document.getElementById(`eg-${day}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+  };
 
   return (
-    <>
-      {msg?.ok && <div className="msg ok">{msg.ok}</div>}
-      {msg?.error && <div className="msg err">{msg.error}</div>}
-      {bad.length > 0 && <div className="msg err">시각 형식이 맞지 않습니다 (HH:MM): {bad.join(", ")}</div>}
-      {view === "cal" && <CalView draft={draft} rows={rows} today={today} employee={employee} staff={staff}
-        set={set} changed={(i) => COLS.some(([k]) => changed(i, k))} toggleMate={toggleMate} />}
-      {view === "table" && <div className="tbl-wrap">
-        <table className="tbl edit ed2">
-          <thead>
-            <tr>
-              <th rowSpan={2} className="c-day">일자</th><th rowSpan={2} className="c-st">상태</th>
-              <th colSpan={2} className="grp g-in">출근</th><th colSpan={2} className="grp g-out">퇴근</th>
-              {COLS.slice(4).map(([k, l, help]) => <th key={k} rowSpan={2} title={help}>{l}</th>)}
-              <th rowSpan={2} className="c-att" title="신청서·증빙 파일. 휴일·연장근무는 신청서를 첨부하면 바로 인정됩니다">첨부</th>
-            </tr>
-            <tr>
-              {COLS.slice(0, 4).map(([k, l, help]) => <th key={k} className={`sub${k === "clock_out" ? " g-start" : ""}`} title={help}>{l.replace(/^(출근|퇴근) /, "")}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {draft.map((r, i) => (
-              <tr key={r.day} className={`${rowTone(r)} ${kindCls(r)}${COLS.some(([k]) => changed(i, k)) ? " changed" : ""}${r.day === today ? " today" : ""}${r.wd === "월" && i > 0 ? " ed-wk" : ""}`}>
-                <td className={`c-day${r.wd === "일" || r.holiday ? " sun" : r.wd === "토" ? " sat" : ""}`}>
-                  <b>{Number(r.day.slice(8))}</b><span>{r.wd}</span>
-                </td>
-                <td className="c-st">
-                  <div className="st-line"><Kinds r={r} />
-                    {!rows[i]?.proof?.missing.length && rows[i]?.proof?.need.length ? <span className="st-proof ok" title="신청서 확인됨">✓ 인정</span> : null}
-                  </div>
-                </td>
-                {COLS.map(([k]) => (
-                  <td key={k} className={`c-${k}${k === "clock_out" ? " g-start" : ""}`}>
-                    <div className={k === "note" ? "row mates-cell" : ""} style={k === "note" ? { gap: 2, flexWrap: "nowrap" } : undefined}>
-                      <input type="text" value={String(r[k])} onChange={(e) => set(i, k, e.target.value)}
-                        placeholder="" /* 입력칸에는 직접 입력한 값만 (자동 값은 인쇄에만) */
-                        title={r.fromRep?.includes(k) && !changed(i, k) ? "일일 근태 보고서에서 가져온 값 (고쳐 쓰면 근태 기입 값으로 저장)" : undefined}
-                        className={`${(k === "clock_in" || k === "clock_out") && !TIME_RE.test(String(r[k]).trim()) ? "bad" : ""}${typeClass(k, String(r[k]))}${r.fromRep?.includes(k) && !changed(i, k) ? " from-rep" : ""}`} />
-                      {k === "note" && staff.length > 0 && (
-                        <details className="pop">
-                          <summary className="ed-icon" title="같이 연장·휴일·출장 근무한 직원 고르기">＋</summary>
-                          <div className="pop-body mates-pop">
-                            <b>{r.day} ({r.wd}) 같이 근무한 직원</b>
-                            <p className="caption" style={{ margin: "2px 0 8px" }}>고른 직원의 같은 날에도 근무지와 인원이 함께 저장됩니다.</p>
-                            <div className="mates-grid">
-                              {staff.filter((n) => n !== employee).map((n) => (
-                                <label key={n}><input type="checkbox" checked={splitNote(r.note).includes(n)} onChange={() => toggleMate(i, n)} />{n}</label>
-                              ))}
-                            </div>
-                          </div>
-                        </details>
-                      )}
-                    </div>
-                  </td>
-                ))}
-                <td className="c-att" title={r.edited ? `최근 수정: ${r.edited}` : undefined}><AttachCell employee={employee} day={r.day} proof={rows[i]?.proof} files={rows[i]?.files ?? []} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>}
-      <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn primary" disabled={pending || !changes.length || bad.length > 0}
-          onClick={() => run(() => saveEdits(changes as Parameters<typeof saveEdits>[0]))}>
-          저장 ({changes.length}일 변경)
-        </button>
-        <button className="btn" disabled={pending || !changes.length} onClick={() => setDraft(base)}>편집 취소</button>
-        {pending ? <span className="muted">저장 중…</span>
-          : changes.length ? <span style={{ color: "#e07b00" }}>{bad.length ? "시각 형식을 고치면 자동 저장됩니다." : "잠시 후 자동 저장됩니다…"}</span>
-            : autoAt ? <span style={{ color: "#1f8a3b" }}>✓ 자동 저장됨 {autoAt}</span> : null}
-        <details className="pop left">
-          <summary className="btn" aria-disabled={!edited.length}>수정 되돌리기</summary>
-          {edited.length > 0 && (
-            <div className="pop-body stack" style={{ gap: 6 }}>
-              <span className="caption" style={{ margin: 0 }}>원래 값(캡스·하이웍스)으로 되돌릴 날짜</span>
-              {edited.map((r) => (
-                <label key={r.day} className="row" style={{ gap: 6 }}>
-                  <input type="checkbox" checked={revert.includes(r.day)}
-                    onChange={(e) => setRevert((v) => (e.target.checked ? [...v, r.day] : v.filter((x) => x !== r.day)))} />
-                  {r.day} ({r.wd}) <span className="muted">{r.edited}</span>
-                </label>
-              ))}
-              <div><button className="btn danger" disabled={pending || !revert.length}
-                onClick={() => run(() => revertEdits(employee, revert))}>되돌리기</button></div>
-            </div>
-          )}
-        </details>
+    <div className="eg">
+      <datalist id="eg-types">{types.map((t) => <option key={t} value={t} />)}</datalist>
+
+      {/* 고정헤더: 뒤로가기 · 이름 · 월/직원 · 저장 상태 · 도구 */}
+      <div className="eg-bar">
+        <button type="button" className="eg-ib" aria-label="뒤로가기" title="뒤로가기" onClick={() => router.back()}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <div className="eg-who"><b>{employee}</b><span>{dept} · {+month.slice(0, 4)}년 {+month.slice(5)}월</span></div>
+        <div className="eg-pick">
+          {prevHref ? <Link className="eg-ib" href={prevHref} aria-label="이전 직원" title="이전 직원" scroll={false}>‹</Link> : <span className="eg-ib off">‹</span>}
+          {picker}
+          {nextHref ? <Link className="eg-ib" href={nextHref} aria-label="다음 직원" title="다음 직원" scroll={false}>›</Link> : <span className="eg-ib off">›</span>}
+        </div>
+        <span className="eg-state" role="status">
+          {pending ? <em>저장 중…</em> : bad.length ? <em className="bad">시각 형식 확인 (HH:MM): {bad.join(", ")}</em>
+            : changes.length ? <em>곧 자동 저장됩니다…</em> : autoAt ? <em className="ok">✓ 자동 저장됨 {autoAt}</em> : <em>고치면 자동 저장됩니다</em>}
+        </span>
+        {changes.length > 0 && <button type="button" className="ux-btn eg-sm" disabled={pending} onClick={() => setSt((s) => ({ ...s, draft: s.base }))}>편집 취소</button>}
+        <button type="button" className="ux-btn primary eg-sm" disabled={pending || !changes.length || bad.length > 0} onClick={save}>저장{changes.length ? ` ${changes.length}일` : ""}</button>
+        <button type="button" className="eg-ib" aria-label="도구 열기" aria-expanded={menu} title="엑셀·인쇄·직원 추가·되돌리기" onClick={() => setMenu(!menu)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
       </div>
+      {menu && (
+        <div className="eg-tools ux-rise">
+          {tools}
+          <button type="button" className="btn" disabled={!editedRows.length} onClick={() => setUndoOpen(true)}>수정 되돌리기{editedRows.length ? ` (${editedRows.length}일)` : ""}</button>
+        </div>
+      )}
+      {err && <div className="msg err">{err}</div>}
+
+      {/* 마감 단계 + 인정 진행 */}
+      <div className="eg-sum ux-rise">
+        <div className="eg-sum-l"><b>이 달 마감</b><Steps steps={["퇴근 기록 확인", "휴일·연장 인정", "업무내용 적기"]} at={at} /></div>
+        <div className="eg-sum-r"><span>인정 <b>{okN}</b> / {needN}건 <Tip text="신청서가 필요한 휴일·연장근무(직원별 기준) 중 인정한 건수. 인정하지 않은 근무는 근태 구분·인쇄에 나오지 않습니다." /></span>
+          <Bar pct={needN ? (okN / needN) * 100 : 100} color={waiting.length ? "#c2410c" : "#1f8a3b"} label="인정 진행률" /></div>
+      </div>
+
+      <div className="eg-filter">
+        <div className="ux-seg" role="tablist" aria-label="보기">
+          {FILTERS.map(([v, l]) => (
+            <button key={v} type="button" role="tab" aria-selected={filter === v} className={filter === v ? "on" : ""} onClick={() => setFilter(v)}>
+              {l}{count[v] ? <> <Badge bounce={v === "wait"}>{count[v]}</Badge></> : null}</button>
+          ))}
+        </div>
+        <label className="eg-date">날짜로 이동<input type="date" min={draft[0]?.day} max={draft[draft.length - 1]?.day} onChange={(e) => e.target.value && jump(e.target.value)} /></label>
+        {waiting.length > 0 && (
+          <span className="eg-bulk">
+            <label className="ux-check"><input type="checkbox" checked={picked.length === waiting.length} ref={(el) => { if (el) el.indeterminate = picked.length > 0 && picked.length < waiting.length; }}
+              onChange={(e) => setPick(e.target.checked ? [...new Set(waiting.map((x) => x.day))] : [])} />대기 {waiting.length}건 모두</label>
+            <button type="button" className="ux-btn primary eg-sm" disabled={pending || !picked.length} onClick={() => apply(picked, true, `${picked.length}건을 인정했어요`)}>{picked.length ? `고른 ${picked.length}건 인정` : "골라서 인정"}</button>
+          </span>
+        )}
+      </div>
+
+      <div className="eg-grid" role="table" aria-label={`${employee} ${month} 근태 기입`}>
+        <div className="eg-row eg-h" role="row">
+          <span role="columnheader">일자</span><span role="columnheader">근태</span><span role="columnheader">출근</span><span role="columnheader">퇴근</span>
+          <span role="columnheader">근무지</span><span role="columnheader" className="eg-tiph">같이 근무 <Tip text="이름을 고르면 그 직원의 같은 날에도 근무지·업무내용이 함께 저장됩니다." /></span><span role="columnheader">업무내용</span>
+          <span role="columnheader" className="eg-tiph">인정 <Tip text="휴일·연장근무 신청서를 받았으면 켭니다. 켜야 근태 구분과 인쇄에 나옵니다." /></span><span />
+        </div>
+        {list.map(([r, i], n) => {
+          const miss = missing(rows[i]);
+          const dirty = FIELDS.some((k) => changed(i, k));
+          const w = words(r.note), names = w.filter((x) => staff.includes(x)), rest = w.filter((x) => !staff.includes(x));
+          return (
+            <div key={r.day} id={`eg-${r.day}`} role="row"
+              className={`eg-row ${rowTone(r)} ${kindCls(r)}${dirty ? " changed" : ""}${r.day === today ? " today" : ""}${r.wd === "월" && i > 0 ? " wk" : ""}${open === i ? " sel" : ""}${worked(r) || miss.length ? "" : " idle"}`}
+              style={n < 14 ? { animationDelay: `${n * 0.02}s` } : undefined}>
+              <span className={`eg-day${r.wd === "일" || (r.holiday && r.wd !== "토") ? " sun" : r.wd === "토" ? " sat" : ""}`} role="cell">
+                {miss.length > 0 ? <input type="checkbox" aria-label={`${label(r.day)} 고르기`} checked={pick.includes(r.day)} onChange={(e) => setPick((p) => (e.target.checked ? [...p, r.day] : p.filter((x) => x !== r.day)))} /> : <i />}
+                <b>{+r.day.slice(8)}</b><small>{r.wd}</small></span>
+              <span className="eg-kind" role="cell"><Kinds r={r} />{outMiss.includes(r) && <span className="eg-warn">퇴근 없음</span>}</span>
+              <span className="eg-time" role="cell" data-l="출근">{cell(i, "clock_in")}{cell(i, "in_type")}</span>
+              <span className="eg-time" role="cell" data-l="퇴근">{cell(i, "clock_out")}{cell(i, "out_type")}</span>
+              <span className="eg-txt" role="cell" data-l="근무지">{cell(i, "place", "", true)}</span>
+              <span className="eg-mates" role="cell" data-l="같이 근무">
+                {names.map((x) => <button key={x} type="button" className={`eg-name${r.fromRep?.includes("note") && !changed(i, "note") ? " from-rep" : ""}`} title={`${x} 빼기`} onClick={() => toggleMate(i, x)}>{x}<i aria-hidden="true">×</i></button>)}
+                {rest.length > 0 && <em>{rest.join(" ")}</em>}
+                {staff.length > 0 && <button type="button" className="eg-add" aria-label={`${label(r.day)} 같이 근무한 직원 고르기`} title="같이 근무한 직원 고르기" onClick={() => setMates(i)}>＋</button>}
+              </span>
+              <span className="eg-txt" role="cell" data-l="업무내용">{cell(i, "work", "", true)}</span>
+              <span className="eg-ok" role="cell">{approve(rows[i])}</span>
+              <span role="cell"><button type="button" className="eg-open" aria-label={`${label(r.day)} 크게 보기`} title={r.edited ? `크게 보기 · 최근 수정 ${r.edited}` : "크게 보기"} onClick={() => setOpen(i)}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></button></span>
+            </div>
+          );
+        })}
+        {!list.length && <p className="eg-empty">{filter === "wait" ? "인정을 기다리는 근무가 없습니다." : filter === "out" ? "퇴근 기록이 빠진 날이 없습니다." : "해당하는 날이 없습니다."}</p>}
+      </div>
+
+      {open >= 0 && draft[open] && <Drawer onClose={() => setOpen(-1)}>{drawer(open)}</Drawer>}
+      {mates >= 0 && draft[mates] && (
+        <Pop title={`${label(draft[mates].day)} (${draft[mates].wd}) 같이 근무한 직원`} onClose={() => setMates(-1)}>
+          <p className="ux-sub" style={{ margin: "0 0 10px" }}>고른 직원의 같은 날에도 근무지·업무내용·인원이 함께 저장됩니다.</p>
+          <MateGrid staff={staff.filter((n) => n !== employee)} on={words(draft[mates].note)} toggle={(n) => toggleMate(mates, n)} />
+          <div className="eg-pop-f"><button type="button" className="ux-btn primary" onClick={() => setMates(-1)}>다 골랐어요</button></div>
+        </Pop>
+      )}
+      {undoOpen && <Pop title="수정 되돌리기" onClose={() => setUndoOpen(false)}><Revert rows={editedRows} busy={pending} onGo={(days) => start(async () => {
+        const r = await revertEdits(employee, days);
+        if (r.error) { snack({ text: r.error }); return; }
+        setUndoOpen(false);
+        // 되돌린 날은 입력 중이던 값도 버리고 서버 값으로 맞춘다
+        setSt((s) => ({ ...s, draft: s.draft.map((d, i) => (days.includes(d.day) ? s.base[i] : d)) }));
+        snack({ text: r.ok ?? "되돌렸습니다." });
+        router.refresh();
+      })} /></Pop>}
+    </div>
+  );
+
+  /** 하루 드로어 */
+  function drawer(i: number) {
+    const r = draft[i], real = (rows[i].files ?? []).filter((f) => f.fileName !== PROOF_CHECK_NAME);
+    const field = (k: Field, l: string, ph = "", area = false) => <label className="eg-f"><span>{l}</span>{cell(i, k, ph, area)}</label>;
+    return (
+      <>
+        <div className="eg-d-h">
+          <button type="button" className="eg-ib" aria-label="전날" disabled={i === 0} onClick={() => go(-1)}>‹</button>
+          <div><b>{+r.day.slice(5, 7)}월 {+r.day.slice(8)}일 ({r.wd})</b><span>{employee}</span></div>
+          <button type="button" className="eg-ib" aria-label="다음날" disabled={i === draft.length - 1} onClick={() => go(1)}>›</button>
+          <button type="button" className="eg-ib" aria-label="닫기" onClick={() => setOpen(-1)} style={{ marginLeft: "auto" }}>×</button>
+        </div>
+        <div className="eg-d-b">
+          <div className="eg-d-k"><Kinds r={r} /></div>
+          <div className="eg-two">{field("clock_in", "출근 시각", "08:30")}{field("clock_out", "퇴근 시각", "17:30")}</div>
+          <div className="eg-two">{field("in_type", "출근 근무형태", r.inAuto || "예: 조출(08:00)")}{field("out_type", "퇴근 근무형태", r.outAuto || "예: 연장(20:00)")}</div>
+          <div className="eg-f"><span>휴일·연장근무 인정</span><div className="eg-ok lg">{approve(rows[i], true)}</div></div>
+          <div className="eg-f"><span>근무지</span>
+            {places.length > 0 && <div className="eg-chips">{places.map((p) => <button key={p} type="button" className={r.place.trim() === p ? "on" : ""} onClick={() => set(i, "place", r.place.trim() === p ? "" : p)}>{p}</button>)}</div>}
+            {cell(i, "place", r.placeHint || "직접 적기", true)}</div>
+          {field("work", "업무내용", r.workHint || "그날 한 업무", true)}
+          {staff.length > 0 && <div className="eg-f"><span>같이 근무한 직원</span><MateGrid staff={staff.filter((n) => n !== employee)} on={words(r.note)} toggle={(n) => toggleMate(i, n)} /></div>}
+          {real.length > 0 && <div className="eg-f"><span>전에 첨부한 파일</span><div>{real.map((f) => <a key={f.id} href={`/api/attachment/${f.id}`} target="_blank" rel="noreferrer" style={{ marginRight: 10 }}>{f.type} · {f.fileName}</a>)}</div></div>}
+          {r.edited && <p className="ux-sub">최근 수정 {r.edited}</p>}
+        </div>
+      </>
+    );
+  }
+}
+const NAME: Record<Field, string> = { clock_in: "출근 시각", in_type: "출근 근무형태", clock_out: "퇴근 시각", out_type: "퇴근 근무형태", place: "근무지", note: "인원", work: "업무내용" };
+
+function useEsc(fn: () => void) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === "Escape" && fn();
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  });
+}
+function Drawer({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  useEsc(onClose);
+  return <><div className="ux-scrim" onClick={onClose} /><aside className="eg-drawer" role="dialog" aria-modal="true" aria-label="하루 근태 기입">{children}</aside></>;
+}
+function Pop({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  useEsc(onClose);
+  return (
+    <div className="ux-modal-bg" onClick={onClose}>
+      <div className="ux-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="ux-modal-h"><b>{title}</b><button type="button" className="ux-ibtn soft" aria-label="닫기" onClick={onClose}>×</button></div>
+        <div className="ux-modal-b">{children}</div>
+      </div>
+    </div>
+  );
+}
+function MateGrid({ staff, on, toggle }: { staff: string[]; on: string[]; toggle: (n: string) => void }) {
+  const [q, setQ] = useState("");
+  return (
+    <>
+      <input type="search" className="eg-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 찾기" aria-label="이름 찾기" />
+      <div className="eg-mg">{staff.filter((n) => n.includes(q.trim())).map((n) => (
+        <label key={n} className={on.includes(n) ? "on" : ""}><input type="checkbox" checked={on.includes(n)} onChange={() => toggle(n)} />{n}</label>
+      ))}</div>
     </>
   );
 }
-
-/** 첨부 칸: 그날 첨부한 신청서·증빙 + 바로 첨부. 휴일·연장근무는 신청서가 없으면 '미인정'.
- *  (2026-11-19) 파일 없이 [☐ 휴일근무 신청서] 를 누르면 '신청서 있음'으로 체크되어 바로 인정, ✓를 다시 누르면 풀린다. */
-function AttachCell({ employee, day, proof, files }: { employee: string; day: string; proof?: Proof; files: { id: number; fileName: string; type: string }[] }) {
-  const router = useRouter();
-  const [busy, start] = useTransition();
-  const miss = proof?.missing ?? [];
-  const flip = (kind: string) => start(async () => {
-    const r = await toggleProofCheck(employee, day, kind);
-    if (r.error) alert(r.error);
-    router.refresh();
-  });
-  const checks = files.filter((f) => f.fileName === PROOF_CHECK_NAME);
+function Revert({ rows, busy, onGo }: { rows: EditRow[]; busy: boolean; onGo: (days: string[]) => void }) {
+  const [sel, setSel] = useState<string[]>([]);
   return (
-    <div className="proof">
-      {checks.map((f) => (
-        <button key={f.id} type="button" className="proof-chk on" disabled={busy} onClick={() => flip(f.type)} title="누르면 체크를 풉니다">✓ {f.type} 신청서</button>
-      ))}
-      {files.filter((f) => f.fileName !== PROOF_CHECK_NAME).map((f) => (
-        <a key={f.id} className="proof-file" href={`/api/attachment/${f.id}`} target="_blank" rel="noreferrer" title={`${f.type} · ${f.fileName}`}>📎 {f.type}</a>
-      ))}
-      {miss.map((k) => (
-        <button key={k} type="button" className="proof-chk" disabled={busy} onClick={() => flip(k)} title="신청서를 받았으면 누르세요 (파일 첨부 없이 인정)">☐ {k} 신청서</button>
-      ))}
-      <AttachInline name={employee} type={miss[0] ?? (proof?.need[0] ?? "기타")} from={day} to={day} title={miss[0] ? `${miss[0]} 신청서` : "근태 증빙"}
-        label="📎" />
-    </div>
-  );
-}
-
-/** 달력 보기 (2026-11-23 B안): 왼쪽 달력(근태 구분·출퇴근·신청서/퇴근 없음 표시) + 오른쪽 그날 입력판.
- *  표 보기와 같은 입력값(draft)과 자동 저장을 쓴다. */
-const WD = ["월", "화", "수", "목", "금", "토", "일"];
-const FULL_LEAVE = ["연차", "월차", "공가", "경조휴가", "병가"];
-const noOutOf = (r: EditRow) => !!r.clock_in && !r.clock_out && !r.kinds.some((k) => FULL_LEAVE.includes(k));
-const WORK = ["휴일근무", "연장근무"];
-/** 휴일·연장근무 날 (신청서가 없어 근태 구분에서 빠진 날도 포함) */
-const isWork = (r: EditRow) => r.kinds.some((k) => WORK.includes(k)) || !!r.proof?.missing.some((k) => WORK.includes(k));
-const needs = (r: EditRow) => isWork(r) && (!!r.proof?.missing.some((k) => WORK.includes(k)) || noOutOf(r));
-function CalView({ draft, rows, today, employee, staff, set, changed, toggleMate }: {
-  draft: EditRow[]; rows: EditRow[]; today: string; employee: string; staff: string[];
-  set: (i: number, k: keyof EditRow, v: string) => void; changed: (i: number) => boolean; toggleMate: (i: number, name: string) => void;
-}) {
-  const [sel, setSel] = useState(() => {
-    const f = rows.findIndex(needs);
-    const w = rows.findIndex(isWork);
-    return f >= 0 ? f : w >= 0 ? w : -1;
-  });
-  if (!draft.length) return null;
-  const work = rows.map((x, i) => (isWork(x) ? i : -1)).filter((i) => i >= 0);
-  const kindsW = (x: EditRow) => [...new Set([...x.kinds.filter((k) => WORK.includes(k)), ...(x.proof?.missing ?? []).filter((k) => WORK.includes(k))])];
-  const cnt = (k: string) => rows.filter((x) => kindsW(x).includes(k)).length;
-  const missN = rows.filter((x) => x.proof?.missing.some((k) => WORK.includes(k))).length;
-  const summary = (
-    <div className="ed-cal-sum">
-      <span className="tag t-휴일근무">휴일근무 {cnt("휴일근무")}일</span>
-      <span className="tag t-연장근무">연장근무 {cnt("연장근무")}일</span>
-      {missN > 0 && <span className="red"><b>● 신청서 없음 {missN}일</b></span>}
-    </div>
-  );
-  if (!work.length || sel < 0) return <>{summary}<p className="fd-empty">이 달에는 휴일근무·연장근무가 없습니다.</p></>;
-  const r = draft[sel] ?? draft[0];
-  const lead = Math.max(0, WD.indexOf(draft[0].wd));
-  const hm = (t: string) => t.slice(0, 5);
-  // 이번 달에 쓴 근무지 (자주 쓰는 순) → 빠른 버튼
-  const count = new Map<string, number>();
-  for (const x of draft) if (x.place.trim()) count.set(x.place.trim(), (count.get(x.place.trim()) ?? 0) + 1);
-  const places = [...count].sort((a, b) => b[1] - a[1]).map(([p]) => p).slice(0, 5);
-  const prevW = [...work].reverse().find((j) => j < sel);
-  const nextW = work.find((j) => j > sel);
-  const field = (k: keyof EditRow, label: string, ph = "", wide = false) => (
-    <label className={`ed-cal-f${wide ? " wide" : ""}`}><span>{label}</span>
-      <input type="text" value={String(r[k])} placeholder={ph} onChange={(e) => set(sel, k, e.target.value)}
-        className={(k === "clock_in" || k === "clock_out") && !TIME_RE.test(String(r[k]).trim()) ? "bad" : ""} /></label>
-  );
-  const chip = (k: keyof EditRow, v: string) => (
-    <button key={v} type="button" className={`ed-chip${String(r[k]).trim() === v ? " on" : ""}`} onClick={() => set(sel, k, String(r[k]).trim() === v ? "" : v)}>{v}</button>
-  );
-  return (
-    <>{summary}
-    <div className="ed-cal">
-      <div className="ed-cal-grid">
-        {WD.map((w) => <div key={w} className={`ed-cal-wd${w === "토" ? " sat" : w === "일" ? " sun" : ""}`}>{w}</div>)}
-        {Array.from({ length: lead }, (_, i) => <div key={`b${i}`} />)}
-        {draft.map((d, i) => {
-          const base = rows[i] ?? d;
-          const dayCls = d.wd === "일" || d.holiday ? "sun" : d.wd === "토" ? "sat" : "";
-          if (!isWork(base)) return <div key={d.day} className={`ed-cal-day off${d.day === today ? " today" : ""}`}><b className={dayCls}>{+d.day.slice(8)}</b></div>;
-          const miss = (base.proof?.missing ?? []).filter((k) => WORK.includes(k));
-          const ok = !miss.length && !!base.proof?.need.length;
-          const kw = kindsW(base);
-          return (
-            <button key={d.day} type="button" onClick={() => setSel(i)}
-              className={`ed-cal-day ${kw.includes("휴일근무") ? "tone-hol" : "tone-ot"}${i === sel ? " sel" : ""}${d.day === today ? " today" : ""}${changed(i) ? " changed" : ""}`}>
-              <b className={dayCls}>{+d.day.slice(8)}</b>
-              <span className="ed-cal-k">{kw.join(" · ")}</span>
-              {(d.clock_in || d.clock_out) && <span className="ed-cal-t">{hm(d.clock_in) || "?"} → {d.clock_out ? hm(d.clock_out) : <b className="red">?</b>}</span>}
-              {miss.length > 0 && <span className="ed-cal-miss">● 신청서 없음</span>}
-              {!miss.length && noOutOf(d) && <span className="ed-cal-miss">● 퇴근 없음</span>}
-              {ok && <span className="ed-cal-ok">✓ 신청서</span>}
-            </button>
-          );
-        })}
-      </div>
-      <div className="ed-cal-panel">
-        <div className="ed-cal-head">
-          <b>{+r.day.slice(5, 7)}월 {+r.day.slice(8)}일 ({r.wd})</b>
-          <Kinds r={r} />
-        </div>
-        <div className="ed-cal-two">{field("clock_in", "출근 시각", "08:30")}{field("clock_out", "퇴근 시각", "17:30")}</div>
-        <div className="ed-cal-two">{field("in_type", "출근 근무형태", r.inAuto || "예: 조출(08:00)")}{field("out_type", "퇴근 근무형태", r.outAuto || "예: 연장(20:00)")}</div>
-        {(r.inAuto || r.outAuto) && !r.in_type && !r.out_type && (
-          <p className="caption" style={{ margin: "-4px 0 0" }}>근무형태를 비워 두면 자동 값({[r.inAuto, r.outAuto].filter(Boolean).join(" ~ ")})으로 인쇄됩니다.</p>)}
-        <div className="ed-cal-f wide"><span>근무지</span>
-          {places.length > 0 && <div className="row" style={{ gap: 4, flexWrap: "wrap" }}>{places.map((p) => chip("place", p))}</div>}
-          <input type="text" value={r.place} placeholder={r.placeHint || "직접 적기"} onChange={(e) => set(sel, "place", e.target.value)} />
-        </div>
-        {staff.length > 0 && (
-          <div className="ed-cal-f wide"><span>같이 근무한 사람 <small className="muted">(고른 사람의 같은 날에도 함께 저장)</small></span>
-            <div className="mates-grid">
-              {staff.filter((n) => n !== employee).map((n) => (
-                <label key={n}><input type="checkbox" checked={splitNote(r.note).includes(n)} onChange={() => toggleMate(sel, n)} />{n}</label>
-              ))}
-            </div>
-          </div>
-        )}
-        {field("work", "업무내용", r.workHint || "그날 한 업무", true)}
-        <div className="ed-cal-f wide"><span>신청서 · 증빙</span>
-          <AttachCell employee={employee} day={r.day} proof={rows[sel]?.proof} files={rows[sel]?.files ?? []} />
-        </div>
-        <div className="row" style={{ gap: 6, marginTop: 4 }}>
-          <button type="button" className="btn" disabled={prevW === undefined} onClick={() => prevW !== undefined && setSel(prevW)}>‹ 이전 근무</button>
-          <button type="button" className="btn primary" style={{ flex: 1 }} disabled={nextW === undefined} onClick={() => nextW !== undefined && setSel(nextW)}>다음 휴일·연장 ›</button>
-        </div>
-        <p className="caption" style={{ margin: 0 }}>적은 내용은 잠시 뒤 자동 저장됩니다 (근태 기입 탭과 같은 값).</p>
-      </div>
-    </div>
+    <>
+      <p className="ux-sub" style={{ margin: "0 0 8px" }}>고른 날짜를 원래 값(캡스·하이웍스)으로 되돌립니다. 직접 적은 근무지·인원·업무내용도 지워집니다.</p>
+      <div className="eg-rv">{rows.map((r) => (
+        <label key={r.day}><input type="checkbox" checked={sel.includes(r.day)} onChange={(e) => setSel((v) => (e.target.checked ? [...v, r.day] : v.filter((x) => x !== r.day)))} />
+          <b>{+r.day.slice(5, 7)}/{+r.day.slice(8)} ({r.wd})</b><span className="ux-sub">{r.edited}</span></label>
+      ))}</div>
+      <div className="eg-pop-f"><button type="button" className="ux-btn danger" disabled={busy || !sel.length} onClick={() => onGo(sel)}>{sel.length ? `${sel.length}일 되돌리기` : "되돌리기"}</button></div>
     </>
   );
 }

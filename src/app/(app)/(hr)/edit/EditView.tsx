@@ -153,7 +153,7 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
       const files = atts.filter((a) => a.name === emp && a.dayFrom <= r.day && a.dayTo >= r.day).map((a) => ({ id: a.id, fileName: a.fileName, type: a.type }));
       if (!proof.missing.length) return { ...r, proof, files };
       // (2026-11-19 사용자 결정) 신청서가 없어 인정되지 않은 휴일·연장근무·조출은 보이지 않게: 근태 구분·줄 색·자동 근무형태에서 뺀다.
-      // 직접 적은 근무형태는 그대로 두고, 첨부 칸의 [☐ 신청서] 버튼으로 언제든 인정할 수 있다.
+      // 직접 적은 근무형태는 그대로 두고, 인정 칸의 스위치로 언제든 인정할 수 있다.
       const o = ov.get(r.day);
       const pre = proof.missing.map((k) => (k === "휴일근무" ? "휴일" : k === "연장근무" ? "연장" : "조출"));
       const strip = (v: string, typed: string | null | undefined) => (typed == null && pre.some((p) => v.startsWith(p)) ? "" : v);
@@ -352,43 +352,44 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
     );
   };
 
+  const hrefOf = (x: string) => `/person?month=${month}&emp=${encodeURIComponent(x)}`;
+  const at = names.indexOf(emp);
+  const picker = (
+    <Suspense>
+      <ParamSelect name="month" value={month} options={months.map((x) => [x, `${x.slice(0, 4)}년 ${+x.slice(5)}월`])} />
+      <ParamSelect name="emp" value={emp} options={empOptions} />
+    </Suspense>
+  );
+  const tools = (
+    <>
+      <Suspense><ParamMulti name="pick" values={pickQ} options={names} label="여러 명 저장·인쇄" allLabel="선택 안 함" /></Suspense>
+      <a className="btn" href={pickQ.length
+        ? `/api/export?kind=zip&month=${month}&emps=${encodeURIComponent(pickQ.join(","))}`
+        : `/api/export?kind=one&month=${month}&emp=${encodeURIComponent(emp)}`}>{pickQ.length ? `엑셀 저장 (${pickQ.length}명)` : "엑셀 저장"}</a>
+      <PrintButton label={pickQ.length ? `PDF 저장 / 인쇄 (${pickQ.length}명)` : "PDF 저장 / 인쇄"} />
+      {scopeBox}
+      {pickQ.length > 0 && <span className="ux-sub">고른 {pickQ.length}명을 한 사람씩 한 장에 인쇄하고, 엑셀은 ZIP으로 묶어 받습니다.</span>}
+    </>
+  );
   return (
     <>
-      {head}
-      <div className="filters noprint">
-        <Suspense>
-          <ParamSelect name="month" label="월" value={month} options={months.map((x) => [x, x])} />
-          <ParamSelect name="emp" label="직원" value={emp} options={empOptions} />
-          {!cal && <span style={{ alignSelf: "flex-end" }}>
-            <ParamMulti name="pick" values={pickQ} options={names} label="여러 명 저장·인쇄" allLabel="선택 안 함" />
-          </span>}
-          {!cal && <span style={{ alignSelf: "flex-end" }}>{scopeBox}</span>}
-        </Suspense>
-        {!cal && pickQ.length > 0 && <span className="caption" style={{ alignSelf: "flex-end", margin: 0 }}>
-          고른 {pickQ.length}명을 한 사람씩 한 장에 인쇄하고, 엑셀은 한 사람씩 파일로 묶어(ZIP) 받습니다.</span>}
-        <span className="spacer" />
-        {!cal && <><a className="btn primary" style={{ alignSelf: "flex-end" }}
-          href={pickQ.length
-            ? `/api/export?kind=zip&month=${month}&emps=${encodeURIComponent(pickQ.join(","))}`
-            : `/api/export?kind=one&month=${month}&emp=${encodeURIComponent(emp)}`}>
-          {pickQ.length ? `엑셀 저장 (${pickQ.length}명)` : "엑셀 저장"}</a>
-        <span style={{ alignSelf: "flex-end" }}><PrintButton label={pickQ.length ? `PDF 저장 / 인쇄 (${pickQ.length}명)` : "PDF 저장 / 인쇄"} /></span></>}
-      </div>
-      {!cal && monthCards()}
-      {!cal && (pickQ.length ? pickQ : [emp]).map(printPage)}
-      <div className="card noprint">
-        <div className="card-title">{mine[0]?.dept} {emp} · {y}년 {m}월</div>
-        <Editor key={`${emp}|${month}|${mode}`} employee={emp} rows={rows} mode={mode}
+      {monthCards()}
+      {(pickQ.length ? pickQ : [emp]).map(printPage)}
+      <div className="noprint">
+        <Editor key={`${emp}|${month}`} employee={emp} dept={mine[0]?.dept ?? ""} month={month} rows={rows} picker={picker} tools={tools}
+          prevHref={at > 0 ? hrefOf(names[at - 1]) : undefined} nextHref={nextEmp ? hrefOf(nextEmp) : undefined}
           staff={base.employees.filter((e) => activeNames([e], `${month}-01`, `${month}-31`).length > 0).map((e) => e.name)} />
-        {!cal && <p className="caption" style={{ marginTop: 10 }}>
-          시각을 직접 넣은 행은 엑셀의 인증 칸에 &apos;수기입력&apos;으로 표시됩니다. 근무형태(휴일·연장)는 기준에 따라 자동으로 적고, 고쳐 쓰면 그 값이 저장됩니다. 근무지·인원·업무내용은 일일 근태 보고서에 적은 값이 <span style={{ color: "#0c3994", fontWeight: 700 }}>파란 글씨</span>로 들어오고, 고쳐 쓰면 근태 기입 값으로 저장됩니다.
-        </p>}
+        <details className="eg-help"><summary>작성 안내</summary>
+          <p>시각을 직접 넣은 행은 엑셀의 인증 칸에 &apos;수기입력&apos;으로 표시됩니다. 근무형태(휴일·연장)는 기준에 따라 자동으로 적고, 고쳐 쓰면 그 값이 저장됩니다.
+            근무지·인원·업무내용은 일일 근태 보고서에 적은 값이 <b style={{ color: "#0c3994" }}>파란 글씨</b>로 들어오고, 고쳐 쓰면 근태 기입 값으로 저장됩니다.
+            Enter를 누르면 아래 날 같은 칸으로 내려갑니다.</p>
+        </details>
       </div>
-      {!cal && nextEmp && <Fab href={`/person?month=${month}&emp=${encodeURIComponent(nextEmp)}`} label={`다음 직원 · ${nextEmp}`} icon="pen" />}
+      {nextEmp && <Fab href={hrefOf(nextEmp)} label={`다음 직원 · ${nextEmp}`} icon="pen" />}
     </>
   );
 
-  /** 2026-11-28 새 UI: 고른 직원의 그 달 요약 카드 (누르면 날짜 명단 = 모달, 신청서 빠짐은 바운스 뱃지) */
+  /** 2026-11-28 새 UI: 고른 직원의 그 달 요약 카드 (누르면 날짜 명단 = 모달, 인정 대기는 바운스 뱃지) */
   function monthCards() {
     const tagged = (src: string) => src === "캡스" || src === "수기입력";
     const dl = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
@@ -402,7 +403,7 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
       ["조퇴", "#7c3aed", mine.filter((d) => d.early && tagged(d.outSrc)).length, "퇴근 기준 시각 전에 퇴근 (반차·외출 신청 제외)", mine.filter((d) => d.early && tagged(d.outSrc)).map((d) => [dl(d.day), d.out !== null ? tsHM(d.out) : ""])],
       ["외출", "#0e7490", kinds("외출").length, "외출 신청이 있는 날", kinds("외출").map((r) => [dl(r.day), r.leaveInfo || "외출"])],
       ["연장및휴일근무", "#e8590c", rows.filter((r) => r.kinds.includes("연장근무") || r.kinds.includes("휴일근무")).length, "평일 연장 + 주말·공휴일 근무", rows.filter((r) => r.kinds.includes("연장근무") || r.kinds.includes("휴일근무")).map((r) => [dl(r.day), `${r.kinds.filter((k) => k === "연장근무" || k === "휴일근무").join("·")} ${r.clock_in.slice(0, 5)}~${r.clock_out.slice(0, 5)}`])],
-      ["신청서 빠짐", "#be123c", miss.length, "휴일·연장근무인데 하이웍스 신청서가 없는 날", miss.map((r) => [dl(r.day), (r.proof?.missing ?? []).join("·")])],
+      ["인정 대기", "#be123c", miss.length, "휴일·연장근무인데 아직 인정하지 않은 날", miss.map((r) => [dl(r.day), (r.proof?.missing ?? []).join("·")])],
     ];
     return (
       <div className="ux-cards noprint" style={{ marginBottom: 14 }}>
@@ -410,7 +411,7 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
           <Modal key={label} className="ux-plain" title={`${emp} · ${label} · ${m}월`} trigger={
             <span className="ux-card" style={{ animation: "ux-rise .45s ease both", animationDelay: `${0.05 + i * 0.06}s` }}>
               <span className="ux-card-l" style={{ color }}><span className="dot" style={{ background: color }} />{label}<Tip text={tip} />
-                {label === "신청서 빠짐" && n > 0 && <Badge bounce>확인</Badge>}</span>
+                {label === "인정 대기" && n > 0 && <Badge bounce>확인</Badge>}</span>
               <span className={`ux-num${n ? "" : " zero"}`}>{n}<small>{label === "출근일" ? `/ ${wd}일` : "일"}</small></span>
               {pct !== undefined ? <Bar pct={pct} color={color} label="출근률" /> : <span className="ux-sub">{list.slice(0, 3).map(([d]) => d).join(", ") || "없음"}</span>}
             </span>}>
