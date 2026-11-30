@@ -1,12 +1,11 @@
-/* 사이트 글꼴 (2026-11-30): 잘난체 = 제목 · 주아체 = 큰 숫자·포인트 · 본고딕(Noto Sans KR) = 본문.
+/* 사이트 글꼴 (2026-11-30): 잘난체 = 제목·큰 숫자 · 본고딕(Noto Sans KR) = 본문, 포인트는 본고딕 굵게 (작은 글자는 잘난체·주아체가 뭉개짐).
  * 글꼴마다 글자 위아래 기준이 달라 한 줄에 섞이면 높낮이가 어긋난다 → ascent/descent를 같은 값으로 맞춘다 (fonts.css도 같음).
  * 맨 마지막에 불러온다 (layout.tsx). 보고서 메일·ISO 문서는 받는 쪽·원본 양식에 맞춘 자체 글꼴을 그대로 쓴다. */
 @font-face { font-family: "Jalnan2"; src: url("/fonts/Jalnan2.otf") format("opentype"); font-display: swap; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
 
 :root {
   --font: "Noto Sans KR", "Paperlogy", "Malgun Gothic", "맑은 고딕", sans-serif;
-  --font-head: "Jalnan2", "Jua", "Malgun Gothic", "맑은 고딕", sans-serif;
-  --font-point: "Jua", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font-head: "Jalnan2", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
 }
 body { font-synthesis: none; }
 
@@ -16,10 +15,12 @@ body { font-synthesis: none; }
 }
 /* 큰 숫자 */
 :is(.kpi-num, .tile-n, .big, .big b, .ux-num, .fd-kpi .n, .u-kpi .n, .ep-kpi b, .hstat-v, .pr-big, .l2-stat-n, .gr-card b, .qv-big b, .pp2-band strong, .pp2-kpi b,
-  .tp-k b, .u-clock .t, .lay-hero .big b, .lay-hero .hs b, .mag-feature .big, .u-calc .out b),
+  .tp-k b, .u-clock .t, .lay-hero .big b, .lay-hero .hs b, .mag-feature .big, .u-calc .out b) {
+  font-family: var(--font-head) !important; font-weight: 400 !important; letter-spacing: 0 !important;
+}
 /* 포인트: 고른 메뉴·탭, 주요 버튼, 알림 뱃지 */
 :is(.btn.primary, .ux-btn.primary, .ux-fab, .tabs .on, .ux-seg button.on, .tn-areas a.on, .tn-2 a.on, .tn-pills a.on, .ux-badge) {
-  font-family: var(--font-point) !important; font-weight: 400 !important; letter-spacing: 0 !important;
+  font-family: var(--font) !important; font-weight: 700 !important; letter-spacing: 0 !important;
 }
 /* 제목·숫자에 붙는 단위·설명은 본문 글꼴 */
 :is(h1, h2, h3, .card-title, .ux-num, .kpi-num, .tile-n, .big, .ux-panel h2, .fd-kpi .n, .u-kpi .n, .ep-kpi b, .hstat-v, .l2-stat-n, .gr-card b, .qv-big b, .tp-k b) :is(small, .muted, .caption) {
