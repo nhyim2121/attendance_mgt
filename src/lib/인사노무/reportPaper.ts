@@ -69,19 +69,20 @@ function summary(counts: Record<string, number>, h: ReportHome | null | undefine
   return `<table ${T0} style="width:100%;border-collapse:collapse;table-layout:fixed;background:#ffffff;border:1.5px solid ${RULE}"><tr>${tds.join("")}</tr></table>`;
 }
 
-/** 작일 근무 (직전 근무일): 예전 보고서처럼 출장·교육 | 휴가 | 연장근무 카드 세 장 */
+/** 작일 근무 (직전 근무일): 예전 보고서의 '어제 근무' 그대로 — 둥근 흰 칸 안에 출장·교육 | 휴가 | 연장근무 카드 세 장.
+ *  사이트 표 규칙(border-collapse)에 눌리지 않게 표마다 separate를 적는다. */
 function yesterday(h: ReportHome): string {
   const cols: [string, [string, string][], string][] = [["출장·교육", h.trip, "#6d28d9"], ["휴가", h.leave, "#1f8a3b"], ["연장근무", h.ot, "#be123c"]];
-  const L = "#e8ebf1";
-  const tds = cols.map(([t, xs, c], i) => `<td style="width:33.3%;vertical-align:top;${i ? "padding-left:10px;" : ""}"><div style="background:#ffffff;border:1px solid ${L};border-radius:10px;padding:11px 14px">`
-    + `<table ${T0} style="width:100%"><tr><td style="${TXT}font-size:14px;font-weight:700;color:${c}">${t}</td>`
-    + `<td style="${TXT}text-align:right;white-space:nowrap"><span style="${TXT}font-size:20px;font-weight:700;color:${xs.length ? INK : "#c3c9d4"}">${xs.length}</span><span style="${TXT}font-size:13px;color:${SUB};margin-left:3px">명</span></td></tr></table>`
-    + (xs.length ? xs.map(([nm, d]) => `<div style="${TXT}font-size:14px;line-height:1.7;word-break:keep-all"><b>${esc(nm)}</b> ${sub(esc(d))}</div>`).join("") : `<div style="${TXT}font-size:14px;line-height:1.7;color:#9ca3af">없음</div>`)
+  const L = "#dfe4ee", SEP = "border-collapse:separate;border-spacing:0;", gray = "#6b7486", ink = "#1b2333";
+  const tds = cols.map(([t, xs, c], i) => `<td style="width:33.3%;vertical-align:top;padding:0 0 0 ${i ? 10 : 0}px"><div style="background:#ffffff;border:1px solid ${L};border-radius:10px;padding:10px 12px;min-height:92px;box-sizing:border-box">`
+    + `<table ${T0} style="width:100%;${SEP}"><tr><td style="${TXT}font-size:14px;font-weight:800;color:${c};padding:0">${t}</td>`
+    + `<td style="${TXT}text-align:right;white-space:nowrap;padding:0"><span style="${TXT}font-size:19px;font-weight:900;color:${xs.length ? ink : "#c3c9d4"}">${xs.length}</span><span style="${TXT}font-size:12.5px;color:${gray};margin-left:3px">명</span></td></tr></table>`
+    + (xs.length ? xs.map(([nm, d]) => `<div style="${TXT}font-size:14px;line-height:1.7;word-break:keep-all"><b>${esc(nm)}</b> <span style="color:${gray}">${esc(d)}</span></div>`).join("") : `<div style="${TXT}font-size:14px;color:#9ca3af;line-height:1.7">없음</div>`)
     + `</div></td>`).join("");
-  return `<table ${T0} style="width:100%;background:#ffffff;border:1px solid ${L};border-radius:10px;margin-top:14px"><tr><td style="padding:12px 16px 8px">`
-    + `<span style="display:inline-block;width:4px;height:17px;background:${NAVY};border-radius:2px;vertical-align:-2px;margin-right:8px"></span>`
-    + `<span style="${TXT}font-size:17px;font-weight:700">작일 근무</span><span style="${TXT}font-size:14px;color:${SUB};margin-left:7px">${dayLabel(h.yday)}</span></td></tr>`
-    + `<tr><td style="padding:0 16px 14px"><table ${T0} style="width:100%"><tr>${tds}</tr></table></td></tr></table>`;
+  return `<div style="background:#f2f4f8;border:1px solid ${L};border-radius:12px;padding:12px 16px 14px;margin-top:14px">`
+    + `<div style="${TXT}margin:0 0 9px"><span style="display:inline-block;width:4px;height:17px;background:${NAVY};border-radius:2px;vertical-align:-2px;margin-right:8px"></span>`
+    + `<span style="${TXT}font-size:17px;font-weight:800">작일 근무</span><span style="${TXT}font-size:14px;color:${gray};margin-left:7px">${dayLabel(h.yday)}</span></div>`
+    + `<table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${tds}</tr></table></div>`;
 }
 
 /** 근태 현황: 휴가 표 + 출장·교육·외근 표 */
