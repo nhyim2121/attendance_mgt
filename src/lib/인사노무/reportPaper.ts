@@ -175,7 +175,7 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
       const tds: string[] = [];
       for (let k = 0; k < 7; k++, d = addDays(d, 1)) {
         const inM = +d.slice(5, 7) === m, ns = inM ? marks.get(d) ?? [] : [], now = inM && d === day;
-        tds.push(`<td style="border:1px solid ${HAIR};height:50px;vertical-align:top;padding:3px 4px;background:${ns.length ? "#f1f5fc" : !inM || k === 0 || k === 6 ? "#f6f7f9" : "#ffffff"}">`
+        tds.push(`<td style="border:${ns.length ? "2px solid #ffd43b" : `1px solid ${HAIR}`};height:50px;vertical-align:top;padding:3px 4px;background:${ns.length ? "#fff3bf" : !inM || k === 0 || k === 6 ? "#f6f7f9" : "#ffffff"}">`
           + (inM ? `<span style="${TXT}font-size:14px;${ns.length || now ? "font-weight:700;" : ""}color:${k === 0 ? RED : k === 6 ? BLUE : INK};${now ? `border-bottom:2px solid ${RED};` : ""}">${+d.slice(8)}</span>` : "")
           + ns.slice(0, 3).map((n) => `<div style="${TXT}font-size:12.5px;line-height:1.3;font-weight:700;color:${NAVY};white-space:nowrap">${esc(n)}</div>`).join("")
           + (ns.length > 3 ? `<div style="${TXT}font-size:12px;color:${SUB}">외 ${ns.length - 3}</div>` : "") + `</td>`);
