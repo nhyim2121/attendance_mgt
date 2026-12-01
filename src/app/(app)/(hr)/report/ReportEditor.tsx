@@ -31,6 +31,7 @@ interface Props {
   holidayDates: string[]; // 휴일 근태 표에 기본으로 보일 날짜 (직전 주말·최근 공휴일)
   holidays: string[]; // 공휴일 전체 (출근예정 계산)
   outs: Record<string, { out: string; type: string }>; // 그날 퇴근 기록 (연장근무 확인)
+  homeErr?: boolean; // 집계하다 오류가 났는지
   home: ReportHome | null; // 근태 홈 숫자 (맨 위 한눈에 줄·어제 근무 칸)
   mail: { configured: boolean; sender: string; to: string; cc: string; subject: string; greeting: string };
 }
@@ -308,6 +309,7 @@ export default function ReportEditor(p: Props) {
       </div>
       {p.strip}
       {msg?.ok && <div className="msg ok">{msg.ok}</div>}
+      {p.homeErr && <div className="msg err">출근·연차 사용률·작일 근무를 집계하지 못했습니다. 화면을 새로 고쳐 주세요. 이대로 이미지를 저장하면 그 칸이 빠집니다.</div>}
       {msg?.error && <div className="msg err">{msg.error}</div>}
 
       {/* 입력(왼쪽) + 보고서 미리보기(오른쪽, 따라 내려옴): 쓰면서 바로 확인 */}

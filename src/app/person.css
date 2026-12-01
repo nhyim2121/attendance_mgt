@@ -361,3 +361,5 @@ table.pw-month.print td { padding-top: 2px; padding-bottom: 2px; } table.pw-mont
 .main .pw .pw-sign td:has(.undo) { line-height: 1.15; padding-top: 4px; padding-bottom: 2px; } .main .pw .pw-sign .pw-link.undo { min-height: 18px; line-height: 1.2; }
 /* 한 달 전체: 출장 줄의 선, 머리글 왼쪽 맞춤 */
 table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border-bottom-color: #ccd8f0; } table.pw-month th.l { padding-left: 8px; } table.pw-month.print th.l { padding-left: 4px; }
+/* 하루 드로어: 같이 근무한 직원 */
+.pw-mates { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .pw-mates b { border: 1px solid #0c3994; background: #eef2fb; border-radius: 99px; padding: 3px 11px; font-size: 15px; font-weight: 700; } .eg .ux-modal.rw-box .rw-dept input { width: 17px !important; height: 17px; min-height: 0; flex: none; margin: 0; }

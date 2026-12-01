@@ -30,13 +30,13 @@ export function People({ names, all, deptOf, title, onChange, disabled }: { name
     </span>
   );
 }
-function PeopleBox({ names, all, deptOf, title, onClose, onDone }: { names: string[]; all: string[]; deptOf: Record<string, string>; title: string; onClose: () => void; onDone: (n: string[]) => void }) {
+export function PeopleBox({ names, all, deptOf, title, onClose, onDone }: { names: string[]; all: string[]; deptOf: Record<string, string>; title: string; onClose: () => void; onDone: (n: string[]) => void }) {
   const [q, setQ] = useState("");
   const [on, setOn] = useState(names);
   useEffect(() => {
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } }; // 뒤에 열린 창은 그대로
+    window.addEventListener("keydown", h, true);
+    return () => window.removeEventListener("keydown", h, true);
   });
   const list = [...new Set([...all, ...names])]; // 명부에 없는 사람도 이미 적혀 있으면 보인다
   const t = q.trim();

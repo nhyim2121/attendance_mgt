@@ -4,13 +4,14 @@
  * - 하이웍스 휴가현황(파일 또는 현황표 '숫자 수정'·'생성')이 있으면 그 숫자를 쓴다.
  *   기준일이 하이웍스 숫자 날짜보다 앞이면(예: 10월 말 보고서) 하이웍스 숫자에서 기준일 뒤 사용분을 되돌려 뺀다:
  *   월별 시트가 있으면 기준일 다음 달부터의 월별 사용 + 기준일이 든 달의 남은 날(사이트 기록), 없으면 기준일 뒤 사이트 기록.
- *   부여는 기준일 뒤에 생기는 월차(사이트 계산)만큼 줄인다.
+ *   부여는 기준일 뒤에 생기는 월차만큼 줄인다.
+ * - 1년 미만 직원의 월차는 자동 (2026-12-02): 하이웍스 숫자에도 매달 생기는 월차를 더하고, 입사 1년이 되면 남은 월차를 뺀다 (autoMonthly).
  */
 import type { Employee } from "./employees";
 import type { Leave } from "./hiworks";
-import { applyHwStatus, HW_DEDUCT, type HwBalance, hwRemain, type HwStatus } from "./leaveStatus";
+import { applyHwStatus, autoMonthly, HW_DEDUCT, type HwBalance, hwRemain, type HwStatus } from "./leaveStatus";
 import type { DateStr } from "../time";
-import { type Adjust, type LeaveBalance, type LeavePolicy, leaveBalances } from "./vacation";
+import { type Adjust, addMonths, fyOf, fyRange, type LeaveBalance, type LeavePolicy, leaveBalances } from "./vacation";
 
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
 
@@ -21,24 +22,23 @@ export interface Book {
   hwAt: string; // 하이웍스 숫자 날짜 ('YYYY-MM-DD HH:MM', 없으면 빈 값)
 }
 
-/** 같은 회계연도의 여러 기준일을 계산할 때(월별 추이) 하이웍스 날짜 기준 사이트 계산을 한 번만 하도록 묶는다 */
+/** 같은 회계연도의 여러 기준일을 계산할 때(월별 추이) 하이웍스 숫자를 함께 묶는다 */
 export function leaveBook(emps: Employee[], leaves: Leave[], adjusts: Adjust[], fy: number, p: LeavePolicy, hwRows: HwStatus[]) {
   const hwAt = hwRows.reduce((m, s) => (s.exportedAt > m ? s.exportedAt : m), "");
   const hwDay = hwAt.slice(0, 10);
-  let atExport: Map<string, LeaveBalance> | null = null;
-  const exportBal = () => (atExport ??= new Map(leaveBalances(emps, leaves, adjusts, fy, hwDay, p).map((b) => [b.name, b])));
 
   return (asOf: DateStr, keep: (b: LeaveBalance) => boolean = () => true): Book => {
     const site = leaveBalances(emps, leaves, adjusts, fy, asOf, p).filter(keep);
     if (!hwRows.length) return { bal: site.map((b) => ({ ...b, ahead: aheadOf(b) })), useHw: false, past: false, hwAt };
-    const applied = applyHwStatus(site, hwRows, p);
+    const siteOf = new Map(site.map((b) => [b.name, b]));
+    const applied = applyHwStatus(site, hwRows.map((s) => { const b = siteOf.get(s.name); return b ? autoMonthly(s, b.joinDate, asOf, p, b.items) : s; }), p);
     if (asOf >= hwDay) {
       // (2026-11-26) 하이웍스 파일 날짜 뒤에 쓴·잡힌 휴가(사이트 기록)를 더해 뺀다. 파일이 오래돼도 잔여가 맞도록.
       const siteBy = new Map(site.map((b) => [b.name, b]));
       return { bal: applied.map((b) => (b.hw ? forward(b, b.hw, siteBy.get(b.name)!, hwDay, asOf, p) : { ...b, ahead: aheadOf(b) })), useHw: true, past: false, hwAt };
     }
     const siteBy = new Map(site.map((b) => [b.name, b]));
-    const bal = applied.map((b) => (b.hw ? rewind(b, b.hw, siteBy.get(b.name)!, exportBal().get(b.name), asOf, p) : b));
+    const bal = applied.map((b) => (b.hw ? rewind(b, b.hw, siteBy.get(b.name)!, asOf, p) : b));
     return { bal, useHw: true, past: true, hwAt };
   };
 }
@@ -96,7 +96,7 @@ function forward(b: HwBalance, s: HwStatus, site: LeaveBalance, hwDay: DateStr, 
 }
 
 /** 하이웍스 숫자(내려받은 날 기준)를 그보다 앞 기준일로 되돌린다 */
-function rewind(b: HwBalance, s: HwStatus, site: LeaveBalance, atExport: LeaveBalance | undefined, asOf: DateStr, p: LeavePolicy): HwBalance {
+function rewind(b: HwBalance, s: HwStatus, site: LeaveBalance, asOf: DateStr, p: LeavePolicy): HwBalance {
   const month = asOf.slice(0, 7);
   const later: Record<string, number> = {};
   const add = (t: string, d: number) => { if (d) later[t] = (later[t] ?? 0) + d; };
@@ -115,12 +115,26 @@ function rewind(b: HwBalance, s: HwStatus, site: LeaveBalance, atExport: LeaveBa
   }
   const used = r4(HW_DEDUCT.reduce((t, k) => t + (typeDays[k] ?? 0), 0));
   const usedAll = r4(HW_DEDUCT.reduce((t, k) => t + (s.used[k] ?? 0), 0));
-  // 기준일 뒤 ~ 하이웍스 날짜 사이에 생기는 월차
-  const grantLater = r4(Math.max(0, (atExport?.monthly ?? site.monthly) - site.monthly));
   return {
     ...b, typeDays, counts, used, planned: 0,
-    annual: r4(s.grant.정기 - grantLater), annualNote: `하이웍스 정기 생성 ${s.grant.정기}일${grantLater ? ` − 기준일 뒤 생기는 월차 ${grantLater}일` : ""}`,
-    total: r4(s.granted - grantLater), remain: r4(hwRemain(s) + (usedAll - used) - grantLater),
+    annual: s.grant.정기, annualNote: `하이웍스 정기 생성 ${s.grant.정기}일`, total: s.granted, remain: r4(hwRemain(s) + (usedAll - used)),
     outingHours: r4((typeDays.외출 ?? 0) * p.outingHoursPerDay),
   };
+}
+
+/** 입사 다음 해로 넘어가는 남은 월차 (2026-12-02): 입사 1년이 되기 전에 해가 바뀌면, 전년도 말 잔여(모자라면 −)를 자동으로 넘긴다.
+ *  넘어온 월차는 입사 1년이 되는 날 남은 만큼 만료된다(leaveBalances). 손으로 적은 이월·초과 조정이 있으면 그것을 쓴다. 2027년부터. */
+export function carryAdjusts(emps: Employee[], leaves: Leave[], adjusts: Adjust[], fy: number, p: LeavePolicy, prevHw: HwStatus[]): Adjust[] {
+  if (fy < 2027 || !p.monthly) return [];
+  const [fs, fe] = fyRange(fy, p);
+  const [, prevEnd] = fyRange(fy - 1, p);
+  const excl = new Set(p.exclude ?? []);
+  const who = emps.filter((e) => {
+    if (!e.joinDate || excl.has(e.name) || (e.leaveDate && e.leaveDate < fs) || fyOf(e.joinDate, p) !== fy - 1) return false;
+    const a = addMonths(e.joinDate, 12);
+    return a >= fs && a <= fe && !adjusts.some((j) => j.name === e.name && j.fy === fy && /이월|초과/.test(j.reason));
+  });
+  if (!who.length) return [];
+  return leaveBook(who, leaves, adjusts, fy - 1, p, prevHw)(prevEnd).bal.filter((b) => b.remain)
+    .map((b) => ({ id: 0, name: b.name, fy, days: b.remain, reason: `${fy - 1}년 월차 ${b.remain > 0 ? "잔여 이월" : "초과 사용"} (자동)`, createdBy: "자동 계산", createdAt: "" }));
 }

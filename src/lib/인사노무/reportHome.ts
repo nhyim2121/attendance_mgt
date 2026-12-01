@@ -4,7 +4,7 @@ import type { WorkRule } from "@/lib/config";
 import { addDays, type DateStr, nowKst, parseTs, todayKst } from "@/lib/time";
 import { dailyBoard, type DayRow, isHoliday } from "./analytics";
 import { dayLists, headcount } from "./dashboard";
-import { getHolidays, getLeavePolicy, getRule, loadBase, rosterDays, staffOn } from "./data";
+import { bookAdjusts, getHolidays, getLeavePolicy, getRule, loadBase, rosterDays, staffOn } from "./data";
 import type { Leave } from "./leave";
 import type { CapsRecord } from "./loader";
 import { leaveBook } from "./leaveBook";
@@ -72,8 +72,8 @@ export async function yesterdayRows(days: DayRow[], leaves: Leave[], records: Ca
 
 /** 연차 사용률 (연차 현황표와 같은 계산: 하이웍스 숫자·직접 수정 포함, '연차 기준'에서 뺀 사람 제외) */
 export async function annualUsage(day: DateStr, policy: LeavePolicy) {
-  const [base, adjusts] = await Promise.all([loadBase(), store.loadAdjusts()]);
   const fy = fyOf(day, policy);
+  const [base, adjusts] = await Promise.all([loadBase(), bookAdjusts(fy)]);
   const active = base.employees.filter((e) => employedOn(e, day));
   const excl = new Set(policy.exclude ?? []);
   const all = leaveBook(active, base.leaves, adjusts, fy, policy, await store.loadLeaveStatus(fy))(day, (b) => !excl.has(b.name)).bal;
@@ -109,7 +109,8 @@ export async function reportHome(day: DateStr): Promise<ReportHome | null> {
   const who = (pick: (r: YRow) => string[]) => rows.flatMap((r) => pick(r).map((e) => [e, r.dept] as [string, string]));
   return {
     staff: staff.length, depts: new Set(staff.map(([, d]) => d || "(부서 없음)")).size, present,
-    future: day > today,
+    // 그날 출입 기록이 아직 하나도 없으면(캡스 파일을 올리기 전) 0 대신 "–" (2026-12-02)
+    future: day > today || (!isHoliday(day, rule, holidays) && !records.some((r) => r.day === day) && !present),
     usedRate, remain, remainMonths, negatives, fyLabel: `${fy}${policy.fyStartMonth === 1 ? "년" : "회계연도"}`,
     turnover: hc.turnover, joined: hc.joined.length, left: hc.left.length,
     yday,

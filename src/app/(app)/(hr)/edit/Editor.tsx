@@ -12,6 +12,7 @@ import { canStd, type Close, CLOSE_STEPS, type EditRow, FACTORIES, hm, isTripRow
 import { dayCls, MonthTable, Signs, Stamp, Totals } from "./Ledger";
 import { revertEdits, saveEdits, setClose, setPayState } from "./actions";
 import { Kinds } from "./kinds";
+import { PeopleBox } from "../report/Rows";
 
 const FIELDS = ["clock_in", "in_type", "clock_out", "out_type", "place", "note", "work"] as const;
 type Field = (typeof FIELDS)[number];
@@ -28,8 +29,8 @@ const FILTERS: [string, string][] = [["ot", "휴일·연장"], ["W", "대기"], 
 const trip = isTripRow;
 const leaveOf = (r: EditRow) => r.kinds.filter((k) => k !== "출장" && !WORK_KINDS.some(([x]) => x === k));
 
-export default function Editor({ employee, dept = "", month, rows, close, today, facts = "", staff = [], prevHref, nextHref, picker, tools }: {
-  employee: string; dept?: string; month: string; rows: EditRow[]; close: Close; today: string; facts?: string; staff?: string[]; prevHref?: string; nextHref?: string;
+export default function Editor({ employee, dept = "", month, rows, close, today, facts = "", staff = [], deptOf = {}, prevHref, nextHref, picker, tools }: {
+  employee: string; dept?: string; month: string; rows: EditRow[]; close: Close; today: string; facts?: string; staff?: string[]; deptOf?: Record<string, string>; prevHref?: string; nextHref?: string;
   picker?: ReactNode; // 월·직원 고르기
   tools?: ReactNode; // 저장·인쇄: 엑셀·인쇄·여러 명·직원 추가
 }) {
@@ -50,6 +51,7 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
   const [unlock, setUnlock] = useState(false);
   const [undoOpen, setUndoOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [mateOf, setMateOf] = useState(-1); // 같이 근무한 직원을 고르는 날
 
   // 서버 값이 새로 오면(저장·인정 뒤) 손대지 않은 칸만 바꾼다. 입력 중인 칸은 그대로
   const first = useRef(true);
@@ -140,11 +142,8 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
   });
 
   // ------------------------------------------------------------ 인원
-  const toggleMate = (i: number, name: string) => {
-    const w = words(draft[i].note);
-    const names = w.filter((x) => staff.includes(x));
-    const rest = w.filter((x) => !staff.includes(x));
-    const next = names.includes(name) ? names.filter((n) => n !== name) : [...names, name];
+  const setMates = (i: number, next: string[]) => {
+    const rest = words(draft[i].note).filter((x) => !staff.includes(x)); // 이름이 아닌 글은 그대로
     set(i, "note", [...staff.filter((s) => next.includes(s)), ...rest].join(" "));
   };
 
@@ -338,6 +337,8 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
       )}
 
       {open >= 0 && draft[open] && <Drawer onClose={() => setOpen(-1)}>{drawer(open)}</Drawer>}
+      {mateOf >= 0 && draft[mateOf] && !locked && <PeopleBox names={words(draft[mateOf].note).filter((n) => staff.includes(n) && n !== employee)} all={staff.filter((n) => n !== employee)} deptOf={deptOf}
+        title={`${employee} ${label(draft[mateOf].day)} 같이 근무한 직원`} onClose={() => setMateOf(-1)} onDone={(ns) => { setMates(mateOf, ns); setMateOf(-1); }} />}
       {unlock && <Pop title="담당 확인 풀기" onClose={() => setUnlock(false)}>
         <p style={{ margin: "0 0 14px" }}>{employee}의 {+month.slice(5)}월 확인을 풀면 기록을 다시 고칠 수 있습니다.{close.team || close.staff ? " 팀장 확인과 직원 확인 표시도 함께 지워집니다." : ""}</p>
         <div className="eg-pop-f"><button type="button" className="pw-btn" onClick={() => setUnlock(false)}>그대로 두기</button><button type="button" className="pw-btn pri" disabled={pending} onClick={() => closeStep("own", false)}>확인 풀기</button></div>
@@ -380,7 +381,7 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
             {cell(i, "place", r.tripPlace || "직접 적기", true)}
             {r.tripPlace && <small className="ux-sub">일일 근태현황의 출장 근무지: {r.tripPlace}</small>}</div>
           {field("work", "업무내용", (!leaveOf(rows[i]).length && r.workHint) || "그날 한 업무", true)}
-          {staff.length > 0 && <div className="eg-f"><span>같이 근무한 직원</span><MateGrid staff={staff.filter((n) => n !== employee)} on={words(r.note)} toggle={(n) => toggleMate(i, n)} /></div>}
+          {staff.length > 0 && <div className="eg-f"><span>같이 근무한 직원</span><div className="pw-mates">{words(r.note).filter((n) => staff.includes(n)).map((n) => <b key={n}>{n}</b>)}<button type="button" className="pw-btn" aria-haspopup="dialog" onClick={() => setMateOf(i)}>{words(r.note).some((n) => staff.includes(n)) ? "고르기" : "인원 고르기"}</button></div></div>}
           {real.length > 0 && <div className="eg-f"><span>전에 첨부한 파일</span><div>{real.map((f) => <a key={f.id} href={`/api/attachment/${f.id}`} target="_blank" rel="noreferrer" style={{ marginRight: 10 }}>{f.type} · {f.fileName}</a>)}</div></div>}
           </fieldset>
           {locked && <p className="ux-sub">담당 확인이 끝난 달이라 고칠 수 없습니다.</p>}
@@ -421,17 +422,6 @@ function Pop({ title, children, onClose }: { title: string; children: ReactNode;
         <div className="ux-modal-b">{children}</div>
       </div>
     </div>
-  );
-}
-function MateGrid({ staff, on, toggle }: { staff: string[]; on: string[]; toggle: (n: string) => void }) {
-  const [q, setQ] = useState("");
-  return (
-    <>
-      <input type="search" className="eg-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 찾기" aria-label="이름 찾기" />
-      <div className="eg-mg">{staff.filter((n) => n.includes(q.trim())).map((n) => (
-        <label key={n} className={on.includes(n) ? "on" : ""}><input type="checkbox" checked={on.includes(n)} onChange={() => toggle(n)} />{n}</label>
-      ))}</div>
-    </>
   );
 }
 function Revert({ rows, busy, onGo }: { rows: EditRow[]; busy: boolean; onGo: (days: string[]) => void }) {

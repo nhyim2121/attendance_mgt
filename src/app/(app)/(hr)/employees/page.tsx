@@ -4,7 +4,7 @@ import Link from "next/link";
 import CsvButton from "@/components/CsvButton";
 import { requireUser } from "@/lib/auth";
 import { loadAvatars } from "@/lib/인사노무/avatar";
-import { getLeavePolicy, loadBase } from "@/lib/인사노무/data";
+import { bookAdjusts, getLeavePolicy, loadBase } from "@/lib/인사노무/data";
 import { statusLabel } from "@/lib/인사노무/employees";
 import { hrEvents, tenure, tenureText } from "@/lib/인사노무/hrEvents";
 import { leaveBook } from "@/lib/인사노무/leaveBook";
@@ -20,8 +20,8 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   const user = await requireUser();
   const admin = user.role === "관리자";
   const sp = await searchParams;
-  const [base, spans, avatars, policy, adjusts] = await Promise.all([
-    loadBase(), store.recordNameSpan(), admin ? loadAvatars() : Promise.resolve({} as Record<string, number>), getLeavePolicy(), store.loadAdjusts(),
+  const [base, spans, avatars, policy] = await Promise.all([
+    loadBase(), store.recordNameSpan(), admin ? loadAvatars() : Promise.resolve({} as Record<string, number>), getLeavePolicy(),
   ]);
   const emps = base.employees;
   const today = todayKst();
@@ -33,7 +33,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   const active = emps.filter((e) => (!e.leaveDate || e.leaveDate >= today) && (!e.joinDate || e.joinDate <= today));
   let bal = new Map<string, { total: number; used: number; remain: number }>();
   try {
-    const b = leaveBook(active, base.leaves, adjusts, fy, policy, await store.loadLeaveStatus(fy))(today).bal;
+    const b = leaveBook(active, base.leaves, await bookAdjusts(fy), fy, policy, await store.loadLeaveStatus(fy))(today).bal;
     bal = new Map(b.map((x) => [x.name, { total: x.total, used: x.used, remain: x.remain }]));
   } catch { /* 연차 계산이 안 돼도 명부는 보인다 */ }
 

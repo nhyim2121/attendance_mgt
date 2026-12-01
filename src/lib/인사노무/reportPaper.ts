@@ -2,7 +2,7 @@
  *  메일 프로그램은 grid·flex·외부 스타일·SVG를 무시하는 경우가 많아 표와 인라인 스타일만 쓴다 (둥근 그래프만 예외: 메일은 donutSrc 그림). */
 import { addDays, type DateStr, dayLabel, isDateStr, makeDate, weekday } from "@/lib/time";
 import {
-  escapeHtml as esc, groupAttendance, isOtRow, isPartialSchedule, leaveUnit, otUntil, parseAttValue, reportCounts, type ReportHome, type ReportRow,
+  escapeHtml as esc, groupAttendance, isOtRow, isPartialSchedule, leaveUnit, otUntil, parseAttValue, reportNames, type ReportHome, type ReportRow,
   SCHEDULE_TYPES, scheduleRuns, scheduleToday, splitPlaceWork, splitReportTypes, timeLabel,
 } from "@/lib/인사노무/daily";
 import { RANK_ORDER } from "@/lib/인사노무/org";
@@ -56,15 +56,16 @@ export function donutSvg(pct: number, size = 76): string {
 }
 
 /** 요약 다섯 칸: 이름과 큰 숫자만, 연차 사용률은 둥근 그래프 */
-function summary(counts: Record<string, number>, h: ReportHome | null | undefined, donutSrc?: string): string {
+function summary(names: Record<string, Set<string>>, h: ReportHome | null | undefined, donutSrc?: string): string {
+  const n2 = (...k: string[]) => new Set(k.flatMap((x) => [...names[x]])).size;
   const cell = (label: string, n: string | number, unit: string, color: string, inner = "") => `<td style="vertical-align:top;padding:0 5px"><div style="background:${HEAD};border:1px solid ${TILE};border-radius:${RAD};padding:12px 16px;min-height:84px;box-sizing:border-box">`
     + `<div style="${TXT}font-size:14.5px;color:${SUB};white-space:nowrap">${label}</div>`
     + (inner || `<div style="${TXT}white-space:nowrap"><span style="${HTXT}font-size:34px;line-height:1.2;color:${n ? color : "#b6c0d4"}">${n}</span><span style="${TXT}font-size:15px;color:${SUB};margin-left:5px">${unit}</span></div>`) + `</div></td>`;
   const tds = [
-    h ? cell("출근", h.future ? "-" : h.present, `/ ${h.staff}명`, NAVY) : "",
-    cell("휴가", counts.휴가, "명", BLUE),
-    cell("출장·교육", counts.출장 + counts.교육, "명", BLUE),
-    cell("휴일·연장", counts.휴일 + counts.연장, "명", RED),
+    h ? cell("출근", h.future ? "–" : h.present, `/ ${h.staff}명`, NAVY) : "",
+    cell("휴가", n2("휴가"), "명", BLUE),
+    cell("출장·교육", n2("출장", "교육"), "명", BLUE),
+    cell("휴일·연장", n2("휴일", "연장"), "명", RED),
     h ? `<td style="vertical-align:top;padding:0 5px"><div style="background:${HEAD};border:1px solid ${TILE};border-radius:${RAD};padding:4px 14px;min-height:84px;box-sizing:border-box"><table ${T0} style="${SEP}"><tr><td style="padding:0 10px 0 0">${donutSrc ? `<img src="${donutSrc}" width="74" height="74" alt="연차 사용률 ${h.usedRate}%" style="display:block">` : donutSvg(h.usedRate, 74)}</td><td style="${TXT}font-size:14.5px;color:${SUB};line-height:1.3">연차<br>사용률${donutSrc ? `<div style="${HTXT}font-size:20px;color:${NAVY}">${h.usedRate}%</div>` : ""}</td></tr></table></div></td>` : "",
   ].filter(Boolean);
   return `<table ${T0} style="width:calc(100% + 10px);table-layout:fixed;margin:0 -5px;${SEP}"><tr>${tds.join("")}</tr></table>`;
@@ -251,7 +252,7 @@ export function renderReportHtml(day: DateStr, input: ReportRow[], home?: Report
   const parts = [`<div style="${TXT}background:#ffffff;padding:24px 26px 30px;max-width:920px;min-width:860px;box-sizing:border-box;font-size:15px">`
     + `<table ${T0} style="width:100%;margin-bottom:16px;${SEP}"><tr><td style="padding:0"><div style="${TXT}font-size:13.5px;color:${SUB}">주식회사 에쓰엔 관리팀</div><div style="${HTXT}font-size:31px;line-height:1.25;color:${NAVY}">근태현황<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${RED};margin-left:6px"></span></div></td>`
       + `<td style="text-align:right;vertical-align:bottom;padding:0 0 4px"><span style="${HTXT}display:inline-block;font-size:17px;color:#ffffff;background:${NAVY};border-radius:99px;padding:8px 20px;white-space:nowrap">${dayLabel(day, true)}</span></td></tr></table>`,
-  summary(reportCounts(rows, day), home, donutSrc)];
+  summary(reportNames(rows, day), home, donutSrc)];
   // 작일 근무: 월요일 보고서에는 넣지 않는다 (2026-11-23, 12-01 다시 확인)
   if (home && weekday(day) !== 0) parts.push(yesterday(home));
   const att = of("근태");

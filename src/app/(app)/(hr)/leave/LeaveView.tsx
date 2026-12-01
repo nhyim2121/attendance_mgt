@@ -9,7 +9,7 @@ import PrintButton from "@/components/PrintButton";
 import { Metric } from "@/components/ui";
 import { isHoliday } from "@/lib/인사노무/analytics";
 import { attachmentsFor, groupTrips } from "@/lib/인사노무/evidence";
-import { getHolidays, getLeavePolicy, getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
+import { bookAdjusts, getHolidays, getLeavePolicy, getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
 import * as store from "@/lib/store";
 import { addDays, dayLabel, daysInMonth, isDateStr, makeDate, shortKst, todayKst, weekday } from "@/lib/time";
 import {
@@ -66,7 +66,8 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   // 하이웍스 휴가현황(종류별)을 올렸으면 그 숫자를 쓴다 (내려받은 날 이후 기준일일 때만)
   // 기준일이 그보다 앞이면 하이웍스 숫자에서 기준일 뒤 사용분을 되돌려 뺀다 (lib/leaveBook)
   const hwRows = await store.loadLeaveStatus(fy);
-  const book = leaveBook(emps, base.leaves, adjusts, fy, policy, hwRows);
+  const adjAll = await bookAdjusts(fy); // 자동 이월 포함
+  const book = leaveBook(emps, base.leaves, adjAll, fy, policy, hwRows);
   const { bal: raw, useHw, past, hwAt } = book(asOf, (b) => onAt(b.name, asOf));
   // '예정'을 따로 나누지 않는다 (2026-12-01): 하이웍스 숫자를 쓸 때는 결재된 앞날 휴가도 사용에 넣고(하이웍스와 같은 방식),
   // 사이트에서 셀 때는 기준일까지 쓴 것만 뺀다. 어느 쪽이든 총 부여 − 사용 = 잔여.
@@ -241,9 +242,9 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   }
 
   if (tab === "adjust") {
-    const list = adjusts.filter((a) => a.fy === fy);
+    const list = adjAll.filter((a) => a.fy === fy);
     // 자동 조정: 입사 1년 날 남은 월차 소멸 (기준일 뒤면 예정)
-    const auto = leaveBalances(emps, base.leaves, adjusts, fy, asOf, policy)
+    const auto = leaveBalances(emps, base.leaves, adjAll, fy, asOf, policy)
       .filter((b) => b.expireDay && !excl.has(b.name)).sort((a, b) => (a.expireDay! < b.expireDay! ? -1 : 1));
     return (
       <>
@@ -258,8 +259,8 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
           {list.length || auto.length ? (
             <table className="tbl"><thead><tr><th>직원</th><th className="num">일수</th><th>사유</th><th>등록</th><th /></tr></thead>
               <tbody>{list.map((a) => (
-                <tr key={a.id}><td>{a.name}</td><td className="num">{a.days > 0 ? "+" : ""}{a.days}</td><td>{a.reason}</td>
-                  <td className="muted">{a.createdBy} {shortKst(a.createdAt)}</td><td><DeleteButton id={a.id} kind="adjust" /></td></tr>
+                <tr key={a.id || `carry-${a.name}`}><td>{a.name}</td><td className="num">{a.days > 0 ? "+" : ""}{a.days}</td><td>{a.reason}</td>
+                  <td className="muted">{a.createdBy} {a.id ? shortKst(a.createdAt) : ""}</td><td>{a.id ? <DeleteButton id={a.id} kind="adjust" /> : null}</td></tr>
               ))}
               {auto.map((b) => {
                 const later = b.expireDay! > asOf, n = later ? b.expireLater : b.expired;
@@ -354,7 +355,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
         </section>
       </div>
       <StatusBoard rows={rows} heads={heads} types={types} depts={depts}
-        env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, hwAt }} />
+        env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, asOf, hwAt }} />
       <details className="lv-note noprint"><summary>숫자 보는 법{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</summary>
         <p>{useHw ? <>부여·사용·잔여·유형별 일수는 하이웍스 휴가현황({hwAt} 내려받음) 숫자이고, 사용에는 결재가 끝난 앞날 휴가도 들어 있습니다.{past && <> 기준일({asOf})이 하이웍스 날짜보다 앞이라 기준일 뒤 사용분과 월차를 뺀 값입니다.</>}{notInHw.length > 0 && <> 파일에 없는 직원은 근태 기록으로 셉니다: {notInHw.join(", ")}.</>} <Link href="/leave/register">새 파일 올리기</Link></> : "잔여는 기준일까지 쓴 휴가만 뺍니다."}</p>
         <p>총 부여 − 사용 = 잔여. 연차·월차 1일, 반차 0.5일, 반반차 0.25일{policy.outingDeduct ? `, 외출은 30분 단위로 ${policy.outingHoursPerDay}시간 = 1일 (점심 12~13시 제외)` : " (외출은 차감 안 함)"}. 공가·경조휴가·병가는 차감하지 않습니다. 외출과 반차를 한 번에 냈으면 반차 + 나머지 외출로, 외출만 4시간 이상이면 반차 + 나머지 외출로 셉니다. 입사 1년이 되기 전에 쓴 휴가는 연차로 신청했어도 월차로 셉니다. 숫자에 마우스를 올리면 근거가 보입니다.</p></details>

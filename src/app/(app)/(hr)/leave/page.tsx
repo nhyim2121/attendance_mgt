@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { MonthlyLeaveBars, StatusBars, TwoBars } from "@/components/인사노무/Charts";
 import { Ico, Stat } from "@/components/인사노무/HomeKit";
 import PrintButton from "@/components/PrintButton";
-import { getLeavePolicy, loadBase, type SearchParams } from "@/lib/인사노무/data";
+import { bookAdjusts, getLeavePolicy, loadBase, type SearchParams } from "@/lib/인사노무/data";
 import { attachmentsFor, groupTrips } from "@/lib/인사노무/evidence";
 import * as store from "@/lib/store";
 import { addDays, dayLabel, todayKst, weekday, weekdayKr } from "@/lib/time";
@@ -27,7 +27,7 @@ export default async function LeaveHome({ searchParams }: { searchParams: Promis
     for (const [k, v] of Object.entries(sp)) if (k !== "tab" && typeof v === "string") q.set(k, v);
     redirect(`/leave/${sp.tab}${q.size ? `?${q}` : ""}`);
   }
-  const [base, policy, adjusts] = await Promise.all([loadBase(), getLeavePolicy(), store.loadAdjusts()]);
+  const [base, policy] = await Promise.all([loadBase(), getLeavePolicy()]);
   const today = todayKst();
   const fy = fyOf(today, policy);
   const [fs, fe] = fyRange(fy, policy);
@@ -35,7 +35,7 @@ export default async function LeaveHome({ searchParams }: { searchParams: Promis
   const empOf = new Map(base.employees.map((e) => [e.name, e]));
   // 연차 현황(현황표)과 같은 계산: 휴가 기록 + 하이웍스 숫자(파일·직접 수정)
   const hwRows = await store.loadLeaveStatus(fy);
-  const { bal } = leaveBook(base.employees, base.leaves, adjusts, fy, policy, hwRows)(today, (b) => {
+  const { bal } = leaveBook(base.employees, base.leaves, await bookAdjusts(fy), fy, policy, hwRows)(today, (b) => {
     const e = empOf.get(b.name);
     return !excl.has(b.name) && (!e?.leaveDate || e.leaveDate >= today) && (!e?.joinDate || e.joinDate <= today);
   });

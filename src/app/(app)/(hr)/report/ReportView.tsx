@@ -32,7 +32,8 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
     ...Object.keys(holidays).filter((d) => d >= addDays(day, -7) && d < day)])].sort();
   const cfg = loadMailConfig();
   const board = await boardView(day);
-  const home = await reportHome(day).catch(() => null);
+  let homeErr = false;
+  const home = await reportHome(day).catch((e) => { console.error("[report] 집계", e); homeErr = true; return null; });
   // 일학습병행(도제) 학생: 직원 관리에 직급 '도제'(또는 부서 이름에 일학습·도제)로 등록된, 보고일에 재직 중인 사람
   const apprentices = base.employees
     .filter((e) => (e.rank === "도제" || /일학습|도제/.test(e.dept)) && employedOn(e, day))
@@ -57,7 +58,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
         isSaved={!!info} canDelete={user?.role === "관리자" || info?.author === user?.loginId}
         hasPrev={written.some((d) => d < day)} names={names}
         staff={base.employees.length ? activeNames(base.employees, day, day) : names} apprentices={apprentices}        deptOf={Object.fromEntries(base.roster.map((r) => [r.name, r.dept]))} ranks={rankMap(fileLeaves, allRows)}
-        holidayDates={holidayDates} holidays={Object.keys(holidays)} outs={outs} home={home}
+        holidayDates={holidayDates} holidays={Object.keys(holidays)} outs={outs} home={home} homeErr={homeErr}
         mail={{
           configured: !!cfg, sender: cfg ? `${cfg.senderName} <${cfg.user}> · ${cfg.host}:${cfg.port}` : "",
           to: mailTo, cc: mailCc, subject: `[근태현황] ${dayLabel(day)} - ${summaryText(scheduleToday(day, saved))}`,

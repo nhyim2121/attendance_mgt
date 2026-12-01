@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { dailyBoard, isHoliday } from "../인사노무/analytics";
 import { isLeaveType, monthlyAverage, weekHours } from "../인사노무/dashboard";
-import { getHolidays, getLeavePolicy, getRule, loadBase, rosterDays, staffOn } from "../인사노무/data";
+import { bookAdjusts, getHolidays, getLeavePolicy, getRule, loadBase, rosterDays, staffOn } from "../인사노무/data";
 import { leaveBook } from "../인사노무/leaveBook";
 import { fyOf } from "../인사노무/vacation";
 import * as store from "../store";
@@ -38,8 +38,8 @@ export interface HrSnap {
 }
 
 export const hrSnap = cache(async (): Promise<HrSnap> => {
-  const [rule, holidays, base, policy, adjusts] = await Promise.all([
-    getRule(), getHolidays(), loadBase(), getLeavePolicy(), store.loadAdjusts(),
+  const [rule, holidays, base, policy] = await Promise.all([
+    getRule(), getHolidays(), loadBase(), getLeavePolicy(),
   ]);
   const today = todayKst();
   const yearStart = `${today.slice(0, 4)}-01-01`;
@@ -58,7 +58,7 @@ export const hrSnap = cache(async (): Promise<HrSnap> => {
   const fy = fyOf(today, policy);
   const active = base.employees.filter((e) => (!e.leaveDate || e.leaveDate >= today) && (!e.joinDate || e.joinDate <= today));
   const excl = new Set(policy.exclude ?? []);
-  const bal = leaveBook(active, base.leaves, adjusts, fy, policy, await store.loadLeaveStatus(fy))(today, (b) => !excl.has(b.name))
+  const bal = leaveBook(active, base.leaves, await bookAdjusts(fy), fy, policy, await store.loadLeaveStatus(fy))(today, (b) => !excl.has(b.name))
     .bal.filter((b) => b.total > 0);
   const total = bal.reduce((t, b) => t + b.total, 0), used = bal.reduce((t, b) => t + b.used, 0);
 

@@ -8,10 +8,11 @@ import { mergeLeaves, rankMap } from "./daily";
 import { activeNames, asOf, applyEmployees, applyRoster, type Employee, employment, isEmployed, seedFrom } from "./employees";
 import { dedupeLeaves, type Leave, type RosterRow, sortLeaves } from "./hiworks";
 import { leaveKey } from "./leave";
+import { carryAdjusts } from "./leaveBook";
 import type { CapsRecord } from "./loader";
 import * as store from "../store";
 import { addDays, type DateStr, daysInMonth } from "../time";
-import { DEFAULT_POLICY, expandVacations, type LeavePolicy, type Vacation } from "./vacation";
+import { type Adjust, DEFAULT_POLICY, expandVacations, type LeavePolicy, type Vacation } from "./vacation";
 
 // ---------------------------------------------------------------- 공용 설정
 interface RuleSetting {
@@ -87,6 +88,14 @@ export const loadBase = cache(async (): Promise<Base> => {
     .filter((l) => !appr.cancels.has(`${l.day}|${l.name}|${l.type}`));
   return { fileRoster, employees, roster, leaves, vacations, overrides, months };
 });
+
+/** 연차 조정 + 자동 이월(입사 다음 해로 넘어가는 월차). 연차 숫자를 계산하는 화면은 모두 이것을 쓴다 */
+export async function bookAdjusts(fy: number): Promise<Adjust[]> {
+  const adjusts = await store.loadAdjusts();
+  if (fy < 2027) return adjusts;
+  const [base, policy, prev] = await Promise.all([loadBase(), getLeavePolicy(), store.loadLeaveStatus(fy - 1)]);
+  return [...adjusts, ...carryAdjusts(base.employees, base.leaves, adjusts, fy, policy, prev)];
+}
 
 /** 기간의 캡스 기록에 명단 부서·명부 이름을 반영한다. */
 export async function getRecords(from?: DateStr, to?: DateStr): Promise<CapsRecord[]> {

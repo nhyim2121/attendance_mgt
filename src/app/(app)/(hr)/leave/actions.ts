@@ -4,12 +4,12 @@ import { requirePerm } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { isHoliday } from "@/lib/인사노무/analytics";
 import { requireUser } from "@/lib/auth";
-import { getHolidays, getLeavePolicy, getRule } from "@/lib/인사노무/data";
+import { getHolidays, getLeavePolicy, getRule, loadBase } from "@/lib/인사노무/data";
 import * as store from "@/lib/store";
-import { addDays, dayLabel, isDateStr, parseHM } from "@/lib/time";
+import { addDays, dayLabel, isDateStr, parseHM, todayKst } from "@/lib/time";
 import { leaveKey } from "@/lib/인사노무/leave";
-import { HW_DEDUCT } from "@/lib/인사노무/leaveStatus";
-import { DEFAULT_POLICY, type LeavePolicy, RANGE_TYPES, VACATION_TYPES, vacationDays } from "@/lib/인사노무/vacation";
+import { autoMonthly, HW_DEDUCT, hwRemain } from "@/lib/인사노무/leaveStatus";
+import { DEFAULT_POLICY, fyRange, leaveBalances, type LeavePolicy, RANGE_TYPES, VACATION_TYPES, vacationDays } from "@/lib/인사노무/vacation";
 
 type Res = { ok?: string; error?: string } | null;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -186,7 +186,7 @@ export async function restoreLeaveAction(key: string): Promise<Res> {
 
 /** 하이웍스 숫자 직접 고치기 (없으면 추가). 사용은 유형별 일수(외출도 일), 잔여를 비우면 생성 − 차감 유형 합. */
 export async function saveHwRowAction(fy: number, name: string, v: {
-  grant: { 정기: number; 포상: number; 기타: number }; used: Record<string, number>; remain: number | null; joinDate: string | null; exportedAt: string;
+  grant: { 정기: number; 포상: number; 기타: number }; used: Record<string, number>; remain: number | null; joinDate: string | null; exportedAt: string; asOf: string;
 }): Promise<Res> {
   await requirePerm("update");
   const user = await requireUser();
@@ -198,7 +198,7 @@ export async function saveHwRowAction(fy: number, name: string, v: {
   const grant = { 정기: r4(v.grant.정기), 포상: r4(v.grant.포상), 기타: r4(v.grant.기타) };
   const granted = r4(grant.정기 + grant.포상 + grant.기타);
   const remain = v.remain ?? r4(granted - HW_DEDUCT.reduce((t, k) => t + (used[k] ?? 0), 0));
-  await store.saveLeaveStatusRow(fy, name, { granted, grant, used, remain: r4(remain), joinDate: isDateStr(v.joinDate) ? v.joinDate : null, exportedAt: v.exportedAt }, user.loginId);
+  await store.saveLeaveStatusRow(fy, name, { granted, grant, used, remain: r4(remain), joinDate: isDateStr(v.joinDate) ? v.joinDate : null, exportedAt: v.exportedAt, baseDay: isDateStr(v.asOf) ? v.asOf : todayKst() }, user.loginId);
   revalidatePath("/", "layout");
   return { ok: `${name}: 생성 ${granted} · 잔여 ${r4(remain)}일로 저장했습니다.` };
 }
@@ -223,13 +223,18 @@ export async function grantLeaveAction(fy: number, name: string, rows: { type: s
   for (const r of list) {
     await store.addAdjust({ name, fy, days: r4(r.days), reason: `${r.type} 생성${r.note.trim() ? `: ${r.note.trim()}` : ""}`, createdBy: user.loginId });
   }
-  const hw = (await store.loadLeaveStatus(fy)).find((s) => s.name === name);
-  if (hw) {
+  const hw0 = (await store.loadLeaveStatus(fy)).find((s) => s.name === name);
+  if (hw0) {
+    // 오늘까지 자동으로 생긴 월차를 더한 숫자에서 시작한다. 잔여는 하이웍스 잔여 칸이 아니라 생성 − 사용 (2026-12-02: 1년 미만 선사용이 빠지던 오류)
+    const [base, policy] = await Promise.all([loadBase(), getLeavePolicy()]);
+    const today = todayKst(), [fs, fe] = fyRange(fy, policy), day = today < fs ? fs : today > fe ? fe : today;
+    const b = leaveBalances(base.employees.filter((e) => e.name === name), base.leaves, [], fy, day, policy)[0];
+    const hw = b ? autoMonthly(hw0, b.joinDate, day, policy, b.items) : hw0;
     const add = (t: string) => list.filter((r) => r.type === t).reduce((x, r) => x + r.days, 0);
     const grant = { ...hw.grant, 정기: r4(hw.grant.정기 + add("연차") + add("월차")), 포상: r4(hw.grant.포상 + add("포상")) };
     const sum = list.reduce((x, r) => x + r.days, 0);
     await store.saveLeaveStatusRow(fy, name, {
-      granted: r4(hw.granted + sum), grant, used: hw.used, remain: r4(hw.remain + sum), joinDate: hw.joinDate, exportedAt: hw.exportedAt,
+      granted: r4(hw.granted + sum), grant, used: hw.used, remain: r4(hwRemain(hw) + sum), joinDate: hw.joinDate, exportedAt: hw.exportedAt, baseDay: day,
     }, user.loginId);
   }
   revalidatePath("/", "layout");

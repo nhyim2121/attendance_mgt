@@ -171,9 +171,12 @@ export const attValue = (from: string, to: string, until: string) =>
   [from && to && to > from ? `${from}~${to}` : "", until ? `~${until}` : ""].filter(Boolean).join("|");
 
 /** 요약 카드 숫자 (사람 수). 휴일·연장은 근태 목록 + 휴일근무 표. */
-export function reportCounts(rows: ReportRow[], day?: DateStr): Record<string, number> {
+export const reportCounts = (rows: ReportRow[], day?: DateStr): Record<string, number> =>
+  Object.fromEntries(Object.entries(reportNames(rows, day)).map(([k, v]) => [k, v.size]));
+/** 칸마다 사람 이름 (여러 칸을 합칠 때 같은 사람을 두 번 세지 않도록) */
+export function reportNames(rows: ReportRow[], day?: DateStr): Record<string, Set<string>> {
   const att = rows.filter((r) => r.section === "근태");
-  const out: Record<string, number> = {};
+  const out: Record<string, Set<string>> = {};
   for (const [label, , types] of SUMMARY_CARDS) {
     const names = new Set(att.filter((r) => splitReportTypes(r.types).some((t) => types.has(t))).map((r) => r.name));
     // (2026-11-19) '휴가일정' 칸은 앞으로의 일정이라, 적힌 날짜에 보고일이 들어 있을 때만 그날 휴가로 센다
@@ -182,7 +185,7 @@ export function reportCounts(rows: ReportRow[], day?: DateStr): Record<string, n
     const onDay = (r: ReportRow) => { const ds = splitReportTypes(r.types).filter(isDateStr); return !ds.length || !day || ds.includes(day); };
     if (label === "휴일") rows.filter((r) => r.section === "휴일근무" && !isOtRow(r) && onDay(r)).forEach((r) => names.add(r.name));
     if (label === "연장") rows.filter((r) => r.section === "휴일근무" && isOtRow(r) && onDay(r)).forEach((r) => names.add(r.name));
-    out[label] = names.size;
+    out[label] = names;
   }
   return out;
 }

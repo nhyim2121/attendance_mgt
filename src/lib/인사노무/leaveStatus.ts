@@ -8,7 +8,7 @@
  */
 import type { Grid, Sheets } from "../excel";
 import { type DateStr, isDateStr, makeDate } from "../time";
-import type { LeaveBalance, LeavePolicy } from "./vacation";
+import { addMonths, annualGrant, fyRange, type LeaveBalance, type LeavePolicy, monthlyGrants } from "./vacation";
 
 /** 하이웍스 사용현황 열 이름 -> 사이트 휴가 유형 */
 const USE_COLS: Record<string, string> = {
@@ -30,6 +30,8 @@ export interface HwStatus {
   remain: number;
   months: Record<string, Record<string, number>>; // 'YYYY-MM' -> 유형별 사용 일수
   exportedAt: string; // 'YYYY-MM-DD HH:MM' (파일 이름의 내려받은 시각, 없으면 올린 시각)
+  baseDay?: DateStr; // 이 숫자가 맞는 날 (직접 고친 날, 아니면 파일을 내려받은 날). 그 뒤 월차 생성·만료는 자동으로 더한다
+  auto?: string; // 자동으로 더하고 뺀 내용 (화면 안내)
   edited?: string; // 연차 현황에서 직접 고친 사람·시각 (고친 적 없으면 빈 값)
 }
 
@@ -134,6 +136,28 @@ export const hwDeducted = (s: Pick<HwStatus, "used">) => r4(HW_DEDUCT.reduce((t,
  * 초과 사용이 마이너스로 안 보이므로(예: 생성 6 · 사용 8 인데 잔여 1) 쓰지 않는다.
  * 연차 현황 '숫자 수정'에서 잔여를 직접 넣은 줄만 그 값을 쓴다. */
 export const hwRemain = (s: Pick<HwStatus, "used" | "granted" | "remain" | "edited">) => (s.edited ? s.remain : r4(s.granted - hwDeducted(s)));
+/** 1년 미만 직원의 월차를 자동으로 (2026-12-02): 숫자가 맞는 날(baseDay) 뒤 기준일까지 생긴 월차를 더하고, 입사 1년이 되면 남은 월차를 뺀다.
+ *  기준일이 baseDay보다 앞이면 그 사이에 생긴 월차를 되돌려 뺀다. items = 그 회계연도 휴가 기록(사이트). */
+export function autoMonthly(s: HwStatus, join: DateStr | null, asOf: DateStr, p: LeavePolicy, items: { day: DateStr; days: number }[]): HwStatus {
+  const base = s.baseDay || s.exportedAt.slice(0, 10);
+  if (!join || !p.monthly || !base || base === asOf) return s;
+  const [fs, fe] = fyRange(s.fy, p);
+  const mg = monthlyGrants(join, p).filter(([d]) => d >= fs && d <= fe);
+  const sum = (xs: [DateStr, number, string][]) => xs.reduce((t, [, n]) => t + n, 0);
+  const md = (d: DateStr) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const made = mg.filter(([d]) => d > base && d <= asOf), undo = mg.filter(([d]) => d > asOf && d <= base);
+  let delta = sum(made) - sum(undo);
+  const notes = [...made.map(([d, n]) => `월차 자동 +${n} (${md(d)})`)];
+  const anniv = addMonths(join, 12);
+  if (anniv >= fs && anniv <= fe && anniv > base && anniv <= asOf) {
+    const pool = s.grant.정기 + delta - annualGrant(join, s.fy, p).days; // 이 해 월차 몫
+    const left = r4(Math.max(0, pool - items.filter((it) => it.day >= fs && it.day < anniv).reduce((t, it) => t + it.days, 0)));
+    if (left) { delta -= left; notes.push(`월차 만료 −${left} (${md(anniv)} 입사 1년)`); }
+  }
+  if (!delta && !notes.length) return s;
+  return { ...s, granted: r4(s.granted + delta), grant: { ...s.grant, 정기: r4(s.grant.정기 + delta) }, remain: r4(s.remain + delta), auto: notes.join(" · ") };
+}
+
 /** 하이웍스 파일의 잔여 칸이 생성 − 사용과 다른지 */
 export const hwRemainDiffers = (s: Pick<HwStatus, "used" | "granted" | "remain">) => Math.abs(s.granted - hwDeducted(s) - s.remain) > 0.001;
 
@@ -160,7 +184,7 @@ export function applyHwStatus(bal: LeaveBalance[], rows: HwStatus[], p: LeavePol
     const used = hwDeducted(s);
     return {
       ...b, hw: s, site: { total: b.total, used: b.used, planned: b.planned, remain: b.remain },
-      annual: s.grant.정기, annualNote: `하이웍스 정기 생성 ${s.grant.정기}일`, monthly: 0, monthlyLater: 0,
+      annual: s.grant.정기, annualNote: `하이웍스 정기 생성 ${s.grant.정기}일${s.auto ? ` (${s.auto} 포함)` : ""}`, monthly: 0, monthlyLater: 0,
       adjust: r4(s.grant.포상 + s.grant.기타), expired: 0, expireLater: 0,
       total: s.granted, used, planned: 0, remain: hwRemain(s), typeDays, counts,
       outingHours: r4((s.used.외출 ?? 0) * p.outingHoursPerDay),

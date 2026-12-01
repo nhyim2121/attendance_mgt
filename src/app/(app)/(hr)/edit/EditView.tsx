@@ -103,6 +103,7 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
         <Editor key={`${emp}|${month}`} employee={emp} dept={[me?.dept || mine[0]?.dept, me?.rank].filter(Boolean).join(" ")} month={month} rows={rows} close={close} today={todayKst()}
           facts={facts} picker={picker} tools={tools}
           prevHref={at > 0 ? hrefOf(names[at - 1]) : undefined} nextHref={nextEmp ? hrefOf(nextEmp) : undefined}
+          deptOf={Object.fromEntries(base.employees.map((e) => [e.name, e.dept]))}
           staff={base.employees.filter((e) => activeNames([e], `${month}-01`, `${month}-31`).length > 0).map((e) => e.name)} />
         <details className="eg-help"><summary>작성 안내</summary>
           <p>시각을 직접 넣은 행은 엑셀의 인증 칸에 &apos;수기입력&apos;으로 표시됩니다. 근무형태(휴일·연장)는 기준에 따라 자동으로 적고, 고쳐 쓰면 그 값이 저장됩니다.

@@ -124,7 +124,7 @@ export function annualGrant(join: DateStr | null, fy: number, p: LeavePolicy): A
   return { days, note: `근속 ${n}년`, years: n + 1 };
 }
 
-/** 월차 발생일 목록 [(발생일, 일수, 사유)] (입사 1년 미만) */
+/** 월차 발생일 목록 [(발생일, 일수, 사유)] (입사 1년 미만). 입사월 추가까지 합쳐 월차 상한(11일)을 넘지 않는다 (2026-12-02) */
 export function monthlyGrants(join: DateStr | null, p: LeavePolicy): [DateStr, number, string][] {
   if (!join || !p.monthly) return [];
   const out: [DateStr, number, string][] = [];
@@ -132,10 +132,12 @@ export function monthlyGrants(join: DateStr | null, p: LeavePolicy): [DateStr, n
     out.push([join, p.joinExtra, `${p.joinCutoffDay}일 이전 입사 (입사월)`]);
   }
   const yearEnd = addMonths(join, 12);
-  for (let k = 1; k <= p.monthlyMax; k++) {
-    const d = addMonths(join, k);
+  let sum = out.reduce((t, [, n]) => t + n, 0);
+  for (let k = 1; sum < p.monthlyMax; k++) {
+    const d = addMonths(join, k), n = Math.min(1, p.monthlyMax - sum);
     if (d >= yearEnd) break;
-    out.push([d, 1, `${k}개월`]);
+    out.push([d, n, `${k}개월`]);
+    sum += n;
   }
   return out;
 }

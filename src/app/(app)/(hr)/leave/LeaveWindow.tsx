@@ -23,7 +23,7 @@ export interface WinRow {
   items: ItemView[]; hidden: HiddenView[]; grantNow: Record<(typeof GRANT_TYPES)[number], number>;
   hw: { isNew: boolean; edited: string; grant: { 정기: number; 포상: number; 기타: number }; used: Record<string, number>; remain: number } | null;
 }
-export interface WinEnv { fy: number; range: string; today: string; types: string[]; ranges: string[]; offDays: string[]; hoursPerDay: number; hwAt: string }
+export interface WinEnv { fy: number; range: string; today: string; types: string[]; ranges: string[]; offDays: string[]; hoursPerDay: number; asOf: string; hwAt: string }
 export type WinTab = "items" | "grant" | "hw";
 
 /** − 숫자 + 칸 */
@@ -176,7 +176,7 @@ function Grant({ r, env, pending, run, setDirty }: Pane) {
             <td className="r"><b>{n4(r.grantNow[t] + v[t].days)}</b></td></tr>
         ))}</tbody></table>
       <div className="lw-act"><button type="submit" className="lw-b pri" disabled={pending || GRANT_TYPES.every((t) => !v[t].days)}>저장</button><button type="button" className="lw-b" disabled={pending} onClick={clear}>비우기</button></div>
-      <p className="lw-n">총 부여와 잔여에 더해지고 휴가 등록·설정의 연차 조정에 남습니다. 잘못 넣었으면 그 목록에서 지우세요. 1년 미만 월차는 매달 자동으로 생깁니다.</p>
+      <p className="lw-n">총 부여와 잔여에 더해지고 휴가 등록·설정의 연차 조정에 남습니다. 잘못 넣었으면 그 목록에서 지우세요. 1년 미만 월차는 입사일마다 자동으로 생기고 1년이 되면 남은 월차가 자동으로 만료되니, 여기서 따로 넣지 않습니다.</p>
     </form>
   );
 }
@@ -200,7 +200,7 @@ function Hw({ r, env, pending, run, setDirty }: Pane) {
   return (
     <form className="lw-one" onSubmit={(e) => {
       e.preventDefault();
-      run(() => saveHwRowAction(env.fy, r.name, { grant: { 정기: num(g.정기), 포상: num(g.포상), 기타: num(g.기타) }, used: Object.fromEntries(USE_TYPES.map((t) => [t, num(u[t])])), remain: remain.trim() === "" ? null : num(remain), joinDate: r.joinDate, exportedAt: env.hwAt }), () => setDirty(false));
+      run(() => saveHwRowAction(env.fy, r.name, { grant: { 정기: num(g.정기), 포상: num(g.포상), 기타: num(g.기타) }, used: Object.fromEntries(USE_TYPES.map((t) => [t, num(u[t])])), remain: remain.trim() === "" ? null : num(remain), joinDate: r.joinDate, exportedAt: env.hwAt, asOf: env.asOf }), () => setDirty(false));
     }}>
       <p className="lw-hint">{init.isNew ? "하이웍스 파일에 없는 직원입니다. 근태 기록으로 센 숫자를 채워 두었으니 고쳐 저장하세요." : "하이웍스 파일에서 온 숫자를 고칩니다."} 모두 일 단위입니다(외출 1시간 = {n4(1 / env.hoursPerDay)}일). 새 파일을 올리면 파일 숫자로 바뀝니다.{init.edited && ` 마지막 수정: ${init.edited}`}</p>
       <fieldset><legend>생성 <b>{n4(granted)}일</b></legend><div className="lw-nums">{(["정기", "포상", "기타"] as const).map((k) => box(k, g[k], (s) => setG((x) => ({ ...x, [k]: s }))))}</div></fieldset>

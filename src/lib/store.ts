@@ -23,7 +23,7 @@ import type { Approval } from "./인사노무/approvals";
 import type { HwStatus } from "./인사노무/leaveStatus";
 import type { Adjust, Vacation } from "./인사노무/vacation";
 import { createClient } from "./supabase/server";
-import { addDays, type DateStr, parseTs, shortKst, tsString } from "./time";
+import { addDays, type DateStr, parseTs, fullKst, shortKst, tsString } from "./time";
 
 const PAGE = 10_000;
 type Db = Awaited<ReturnType<typeof createClient>>;
@@ -371,7 +371,7 @@ export async function deleteVacation(id: number): Promise<void> {
 // ---------------------------------------------------------------- 하이웍스 휴가현황(종류별)
 type LeaveStatusRow = {
   fy: number; name: string; login_id: string; emp_no: string; join_date: string | null; state: string; granted: number | string;
-  grant_detail: HwStatus["grant"]; used: Record<string, number>; remain: number | string; months: HwStatus["months"]; exported_at: string;
+  grant_detail: HwStatus["grant"] & { base?: string }; used: Record<string, number>; remain: number | string; months: HwStatus["months"]; exported_at: string;
   file: string; uploaded_by: string; uploaded_at: string;
 };
 /** 연차 현황에서 직접 고친 줄 표시 (file 칸) */
@@ -383,15 +383,16 @@ export async function loadLeaveStatus(fy: number): Promise<HwStatus[]> {
     fy: r.fy, name: r.name, loginId: r.login_id, empNo: r.emp_no, joinDate: r.join_date, state: r.state, granted: Number(r.granted),
     grant: { 정기: Number(r.grant_detail?.정기 ?? 0), 포상: Number(r.grant_detail?.포상 ?? 0), 기타: Number(r.grant_detail?.기타 ?? 0) },
     used: r.used ?? {}, remain: Number(r.remain), months: r.months ?? {}, exportedAt: r.exported_at,
+    baseDay: r.grant_detail?.base || (r.file === HW_MANUAL ? fullKst(r.uploaded_at).slice(0, 10) : r.exported_at.slice(0, 10)),
     edited: r.file === HW_MANUAL ? `${r.uploaded_by} ${shortKst(r.uploaded_at)}` : "",
   }));
 }
 
 /** 한 사람의 하이웍스 숫자를 직접 고치거나 넣는다 (월별 시트·아이디 등은 그대로 둔다) */
 export async function saveLeaveStatusRow(fy: number, name: string,
-  v: Pick<HwStatus, "granted" | "grant" | "used" | "remain" | "exportedAt" | "joinDate">, user: string): Promise<void> {
+  v: Pick<HwStatus, "granted" | "grant" | "used" | "remain" | "exportedAt" | "joinDate"> & { baseDay: string }, user: string): Promise<void> {
   const sb = await createClient();
-  const set = { granted: v.granted, grant_detail: v.grant, used: v.used, remain: v.remain, file: HW_MANUAL, uploaded_by: user, uploaded_at: new Date().toISOString() };
+  const set = { granted: v.granted, grant_detail: { ...v.grant, base: v.baseDay }, used: v.used, remain: v.remain, file: HW_MANUAL, uploaded_by: user, uploaded_at: new Date().toISOString() };
   const had = check(await sb.from("leave_status").select("name").eq("fy", fy).eq("name", name).maybeSingle(), "하이웍스 휴가현황 읽기");
   if (had) check(await sb.from("leave_status").update(set).eq("fy", fy).eq("name", name), "하이웍스 휴가현황 수정");
   else check(await sb.from("leave_status").insert({ fy, name, join_date: v.joinDate, exported_at: v.exportedAt, ...set }), "하이웍스 휴가현황 추가");
