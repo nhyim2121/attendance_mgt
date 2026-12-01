@@ -95,7 +95,7 @@ export function MonthTable({ rows, print, sel, onPick, stamp, placeCell }: { row
             return (
               <tr key={r.day} className={`${idle ? "idle" : ""}${r.trip ? " trip" : ""}${dayCls(r)}${sel === r.day ? " sel" : ""}`} onClick={onPick ? () => onPick(r.day) : undefined}>
                 <td className="d">{onPick ? <button type="button" aria-label={`${+r.day.slice(8)}일 보기`}>{+r.day.slice(8)}</button> : +r.day.slice(8)}</td><td className="w">{r.wd}</td>
-                <td className={`tm${tone("조출")}`}>{r.in}{r.inStd && <i>({r.inStd})</i>}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.out}{r.outStd && <i>({r.outStd})</i>}</td>
+                <td className={`tm${tone("조출")}`}>{r.inS}{r.inStd && <i>({r.inStd})</i>}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.outS}{r.outStd && <i>({r.outStd})</i>}</td>
                 {WORK_KINDS.map(([k, l]) => {
                   const x = r.pay.items.find((i) => i.kind === k);
                   return <td key={k}>{!x || x.state === "N" ? "" : x.state === "W" ? <span className="wait">({x.hours.toFixed(1)})</span> : <b className={`k-${l}`}>{x.hours ? num(x.hours) : "–"}</b>}</td>;

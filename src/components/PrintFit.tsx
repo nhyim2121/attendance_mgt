@@ -54,14 +54,15 @@ export default function PrintFit() {
         main.style.width = `${W / z}px`;
       }
       main.style.zoom = String(z);
-      // 직원별 근태: 달력 장(.cal-page)은 늘 A4 가로, 한 달 전체는 A4 세로. 종이 너비가 장마다 달라 화면 전체 대신 장마다 배율을 준다
+      // 직원별 근태: 달력 장(.cal-page)은 종이 한 장을 그대로 채우고 한 달 전체만 배율을 준다. 브라우저 인쇄(Ctrl+P)는 모두 A4 세로,
+      // 달력 가로 + 한 달 전체 세로는 [PDF 저장]·[인쇄]가 만드는 PDF에서 (lib/인사노무/printPdf)
       if (main.querySelector(".cal-page")) {
         main.style.zoom = "";
         main.style.width = "";
         main.style.setProperty("--lz", String(z));
         main.style.setProperty("--lw", `${Math.floor(W / z) - 1}px`);
-        main.style.setProperty("--pg-w", `${Math.floor((297 - 2 * MARGIN) * MM) - 1}px`);
-        main.style.setProperty("--pg-h", `${Math.floor((210 - 2 * MARGIN) * MM * 0.97)}px`);
+        main.style.setProperty("--pg-w", `${Math.floor(W) - 1}px`);
+        main.style.setProperty("--pg-h", `${Math.floor(H * 0.99)}px`);
       }
     };
     window.addEventListener("beforeprint", before);

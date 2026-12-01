@@ -15,7 +15,7 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
     pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: 0.2, right: 0.2, top: 0.2, bottom: 0.2, header: 0, footer: 0 } },
     views: [{ showGridLines: false, state: "frozen", ySplit: 6 }],
   });
-  [5, 5, 9, 9, 7, 7, 7, 7, 17, 30, 20, 9, 10].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  [5, 5, 10, 10, 7, 7, 7, 7, 17, 30, 20, 9, 10].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
   const put = (r: number, c: number, v: ExcelJS.CellValue, st: Partial<ExcelJS.Style> = {}) => { const x = ws.getCell(r, c); x.value = v; Object.assign(x, st); return x; };
   const mid = (h: "center" | "left" | "right" = "center", wrap = false): Partial<ExcelJS.Style> => ({ alignment: { horizontal: h, vertical: "middle", wrapText: wrap } });
   // 제목·결재 칸
@@ -51,7 +51,7 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
       const red = d.wd === "일" || (d.holiday && d.wd !== "토") ? RED : d.wd === "토" ? BLUE : "FF17213A";
       const text = [d.leave.join(", "), d.work].filter(Boolean).join(" · ");
       const time = (t: string, std: string): ExcelJS.CellValue => (std ? { richText: [{ text: t, font: { size: 12 } }, { text: `\n(${std})`, font: { size: 8.5, italic: true, color: { argb: GRAY } } }] } : t);
-      const vals: ExcelJS.CellValue[] = [+d.day.slice(8), d.wd, time(d.in, d.inStd), d.noOut ? "없음" : time(d.out, d.outStd),
+      const vals: ExcelJS.CellValue[] = [+d.day.slice(8), d.wd, time(d.inS, d.inStd), d.noOut ? "없음" : time(d.outS, d.outStd),
         ...WORK_KINDS.map(([k]) => { const x = d.pay.items.find((i) => i.kind === k && i.state === "Y"); return x ? r1(x.hours) : null; }),
         d.pay.items.some((x) => x.state === "Y") ? r1(d.pay.night) : null, d.place, text, d.mates.join(", "), d.form, d.pay.items.length ? "인정" : ""];
       vals.forEach((v, i) => put(r, i + 1, v === "" ? null : v, {

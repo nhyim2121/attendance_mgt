@@ -5,7 +5,7 @@ import ScopeSearch from "./ScopeSearch";
 import { NoData } from "@/components/ui";
 import { getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
 import { daysInMonth, todayKst } from "@/lib/time";
-import PrintButton from "@/components/PrintButton";
+import PdfButtons from "./PdfButtons";
 import * as store from "@/lib/store";
 import { personMonth } from "@/lib/인사노무/personMonth";
 import Editor from "./Editor";
@@ -91,7 +91,7 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
       <a className="btn" href={pickQ.length
         ? `/api/export?kind=zip&month=${month}&emps=${encodeURIComponent(pickQ.join(","))}`
         : `/api/export?kind=one&month=${month}&emp=${encodeURIComponent(emp)}`}>{pickQ.length ? `엑셀 저장 (${pickQ.length}명)` : "엑셀 저장"}</a>
-      <PrintButton fixed label={pickQ.length ? `PDF 저장 / 인쇄 (${pickQ.length}명)` : "PDF 저장 / 인쇄"} />
+      <PdfButtons name={`근무확인부_${month}_${pickQ.length > 1 ? `${pickQ[0]} 외 ${pickQ.length - 1}명` : pickQ[0] ?? emp}`} count={pickQ.length} />
       {scopeBox}
       {pickQ.length > 0 && <span className="ux-sub">고른 {pickQ.length}명을 한 사람에 두 장씩(달력 가로, 한 달 전체 세로) 인쇄하고, 엑셀은 ZIP으로 묶어 받습니다.</span>}
     </>

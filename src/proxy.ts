@@ -26,7 +26,8 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getClaims();
   // 입찰 자동 불러오기는 로그인 대신 비밀 머리글로 확인한다 (route.ts)
-  const isLogin = path.startsWith("/login") || path === "/api/bid/fetch";
+  const isLogin = path.startsWith("/login") || path === "/api/bid/fetch"
+    || path === "/api/print/page"; // 서버 크롬이 PDF를 만들 때 여는 한 번짜리 주소 (무작위 t가 맞아야 내용이 나온다)
   if (!data?.claims && !isLogin) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

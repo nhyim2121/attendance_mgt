@@ -44,11 +44,14 @@ const isWork = (k: string) => WORK_KINDS.some(([x]) => x === k);
 
 /** 장부 한 줄 */
 export interface LedgerRow {
-  day: string; wd: string; holiday: boolean; trip: boolean; in: string; out: string; noOut: boolean;
+  day: string; wd: string; holiday: boolean; trip: boolean; in: string; out: string; inS: string; outS: string; noOut: boolean;
   leave: string[]; place: string; work: string; mates: string[]; pay: Pay; form: string;
+  // inS·outS = 초까지 (한 달 전체·엑셀)
   inStd: string; outStd: string; // 근무형태 시각 (작은 글씨)
 }
 export const hm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : t.trim(); };
+/** 초까지: 08:21:17 (초가 없는 직접 입력 시각은 그대로) */
+export const hms = (t: string) => { const m = /^(\d{1,2}):(\d{2})(:\d{2})?/.exec(t.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2]}${m[3] ?? ""}` : t.trim(); };
 export const num = (h: number) => (h ? (Math.round(h * 10) / 10).toFixed(1) : "");
 const FULL = ["연차", "월차", "공가", "경조휴가", "병가"];
 export const noOutOf = (r: EditRow, today: string) => !!r.clock_in && !r.clock_out && (!today || r.day < today) && !r.kinds.some((k) => FULL.includes(k));
@@ -72,7 +75,7 @@ const stdTime = (label: string, std: string, holiday: boolean) => { const m = /(
 export const ONLY_TIME = /^\(?\s*(\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}|\d+(\.\d+)?\s*시간)\s*\)?$/;
 export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow {
   const work = r.pay.items.some((x) => x.state === "Y");
-  return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), noOut: noOutOf(r, today),
+  return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), inS: hms(r.clock_in), outS: hms(r.clock_out), noOut: noOutOf(r, today),
     leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: ONLY_TIME.test(r.work.trim()) ? "" : r.work.trim(), mates, pay: r.pay, form: formOf(r),
     // 작은 시각은 인정된 조출·연장·휴일근무가 있는 날만
     inStd: r.clock_in && work ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : "", outStd: r.clock_out && work ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : "" };
