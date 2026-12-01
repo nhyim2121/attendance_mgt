@@ -353,3 +353,5 @@ html:not([data-pdf]) .pw-cal.print .t { font-size: 13.5px; letter-spacing: -.3px
 table.pw-month :is(th, td):not(:last-child) { border-right: 1px dashed #a9b0bd; } table.pw-month tbody tr:not(.wsum) td { border-bottom: 1px dashed #a9b0bd; } table.pw-month thead th { border-bottom: 1px solid #a9b0bd; }
 /* 한 달 전체: 작은 시각을 직접 적는 칸 */
 .main .pw .pw-month input.pw-std { width: 58px; min-height: 26px; height: 26px; margin-left: 5px; padding: 0 3px; border: 1px solid var(--hair); border-radius: 5px; background: #fff; font: inherit; font-size: 13px; font-style: italic; text-align: center; color: inherit; } .main .pw .pw-month input.pw-std::placeholder { color: #a9b0bd; } .main .pw .pw-month input.pw-std:is(:hover, :focus) { border-color: var(--navy); } .main .pw .pw-month input.pw-std.bad { border-color: #d8322f; background: #fdecec; }
+/* 저장·인쇄 줄에서 펼친 목록이 아래 달력에 가리지 않게 */
+.eg .pw-tools { position: relative; z-index: 6; }
