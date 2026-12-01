@@ -208,7 +208,7 @@ export async function deleteHwRowAction(fy: number, name: string): Promise<Res> 
   await requireUser();
   await store.deleteLeaveStatusRow(fy, name);
   revalidatePath("/", "layout");
-  return { ok: `${name}의 하이웍스 숫자를 지웠습니다. 이제 사이트 계산으로 보입니다.` };
+  return { ok: `${name}의 하이웍스 숫자를 지웠습니다. 이제 근태 기록으로 센 숫자가 보입니다.` };
 }
 
 /** 휴가 생성 (하이웍스 '휴가 생성' 창처럼 종류별 일수 ±). 연차 조정에 '○○ 생성'으로 남기고, 하이웍스 숫자가 있으면 그것도 같이 늘린다. */

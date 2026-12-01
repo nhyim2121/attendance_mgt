@@ -15,14 +15,12 @@ import { addDays, dayLabel, daysInMonth, isDateStr, makeDate, shortKst, todayKst
 import {
   fyLabel, fyOf, fyRange, leaveBalances, RANGE_TYPES, VACATION_TYPES, vacationDays,
 } from "@/lib/인사노무/vacation";
-import { Ico, Stat } from "@/components/인사노무/HomeKit";
 import MonthCalendar from "@/components/인사노무/MonthCalendar";
-import { leaveBg, leaveFg } from "@/lib/인사노무/leaveColors";
 import { leaveBook } from "@/lib/인사노무/leaveBook";
 import { hwRemain, hwRemainDiffers } from "@/lib/인사노무/leaveStatus";
 import { ApprovalForm, LeaveStatusForm } from "../upload/forms";
 import { AdjustForm, DeleteButton, PolicyForm, VacationForm } from "./forms";
-import { GrantEdit, HwEdit, LeaveItems } from "./StatusTools";
+import StatusBoard, { type BoardRow } from "./StatusBoard";
 import { leaveKey } from "@/lib/인사노무/leave";
 import { DocHead, EvidenceTab, PersonReport, PromoteReport, SummaryReport } from "./Report";
 
@@ -69,7 +67,11 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   // 기준일이 그보다 앞이면 하이웍스 숫자에서 기준일 뒤 사용분을 되돌려 뺀다 (lib/leaveBook)
   const hwRows = await store.loadLeaveStatus(fy);
   const book = leaveBook(emps, base.leaves, adjusts, fy, policy, hwRows);
-  const { bal, useHw, past, hwAt } = book(asOf, (b) => onAt(b.name, asOf));
+  const { bal: raw, useHw, past, hwAt } = book(asOf, (b) => onAt(b.name, asOf));
+  // '예정'을 따로 나누지 않는다 (2026-12-01): 하이웍스 숫자를 쓸 때는 결재된 앞날 휴가도 사용에 넣고(하이웍스와 같은 방식),
+  // 사이트에서 셀 때는 기준일까지 쓴 것만 뺀다. 어느 쪽이든 총 부여 − 사용 = 잔여.
+  const r4 = (x: number) => Math.round(x * 10000) / 10000;
+  const bal = raw.map((b) => (useHw ? { ...b, used: r4(b.used + b.planned), planned: 0 } : { ...b, remain: r4(b.total - b.used), planned: 0 }));
   const active = emps.filter((e) => (!e.leaveDate || e.leaveDate >= today) && (!e.joinDate || e.joinDate <= addDays(today, 60)));
   const deptOf = new Map(emps.map((e) => [e.name, e.dept]));
 
@@ -91,11 +93,11 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
           <Link href={hrefWith(sp, "/leave/register", { sec: "policy" })} className={tab === "policy" ? "on" : ""} scroll={false}>연차 기준</Link>
         </div>
       )}
-      {tab === "status" && <p className="caption">회계연도 기준 연차와 입사 1년 미만 월차를 계산하고, 하이웍스 근태현황·일일 근태 보고서·휴가 등록을 모두 합쳐 사용·잔여 일수를 보여 줍니다.</p>}
       <div className="filters">
         <Suspense><ParamSelect name="fy" label="회계연도" value={String(fy)} options={fys.map((y) => [String(y), fyLabel(y, policy)])} /></Suspense>
         <Suspense><ParamDate name="asof" label="기준일" value={asOf} /></Suspense>
         <span className="caption" style={{ margin: 0, paddingBottom: 8 }}>{fs} ~ {fe} · 기준일 재직자{excl.size ? ` (대상 제외 ${excl.size}명)` : ""}</span>
+        {tab === "status" && <><span className="spacer" /><PrintButton label="인쇄" /></>}
       </div>
     </div>
   );
@@ -136,7 +138,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
     for (let m = fs.slice(0, 7); `${m}-01` <= asOf; m = addDays(`${m}-${daysInMonth(m)}`, 1).slice(0, 7)) {
       const end = `${m}-${String(daysInMonth(m)).padStart(2, "0")}`;
       const d = end > asOf ? asOf : end;
-      const bs = book(d, (b) => onAt(b.name, d)).bal;
+      const bs = d === asOf ? bal : book(d, (b) => onAt(b.name, d)).bal; // 기준일 칸은 위 숫자와 같게
       trend.push({ label: `${+m.slice(5)}월`, asOf: d, total: bs.reduce((t, b) => t + b.total, 0), used: bs.reduce((t, b) => t + b.used, 0) });
     }
     return (
@@ -171,7 +173,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
         <div className="card" style={{ marginTop: 16 }}>
           <div className="card-title">하이웍스 휴가현황 올리기 <span className="muted" style={{ fontWeight: 400 }}>(휴가현황(종류별) · 연차 생성·사용·잔여)</span></div>
           <p className="caption">하이웍스 휴가 관리에서 내려받은 <code>…_휴가현황(종류별).xls</code>를 올리면 <b>연차 현황의 부여·사용·잔여를 하이웍스 숫자 그대로</b> 보여 줍니다
-            (그 연도 전체를 새 파일로 바꿈, 월별 시트도 함께 저장). 사이트 계산과 다른 직원은 연차 현황에 따로 표시됩니다.
+            (그 연도 전체를 새 파일로 바꿈, 월별 시트도 함께 저장). 파일에 없는 직원은 근태 기록으로 셉니다.
             {hwRows.length > 0 ? <> 지금 저장된 {fyLabel(fy, policy)} 파일: <b>{hwAt}</b> 내려받음 · {hwRows.length}명.</> : <> {fyLabel(fy, policy)} 파일은 아직 없습니다.</>}</p>
           <LeaveStatusForm />
         </div>
@@ -283,160 +285,79 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   }
 
   // ---------------------------------------------------------------- 연차 현황
-  const n4 = (x: number) => String(Math.round(x * 10000) / 10000);
-  const r4 = (x: number) => Math.round(x * 10000) / 10000;
-  // 사이트 계산일 때 잔여 = 총 부여 − 기준일까지 사용 (기준일 뒤 휴가는 빼지 않음)
-  const sbal = (useHw ? bal : bal.map((b) => ({ ...b, remain: r4(b.total - b.used) }))) as typeof bal;
-  const total = sbal.reduce((t, b) => t + b.total, 0), used = sbal.reduce((t, b) => t + b.used, 0);
-  const noJoin = sbal.filter((b) => !b.joinDate).map((b) => b.name);
+  const n4 = (x: number) => String(r4(x));
+  const total = bal.reduce((t, b) => t + b.total, 0), used = bal.reduce((t, b) => t + b.used, 0), remain = bal.reduce((t, b) => t + b.remain, 0);
+  const noJoin = bal.filter((b) => !b.joinDate).map((b) => b.name);
   const LEAVE_ONLY = ["연차", "월차", "포상", "반차", "반반차", "외출", "공가", "경조휴가", "병가"];
-  // 하이웍스 숫자와 사이트 계산 잔여가 다른 직원
-  const differ = sbal.filter((b) => b.site && Math.abs(b.site.remain - b.remain) > 0.001);
-  const notInHw = useHw ? sbal.filter((b) => !b.hw).map((b) => b.name) : [];
-  const types = LEAVE_ONLY.filter((t) => sbal.some((b) => b.counts[t]));
-  // 내역 팝업은 휴가만 (출장·교육·휴일근무·연장근무 제외)
-  const leaveItems = (b: (typeof sbal)[number]) => b.items.filter((it) => LEAVE_ONLY.includes(it.type));
-  const remainSum = sbal.reduce((t, b) => t + b.remain, 0);
-  const rateOf = (b: (typeof sbal)[number]) => (b.total ? (b.used / b.total) * 100 : 0);
-  // 100% 넘으면(초과 사용) 빨강
-  const rateColor = (r: number) => (r > 100 ? "#e84340" : r >= 80 ? "#0c3994" : r >= 50 ? "#3a5db0" : r >= 20 ? "#e9a23b" : "#c9851c");
-  // 부서별 사용률 (부서 부여 합계 대비 사용 합계, 명부 부서 순서)
+  const notInHw = useHw ? bal.filter((b) => !b.hw).map((b) => b.name) : [];
+  const types = LEAVE_ONLY.filter((t) => bal.some((b) => b.counts[t]));
+  const deptName = (d: string) => d || "(부서 없음)";
   const deptOrder = [...new Set(emps.map((e) => e.dept).filter(Boolean))];
-  const deptRates = [...new Set(sbal.map((b) => b.dept || "(부서 없음)"))]
-    .sort((a, b) => (deptOrder.indexOf(a) + 1 || 99) - (deptOrder.indexOf(b) + 1 || 99))
-    .map((d) => {
-      const g = sbal.filter((b) => (b.dept || "(부서 없음)") === d);
-      const t = g.reduce((x, b) => x + b.total, 0), u = g.reduce((x, b) => x + b.used, 0);
-      return { dept: d, people: g.length, total: t, used: u, rate: t ? (u / t) * 100 : 0 };
-    });
-  const over = sbal.filter((b) => b.remain < 0);
-  // 휴가 추가 창의 기간 계산용 쉬는 날 (회계연도 + 다음 두 달)
+  const depts = [...new Set(bal.map((b) => deptName(b.dept)))].sort((a, b) => (deptOrder.indexOf(a) + 1 || 99) - (deptOrder.indexOf(b) + 1 || 99));
+  const deptRates = depts.map((d) => {
+    const g = bal.filter((b) => deptName(b.dept) === d);
+    const t = g.reduce((x, b) => x + b.total, 0), u = g.reduce((x, b) => x + b.used, 0);
+    return { dept: d, people: g.length, total: t, used: u, rate: t ? (u / t) * 100 : 0 };
+  });
+  const over = bal.filter((b) => b.remain < 0).sort((a, b) => a.remain - b.remain);
+  const many = bal.filter((b) => b.remain >= 5).sort((a, b) => b.remain - a.remain);
+  // 휴가 등록 창의 기간 계산용 쉬는 날 (회계연도 + 다음 두 달)
   const offDays: string[] = [];
   for (let d = fs; d <= addDays(fe, 60); d = addDays(d, 1)) if (!isWorkday(d)) offDays.push(d);
   // 생성 창의 '포상' 현재 일수: 사유가 포상으로 시작하는 조정
   const rewardOf = (name: string) => adjusts.filter((a) => a.fy === fy && a.name === name && /^포상/.test(a.reason)).reduce((t, a) => t + a.days, 0);
   // 내역에서 지운 기록 (이 회계연도)
   const hidden = (await store.loadHiddenLeaves()).filter((h) => h.day >= fs && h.day <= fe).sort((a, b) => (a.day < b.day ? -1 : 1));
-  const isNew = (b: (typeof sbal)[number]) => !!b.joinDate && `${+b.joinDate.slice(0, 4) + 1}${b.joinDate.slice(4)}` > asOf;
+  const isNew = (b: (typeof bal)[number]) => !!b.joinDate && `${+b.joinDate.slice(0, 4) + 1}${b.joinDate.slice(4)}` > asOf;
+  const news = bal.filter(isNew).length;
+  const heads: [string, string?][] = useHw
+    ? [["정기 생성", "하이웍스 생성내역 정기 (입사 1년 미만은 월차 포함)"], ["포상·기타", "하이웍스 생성내역 포상 + 기타"]]
+    : [["연차"], ["월차", "기준일까지 발생 (괄호: 이 회계연도 안에 더 생길 일수)"], ["조정"]];
+  const rows: BoardRow[] = byJoin(bal).map((b) => ({
+    name: b.name, dept: deptName(b.dept), rank: b.rank, joinDate: b.joinDate, isNew: isNew(b), total: b.total, used: b.used, remain: b.remain,
+    give: useHw
+      ? [[n4(b.hw ? b.annual : b.annual + b.monthly), b.hw ? b.annualNote : `연차 ${n4(b.annual)} + 월차 ${n4(b.monthly)}`], [b.adjust ? n4(b.adjust) : ""]]
+      : [[n4(b.annual), b.annualNote], [`${n4(b.monthly)}${b.monthlyLater ? ` (+${n4(b.monthlyLater)})` : ""}`, b.monthlyItems.map(([d, n, why]) => `${d} +${n} (${why})`).join("\n")],
+        [b.adjust ? n4(b.adjust) : "", b.expired ? `월차 소멸 -${n4(b.expired)} (${b.expireDay}) 포함` : b.expireLater ? `${b.expireDay}에 월차 ${n4(b.expireLater)}일 소멸` : undefined]],
+    days: Object.fromEntries(types.filter((t) => b.counts[t]).map((t) => [t, b.typeDays[t] ?? 0])),
+    tips: Object.fromEntries(types.filter((t) => b.counts[t]).map((t) => [t, `${t} ${b.counts[t]}건${t === "외출" ? ` · ${n4(b.outingHours)}시간` : ""}`])),
+    mark: b.hw?.edited ? ["✎", `연차 현황에서 직접 고친 숫자 (${b.hw.edited})`]
+      : b.hw && hwRemainDiffers(b.hw) ? ["*", `하이웍스 파일의 잔여 칸은 ${n4(b.hw.remain)}일입니다 (입사 1년 미만 연차 선사용을 빼지 않음). 여기서는 생성 − 사용으로 적습니다.`] : null,
+    note: b.hw ? b.annualNote : `연차 ${n4(b.annual)}일 (${b.annualNote})${b.monthlyItems.length ? ` · 월차 ${b.monthlyItems.map(([d, n]) => `${+d.slice(5, 7)}/${+d.slice(8)} +${n}`).join(", ")}` : ""}${b.expired ? ` · 월차 소멸 -${n4(b.expired)} (${b.expireDay})` : ""}`,
+    // 휴가만 (출장·교육·휴일근무·연장근무 제외), 최근 것이 위
+    items: b.items.filter((it) => LEAVE_ONLY.includes(it.type)).map((it) => ({ day: it.day, type: it.type, applied: it.applied, days: it.days, hours: it.hours, content: it.content, src: it.src })).reverse(),
+    hidden: hidden.filter((h) => h.name === b.name).map((h) => ({ key: leaveKey(h), day: h.day, type: h.type, content: h.content, src: h.src, by: h.by })),
+    grantNow: b.hw ? { 연차: isNew(b) ? 0 : b.hw.grant.정기, 포상: b.hw.grant.포상 + b.hw.grant.기타, 월차: isNew(b) ? b.hw.grant.정기 : 0 } : { 연차: b.annual, 포상: rewardOf(b.name), 월차: b.monthly },
+    hw: useHw ? { isNew: !b.hw, edited: b.hw?.edited ?? "", ...(b.hw ? { grant: b.hw.grant, used: b.hw.used, remain: hwRemain(b.hw) } : { grant: { 정기: b.total, 포상: 0, 기타: 0 }, used: b.typeDays, remain: b.remain }) } : null,
+  }));
+  const names = (xs: typeof bal) => (
+    <ul>{xs.slice(0, 4).map((b) => <li key={b.name}><b>{b.name}</b><span>{b.dept}</span><em className={b.remain < 0 ? "neg" : ""}>{n4(b.remain)}일</em></li>)}{xs.length > 4 && <li className="more">외 {xs.length - 4}명</li>}{!xs.length && <li className="more">없습니다</li>}</ul>
+  );
   return (
-    <div className="home print-fill">
+    <div className="lvp print-fill">
       {head}
       <div className="print-only">
         <DocHead title="연차 현황표" sub={<>{fyText} ({fs} ~ {fe}) · 기준일 {asOf} · 출력일 {today}{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</>} />
       </div>
-      <div className="row noprint" style={{ justifyContent: "flex-end", marginBottom: 10 }}>
-        <Link className="pill" href={hrefWith(sp, "/leave/status", { view: "summary", emp: null })}>보고서 형식으로 보기</Link>
-        <PrintButton className="pill print" label="인쇄" />
-      </div>
-      <section className="card hstats">
-        <Stat icon="people" label="대상 인원" value={sbal.length} unit="명" sub={`1년 미만 ${sbal.filter(isNew).length}명`} />
-        <Stat icon="cal" label="총 부여" value={n4(total)} unit="일" sub="연차 + 월차 + 조정" />
-        <Stat icon="chart" label="사용" value={n4(used)} unit="일" sub={`기준일 ${asOf}`} />
-        <Stat icon="beach" label="잔여" value={n4(remainSum)} unit="일" sub={over.length ? `초과 사용 ${over.length}명` : "초과 사용 없음"} />
-        <Stat icon="pie" label="평균 사용률" value={total ? Math.round((used / total) * 100) : 0} unit="%" />
-      </section>
-      <div className="home-row">
-        <section className="card">
-          <div className="card-title"><Ico name="pie" />부서별 사용률 <span className="muted" style={{ fontWeight: 400 }}>(부여 대비 사용, 기준일까지)</span></div>
-          {deptRates.length ? (
-            <div className="sbars dept-rates">{deptRates.map((d) => (
-              <div key={d.dept} className="sbar">
-                <span className="sbar-l" title={`${d.people}명`}>{d.dept}</span>
-                <div className="sbar-track" title={`사용 ${n4(d.used)} / 부여 ${n4(d.total)}일 · ${d.people}명`}>
-                  <div className="sbar-fill" style={{ width: `${Math.min(100, d.rate)}%`, background: rateColor(d.rate) }}>
-                    {d.rate >= 12 && <b>{Math.round(d.rate)}%</b>}
-                  </div>
-                </div>
-                <span className="sbar-v">{n4(d.used)}<small>/{n4(d.total)}일</small></span>
-              </div>
-            ))}</div>
-          ) : <p className="muted">대상이 없습니다.</p>}
+      {!useHw && <div className="msg warn noprint">하이웍스 휴가현황이 없어 근태 기록으로 센 숫자입니다. 하이웍스와 맞추려면 <Link href="/leave/register">휴가 등록·설정</Link>에서 휴가현황(종류별) 파일을 올려 주세요.</div>}
+      {noJoin.length > 0 && !useHw && <div className="msg warn noprint">입사일이 없어 기본 {policy.baseDays}일로 계산한 직원: {noJoin.join(", ")}. <Link href="/employees">직원 관리</Link>에서 입사일을 넣어 주세요.</div>}
+      <div className="lv-top">
+        <section className="ux-panel lv-sum">
+          {([["대상 인원", bal.length, "명", `1년 미만 ${news}명`], ["총 부여", n4(total), "일", ""], ["사용", n4(used), "일", ""], ["잔여", n4(remain), "일", over.length ? `초과 사용 ${over.length}명` : "초과 사용 없음"]] as const).map(([l, v, u, d]) => <div key={l}><small>{l}</small><b>{v}<span>{u}</span></b>{d && <em className={/초과 사용 \d/.test(d) ? "neg" : ""}>{d}</em>}</div>)}
+          <div className="lv-bar"><small>평균 사용률 <b>{total ? Math.round((used / total) * 100) : 0}%</b></small><span><i style={{ width: `${total ? Math.min(100, (used / total) * 100) : 0}%` }} /></span></div>
+        </section>
+        <section className="ux-panel lv-dep"><h2>부서별 사용률</h2>
+          {deptRates.map((d) => <div key={d.dept} title={`${d.people}명 · 사용 ${n4(d.used)} / 부여 ${n4(d.total)}일`}><span>{d.dept}</span><u><i className={d.rate > 100 ? "over" : ""} style={{ width: `${Math.min(100, d.rate)}%` }} /></u><b>{Math.round(d.rate)}%</b><small>{n4(d.used)}/{n4(d.total)}일</small></div>)}
+        </section>
+        <section className="ux-panel lv-see noprint"><h2>챙길 직원</h2>
+          <div><div><h3>초과 사용 <b className="neg">{over.length}</b></h3>{names(over)}</div><div><h3>5일 이상 남음 <b>{many.length}</b></h3>{names(many)}</div></div>
         </section>
       </div>
-      {useHw ? (
-        <div className="msg ok">
-          <b>하이웍스 휴가현황 기준</b> ({hwAt} 내려받음 · {sbal.length - notInHw.length}명): 부여·사용·잔여·유형별 일수는 하이웍스 숫자입니다.
-          {past && <> 기준일({asOf})이 하이웍스 날짜보다 앞이라, 하이웍스 숫자에서 기준일 뒤 사용분(월별 시트·휴가 기록)을 빼고 그 뒤 생기는 월차를 뺀 값입니다.</>}
-          사용에는 결재가 끝난 앞날 휴가도 들어 있어 &apos;예정&apos;은 따로 나누지 않습니다.
-          {differ.length > 0 && <> 사이트 계산과 잔여가 다른 직원 {differ.length}명 (&apos;사이트 계산&apos; 칸 빨간 숫자).</>}
-          {notInHw.length > 0 && <> 파일에 없는 직원은 사이트 계산: {notInHw.join(", ")}.</>}
-          {" "}표 오른쪽 <b>숫자 수정</b>으로 하이웍스 숫자를, <b>내역</b>에서 휴가 기록을 추가·수정·삭제할 수 있습니다{sbal.some((b) => b.hw?.edited) ? " (✎ = 직접 고친 숫자)" : ""}.
-          {" "}<Link href="/leave/register">새 파일 올리기</Link>
-        </div>
-      ) : (
-        <div className="msg warn">하이웍스 휴가현황이 없어 사이트에서 계산한 숫자입니다. 하이웍스와 맞추려면 <Link href="/leave/register">휴가 등록·설정</Link>에서 <b>휴가현황(종류별)</b> 파일을 올려 주세요.</div>
-      )}
-      {noJoin.length > 0 && !useHw && (
-        <div className="msg warn">입사일이 없어 기본 {policy.baseDays}일로 계산한 직원: {noJoin.join(", ")} — <Link href="/employees">직원 관리</Link>에서 입사일을 넣어 주세요.</div>
-      )}
-      <div className="card">
-        <div className="card-title"><Ico name="people" />직원별 현황 <span className="muted" style={{ fontWeight: 400 }}>입사일 순 · {sbal.length}명</span></div>
-        <div className="tbl-wrap tall"><table className="tbl ls-tbl">
-          <thead><tr>
-            <th>부서</th><th>이름</th><th>입사일</th>{useHw ? <><th className="num" title="하이웍스 생성내역 정기 (입사 1년 미만은 월차 포함)">정기 생성</th><th className="num" title="하이웍스 생성내역 포상 + 기타">포상·기타</th></>
-              : <><th className="num">연차</th><th className="num" title="기준일까지 발생 (+ 이 회계연도 안에 더 발생할 일수)">월차</th><th className="num">조정</th></>}
-            <th className="num">총 부여</th><th className="num" title={useHw ? "하이웍스: 연차·포상·월차·반차·반반차·외출 합 (결재된 앞날 포함)" : undefined}>사용</th>
-<th className="num">잔여</th>
-            {useHw && <th className="num" title="사이트에서 근태 기록으로 계산한 잔여 (하이웍스와 다르면 빨간색)">사이트 계산</th>}
-            <th>사용률</th>{types.map((t) => <th key={t} className="num" title="일수"><span className={`tag t-${t}`}>{t}</span></th>)}<th className="noprint" />
-          </tr></thead>
-          <tbody>
-            {byJoin(sbal).map((b) => (
-              <tr key={b.name}>
-                <td>{b.dept}</td><td><b>{b.name}</b> <span className="muted">{b.rank}</span>{isNew(b) && <span className="new" title="입사 1년 미만: 쓴 휴가는 월차로 셉니다">1년 미만</span>}</td>
-                <td>{b.joinDate ?? <span className="muted">-</span>}</td>
-                {useHw ? <>
-                  <td className="num" title={b.hw ? b.annualNote : `사이트 계산: 연차 ${n4(b.annual)} + 월차 ${n4(b.monthly)}`}>{n4(b.hw ? b.annual : b.annual + b.monthly)}</td>
-                  <td className="num">{b.adjust ? n4(b.adjust) : ""}</td>
-                </> : <>
-                  <td className="num" title={b.annualNote}>{n4(b.annual)}</td>
-                  <td className="num" title={b.monthlyItems.map(([d, n, why]) => `${d} +${n} (${why})`).join("\n")}>
-                    {n4(b.monthly)}{b.monthlyLater ? <span className="muted"> (+{n4(b.monthlyLater)})</span> : ""}</td>
-                  <td className="num" title={b.expired ? `월차 소멸 -${n4(b.expired)} (${b.expireDay}) 포함` : b.expireLater ? `${b.expireDay} 월차 소멸 예정 ${n4(b.expireLater)}일` : undefined}>
-                    {b.adjust ? n4(b.adjust) : ""}</td>
-                </>}
-                <td className="num"><b>{n4(b.total)}</b></td>
-                <td className="num">{n4(useHw && !b.hw ? b.used + b.planned : b.used)}</td>
-                <td className="num"><span className={`remain${b.remain < 0 ? " neg" : b.remain <= 2 ? " low" : ""}`}>{n4(b.remain)}</span>
-                  {b.hw && !b.hw.edited && hwRemainDiffers(b.hw) && (
-                    <span className="red" title={`하이웍스 파일의 잔여 칸은 ${n4(b.hw.remain)}일입니다 (입사 1년 미만 연차 선사용을 잔여에서 빼지 않음). 여기서는 생성 − 사용 = ${n4(b.remain)}일로 적습니다.`}> *</span>)}
-                  {b.hw?.edited && <span className="muted" title={`연차 현황에서 직접 고친 숫자 (${b.hw.edited})`}> ✎</span>}</td>
-                {useHw &&<td className="num">{b.site ? (Math.abs(b.site.remain - b.remain) > 0.001
-                  ? <span className="red" style={{ fontWeight: 700 }} title={`사이트 계산: 부여 ${n4(b.site.total)} · 사용 ${n4(b.site.used)} · 예정 ${n4(b.site.planned)} · 잔여 ${n4(b.site.remain)} (하이웍스와 ${n4(b.site.remain - b.remain)}일 차이)`}>{n4(b.site.remain)}</span>
-                  : <span className="muted" title="하이웍스와 같음">{n4(b.site.remain)}</span>) : <span className="muted" title="하이웍스 파일에 없음">-</span>}</td>}
-                <td><div className="rate"><div className="bar"><div style={{ width: `${Math.min(100, rateOf(b))}%`, background: rateColor(rateOf(b)) }} /></div>
-                  <span style={{ color: rateColor(rateOf(b)) }}>{Math.round(rateOf(b))}%</span></div></td>
-                {types.map((t) => (
-                  <td key={t} className="num" title={b.counts[t] ? `${b.counts[t]}건${t === "외출" ? ` · ${n4(b.outingHours)}시간` : ""}` : undefined}>{b.counts[t] ? (
-                    <span className="pill" style={{ color: leaveFg(t), background: leaveBg(t) }}>
-                      {`${n4(b.typeDays[t])}일`}</span>) : ""}
-</td>
-                ))}
-                <td className="noprint" style={{ whiteSpace: "nowrap" }}>
-                  <GrantEdit fy={fy} name={b.name} range={`${fs} ~ ${fe}`} current={b.hw
-                    ? { 연차: isNew(b) ? 0 : b.hw.grant.정기, 포상: b.hw.grant.포상 + b.hw.grant.기타, 월차: isNew(b) ? b.hw.grant.정기 : 0 }
-                    : { 연차: b.annual, 포상: rewardOf(b.name), 월차: b.monthly }} />{" "}
-                  <LeaveItems name={b.name} title={`${b.name} · ${fyLabel(fy, policy)}`} today={today} types={VACATION_TYPES} ranges={[...RANGE_TYPES]}
-                    offDays={offDays} hoursPerDay={policy.outingHoursPerDay}
-                    note={`연차 ${n4(b.annual)}일 (${b.annualNote})${b.monthlyItems.length ? ` · 월차 ${b.monthlyItems.map(([d, n]) => `${+d.slice(5, 7)}/${+d.slice(8)} +${n}`).join(", ")}` : ""}${b.expired ? ` · 월차 소멸 -${n4(b.expired)} (${b.expireDay})` : ""}`}
-                    items={leaveItems(b).map((it) => ({ day: it.day, type: it.type, applied: it.applied, days: it.days, hours: it.hours, content: it.content, src: it.src, planned: it.planned }))}
-                    hidden={hidden.filter((h) => h.name === b.name).map((h) => ({ key: leaveKey(h), day: h.day, type: h.type, content: h.content, src: h.src, by: h.by }))} />
-                  {useHw && <>{" "}<HwEdit fy={fy} name={b.name} isNew={!b.hw} joinDate={b.joinDate} exportedAt={hwAt} edited={b.hw?.edited ?? ""}
-                    hoursPerDay={policy.outingHoursPerDay}
-                    init={b.hw ? { grant: b.hw.grant, used: b.hw.used, remain: hwRemain(b.hw) }
-                      : { grant: { 정기: b.total, 포상: 0, 기타: 0 }, used: b.typeDays, remain: b.remain }} /></>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table></div>
-        <p className="caption" style={{ marginTop: 8 }}>
-          연차·월차는 1일, 반차 0.5일, 반반차 0.25일 차감{policy.outingDeduct ? `, 외출은 30분 단위(점심 12~13시 제외)로 ${policy.outingHoursPerDay}시간 = 1일로 차감` : " (외출·공가·경조휴가·병가는 차감 안 함)"}.
-          외출+반차를 한 번에 낸 경우(예: 13:00~17:30)는 반차 + 나머지 시간 외출로, 외출만 4시간 이상이면 반차 + 나머지 외출로 셉니다. 유형 칸은 모두 일수입니다 (외출은 마우스를 올리면 시간). 잔여는 기준일까지 쓴 휴가만 뺍니다.
-          월차 칸의 괄호는 이 회계연도 안에 앞으로 더 생길 월차입니다. 숫자에 마우스를 올리면 계산 근거가 보입니다.
-          입사 1년이 되기 전에 쓴 휴가는 연차로 신청했어도 월차로 셉니다. 잔여: <span className="remain low" style={{ padding: "0 6px" }}>2일 이하</span> <span className="remain neg" style={{ padding: "0 6px" }}>초과 사용</span>
-        </p>
-      </div>
+      <StatusBoard rows={rows} heads={heads} types={types} depts={depts}
+        env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, hwAt }} />
+      <details className="lv-note noprint"><summary>숫자 보는 법{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</summary>
+        <p>{useHw ? <>부여·사용·잔여·유형별 일수는 하이웍스 휴가현황({hwAt} 내려받음) 숫자이고, 사용에는 결재가 끝난 앞날 휴가도 들어 있습니다.{past && <> 기준일({asOf})이 하이웍스 날짜보다 앞이라 기준일 뒤 사용분과 월차를 뺀 값입니다.</>}{notInHw.length > 0 && <> 파일에 없는 직원은 근태 기록으로 셉니다: {notInHw.join(", ")}.</>} <Link href="/leave/register">새 파일 올리기</Link></> : "잔여는 기준일까지 쓴 휴가만 뺍니다."}</p>
+        <p>총 부여 − 사용 = 잔여. 연차·월차 1일, 반차 0.5일, 반반차 0.25일{policy.outingDeduct ? `, 외출은 30분 단위로 ${policy.outingHoursPerDay}시간 = 1일 (점심 12~13시 제외)` : " (외출은 차감 안 함)"}. 공가·경조휴가·병가는 차감하지 않습니다. 외출과 반차를 한 번에 냈으면 반차 + 나머지 외출로, 외출만 4시간 이상이면 반차 + 나머지 외출로 셉니다. 입사 1년이 되기 전에 쓴 휴가는 연차로 신청했어도 월차로 셉니다. 숫자에 마우스를 올리면 근거가 보입니다.</p></details>
     </div>
   );
 }

@@ -124,14 +124,14 @@ export function PromoteReport({ bal, fyText, range, asOf, today, min = 5 }: {
       </div>
       {promote.length ? (
         <table className="doc-tbl full"><thead><tr><th>부서</th><th>성명</th><th>직급</th><th>입사일</th><th className="num">총 부여</th>
-          <th className="num">사용</th><th className="num">예정</th><th className="num">잔여</th><th style={{ width: "22%" }}>사용률</th></tr></thead>
+          <th className="num">사용</th><th className="num">잔여</th><th style={{ width: "22%" }}>사용률</th></tr></thead>
           <tbody>{promote.map((b) => (
             <tr key={b.name}><td>{b.dept}</td><td><b>{b.name}</b></td><td>{b.rank}</td><td>{b.joinDate ?? "-"}</td>
-              <td className="num">{n2(b.total)}</td><td className="num">{n2(b.used)}</td><td className="num">{b.planned ? n2(b.planned) : ""}</td>
+              <td className="num">{n2(b.total)}</td><td className="num">{n2(b.used)}</td>
               <td className="num"><b>{n2(b.remain)}</b></td><td><Meter v={pct(b.used, b.total)} /></td></tr>
           ))}</tbody></table>
       ) : <p className="muted">잔여 {min}일 이상인 직원이 없습니다.</p>}
-      <p className="caption doc-foot">잔여 = 총 부여 − 사용 − 예정. 잔여가 많은 순. 근태관리통합시스템 · 주식회사 에쓰엔</p>
+      <p className="caption doc-foot">잔여 = 총 부여 − 사용. 잔여가 많은 순. 근태관리통합시스템 · 주식회사 에쓰엔</p>
     </div>
   );
 }
@@ -144,7 +144,7 @@ export function SummaryReport({ bal, asOf, deptOrder, trend = [] }: {
   deptOrder: string[]; trend?: { label: string; asOf: string; total: number; used: number }[];
 }) {
   const sum = (f: (b: LeaveBalance) => number, xs = bal) => xs.reduce((t, b) => t + f(b), 0);
-  const total = sum((b) => b.total), used = sum((b) => b.used), planned = sum((b) => b.planned);
+  const total = sum((b) => b.total), used = sum((b) => b.used);
   const types = TYPES.filter((t) => bal.some((b) => b.counts[t]));
   const pos = (d: string) => (deptOrder.includes(d) ? deptOrder.indexOf(d) : deptOrder.length);
   const depts = [...new Set(bal.map((b) => b.dept))].sort((a, b) => pos(a) - pos(b) || (a < b ? -1 : a > b ? 1 : 0));
@@ -153,7 +153,7 @@ export function SummaryReport({ bal, asOf, deptOrder, trend = [] }: {
     <div className="doc-page">
       <DocHead title="연차·휴가 사용 현황 보고서" sub={<>기준일 {asOf}</>} />
       <div className="doc-kpis">
-        {([["대상 인원", `${bal.length}명`], ["총 부여", `${n2(total)}일`], ["사용", `${n2(used)}일`], ["예정", `${n2(planned)}일`],
+        {([["대상 인원", `${bal.length}명`], ["총 부여", `${n2(total)}일`], ["사용", `${n2(used)}일`],
           ["잔여", `${n2(sum((b) => b.remain))}일`], ["평균 사용률", `${pct(used, total)}%`]] as const)
           .map(([l, v]) => <div key={l}><span>{l}</span><b>{v}</b></div>)}
       </div>
@@ -175,14 +175,14 @@ export function SummaryReport({ bal, asOf, deptOrder, trend = [] }: {
       <div>
       <h3 className="doc-h">{trend.length ? 2 : 1}. 부서별 요약</h3>
       <table className="doc-tbl full"><thead><tr>
-        <th>부서</th><th className="num">인원</th><th className="num">총 부여</th><th className="num">사용</th><th className="num">예정</th>
+        <th>부서</th><th className="num">인원</th><th className="num">총 부여</th><th className="num">사용</th>
         <th className="num">잔여</th><th style={{ width: trend.length ? "24%" : "28%" }}>사용률</th>
       </tr></thead><tbody>
         {depts.map((d) => {
           const g = bal.filter((b) => b.dept === d), t = sum((b) => b.total, g), u = sum((b) => b.used, g);
           return (
             <tr key={d}><td>{d || "(부서 없음)"}</td><td className="num">{g.length}</td><td className="num">{n2(t)}</td>
-              <td className="num">{n2(u)}</td><td className="num">{n2(sum((b) => b.planned, g))}</td>
+              <td className="num">{n2(u)}</td>
               <td className="num">{n2(sum((b) => b.remain, g))}</td>
               <td><Meter v={pct(u, t)} /></td></tr>
           );
@@ -195,7 +195,7 @@ export function SummaryReport({ bal, asOf, deptOrder, trend = [] }: {
       <table className="doc-tbl full doc-staff"><thead><tr>
         <th>부서</th><th>성명</th><th>직급</th><th>입사일</th><th className="num" title="전년 초과사용·이월, 포상 등 연차 조정">이월·조정</th>
         <th className="num">총 부여</th><th className="num">사용</th>
-        <th className="num">예정</th><th className="num">잔여</th><th style={{ width: "12%" }}>사용률</th>
+        <th className="num">잔여</th><th style={{ width: "12%" }}>사용률</th>
         {types.map((t) => <th key={t} className="num">{t}(일)</th>)}
       </tr></thead><tbody>
         {sorted.map((b) => {
@@ -203,7 +203,7 @@ export function SummaryReport({ bal, asOf, deptOrder, trend = [] }: {
             <tr key={b.name}>
               <td>{b.dept}</td><td><b>{b.name}</b></td><td>{b.rank}</td><td>{b.joinDate ?? "-"}</td>
               <td className={`num${b.adjust < 0 ? " red" : ""}`}>{b.adjust ? n2(b.adjust) : ""}</td>
-              <td className="num">{n2(b.total)}</td><td className="num">{n2(b.used)}</td><td className="num">{b.planned ? n2(b.planned) : ""}</td>
+              <td className="num">{n2(b.total)}</td><td className="num">{n2(b.used)}</td>
               <td className={`num${b.remain < 0 ? " red" : ""}`}><b>{n2(b.remain)}</b></td>
               <td><Meter v={pct(b.used, b.total)} /></td>
               {types.map((t) => <td key={t} className="num" title={t === "외출" && b.outingHours ? `${n2(b.outingHours)}시간` : undefined}>{b.counts[t] && b.typeDays[t] ? n2(b.typeDays[t]) : ""}</td>)}
@@ -263,14 +263,14 @@ export function PersonReport({ b, all, range, asOf }: {
       <table className="doc-tbl full info"><tbody>
         <tr><th>부서</th><td>{b.dept}</td><th>성명</th><td><b>{b.name}</b></td><th>직급</th><td>{b.rank}</td></tr>
         <tr><th>입사일</th><td>{b.joinDate ?? "-"}</td><th>근속</th><td>{b.years !== null ? `${b.years}년` : "-"}</td>
-          <th>사용 건수</th><td>{done.length}건{items.length > done.length ? ` (+ 예정 ${items.length - done.length}건)` : ""}</td></tr>
+          <th>사용 건수</th><td>{done.length}건{items.length > done.length ? ` (+ 기준일 뒤 ${items.length - done.length}건)` : ""}</td></tr>
       </tbody></table>
 
       <div className="pr-top">
         <figure className="pr-card">
           <figcaption>내 연차 사용률</figcaption>
           <Donut v={rate} color="var(--blue)" label={`${pct1(b.used, b.total)}%`} sub={`${n2(b.used)} / ${n2(b.total)}일`} />
-          <div className="pr-note">전체 평균 {avgRate.toFixed(1)}% · 잔여 <b>{n2(b.remain)}일</b>{b.planned ? ` · 예정 ${n2(b.planned)}일` : ""}</div>
+          <div className="pr-note">전체 평균 {avgRate.toFixed(1)}% · 잔여 <b>{n2(b.remain)}일</b></div>
         </figure>
         <figure className="pr-card">
           <figcaption>전체 직원 사용량 중 내 비중</figcaption>
@@ -323,7 +323,7 @@ export function PersonReport({ b, all, range, asOf }: {
         })}
       </svg>
 
-      <h3 className="doc-h">사용한 날 <span className="muted">(칸 = 하루, 흐린 칸은 예정)</span></h3>
+      <h3 className="doc-h">사용한 날 <span className="muted">(칸 = 하루, 흐린 칸은 기준일 뒤)</span></h3>
       <div className="pr-cal">
         {months.map((m) => {
           const n = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
