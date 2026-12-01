@@ -16,6 +16,7 @@ import { carryAction, deleteReportAction, prefillAction, saveReportAction, sendR
 
 interface Props {
   day: string;
+  strip: ReactNode; board: ReactNode; boardCount: string; startTab: string; // 캡스 올리기 줄·출퇴근 현황 탭 (서버에서 그려 넘김)
   dateBox: ReactNode; // 보고 일자 고르기
   mailState: string; // 메일 발송 여부
   saved: ReportRow[];
@@ -85,7 +86,7 @@ function loadCards(rows: ReportRow[], day: string): { groups: Group[]; hgroups: 
   return { groups, hgroups };
 }
 
-const TABS: [string, string][] = [["근태", "휴가·출장"], ["도제", "일학습병행(도제)"], ["휴가일정", "휴가일정"], ["휴일근무", "휴일·연장 근무"]];
+const TABS: [string, string][] = [["출퇴근", "출퇴근 현황"], ["근태", "휴가·출장"], ["도제", "일학습병행(도제)"], ["휴가일정", "휴가일정"], ["휴일근무", "휴일·연장 근무"]];
 
 export default function ReportEditor(p: Props) {
   const router = useRouter();
@@ -98,7 +99,7 @@ export default function ReportEditor(p: Props) {
   // 저장돼 있던 사람별 부서·직급 (직접 고친 값 유지)
   const info = useMemo(() => new Map(p.saved.filter((r) => r.section === "근태").map((r) => [r.name, r])), [p.saved]);
   const hinfo = useMemo(() => new Map(p.saved.filter((r) => r.section === "휴일근무").map((r) => [r.name, r])), [p.saved]);
-  const [tab, setTab] = useState("근태");
+  const [tab, setTab] = useState(p.startTab);
   const [ask, setAsk] = useState<Ask | null>(null); // 미리보기의 휴가 일정 달력에서 누른 날
   const [msg, setMsg] = useState<Res>(null);
   const [pending, start] = useTransition();
@@ -294,17 +295,18 @@ export default function ReportEditor(p: Props) {
   return (
     <div className="eg pw rpw">
       <div className="pw-head">
-        <div className="pw-who"><span>인사노무 › 근태관리 › 일일 현황</span><h2>근태 보고서</h2>
+        <div className="pw-who"><span>인사노무 › 근태관리</span><h2>일일 현황</h2>
           <small>{dayLabel(p.day, true)} · {isSaved ? "저장됨" : "새 보고서"} · {p.mailState}{loadNote ? ` · ${loadNote}` : ""}</small></div>
         <div className="pw-nav">
-          <Link className="pw-btn" href={`/daily?tab=report&day=${addDays(p.day, -1)}`}>‹ 전날</Link>
+          <Link className="pw-btn" href={`/daily?day=${addDays(p.day, -1)}`}>‹ 전날</Link>
           {p.dateBox}
-          <Link className="pw-btn" href={`/daily?tab=report&day=${addDays(p.day, 1)}`}>다음날 ›</Link>
+          <Link className="pw-btn" href={`/daily?day=${addDays(p.day, 1)}`}>다음날 ›</Link>
           <button type="button" className="pw-btn" disabled={pending} title="근태현황 파일의 이 날짜 근태와 가장 최근 보고서의 도제·휴가일정 중 화면에 아직 없는 것만 더합니다 (입력한 내용은 그대로)" onClick={() => autoLoad(false)}>다시 불러오기</button>
           <button type="button" className="pw-btn" disabled={pending || (!dirty && isSaved)} onClick={() => saveNow(true)}>저장</button>
           <button type="button" className="pw-btn pri" onClick={() => document.getElementById("rp-mail")?.scrollIntoView({ behavior: "smooth" })}>메일 보내기</button>
         </div>
       </div>
+      {p.strip}
       {msg?.ok && <div className="msg ok">{msg.ok}</div>}
       {msg?.error && <div className="msg err">{msg.error}</div>}
 
@@ -317,7 +319,7 @@ export default function ReportEditor(p: Props) {
             <div className="pw-seg" role="tablist" aria-label="보고서 칸">
               {TABS.map(([k, l]) => (
                 <button key={k} type="button" role="tab" aria-selected={k === tab} className={k === tab ? "on" : ""} onClick={() => setTab(k)}>
-                  {l} {k === "근태" ? groups.reduce((t, g) => t + g.names.length, 0)
+                  {l} {k === "출퇴근" ? p.boardCount : k === "근태" ? groups.reduce((t, g) => t + g.names.length, 0)
                     : k === "휴일근무" ? hgroups.reduce((t, g) => t + g.names.length, 0)
                     : rows.filter((r) => r.section === k && r.name).length}
                 </button>
@@ -325,6 +327,7 @@ export default function ReportEditor(p: Props) {
             </div>
             <span className="pw-state" role="status">{pending ? "저장 중…" : dirty ? <em>{noType.length ? "구분을 고르면 자동 저장됩니다." : "잠시 후 자동 저장됩니다…"}</em> : autoAt ? `자동 저장됨 ${autoAt}` : ""}</span>
           </div>
+          {tab === "출퇴근" && p.board}
           {tab === "근태" && (() => {
             const props = { day: p.day, staff: p.staff, deptOf: p.deptOf, setG, isWorkday, remove: (id: number) => setGroups((gs) => gs.filter((x) => x.id !== id)) };
             const add = (types: string) => setGroups((gs) => [...gs, newGroup({ types })]);

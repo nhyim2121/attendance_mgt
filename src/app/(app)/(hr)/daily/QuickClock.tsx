@@ -16,7 +16,7 @@ export default function QuickClock({ emp, day }: { emp: string; day: string }) {
   const [pending, start] = useTransition();
 
   if (!open) {
-    return <button type="button" className="qc-btn" onClick={() => setOpen(true)} title="사원증 미지참 등으로 기록이 없을 때 시각을 직접 넣습니다">✏️ 수기입력</button>;
+    return <button type="button" className="qc-btn" onClick={() => setOpen(true)} title="사원증 미지참 등으로 기록이 없을 때 시각을 직접 넣습니다">수기입력</button>;
   }
   const save = () => {
     const a = tin.trim(), b = tout.trim();

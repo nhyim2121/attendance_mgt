@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { addDays, dayLabel, weekday } from "@/lib/time";
-import { CAL_TYPES } from "./types";
+import { CAL_TYPES, type CalItem } from "./types";
 
-export interface CalItem { day: string; type: string; place: string; people: { name: string; dept: string; work?: string; in?: string; out?: string; miss?: boolean; ok?: boolean }[] }
 const SHORT: Record<string, string> = { 휴일근무: "휴일", 연장근무: "연장" };
 const short = (t: string) => SHORT[t] ?? t;
 const col = (d: string) => (weekday(d) + 1) % 7;

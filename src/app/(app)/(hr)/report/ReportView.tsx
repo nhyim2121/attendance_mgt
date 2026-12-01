@@ -1,4 +1,4 @@
-/** 일일 현황 > 근태 보고서 탭: 등록·수정·삭제 → 미리보기 → 이미지 저장 → 하이웍스 메일 발송. */
+/** 일일 현황: 캡스 올리기·출퇴근 현황 + 등록·수정·삭제 → 미리보기 → 이미지 저장 → 하이웍스 메일 발송. */
 import { Suspense } from "react";
 import { ParamDate } from "@/components/ParamControls";
 import { Table } from "@/components/ui";
@@ -11,6 +11,7 @@ import { loadMailConfig } from "@/lib/mailer";
 import * as store from "@/lib/store";
 import { addDays, dayLabel, isDateStr, shortKst, todayKst } from "@/lib/time";
 import { reportHome } from "@/lib/인사노무/reportHome";
+import { boardView } from "../daily/boardView";
 import ReportEditor from "./ReportEditor";
 
 export default async function ReportView({ sp }: { sp: SearchParams }) {
@@ -30,6 +31,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
   const holidayDates = [...new Set([...weekendBefore(day),
     ...Object.keys(holidays).filter((d) => d >= addDays(day, -7) && d < day)])].sort();
   const cfg = loadMailConfig();
+  const board = await boardView(day);
   const home = await reportHome(day).catch(() => null);
   // 일학습병행(도제) 학생: 직원 관리에 직급 '도제'(또는 부서 이름에 일학습·도제)로 등록된, 보고일에 재직 중인 사람
   const apprentices = base.employees
@@ -51,7 +53,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
 
   return (
     <>
-      <ReportEditor key={day} day={day} dateBox={<Suspense><ParamDate name="day" label="" value={day} /></Suspense>} mailState={info?.sent_at ? "메일 보냄" : "메일 보내지 않음"} saved={saved.map(({ day: _d, ...r }) => r)}
+      <ReportEditor key={day} day={day} strip={board.strip} board={board.board} boardCount={board.label} startTab={sp.tab === "report" ? "근태" : "출퇴근"} dateBox={<Suspense><ParamDate name="day" label="" value={day} /></Suspense>} mailState={info?.sent_at ? "메일 보냄" : "메일 보내지 않음"} saved={saved.map(({ day: _d, ...r }) => r)}
         isSaved={!!info} canDelete={user?.role === "관리자" || info?.author === user?.loginId}
         hasPrev={written.some((d) => d < day)} names={names}
         staff={base.employees.length ? activeNames(base.employees, day, day) : names} apprentices={apprentices}        deptOf={Object.fromEntries(base.roster.map((r) => [r.name, r.dept]))} ranks={rankMap(fileLeaves, allRows)}

@@ -10,7 +10,7 @@ export default function MonthTotals({ month, rows, overtimeMin }: { month: strin
   const tot = (k: Exclude<keyof TotalRow, "emp" | "dept">) => rows.reduce((t, r) => t + r[k], 0);
   const title = `${+month.slice(0, 4)}년 ${+month.slice(5)}월`;
   return (
-    <section className="ux-panel ux-rise mt" id="month-total" style={{ animationDelay: ".42s" }}>
+    <section className="mt" id="month-total">
       <div className="mt-h">
         <h2>월 근태 집계<small>{title} · {rows.length}명</small></h2>
         <span className="noprint">

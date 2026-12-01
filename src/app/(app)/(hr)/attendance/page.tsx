@@ -1,5 +1,5 @@
-/** 근태관리 > 대시보드 (2026-11-27 새로): 기준(금일·명일·주간·월별·연도별)마다 출퇴근·지각·조퇴·외출·결근·연장및휴일근무.
- *  카드를 누르면 명단(모달), 부서별 출근율(진행막대), 오늘 마감 단계, 살펴볼 사람, 월 근태 집계(2026-12-01 /monthly에서 옮김). */
+/** 근태관리 > 대시보드 (2026-12-01 한눈판): 위 = 기준(금일·명일·주간·월별·연도별)별 집계 카드(누르면 명단),
+ *  가운데 = 일일 현황(자리 배치·출근 시각) | 근태 캘린더, 아래 = 직원별 근태(격자 | 월 집계 표) | 부서별·주 52시간·월별 추이·살펴볼 사람 */
 import Link from "next/link";
 import { Suspense } from "react";
 import { ParamDate, ParamSelect } from "@/components/ParamControls";
@@ -11,10 +11,16 @@ import { getHolidays, getRule, loadBase, rosterDays, type SearchParams } from "@
 import { activeNames } from "@/lib/인사노무/employees";
 import { missingProofs } from "@/lib/인사노무/proofScan";
 import * as store from "@/lib/store";
-import { addDays, dayLabel, isDateStr, todayKst, tsHM, weekday } from "@/lib/time";
-import { monthTotals } from "@/lib/인사노무/monthTotals";
+import { addDays, dayLabel, daysInMonth, isDateStr, makeDate, todayKst, tsHM, weekday } from "@/lib/time";
+import { calItems } from "@/lib/인사노무/calItems";
+import { dayBoard, toneOf, toneText } from "@/lib/인사노무/dayBoard";
+import { VACATION_TYPES } from "@/lib/인사노무/vacation";
+import { monthTotals, r1 } from "@/lib/인사노무/monthTotals";
 import CopySummary from "./CopySummary";
+import MiniCal from "./MiniCal";
 import MonthTotals from "./MonthTotals";
+import Toggle from "./Toggle";
+import { Arrivals, DeptBars, Heat, type HeatRow, Legend, MiniBars, Seats, type St, Trend, Week52 } from "./widgets";
 import { ATT_MENU } from "@/lib/인사노무/attMenu";
 
 export const metadata = { title: "근태 대시보드 · 근태관리통합시스템" };
@@ -23,11 +29,11 @@ const PERIODS: [string, string][] = [["day", "금일"], ["next", "명일"], ["we
 const EXEC = /대표|부사장|전무|상무|이사/;
 const KINDS = [
   { k: "in", label: "출퇴근", color: "#0c3994", tip: "캡스 출근 기록이 있는 사람 (퇴근 미체크 포함). 주간·월별·연도별은 사람×날 수" },
-  { k: "late", label: "지각", color: "#c2410c", tip: "출근 기준 시각을 넘어 출근 (출장·반차 출근 형태 제외)" },
-  { k: "early", label: "조퇴", color: "#7c3aed", tip: "퇴근 기준 시각 전에 캡스로 퇴근 (반차·외출 신청은 제외)" },
-  { k: "out", label: "외출", color: "#0e7490", tip: "외출 신청 (하이웍스·보고서·휴가 등록)" },
-  { k: "absent", label: "결근", color: "#be123c", tip: "근무일인데 캡스 기록·휴가·출장이 모두 없는 날" },
-  { k: "ot", label: "연장및휴일근무", color: "#e8590c", tip: "평일 연장근로 + 주말·공휴일 근무 (캡스 시각 기준)" },
+  { k: "late", label: "지각", color: "#d8322f", tip: "출근 기준 시각을 넘어 출근 (출장·반차 출근 형태 제외)" },
+  { k: "early", label: "조퇴", color: "#2f62c4", tip: "퇴근 기준 시각 전에 캡스로 퇴근 (반차·외출 신청은 제외)" },
+  { k: "out", label: "외출", color: "#2f62c4", tip: "외출 신청 (하이웍스·보고서·휴가 등록)" },
+  { k: "absent", label: "결근", color: "#d8322f", tip: "근무일인데 캡스 기록·휴가·출장이 모두 없는 날" },
+  { k: "ot", label: "연장및휴일근무", color: "#0c3994", tip: "평일 연장근로 + 주말·공휴일 근무 (캡스 시각 기준)" },
 ] as const;
 type Kind = (typeof KINDS)[number]["k"];
 type Who = [name: string, dept: string, detail: string];
@@ -90,18 +96,12 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
   const inCount = p === "day" ? persons(lists.in) : p === "next" ? (nextHoliday ? 0 : staffAt.filter((n) => !nextOff.has(n)).length) : lists.in.length;
   const value = (k: Kind) => (k === "in" ? inCount : lists[k].length);
 
-  // 부서별 출근율 (기간 안 근무일 기준)
-  const deptRate = depts.filter((d) => !dept || d === dept).map((d) => {
-    const g = days.filter((x) => x.dept === d && !x.holiday);
-    const ok = g.filter((x) => x.in !== null || splitTypes(x.leave).some((t) => ["출장", "교육", "외근"].includes(t))).length;
-    return { d, n: g.length, pct: g.length ? (ok / g.length) * 100 : 0 };
-  }).filter((x) => x.n);
-
   // 살펴볼 사람: 52시간·신청서 빠짐·지각 잦음·퇴근 미체크
   const watch: [string, string, string, string][] = [];
+  const weekDays = (await rosterDays(addDays(at, -weekday(at)), at)).days.filter((d) => keep(d.emp, d.dept));
+  const week = weekHours(weekDays, at, rule);
   if (p !== "next") {
-    const wk = weekHours(days.length && p === "day" ? (await rosterDays(addDays(at, -weekday(at)), at)).days.filter((d) => keep(d.emp, d.dept)) : days, at, rule);
-    wk.filter((w) => w.hours >= 48).forEach((w) => watch.push(["52시간", w.emp, `이번 주 ${Math.round(w.hours)}시간${w.hours > 52 ? " · 초과" : " · 경고"}`, "#be123c"]));
+    week.filter((w) => w.hours >= 48).forEach((w) => watch.push(["52시간", w.emp, `이번 주 ${Math.round(w.hours)}시간${w.hours > 52 ? " · 초과" : " · 경고"}`, "#d8322f"]));
     const miss = (await missingProofs()).filter((m) => m.day >= from && m.day <= to && keep(m.emp, empOf.get(m.emp)?.dept ?? ""));
     miss.slice(0, 6).forEach((m) => watch.push(["신청서", m.emp, `${dayLabel(m.day)} ${m.kinds.join("·")} 신청서 없음`, "#b45309"]));
     const lateN = new Map<string, number>(); lists.late.forEach(([n]) => lateN.set(n, (lateN.get(n) ?? 0) + 1));
@@ -109,7 +109,52 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
     days.filter((d) => d.status === "퇴근 기록 없음" && d.day < today).slice(0, 5).forEach((d) => watch.push(["퇴근", d.emp, `${dayLabel(d.day)} 퇴근 미체크`, "#4b5563"]));
   }
 
-  const totals = await monthTotals(at.slice(0, 7), keep);
+  const month = at.slice(0, 7);
+  const [totals, board, cal] = await Promise.all([monthTotals(month, keep), dayBoard(at), calItems(month)]);
+  const seen = board.shown.filter((b) => keep(b.emp, b.dept));
+  const seatDepts = board.depts.map((d) => ({ dept: d, people: board.ofDept(d).filter((b) => keep(b.emp, b.dept)).map((b) => {
+    const st = toneOf(b) as St;
+    return { b, st, text: b.in !== null && st !== "trip" ? hm(b.in) : toneText(b) };
+  }) })).filter((r) => r.people.length);
+  const minOf = (t: number) => { const [h, m] = tsHM(t).split(":").map(Number); return h * 60 + m; };
+  const arrivals = seen.filter((b) => b.in !== null).map((b) => ({ name: b.emp, min: minOf(b.in!), late: b.late }));
+  const deptDay = seatDepts.map((r) => {
+    const c: Partial<Record<St, number>> = {};
+    for (const x of r.people) c[x.st] = (c[x.st] ?? 0) + 1;
+    return { dept: r.dept, n: c, total: r.people.length, pct: (r.people.filter((x) => x.b.in !== null || x.st === "trip").length / r.people.length) * 100 };
+  });
+  const perDept = (fn: (r: (typeof totals)[number]) => number, avg: boolean): [string, number][] => depts.filter((d) => !dept || d === dept).map((d) => {
+    const g = totals.filter((r) => r.dept === d);
+    return [d, g.length ? r1(g.reduce((t, r) => t + fn(r), 0) / (avg ? g.length : 1)) : 0];
+  });
+  // 직원 × 날짜 격자, 여섯 달 추이 (한 번에 읽는다)
+  const six = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5) - 6 + i, 1)).toISOString().slice(0, 7));
+  const nDays = daysInMonth(month);
+  const half = (await rosterDays(`${six[0]}-01`, `${month}-${String(nDays).padStart(2, "0")}`)).days.filter((d) => keep(d.emp, d.dept));
+  const trend = six.map((m) => {
+    const g = half.filter((d) => d.day.startsWith(m));
+    return { label: `${+m.slice(5)}월`, ot: Math.round(g.reduce((t, d) => t + overtimeHours(d, rule), 0)), hol: Math.round(g.reduce((t, d) => t + holidayHours(d, rule), 0)) };
+  });
+  const dayOf = new Map(half.filter((d) => d.day.startsWith(month)).map((d) => [`${d.emp}|${d.day}`, d]));
+  const leaveOf = new Map<string, string[]>();
+  for (const l of base.leaves) if (l.day.startsWith(month)) leaveOf.set(`${l.name}|${l.day}`, [...(leaveOf.get(`${l.name}|${l.day}`) ?? []), l.type]);
+  const monthDays = Array.from({ length: nDays }, (_, i) => makeDate(+month.slice(0, 4), +month.slice(5), i + 1)!);
+  const heat: HeatRow[] = activeNames(base.employees, monthDays[0], monthDays[nDays - 1]).filter((x) => keep(x, empOf.get(x)?.dept ?? "")).map((emp) => {
+    let hours = 0;
+    const cells = monthDays.map((day) => {
+      const d = dayOf.get(`${emp}|${day}`), types = leaveOf.get(`${emp}|${day}`) ?? (d ? splitTypes(d.leave) : []);
+      const ot = d ? overtimeHours(d, rule) : 0, hol = d ? holidayHours(d, rule) : 0;
+      hours += ot + hol;
+      const rest = d ? d.holiday : isHoliday(day, rule, holidays), came = !!d && d.in !== null;
+      const st: St = types.some((t) => ["출장", "교육", "외근"].includes(t)) ? "trip" : rest ? (hol > 0 || (came && types.includes("휴일근무")) ? "hw" : "off") : d?.late ? "late"
+        : types.some((t) => VACATION_TYPES.includes(t)) ? "leave" : came ? "in" : d && d.status === "기록 없음" && day <= today ? "none" : "";
+      const tip = [`${emp} ${dayLabel(day)}`, came ? `${hm(d!.in)}${d!.out !== null ? `–${hm(d!.out)}` : ""}` : "", st === "late" ? "지각" : "", types.join(", "), ot > 0 ? `연장 ${r1(ot)}시간` : "", hol > 0 ? `휴일 ${r1(hol)}시간` : "", st === "none" ? "기록 없음" : ""].filter(Boolean).join(" · ");
+      return { st, ot: ot > 0, tip: st === "off" || (!st && !types.length) ? "" : tip };
+    });
+    return { emp, dept: empOf.get(emp)?.dept ?? "", cells, hours: r1(hours) };
+  });
+  heat.sort((a, b) => depts.indexOf(a.dept) - depts.indexOf(b.dept));
+  const calKeep = [...cal.list, ...cal.off].map((x) => ({ ...x, people: x.people.filter((p) => keep(p.name, p.dept)) })).filter((x) => x.people.length);
 
   // 오늘 마감 단계: 캡스 기록 → 근태 확인(퇴근 미체크 없음) → 보고서 작성 → 발송
   const info = await store.reportInfo(today).catch(() => null);
@@ -137,7 +182,7 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
           <section className="ux-panel ux-rise noprint" aria-label="오늘 마감 단계" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>오늘 마감</b>
             <Steps steps={["캡스 기록 올리기", "근태 확인", "보고서 작성", "발송"]} at={stepAt === 0 ? 0 : stepAt === 2 ? 2 : stepAt === 3 ? 3 : 4} />
-            {stepAt < 4 && <Link href={stepAt === 0 ? "/upload" : "/daily"} style={{ marginLeft: "auto", fontSize: 13 }}>{stepAt === 0 ? "캡스 파일 올리기 ›" : stepAt === 2 ? "보고서 쓰기 ›" : "보고서 보내기 ›"}</Link>}
+            {stepAt < 4 && <Link href={stepAt === 0 ? "/daily" : "/daily?tab=report"} style={{ marginLeft: "auto", fontSize: 13 }}>{stepAt === 0 ? "캡스 파일 올리기 ›" : stepAt === 2 ? "보고서 쓰기 ›" : "보고서 보내기 ›"}</Link>}
           </section>
         )}
 
@@ -167,27 +212,37 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
           })}
         </div>
 
-        <div className="att-split">
-          <MonthTotals month={at.slice(0, 7)} rows={totals} overtimeMin={rule.overtimeMin} />
-          <div className="att-side noprint">
-          <section className="ux-panel ux-rise" style={{ animationDelay: ".42s" }}>
-            <h2>부서별 출근율<small>{label} · 근무일 기준 (출장·교육 포함)</small></h2>
-            {deptRate.length ? deptRate.map((x) => (
-              <div key={x.d} className="ux-dept"><b>{x.d}</b><Bar pct={x.pct} label={`${x.d} 출근율`} /><span style={{ textAlign: "right", fontWeight: 700 }}>{Math.round(x.pct)}%</span></div>
-            )) : <p className="ux-sub">{p === "next" ? "명일은 아직 기록이 없습니다." : "기록이 없습니다."}</p>}
+        <div className="ad-g a noprint">
+          <section className="ux-panel ad-p"><h2>일일 현황<small>{dayLabel(at, true)}{board.holiday ? ` · ${board.holidayName}` : ""}</small><Link href={`/daily?day=${at}`}>일일 현황 ›</Link></h2>
+            <Legend ks={["in", "late", "trip", "leave", "none"]} />
+            {seatDepts.length ? <Seats rows={seatDepts} month={month} /> : <p className="ux-sub">{board.holiday ? "쉬는 날이라 출근한 사람이 없습니다." : "이 날짜의 기록이 없습니다."}</p>}
+            <Arrivals xs={arrivals} base={Math.round(rule.start)} />
           </section>
-          <section className="ux-panel ux-rise" style={{ animationDelay: ".5s" }}>
-            <h2>살펴볼 사람 {watch.length > 0 && <Badge>{watch.length}</Badge>}</h2>
-            {watch.length ? (
-              <table className="ux-list"><tbody>{watch.slice(0, 12).map(([tag, n, t, c], j) => (
-                <tr key={j}><td style={{ width: 70 }}><span className="ux-tag" style={{ color: c, background: `${c}18` }}>{tag}</span></td><td><b>{n}</b></td><td className="ux-sub">{t}</td></tr>
-              ))}</tbody></table>
-            ) : <p className="ux-sub">살펴볼 사람이 없습니다.</p>}
+          <section className="ux-panel ad-p"><h2>근태 캘린더<small>{+month.slice(5)}월 · 출장·교육, 휴일·연장, 휴가</small><Link href={`/calendar?month=${month}`}>캘린더 ›</Link></h2>
+            <MiniCal key={at} month={month} start={at} items={calKeep} hols={cal.hols} />
           </section>
+        </div>
+        <div className="ad-g b">
+          <section className="ux-panel ad-p"><h2 className="noprint">직원별 근태<small>{+month.slice(0, 4)}년 {+month.slice(5)}월</small><Link href={`/person?month=${month}`}>직원별 근태 ›</Link></h2>
+            <Toggle labels={["그림", "월 집계 표"]} legend={<Legend ks={["in", "late", "trip", "leave", "hw", "none", "off"]} ot />}>
+              {[<Heat key="h" rows={heat} month={month} days={monthDays.map((d, i) => ({ n: i + 1, cls: weekday(d) === 5 ? "a" : isHoliday(d, rule, holidays) ? "s" : "" }))} />,
+                <MonthTotals key="t" month={month} rows={totals} overtimeMin={rule.overtimeMin} />]}
+            </Toggle>
+          </section>
+          <div className="ad-side noprint">
+            <section className="ux-panel ad-p"><h2>부서별 근태<small>{dayLabel(at)} 출근율 (출장·교육 포함)</small></h2>
+              <DeptBars rows={deptDay} />
+              <div className="ad-two"><MiniBars title="이달 1인 평균 연장·휴일(시간)" rows={perDept((r) => r.overtime + r.holiday, true)} /><MiniBars title="이달 지각(회)" rows={perDept((r) => r.late, false)} /></div>
+            </section>
+            <section className="ux-panel ad-p"><h2>주 52시간<small>이번 주 많은 순</small></h2>{week.length ? <Week52 rows={week.slice(0, 6)} limit={52} warn={48} /> : <p className="ux-sub">이번 주 기록이 없습니다.</p>}</section>
+            <section className="ux-panel ad-p"><h2>월별 추이<small>전 직원 연장·휴일 시간</small></h2><Trend rows={trend} /></section>
+            <section className="ux-panel ad-p"><h2>살펴볼 사람 {watch.length > 0 && <Badge>{watch.length}</Badge>}</h2>
+              {watch.length ? <table className="ux-list"><tbody>{watch.slice(0, 12).map(([tag, nm, t, c], j) => <tr key={j}><td style={{ width: 74 }}><span className="ux-tag" style={{ color: c, background: `${c}18` }}>{tag}</span></td><td style={{ whiteSpace: "nowrap" }}><b>{nm}</b></td><td className="ux-sub">{t}</td></tr>)}</tbody></table> : <p className="ux-sub">살펴볼 사람이 없습니다.</p>}
+            </section>
           </div>
         </div>
 
-        <Fab href="/daily" label="보고서 쓰기" icon="pen" />
+        <Fab href="/daily?tab=report" label="보고서 쓰기" icon="pen" />
       </div>
     </SnackHost>
   );
