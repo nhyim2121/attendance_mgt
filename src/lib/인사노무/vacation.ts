@@ -28,7 +28,8 @@ export interface LeavePolicy {
   prorate: boolean; // 입사 다음 회계연도 비례 부여
   prorateRound: "none" | "half" | "halfRound" | "one"; // 비례 부여 끝수 처리 (half = 0.5 올림, halfRound = 0.5 반올림)
   monthly: boolean; // 입사 1년 미만 월차
-  monthlyMax: number; // 월차 상한 (11)
+  monthlyMax: number; // 월차 상한 (11, 입사월 추가는 따로)
+  joinFromDay: number; // 입사월 월차 추가가 시작되는 입사일 (2 = 1일 입사는 추가 없음)
   joinCutoffDay: number; // 이 날(포함) 이전 입사면 입사월 월차 추가
   joinExtra: number; // 추가 일수
   outingDeduct: boolean; // 외출 시간을 연차에서 차감
@@ -38,7 +39,7 @@ export interface LeavePolicy {
 
 export const DEFAULT_POLICY: LeavePolicy = {
   fyStartMonth: 1, baseDays: 15, addEvery: 2, maxDays: 25, prorate: true, prorateRound: "half", monthly: true,
-  monthlyMax: 11, joinCutoffDay: 10, joinExtra: 1, outingDeduct: false, outingHoursPerDay: 8, exclude: [],
+  monthlyMax: 11, joinFromDay: 2, joinCutoffDay: 10, joinExtra: 1, outingDeduct: false, outingHoursPerDay: 8, exclude: [],
 };
 
 /** 사이트에서 등록한 휴가 */
@@ -124,20 +125,19 @@ export function annualGrant(join: DateStr | null, fy: number, p: LeavePolicy): A
   return { days, note: `근속 ${n}년`, years: n + 1 };
 }
 
-/** 월차 발생일 목록 [(발생일, 일수, 사유)] (입사 1년 미만). 입사월 추가까지 합쳐 월차 상한(11일)을 넘지 않는다 (2026-12-02) */
+/** 월차 발생일 목록 [(발생일, 일수, 사유)] (입사 1년 미만). 회사 규정(2026-12-02): 2~10일 입사자는 입사월 1일을 매달 월차(최대 11일)에 더해 준다. 1일 입사는 추가 없음 */
 export function monthlyGrants(join: DateStr | null, p: LeavePolicy): [DateStr, number, string][] {
   if (!join || !p.monthly) return [];
   const out: [DateStr, number, string][] = [];
-  if (p.joinExtra > 0 && +join.slice(8, 10) <= p.joinCutoffDay) {
-    out.push([join, p.joinExtra, `${p.joinCutoffDay}일 이전 입사 (입사월)`]);
+  const day = +join.slice(8, 10);
+  if (p.joinExtra > 0 && day >= p.joinFromDay && day <= p.joinCutoffDay) {
+    out.push([join, p.joinExtra, `${p.joinFromDay}~${p.joinCutoffDay}일 입사 (입사월)`]);
   }
   const yearEnd = addMonths(join, 12);
-  let sum = out.reduce((t, [, n]) => t + n, 0);
-  for (let k = 1; sum < p.monthlyMax; k++) {
-    const d = addMonths(join, k), n = Math.min(1, p.monthlyMax - sum);
+  for (let k = 1; k <= p.monthlyMax; k++) {
+    const d = addMonths(join, k);
     if (d >= yearEnd) break;
-    out.push([d, n, `${k}개월`]);
-    sum += n;
+    out.push([d, 1, `${k}개월`]);
   }
   return out;
 }

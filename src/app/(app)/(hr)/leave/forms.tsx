@@ -136,11 +136,12 @@ export function PolicyForm({ p }: { p: LeavePolicy }) {
         <div className="row">{check("monthly", "입사일로부터 매달 같은 날 1일씩 부여")}</div>
         <div className="row end" style={{ marginTop: 10 }}>
           {num("monthlyMax", "월차 상한(일)", { min: 0, max: 12 })}
-          {num("joinCutoffDay", "입사일 기준(일, 포함)", { min: 0, max: 31 })}
+          {num("joinFromDay", "추가 대상 입사일 부터", { min: 1, max: 31 })}
+          {num("joinCutoffDay", "까지(일, 포함)", { min: 0, max: 31 })}
           {num("joinExtra", "입사월 추가 월차(일)", { min: 0, max: 5, step: 0.5 })}
         </div>
         <p className="caption" style={{ margin: "8px 0 0" }}>
-          회사 규정: 입사일이 기준일 이전(그날 포함)이면 입사한 달 몫으로 추가 월차를 입사일에 줍니다. 예) 기준 10일, 추가 1일 → 3월 10일 입사자는
+          회사 규정: 2~10일에 입사하면 입사한 달 몫으로 월차 1일을 입사일에 더 줍니다(상한 11일과 별도, 1일 입사는 추가 없음). 예) 3월 10일 입사자는
           3/10에 1일, 이후 4/10·5/10 … 매달 1일. 쓰지 않으려면 추가 일수를 0으로.
         </p>
       </fieldset>

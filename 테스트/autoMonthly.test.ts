@@ -22,8 +22,9 @@ describe("월차 자동", () => {
     expect(autoMonthly(hw({ granted: 7, baseDay: "2026-12-01" }), "2026-04-15", "2026-12-02", P, []).granted).toBe(7); // 12/1에 직접 준 뒤
     expect(autoMonthly(hw({ granted: 7, baseDay: "2026-12-01" }), "2026-04-15", "2026-11-10", P, []).granted).toBe(6); // 앞 날짜로 보면 되돌림
   });
-  it("상한 11일", () => {
-    expect(autoMonthly(hw({ granted: 11 }), "2026-01-02", "2026-12-31", P, []).granted).toBe(11);
+  it("2~10일 입사는 입사월 1일을 더해 12일, 1일 입사는 11일", () => {
+    expect(autoMonthly(hw({ granted: 11 }), "2026-01-02", "2026-12-31", P, []).granted).toBe(12);
+    expect(autoMonthly(hw({ granted: 10 }), "2026-01-01", "2026-12-31", P, []).granted).toBe(11);
   });
   it("입사 1년이 되면 남은 월차 만료 (연차 몫은 그대로)", () => {
     // 2027년: 비례 연차 + 월차. 2026-04-20 입사 → 2027 연차 10.5

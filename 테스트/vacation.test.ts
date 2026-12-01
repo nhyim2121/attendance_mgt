@@ -42,12 +42,13 @@ describe("회계연도 연차", () => {
 
   it("월차: 매달 1일, 10일 이전 입사는 입사월 1일 추가", () => {
     const g = monthlyGrants("2026-03-10", P);
-    expect(g[0]).toEqual(["2026-03-10", 1, "10일 이전 입사 (입사월)"]);
+    expect(g[0]).toEqual(["2026-03-10", 1, "2~10일 입사 (입사월)"]);
     expect(g.slice(1).map(([d]) => d)).toEqual([
       "2026-04-10", "2026-05-10", "2026-06-10", "2026-07-10", "2026-08-10", "2026-09-10", "2026-10-10", "2026-11-10",
-      "2026-12-10", "2027-01-10",
-    ]); // 입사월 추가까지 합쳐 상한 11일
-    expect(monthlyGrants("2026-03-10", { ...P, monthlyMax: 12 })).toHaveLength(12);
+      "2026-12-10", "2027-01-10", "2027-02-10",
+    ]); // 매달 11일 + 입사월 1일
+    expect(monthlyGrants("2026-03-01", P)).toHaveLength(11); // 1일 입사는 추가 없음
+    expect(monthlyGrants("2026-03-02", P)).toHaveLength(12);
     expect(monthlyGrants("2026-03-11", P)).toHaveLength(11); // 기준일 뒤 입사는 추가 없음
     expect(monthlyGrants("2026-03-05", { ...P, joinExtra: 0 })).toHaveLength(11);
     expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");

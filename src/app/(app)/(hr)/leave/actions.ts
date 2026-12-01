@@ -83,7 +83,7 @@ export async function savePolicyAction(_prev: Res, f: FormData): Promise<Res> {
     fyStartMonth: Math.round(num("fyStartMonth", 1, 12)), baseDays: num("baseDays", 0, 30), addEvery: num("addEvery", 1, 10),
     maxDays: num("maxDays", 0, 60), prorate: f.get("prorate") === "on",
     prorateRound: round === "none" || round === "one" || round === "halfRound" ? round : "half", monthly: f.get("monthly") === "on",
-    monthlyMax: num("monthlyMax", 0, 12), joinCutoffDay: Math.round(num("joinCutoffDay", 0, 31)),
+    monthlyMax: num("monthlyMax", 0, 12), joinFromDay: Math.round(num("joinFromDay", 1, 31)), joinCutoffDay: Math.round(num("joinCutoffDay", 0, 31)),
     joinExtra: num("joinExtra", 0, 5), outingDeduct: f.get("outingDeduct") === "on",
     outingHoursPerDay: num("outingHoursPerDay", 1, 24),
     exclude: [...new Set(str(f, "exclude").split(/[\s,]+/).map((x) => x.trim()).filter(Boolean))],
