@@ -34,7 +34,7 @@ describe("휴가일정 → 근태현황 (보고일)", () => {
   });
   it("보고서: 휴가 칸에 나오고 요약 숫자도 셈", () => {
     const html = renderReportHtml("2026-11-23", [S({ types: "2026-11-23", value: "11/24(화)" })]);
-    expect(html).toMatch(/<b[^>]*>연차</b>/);
+    expect(html).toMatch(/<b[^>]*>연차<\/b>/);
     expect(html).not.toContain("휴가 일정");
   });
 });
