@@ -19,8 +19,7 @@ export default function PrintFit() {
       document.documentElement.classList.remove("measuring");
       main.style.zoom = "";
       main.style.width = "";
-      main.style.removeProperty("--iz");
-      main.style.removeProperty("--pg-h");
+      for (const k of ["--lz", "--lw", "--pg-w", "--pg-h"]) main.style.removeProperty(k);
     };
     const before = () => {
       reset();
@@ -29,7 +28,7 @@ export default function PrintFit() {
       document.documentElement.classList.add("measuring");
       // 인쇄 버튼에서 고른 방향 (없으면 문서형은 세로, 그 밖은 가로)
       const pick = document.documentElement.getAttribute("data-print");
-      const portrait = pick ? pick === "port" : !!main.querySelector(".doc-page");
+      const portrait = main.querySelector(".cal-page") ? true : pick ? pick === "port" : !!main.querySelector(".doc-page");
       const W = ((portrait ? 210 : 297) - 2 * MARGIN) * MM, H = ((portrait ? 297 : 210) - 2 * MARGIN) * MM * (main.querySelector(".pw-print") ? 0.98 : SAFE); // 근무 확인부는 줄 높이가 정해져 있어 여유를 적게
       // 배율 z로 줄이면 배치 너비는 W/z, 인쇄 높이는 (그 너비에서의 높이) × z. 이것이 H가 되도록 몇 번 맞춘다.
       // 모든 화면(모든 탭)을 한 장에 맞춘다. 종이가 남으면 1.6배까지 키워 상하좌우 여백 없이 꽉 채운다
@@ -55,9 +54,15 @@ export default function PrintFit() {
         main.style.width = `${W / z}px`;
       }
       main.style.zoom = String(z);
-      // 달력 장(.cal-page)은 장부 장의 배율과 상관없이 종이 한 장을 그대로 채운다
-      main.style.setProperty("--iz", String(1 / z));
-      main.style.setProperty("--pg-h", `${Math.floor(H * 0.99)}px`);
+      // 직원별 근태: 달력 장(.cal-page)은 늘 A4 가로, 한 달 전체는 A4 세로. 종이 너비가 장마다 달라 화면 전체 대신 장마다 배율을 준다
+      if (main.querySelector(".cal-page")) {
+        main.style.zoom = "";
+        main.style.width = "";
+        main.style.setProperty("--lz", String(z));
+        main.style.setProperty("--lw", `${Math.floor(W / z) - 1}px`);
+        main.style.setProperty("--pg-w", `${Math.floor((297 - 2 * MARGIN) * MM) - 1}px`);
+        main.style.setProperty("--pg-h", `${Math.floor((210 - 2 * MARGIN) * MM * 0.97)}px`);
+      }
     };
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", reset);

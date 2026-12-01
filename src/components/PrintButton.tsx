@@ -7,23 +7,24 @@ import { useEffect, useState } from "react";
 
 type Orient = "port" | "land";
 
-export default function PrintButton({ label = "인쇄 / PDF 저장", className = "btn" }: { label?: string; className?: string }) {
+export default function PrintButton({ label = "인쇄 / PDF 저장", className = "btn", fixed }: { label?: string; className?: string; fixed?: boolean }) {
   const [orient, setOrient] = useState<Orient>("land");
   useEffect(() => {
     setOrient(document.querySelector("main.main .doc-page") ? "port" : "land");
     return () => document.documentElement.removeAttribute("data-print");
   }, []);
   const print = () => {
-    document.documentElement.setAttribute("data-print", orient);
+    if (fixed) document.documentElement.removeAttribute("data-print"); // 장마다 방향이 정해진 화면 (직원별 근태: 달력 가로, 한 달 전체 세로)
+    else document.documentElement.setAttribute("data-print", orient);
     window.print();
   };
   return (
     <span className="print-ctl noprint">
-      <span className="seg" role="group" aria-label="용지 방향">
+      {!fixed && <span className="seg" role="group" aria-label="용지 방향">
         {([["port", "세로"], ["land", "가로"]] as const).map(([v, l]) => (
           <button key={v} type="button" className={orient === v ? "on" : ""} onClick={() => setOrient(v)}>{l}</button>
         ))}
-      </span>
+      </span>}
       <button type="button" className={className} onClick={print}>🖨 {label}</button>
     </span>
   );

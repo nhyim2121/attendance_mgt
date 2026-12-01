@@ -52,7 +52,7 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
   const pick = String(sp.pick ?? "").split(",").filter((x) => names.includes(x));
   const pickQ = names.filter((x) => pick.includes(x));
 
-  /** 인쇄·PDF용 한 사람 두 장 (2026-12-01): 첫 장은 달력, 둘째 장은 [한 달 전체] 장부. 장마다 A4 한 장 */
+  /** 인쇄·PDF용 한 사람 두 장 (2026-12-01): 첫 장은 달력(A4 가로), 둘째 장은 [한 달 전체] 장부(A4 세로). 장마다 A4 한 장 */
   const printPage = (emp: string) => {
     const { mine, me, ledger, close } = build(emp);
     const rows = ledger();
@@ -91,9 +91,9 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
       <a className="btn" href={pickQ.length
         ? `/api/export?kind=zip&month=${month}&emps=${encodeURIComponent(pickQ.join(","))}`
         : `/api/export?kind=one&month=${month}&emp=${encodeURIComponent(emp)}`}>{pickQ.length ? `엑셀 저장 (${pickQ.length}명)` : "엑셀 저장"}</a>
-      <PrintButton label={pickQ.length ? `PDF 저장 / 인쇄 (${pickQ.length}명)` : "PDF 저장 / 인쇄"} />
+      <PrintButton fixed label={pickQ.length ? `PDF 저장 / 인쇄 (${pickQ.length}명)` : "PDF 저장 / 인쇄"} />
       {scopeBox}
-      {pickQ.length > 0 && <span className="ux-sub">고른 {pickQ.length}명을 한 사람에 두 장씩(달력, 한 달 전체) 인쇄하고, 엑셀은 ZIP으로 묶어 받습니다.</span>}
+      {pickQ.length > 0 && <span className="ux-sub">고른 {pickQ.length}명을 한 사람에 두 장씩(달력 가로, 한 달 전체 세로) 인쇄하고, 엑셀은 ZIP으로 묶어 받습니다.</span>}
     </>
   );
   return (

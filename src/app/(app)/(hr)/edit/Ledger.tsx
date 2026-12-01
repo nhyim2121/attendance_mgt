@@ -90,10 +90,13 @@ export function MonthTable({ rows, print, sel, onPick, stamp, placeCell }: { row
         <tbody key={n}>
           {w.map((r) => {
             const idle = !r.in && !r.out && !r.leave.length && !r.work && !r.place;
+            // 휴일·조출·연장 날은 출퇴근 시각(작은 시각 포함)을 그 근무 색으로: 조출+연장이면 출근은 조출, 퇴근은 연장 색
+            const ks = r.pay.items.filter((x) => x.state !== "N").map((x) => shortKind(x.kind));
+            const tone = (own: string) => { const k = ks.includes("휴일") ? "휴일" : ks.includes(own) ? own : ks[0]; return k ? ` on k-${k}` : ""; };
             return (
               <tr key={r.day} className={`${idle ? "idle" : ""}${r.trip ? " trip" : ""}${dayCls(r)}${sel === r.day ? " sel" : ""}`} onClick={onPick ? () => onPick(r.day) : undefined}>
                 <td className="d">{onPick ? <button type="button" aria-label={`${+r.day.slice(8)}일 보기`}>{+r.day.slice(8)}</button> : +r.day.slice(8)}</td><td className="w">{r.wd}</td>
-                <td className="tm">{r.in}{r.inStd && <i>({r.inStd})</i>}</td><td className="tm">{r.noOut ? <em>없음</em> : r.out}{r.outStd && <i>({r.outStd})</i>}</td>
+                <td className={`tm${tone("조출")}`}>{r.in}{r.inStd && <i>({r.inStd})</i>}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.out}{r.outStd && <i>({r.outStd})</i>}</td>
                 {WORK_KINDS.map(([k, l]) => {
                   const x = r.pay.items.find((i) => i.kind === k);
                   return <td key={k}>{!x || x.state === "N" ? "" : x.state === "W" ? <span className="wait">({x.hours.toFixed(1)})</span> : <b className={`k-${l}`}>{x.hours ? num(x.hours) : "–"}</b>}</td>;
