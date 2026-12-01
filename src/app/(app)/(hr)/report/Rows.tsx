@@ -15,7 +15,7 @@ export const FIELD_OPTS = ["출장", "외근", "교육"];
 /** 출장·외근·교육(·휴일근무) 줄인가, 휴가 줄인가 */
 export const isField = (types: string) => ["trip", "edu", "work"].includes(attCat(types));
 export const FACTORIES = ["1공장", "2공장"];
-const SLOTS = Array.from({ length: 31 }, (_, i) => `${String(7 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+export const SLOTS = Array.from({ length: 31 }, (_, i) => `${String(7 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const OT_SLOTS = Array.from({ length: 13 }, (_, i) => `${String(18 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
 
@@ -86,7 +86,7 @@ export function Place({ value, onChange, ph = "예: SK나래에너지(하남)", 
   );
 }
 
-const Slot = ({ v, on, opts = SLOTS, label }: { v: string; on: (x: string) => void; opts?: string[]; label: string }) => (
+export const Slot = ({ v, on, opts = SLOTS, label }: { v: string; on: (x: string) => void; opts?: string[]; label: string }) => (
   <select aria-label={label} value={v} onChange={(e) => on(e.target.value)}><option value="">--:--</option>{(v && !opts.includes(v) ? [v, ...opts] : opts).map((t) => <option key={t}>{t}</option>)}</select>
 );
 /** 구분 고르기. 여러 종류가 섞인 예전 줄(반차·외출)은 그대로 보여 준다 */

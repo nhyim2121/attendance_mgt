@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
-  addWorkHours, attValue, isOtRow, isPartialSchedule, joinPlaceWork, leaveUnit, otUntil, parseAttValue, parsePlan, type ReportHome, type ReportRow, returnDays, SCHEDULE_TYPES, splitPlaceWork, splitReportTypes,
+  attValue, isOtRow, isPartialSchedule, joinPlaceWork, otUntil, parseAttValue, parsePlan, type ReportHome, type ReportRow, returnDays, splitPlaceWork, splitReportTypes,
   sameSchedule, tidySchedule,
 } from "@/lib/인사노무/daily";
 import { renderReportHtml } from "@/lib/인사노무/reportPaper";
 import { addDays, dayLabel, isDateStr, weekday } from "@/lib/time";
 import { FieldTable, type Group, Head, type HGroup, isField, LeaveTable, WorkTable } from "./Rows";
+import Schedule, { type Ask } from "./Schedule";
 import { carryAction, deleteReportAction, prefillAction, saveReportAction, sendReportMail } from "./actions";
 
 interface Props {
@@ -98,6 +99,7 @@ export default function ReportEditor(p: Props) {
   const info = useMemo(() => new Map(p.saved.filter((r) => r.section === "근태").map((r) => [r.name, r])), [p.saved]);
   const hinfo = useMemo(() => new Map(p.saved.filter((r) => r.section === "휴일근무").map((r) => [r.name, r])), [p.saved]);
   const [tab, setTab] = useState("근태");
+  const [ask, setAsk] = useState<Ask | null>(null); // 미리보기의 휴가 일정 달력에서 누른 날
   const [msg, setMsg] = useState<Res>(null);
   const [pending, start] = useTransition();
   // 미리보기: 보고서를 늘 REPORT_W 너비로 그리고, 칸에 맞게 통째로 줄여 보인다 (좁아도 배치가 찌그러지지 않게)
@@ -335,82 +337,10 @@ export default function ReportEditor(p: Props) {
               </>
             );
           })()}
-          {tab === "휴가일정" && (
-            <div className="rg-list">
-              {idx.length === 0 && <p className="caption" style={{ margin: "6px 2px" }}>아직 휴가일정이 없습니다. 아래 [+ 휴가 추가]를 누르세요.</p>}
-              {idx.map(([r, i], n) => {
-                const legacy = !r.types && !r.title && !!r.note; // 정리하지 못한 예전 줄
-                const ds = splitReportTypes(r.types).filter(isDateStr).sort();
-                const kind = r.title || "연차";
-                const partial = isPartialSchedule(kind);
-                const unit = leaveUnit(kind);
-                const tm = /^(\d{1,2}:\d{2})?\s*~\s*(\d{1,2}:\d{2})?$/.exec(r.detail.trim());
-                const st = tm?.[1] ? tm[1].padStart(5, "0") : "", et = tm?.[2] ? tm[2].padStart(5, "0") : "";
-                const back = partial ? "당일 출근" : returnDays(ds, isWorkday).map((d) => dayLabel(d)).join(", ") || "-";
-                return (
-                  <div key={i} className="rg-card">
-                    <div className="rg-head">
-                      <span className="rg-no">{n + 1}</span>
-                      {nameSelect(i, r)}
-                      {!legacy && <span className="rg-sum">{kind}{ds.length ? ` · ${unit === "day" ? `${ds.length}일` : `${ds.length}회`}` : ""}</span>}
-                      <span className="spacer" />
-                      <button type="button" className="rg-del" onClick={() => remove(i)} title="이 휴가 삭제">삭제</button>
-                    </div>
-                    {legacy ? (
-                      <div className="rg-body">
-                        <label className="rg-cell"><span className="rg-lbl">휴가 일정 (예전 형식)</span>{text(i, "note", "예: 10/29(목) 1일 연차", 320)}</label>
-                        <label className="rg-cell"><span className="rg-lbl">출근 예정</span>{text(i, "value", "예: 10/30(금)")}</label>
-                      </div>
-                    ) : (
-                      <div className="rg-body">
-                        <div className="rg-cell"><span className="rg-lbl">휴가 종류</span>
-                          <div className="rg-types">
-                            {SCHED_GROUPS.map(([label, ts]) => (
-                              <span key={label} className="rg-tgroup"><small>{label}</small>
-                                {ts.map((t) => (
-                                  <button key={t} type="button" className={`rg-t${kind === t ? " on" : ""}`}
-                                    onClick={() => set(i, { title: t, ...(leaveUnit(t) !== unit ? { detail: "" } : {}) })}>{t}</button>
-                                ))}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="rg-cell"><span className="rg-lbl">날짜</span>
-                          <div className="row" style={{ gap: 4, maxWidth: 380 }}>
-                            {ds.map((d) => (
-                              <span key={d} className="name-chip">{dayLabel(d)}
-                                <button type="button" title="빼기" onClick={() => set(i, { types: ds.filter((x) => x !== d).join(",") })}>×</button></span>
-                            ))}
-                            <input type="date" value="" title="날짜 추가" style={{ width: 140 }} onChange={(e) => {
-                              const v = e.target.value;
-                              if (v && !ds.includes(v)) set(i, { types: [...ds, v].sort().join(","), title: kind });
-                            }} />
-                          </div>
-                        </div>
-                        {unit !== "day" && (
-                          <div className="rg-cell"><span className="rg-lbl">{unit === "free" ? "시간 (30분 단위)" : `시간 (${unit}시간)`}</span>
-                            {unit === 4 || unit === 2
-                              ? <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-                                  {slotSel(st, (x) => set(i, { detail: x ? `${x}~${addWorkHours(x, unit)}` : "" }))}
-                                  <span>~ {st ? addWorkHours(st, unit) : "--:--"}</span></span>
-                              : <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-                                  {slotSel(st, (x) => set(i, { detail: x && et && et > x ? `${x}~${et}` : x ? `${x}~` : "" }))}~
-                                  {slotSel(et, (x) => set(i, { detail: st && x ? `${st}~${x}` : "" }), SLOTS.filter((t) => !st || t > st))}</span>}
-                          </div>
-                        )}
-                        <label className="rg-cell"><span className="rg-lbl">사유</span>{text(i, "note", "예: 개인사유, 병원", 150)}</label>
-                        <div className="rg-cell"><span className="rg-lbl">출근 예정 (자동)</span><span className="rg-auto">{back}</span></div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              {rows.some((r) => r.section === "휴가일정" && r.types) && (
-                <p className="caption" style={{ margin: "2px" }}>저장하면 오늘 이후 날짜는 <b>휴가 관리</b>에도 휴가로 등록됩니다 (다시 저장하면 최신 내용으로 바뀜).
-                  반차·반반차·외출은 그날도 출근하므로 출근 예정을 &lsquo;당일 출근&rsquo;으로 봅니다.</p>
-              )}
-            </div>
-          )}
+          {tab === "휴가일정" && <>
+            <Schedule day={p.day} rows={rows} setRows={setRows} blank={() => blank("휴가일정")} staff={p.staff} deptOf={p.deptOf} holidays={hset} isWorkday={isWorkday} ask={ask} onAsked={() => setAsk(null)} />
+            <p className="caption" style={{ margin: "8px 2px" }}>저장하면 오늘 이후 날짜는 <b>휴가 관리</b>에도 휴가로 등록됩니다 (다시 저장하면 최신 내용으로 바뀜).</p>
+          </>}
           {tab === "휴일근무" && <>
             <Head title="휴일·연장 근무" note="작업 한 건에 한 줄"><button type="button" className="pw-btn" onClick={() => setHGroups((gs) => [...gs, newHGroup({ kind: "휴일" })])}>＋ 휴일근무</button>
               <button type="button" className="pw-btn" onClick={() => setHGroups((gs) => [...gs, newHGroup({ kind: "연장", types: p.day })])}>＋ 연장근무</button></Head>
@@ -486,10 +416,9 @@ export default function ReportEditor(p: Props) {
               })}
             </div>
           )}
-          {(tab === "휴가일정" || tab === "도제") && <div className="row" style={{ marginTop: 10 }}>
-            <button type="button" className="pw-btn" onClick={() => setRows((rs) => [...rs, tab === "휴가일정" ? { ...blank(tab), title: "연차" } : blank(tab)])}>{tab === "휴가일정" ? "＋ 휴가 추가" : "＋ 학생 추가"}</button>
-            <span className="rw-sub">{tab === "휴가일정" ? "한 사람의 휴가 한 건마다 한 칸: 종류를 누르고 날짜를 여러 개 넣으세요. 출근 예정은 자동으로 계산됩니다."
-              : "이번 주 수·목·금 중 출근한 날을 모두 누르세요. 출근하지 않았으면 [해당 없음]을 누르고 사유·기간을 넣습니다."}</span>
+          {tab === "도제" && <div className="row" style={{ marginTop: 10 }}>
+            <button type="button" className="pw-btn" onClick={() => setRows((rs) => [...rs, blank(tab)])}>＋ 학생 추가</button>
+            <span className="rw-sub">이번 주 수·목·금 중 출근한 날을 모두 누르세요. 출근하지 않았으면 [해당 없음]을 누르고 사유·기간을 넣습니다.</span>
           </div>}
         </div>
 
@@ -516,7 +445,10 @@ export default function ReportEditor(p: Props) {
               <button type="button" className="pw-btn" onClick={() => image("copy")}>이미지 복사</button>
               <button type="button" className="pw-btn" onClick={() => setSide(false)} title="미리보기 접기">접기 ›</button></div>
             <div className="rp-prev" ref={prev}><div style={{ zoom: fit }}>
-              <div style={{ width: REPORT_W }} dangerouslySetInnerHTML={{ __html: html }} />
+              <div style={{ width: REPORT_W }} onClick={(e) => {
+                const d = (e.target as Element).closest<HTMLElement>("[data-d]")?.dataset.d;
+                if (d) { setTab("휴가일정"); setAsk({ day: d, n: Date.now() }); }
+              }} dangerouslySetInnerHTML={{ __html: html }} />
             </div></div>
           </div>
         </aside>
@@ -550,9 +482,7 @@ export default function ReportEditor(p: Props) {
   );
 }
 
-// ---------------------------------------------------------------- 근태 종류별 입력칸
-// 30분 단위 시각 07:00 ~ 22:00
-const SLOTS = Array.from({ length: 31 }, (_, i) => `${String(7 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+// ---------------------------------------------------------------- 도제
 /** 일학습병행(도제) 근무 기준: 매주 수·목·금 08:30~16:30 (설정 emp_rules와 같게) */
 const APPR_DAYS = [2, 3, 4]; // 월=0
 /** 출근일이 있는 도제 줄에 남아 있는 '사유(기간)' 비고는 비운다 (해당 없음 때 적은 내용) */
@@ -607,15 +537,3 @@ function joinDojeNote(reason: string, from: string, to: string): string {
   const per = from ? `(${md(from)}~${md(t)} 총 ${n}일)` : "";
   return `${reason}${per}`;
 }
-
-const slotSel = (v: string, on: (x: string) => void, opts = SLOTS) => (
-  <select value={v} onChange={(e) => on(e.target.value)} style={{ width: 92 }}>
-    <option value="">--:--</option>{opts.map((t) => <option key={t}>{t}</option>)}
-  </select>
-);
-/** 휴가일정 종류 버튼 묶음 */
-const DAYOFF = ["연차", "월차", "반차", "반반차", "외출"];
-const SCHED_GROUPS: [string, string[]][] = [
-  ["휴가", SCHEDULE_TYPES.filter((t) => DAYOFF.includes(t))],
-  ["특별", SCHEDULE_TYPES.filter((t) => !DAYOFF.includes(t))],
-];
