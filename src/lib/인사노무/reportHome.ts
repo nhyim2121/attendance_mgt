@@ -91,6 +91,8 @@ export async function annualUsage(day: DateStr, policy: LeavePolicy) {
 
 const hm = (x: number) => `${Math.floor(x)}시간${Math.round((x % 1) * 60) ? ` ${Math.round((x % 1) * 60)}분` : ""}`;
 
+/** 작일 근무의 연장근무는 현장 부서만 (2026-12-01 사용자 결정) */
+const OT_DEPTS = ["생산팀", "영업팀", "품질팀"];
 /** 보고서 '한눈에'·'작일 근무' 칸에 쓸 숫자 (보고일 기준). 기록이 없으면 null. */
 export async function reportHome(day: DateStr): Promise<ReportHome | null> {
   const [rule, holidays, base, policy] = await Promise.all([getRule(), getHolidays(), loadBase(), getLeavePolicy()]);
@@ -113,6 +115,6 @@ export async function reportHome(day: DateStr): Promise<ReportHome | null> {
     yday,
     trip: who((r) => r.trip),
     leave: rows.flatMap((r) => r.leave.map((e) => [e, `${r.dept} · ${r.leaveKind[e]}`] as [string, string])),
-    ot: rows.flatMap((r) => r.ot.map((o) => [o.emp, `${r.dept} · ${hm(o.hours + o.night)}${o.night > 0 ? ` (야간 ${hm(o.night)})` : ""}`] as [string, string])),
+    ot: rows.filter((r) => OT_DEPTS.includes(r.dept)).flatMap((r) => r.ot.map((o) => [o.emp, `${r.dept} · ${hm(o.hours + o.night)}${o.night > 0 ? ` (야간 ${hm(o.night)})` : ""}`] as [string, string])),
   };
 }
