@@ -20,7 +20,7 @@ export function donutPng(pct: number, size = 152): Buffer {
       for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
         const dx = x + (sx + 0.5) / S - c, dy = y + (sy + 0.5) / S - c, d = Math.hypot(dx, dy);
         const a = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2); // 12시부터 시계 방향
-        const [cr, cg, cb] = d < rIn || d > rOut ? [255, 255, 255] : a < end ? [12, 57, 148] : [227, 232, 241];
+        const [cr, cg, cb] = d < rIn || d > rOut ? [238, 243, 252] : a < end ? [12, 57, 148] : [227, 232, 241];
         r += cr; g += cg; b += cb;
       }
       const n = S * S;

@@ -1,5 +1,5 @@
 /** 근무 확인부의 장부 조각 (화면·인쇄 공용): 결재 칸, 급여 반영 집계, 한 달 전체 표, 확인 도장.
- *  괘선 표와 검은 글씨가 바탕이고 색은 조출 초록·연장 파랑·휴일 빨강, 출장 칸에만 쓴다 (2026-12). */
+ *  로고 색(연장 남색·조출 파랑·휴일 빨강, 출장 칸 옅은 남색)과 둥근 표 (2026-12-01). */
 import type { ReactNode } from "react";
 import { type Close, CLOSE_STEPS, cntKind, type LedgerRow, nightCnt, nightOf, num, type Pay, type PayItem, sumKind, weekHours, weeksOf, WORK_KINDS, shortKind } from "@/lib/인사노무/payView";
 

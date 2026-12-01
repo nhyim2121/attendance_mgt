@@ -2,9 +2,9 @@
 import type ExcelJS from "exceljs";
 import { type Close, CLOSE_STEPS, type LedgerRow, nightOf, sumKind, weekHours, weeksOf, WORK_KINDS } from "./payView";
 
-const COLOR: Record<string, string> = { 조출: "FF1D6B48", 연장: "FF1B4FA8", 휴일: "FFB8232A" };
-const HEAD = "FFF0F1F3", TRIP = "FFFBEAC4", RED = "FFB8232A", BLUE = "FF1B4FA8", GRAY = "FF585B60";
-const thin = { style: "thin" as const, color: { argb: "FFC4C7CC" } }, thick = { style: "medium" as const, color: { argb: "FF3A3C40" } };
+const COLOR: Record<string, string> = { 조출: "FF2A78C8", 연장: "FF0C3994", 휴일: "FFD8322F" };
+const HEAD = "FFEEF3FC", TRIP = "FFDFE9FB", RED = "FFD8322F", BLUE = "FF2F62C4", GRAY = "FF5C677D";
+const thin = { style: "thin" as const, color: { argb: "FFD5DEEE" } }, thick = { style: "medium" as const, color: { argb: "FF0C3994" } };
 const fill = (argb: string) => ({ type: "pattern" as const, pattern: "solid" as const, fgColor: { argb } });
 const r1 = (h: number) => (h ? Math.round(h * 10) / 10 : null);
 
@@ -31,7 +31,7 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
     put(2, 11 + i, s ? `${s.by}\n${s.at}` : "", { border: box, font: { size: 10 }, ...mid("center", true) });
   });
   // 합계
-  const sums: [string, number, string][] = [...WORK_KINDS.map(([k, l]): [string, number, string] => [`${l}근무`, sumKind(rows, k), COLOR[l]]), ["야간", nightOf(rows), "FF1A1B1D"]];
+  const sums: [string, number, string][] = [...WORK_KINDS.map(([k, l]): [string, number, string] => [`${l}근무`, sumKind(rows, k), COLOR[l]]), ["야간", nightOf(rows), "FF17213A"]];
   const span: [number, number][] = [[1, 4], [5, 9], [10, 10], [11, 13]];
   sums.forEach(([l, h, c], i) => {
     const [a, b] = span[i];
@@ -48,14 +48,14 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
   weeksOf(rows).forEach((w, n) => {
     for (const d of w) {
       const idle = !d.in && !d.out && !d.leave.length && !d.work && !d.place;
-      const red = d.wd === "일" || (d.holiday && d.wd !== "토") ? RED : d.wd === "토" ? BLUE : "FF1A1B1D";
+      const red = d.wd === "일" || (d.holiday && d.wd !== "토") ? RED : d.wd === "토" ? BLUE : "FF17213A";
       const text = [d.leave.join(", "), d.work].filter(Boolean).join(" · ");
       const time = (t: string, std: string): ExcelJS.CellValue => (std ? { richText: [{ text: t, font: { size: 12 } }, { text: `\n(${std})`, font: { size: 8.5, italic: true, color: { argb: GRAY } } }] } : t);
       const vals: ExcelJS.CellValue[] = [+d.day.slice(8), d.wd, time(d.in, d.inStd), d.noOut ? "없음" : time(d.out, d.outStd),
         ...WORK_KINDS.map(([k]) => { const x = d.pay.items.find((i) => i.kind === k && i.state === "Y"); return x ? r1(x.hours) : null; }),
         d.pay.items.some((x) => x.state === "Y") ? r1(d.pay.night) : null, d.place, text, d.mates.join(", "), d.form, d.pay.items.length ? "인정" : ""];
       vals.forEach((v, i) => put(r, i + 1, v === "" ? null : v, {
-        font: { size: i < 8 ? 12 : 11, bold: i === 0 || (i >= 4 && i <= 7) || i === 12, color: { argb: i < 2 ? red : i >= 4 && i <= 6 ? COLOR[WORK_KINDS[i - 4][1]] : i === 12 || (i === 3 && d.noOut) || v === "없음" ? RED : "FF1A1B1D" } },
+        font: { size: i < 8 ? 12 : 11, bold: i === 0 || (i >= 4 && i <= 7) || i === 12, color: { argb: i < 2 ? red : i >= 4 && i <= 6 ? COLOR[WORK_KINDS[i - 4][1]] : i === 12 || (i === 3 && d.noOut) || v === "없음" ? RED : "FF17213A" } },
         border: { top: thin, bottom: thin, left: i ? thin : thick, right: i === 12 ? thick : thin },
         numFmt: i >= 4 && i <= 7 ? "0.0" : "General", ...(d.trip ? { fill: fill(TRIP) } : {}), ...mid(i >= 8 && i <= 10 ? "left" : "center", i === 2 || i === 3 || (i >= 8 && i <= 10)),
       }));

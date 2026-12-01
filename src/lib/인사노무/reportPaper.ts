@@ -1,14 +1,15 @@
-/** 일일 근태현황 보고서 그리기 (2026-12-01, 근무 확인부와 같은 괘선 표). 사이트 미리보기·이미지 저장·메일 본문 공용.
+/** 일일 근태현황 보고서 그리기 (2026-12-01: 로고 남색·빨강, 둥근 카드). 사이트 미리보기·이미지 저장·메일 본문 공용.
  *  메일 프로그램은 grid·flex·외부 스타일·SVG를 무시하는 경우가 많아 표와 인라인 스타일만 쓴다 (둥근 그래프만 예외: 메일은 donutSrc 그림). */
-import { addDays, type DateStr, dayLabel, isDateStr, makeDate, weekday } from "../time";
+import { addDays, type DateStr, dayLabel, isDateStr, makeDate, weekday } from "@/lib/time";
 import {
   escapeHtml as esc, groupAttendance, isOtRow, isPartialSchedule, leaveUnit, otUntil, parseAttValue, reportCounts, type ReportHome, type ReportRow,
   SCHEDULE_TYPES, scheduleRuns, scheduleToday, splitPlaceWork, splitReportTypes, timeLabel,
-} from "./daily";
-import { RANK_ORDER } from "./org";
+} from "@/lib/인사노무/daily";
+import { RANK_ORDER } from "@/lib/인사노무/org";
 
 const FONT = "'Paperlogy','Malgun Gothic','맑은 고딕',sans-serif", HFONT = "'Jalnan2','Paperlogy','Malgun Gothic','맑은 고딕',sans-serif"; // 잘난체 = 제목·숫자
-const INK = "#1a1b1d", SUB = "#585b60", HAIR = "#dbe0e8", RULE = "#5b6b8c", HEAD = "#eff2f7", NAVY = "#0c3994", RED = "#b8232a", BLUE = "#1b4fa8", TRIP = "#fbeac4";
+const INK = "#17213a", SUB = "#5c677d", HAIR = "#e6ebf4", LINE = "#d5deee", HEAD = "#eef3fc", NAVY = "#0c3994", RED = "#d8322f", BLUE = "#2f62c4", TILE = "#dde7f9"; // 로고 남색·빨강 (2026-12-01)
+const RAD = "14px", SEP = "border-collapse:separate;border-spacing:0;";
 const TXT = `font-family:${FONT};color:${INK};`;
 const HTXT = `font-family:${HFONT};font-weight:700;color:${INK};`;
 const T0 = `role="presentation" cellpadding="0" cellspacing="0"`;
@@ -25,17 +26,19 @@ type Col = [title: string, width: string, align?: "left" | "center" | "right"];
 /** 괘선 표. rows의 칸은 [내용, 추가 td 속성·모양] 또는 내용만. null = 위 칸과 합친 칸 */
 type Cell = string | { h: string; span?: number; bg?: string } | null;
 function grid(cols: Col[], rows: { cells: Cell[]; bg?: string }[], size = 15): string {
-  const th = cols.map(([t, w, a]) => `<th style="${TXT}font-size:14px;font-weight:700;color:${NAVY};background:${HEAD};border-bottom:1px solid ${RULE};border-right:1px solid ${HAIR};padding:8px 10px;text-align:${a ?? "left"};white-space:nowrap;${w ? `width:${w};` : ""}">${t}</th>`).join("");
-  const tr = rows.map((r) => `<tr>${r.cells.map((c, i) => {
+  const n = cols.length;
+  const th = cols.map(([t, w, a], i) => `<th style="${TXT}font-size:13.5px;font-weight:700;color:${NAVY};background:${HEAD};padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${a ?? "left"};white-space:nowrap;${w ? `width:${w};` : ""}">${t}</th>`).join("");
+  const last = rows.length - 1;
+  const tr = rows.map((r, ri) => `<tr>${r.cells.map((c, i) => {
     if (c === null) return "";
     const o = typeof c === "string" ? { h: c } : c;
-    const bg = o.bg ?? r.bg;
-    return `<td${o.span && o.span > 1 ? ` rowspan="${o.span}"` : ""} style="${TXT}font-size:${size}px;line-height:1.45;border-bottom:1px solid ${HAIR};border-right:1px solid ${HAIR};padding:8px 10px;text-align:${cols[i][2] ?? "left"};vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;${bg ? `background:${bg};` : ""}">${o.h || "&nbsp;"}</td>`;
+    const end = ri + (o.span ?? 1) - 1 >= last;
+    return `<td${o.span && o.span > 1 ? ` rowspan="${o.span}"` : ""} style="${TXT}font-size:${size}px;line-height:1.45;${end ? "" : `border-bottom:1px solid ${HAIR};`}padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${cols[i][2] ?? "left"};vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;">${o.h || "&nbsp;"}</td>`;
   }).join("")}</tr>`).join("");
-  return `<table ${T0} style="width:100%;border-collapse:collapse;background:#ffffff;border:1.5px solid ${RULE}"><tr>${th}</tr>${tr}</table>`;
+  return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff"><table ${T0} style="width:100%;${SEP}"><tr>${th}</tr>${tr}</table></div>`;
 }
 const section = (title: string, note: string, inner: string) =>
-  `<div style="${TXT}margin:20px 0 7px"><span style="${HTXT}font-size:19px">${title}</span><span style="${TXT}font-size:15px;color:${SUB};margin-left:8px">${note}</span></div>${inner}`;
+  `<div style="${TXT}margin:22px 0 9px"><span style="display:inline-block;width:5px;height:18px;border-radius:3px;background:${RED};vertical-align:-2px;margin-right:9px"></span><span style="${HTXT}font-size:19px;color:${NAVY}">${title}</span><span style="${TXT}font-size:14px;color:${NAVY};background:#e3ebfa;border-radius:99px;padding:2px 10px;margin-left:9px;white-space:nowrap">${note}</span></div>${inner}`;
 
 /** 사람들: 부서가 바뀔 때만 부서 이름을 앞에 ('생산팀 명로완 차장, 유재민 대리') */
 function people(g: ReportRow[]): string {
@@ -54,36 +57,30 @@ export function donutSvg(pct: number, size = 76): string {
 
 /** 요약 다섯 칸: 이름과 큰 숫자만, 연차 사용률은 둥근 그래프 */
 function summary(counts: Record<string, number>, h: ReportHome | null | undefined, donutSrc?: string): string {
-  const w = h ? "18.5%" : "33.3%";
-  const cell = (label: string, n: string | number, unit: string, color: string) => `<td style="width:${w};border:1px solid ${HAIR};padding:12px 16px;vertical-align:middle">`
-    + `<div style="${TXT}font-size:15px;color:${SUB};white-space:nowrap">${label}</div>`
-    + `<div style="${TXT}white-space:nowrap"><span style="${HTXT}font-size:34px;line-height:1.2;color:${n ? color : "#a0a6b0"}">${n}</span><span style="${TXT}font-size:15px;margin-left:5px">${unit}</span></div></td>`;
+  const cell = (label: string, n: string | number, unit: string, color: string, inner = "") => `<td style="vertical-align:top;padding:0 5px"><div style="background:${HEAD};border:1px solid ${TILE};border-radius:${RAD};padding:12px 16px;min-height:84px;box-sizing:border-box">`
+    + `<div style="${TXT}font-size:14.5px;color:${SUB};white-space:nowrap">${label}</div>`
+    + (inner || `<div style="${TXT}white-space:nowrap"><span style="${HTXT}font-size:34px;line-height:1.2;color:${n ? color : "#b6c0d4"}">${n}</span><span style="${TXT}font-size:15px;color:${SUB};margin-left:5px">${unit}</span></div>`) + `</div></td>`;
   const tds = [
     h ? cell("출근", h.future ? "-" : h.present, `/ ${h.staff}명`, NAVY) : "",
-    cell("휴가", counts.휴가, "명", INK),
-    cell("출장·교육", counts.출장 + counts.교육, "명", INK),
+    cell("휴가", counts.휴가, "명", BLUE),
+    cell("출장·교육", counts.출장 + counts.교육, "명", BLUE),
     cell("휴일·연장", counts.휴일 + counts.연장, "명", RED),
-    h ? `<td style="width:26%;border:1px solid ${HAIR};padding:8px 14px;vertical-align:middle"><table ${T0}><tr>`
-      + `<td style="padding-right:12px">${donutSrc ? `<img src="${donutSrc}" width="76" height="76" alt="연차 사용률 ${h.usedRate}%" style="display:block">` : donutSvg(h.usedRate)}</td>`
-      + `<td style="${TXT}font-size:15px;color:${SUB};white-space:nowrap">연차 사용률${donutSrc ? `<div style="${HTXT}font-size:20px;color:${NAVY}">${h.usedRate}%</div>` : ""}</td></tr></table></td>` : "",
+    h ? `<td style="vertical-align:top;padding:0 5px"><div style="background:${HEAD};border:1px solid ${TILE};border-radius:${RAD};padding:4px 14px;min-height:84px;box-sizing:border-box"><table ${T0} style="${SEP}"><tr><td style="padding:0 10px 0 0">${donutSrc ? `<img src="${donutSrc}" width="74" height="74" alt="연차 사용률 ${h.usedRate}%" style="display:block">` : donutSvg(h.usedRate, 74)}</td><td style="${TXT}font-size:14.5px;color:${SUB};line-height:1.3">연차<br>사용률${donutSrc ? `<div style="${HTXT}font-size:20px;color:${NAVY}">${h.usedRate}%</div>` : ""}</td></tr></table></div></td>` : "",
   ].filter(Boolean);
-  return `<table ${T0} style="width:100%;border-collapse:collapse;table-layout:fixed;background:#ffffff;border:1.5px solid ${RULE}"><tr>${tds.join("")}</tr></table>`;
+  return `<table ${T0} style="width:calc(100% + 10px);table-layout:fixed;margin:0 -5px;${SEP}"><tr>${tds.join("")}</tr></table>`;
 }
 
-/** 작일 근무 (직전 근무일): 예전 보고서의 '어제 근무' 그대로 — 둥근 흰 칸 안에 출장·교육 | 휴가 | 연장근무 카드 세 장.
+/** 작일 근무 (직전 근무일): 출장·교육 | 휴가 | 연장근무 둥근 카드 세 장 (폭·높이 같게).
  *  사이트 표 규칙(border-collapse)에 눌리지 않게 표마다 separate를 적는다. */
 function yesterday(h: ReportHome): string {
-  const cols: [string, [string, string][], string][] = [["출장·교육", h.trip, "#6d28d9"], ["휴가", h.leave, "#1f8a3b"], ["연장근무", h.ot, "#be123c"]];
-  const L = "#dfe4ee", SEP = "border-collapse:separate;border-spacing:0;", gray = "#6b7486", ink = "#1b2333";
-  const tds = cols.map(([t, xs, c], i) => `<td style="width:33.3%;vertical-align:top;padding:0 0 0 ${i ? 10 : 0}px"><div style="background:#ffffff;border:1px solid ${L};border-radius:10px;padding:10px 12px;min-height:92px;box-sizing:border-box">`
+  const cols: [string, [string, string][], string][] = [["출장·교육", h.trip, NAVY], ["휴가", h.leave, BLUE], ["연장근무", h.ot, RED]];
+  const gray = SUB;
+  const tds = cols.map(([t, xs, c], i) => `${i ? `<td style="width:10px;padding:0;font-size:0">&nbsp;</td>` : ""}<td style="height:70px;vertical-align:top;background:#ffffff;border:1px solid ${LINE};border-radius:${RAD};padding:11px 15px">`
     + `<table ${T0} style="width:100%;${SEP}"><tr><td style="${TXT}font-size:14px;font-weight:800;color:${c};padding:0">${t}</td>`
-    + `<td style="${TXT}text-align:right;white-space:nowrap;padding:0"><span style="${HTXT}font-size:19px;color:${xs.length ? ink : "#c3c9d4"}">${xs.length}</span><span style="${TXT}font-size:12.5px;color:${gray};margin-left:3px">명</span></td></tr></table>`
+    + `<td style="${TXT}text-align:right;white-space:nowrap;padding:0"><span style="${HTXT}font-size:19px;color:${xs.length ? c : "#b6c0d4"}">${xs.length}</span><span style="${TXT}font-size:12.5px;color:${gray};margin-left:3px">명</span></td></tr></table>`
     + (xs.length ? xs.map(([nm, d]) => `<div style="${TXT}font-size:14px;line-height:1.7;word-break:keep-all"><b>${esc(nm)}</b> <span style="color:${gray}">${esc(d)}</span></div>`).join("") : `<div style="${TXT}font-size:14px;color:#9ca3af;line-height:1.7">없음</div>`)
-    + `</div></td>`).join("");
-  return `<div style="background:#f2f4f8;border:1px solid ${L};border-radius:12px;padding:12px 16px 14px;margin-top:14px">`
-    + `<div style="${TXT}margin:0 0 9px"><span style="display:inline-block;width:4px;height:17px;background:${NAVY};border-radius:2px;vertical-align:-2px;margin-right:8px"></span>`
-    + `<span style="${HTXT}font-size:17px">작일 근무</span><span style="${TXT}font-size:14px;color:${gray};margin-left:7px">${dayLabel(h.yday)}</span></div>`
-    + `<table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${tds}</tr></table></div>`;
+    + `</td>`).join("");
+  return section("작일 근무", dayLabel(h.yday), `<table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${tds}</tr></table>`);
 }
 
 /** 근태 현황: 휴가 표 + 출장·교육·외근 표 */
@@ -107,7 +104,7 @@ function attendance(att: ReportRow[]): string {
   const lrows = order.flatMap((k) => [...byType.get(k)!.entries()].map(([key, g], i, all) => {
     const [time, why] = key.split("\u0000");
     const t = /^(.*?)\s*(\(.*\))$/.exec(time);
-    return { cells: [i ? null : { h: `<b>${esc(k)}</b>`, span: all.length }, people(g),
+    return { cells: [i ? null : { h: `<b style="color:${NAVY}">${esc(k)}</b>`, span: all.length }, people(g),
       t ? `<span style="white-space:nowrap">${esc(t[1])} <i style="font-size:13px;color:${SUB}">${esc(t[2])}</i></span>` : esc(time), esc(why), `${new Set(g.map((r) => r.name)).size}명`] as Cell[] };
   }));
   if (lrows.length) out.push(grid([["구분", "84px"], ["인원", ""], ["시간", "178px"], ["사유", "116px"], ["명", "50px", "right"]], lrows));
@@ -118,9 +115,9 @@ function attendance(att: ReportRow[]): string {
   });
   if (fgroups.length) out.push(grid([["구분", "84px"], ["근무지", "190px"], ["업무내용", ""], ["인원", "230px"], ["기간", "104px", "center"]], fgroups.map((g) => {
     const r = g[0], v = parseAttValue(r.value), ts = splitReportTypes(r.types);
-    return { bg: ts.includes("출장") ? TRIP : undefined, cells: [`<b>${esc(ts.join("·"))}</b>`, esc(r.title.trim()) || dash, esc(r.detail.trim()).split("\n").join("<br>") || dash, people(g), v.from && v.to ? `${md(v.from)}~${md(v.to)}` : "당일"] };
+    return { cells: [`<b style="color:${ts.includes("출장") ? NAVY : BLUE}">${esc(ts.join("·"))}</b>`, esc(r.title.trim()) || dash, esc(r.detail.trim()).split("\n").join("<br>") || dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일"] };
   })));
-  return out.length ? out.join(`<div style="height:8px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1.5px solid ${RULE};background:#ffffff;padding:12px 14px">오늘 근태 특이사항이 없습니다.</div>`;
+  return out.length ? out.join(`<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1px solid ${LINE};border-radius:${RAD};background:#ffffff;padding:12px 16px">오늘 근태 특이사항이 없습니다.</div>`;
 }
 
 /** 휴가 일정: 달마다 왼쪽 달력(날짜에 이름) + 오른쪽 표(휴가 한 건이 한 줄) */
@@ -175,15 +172,16 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
       const tds: string[] = [];
       for (let k = 0; k < 7; k++, d = addDays(d, 1)) {
         const inM = +d.slice(5, 7) === m, ns = inM ? marks.get(d) ?? [] : [], now = inM && d === day;
-        tds.push(`<td style="border:${ns.length ? "2px solid #ffd43b" : `1px solid ${HAIR}`};height:50px;vertical-align:top;padding:3px 4px;background:${ns.length ? "#fff3bf" : !inM || k === 0 || k === 6 ? "#f6f7f9" : "#ffffff"}">`
-          + (inM ? `<span style="${TXT}font-size:14px;${ns.length || now ? "font-weight:700;" : ""}color:${k === 0 ? RED : k === 6 ? BLUE : INK};${now ? `border-bottom:2px solid ${RED};` : ""}">${+d.slice(8)}</span>` : "")
-          + ns.slice(0, 3).map((n) => `<div style="${TXT}font-size:12.5px;line-height:1.3;font-weight:700;color:${NAVY};white-space:nowrap">${esc(n)}</div>`).join("")
-          + (ns.length > 3 ? `<div style="${TXT}font-size:12px;color:${SUB}">외 ${ns.length - 3}</div>` : "") + `</td>`);
+        const on = ns.length > 0;
+        tds.push(`<td style="height:52px;vertical-align:top;padding:2px"><div style="min-height:48px;box-sizing:border-box;border-radius:9px;padding:3px 5px;${on ? "background:#fff3bf;border:1.5px solid #ffd43b" : now ? `border:1.5px solid ${RED}` : "border:1.5px solid transparent"}">`
+          + (inM ? `<span style="${TXT}font-size:14px;${on || now ? "font-weight:700;" : ""}color:${now ? RED : k === 0 ? RED : k === 6 ? BLUE : INK}">${+d.slice(8)}</span>` : "&nbsp;")
+          + ns.slice(0, 3).map((n) => `<div style="${TXT}font-size:12px;line-height:1.25;font-weight:700;color:${NAVY};white-space:nowrap">${esc(n)}</div>`).join("")
+          + (ns.length > 3 ? `<div style="${TXT}font-size:12px;color:${SUB}">외 ${ns.length - 3}</div>` : "") + `</div></td>`);
       }
       trs.push(`<tr>${tds.join("")}</tr>`);
     }
-    const th = ["일", "월", "화", "수", "목", "금", "토"].map((w, i) => `<th style="${TXT}font-size:14px;font-weight:700;color:${i === 0 ? RED : i === 6 ? BLUE : NAVY};background:${HEAD};border:1px solid ${HAIR};border-bottom:1px solid ${RULE};padding:6px 0;text-align:center">${w}</th>`).join("");
-    return `<table ${T0} style="width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;border:1.5px solid ${RULE}"><tr>${th}</tr>${trs.join("")}</table>`;
+    const th = ["일", "월", "화", "수", "목", "금", "토"].map((w, i) => `<th style="${TXT}font-size:14px;font-weight:700;color:${i === 0 ? RED : i === 6 ? BLUE : NAVY};background:${HEAD};padding:9px 0;text-align:center">${w}</th>`).join("");
+    return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff;padding-bottom:4px"><table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${th}</tr>${trs.join("")}</table></div>`;
   };
   const table = (key: string) => {
     const mine = list.map((p) => [p, p.items.filter((x) => monthOf(x[1]) === key).sort((a, b) => a[1].localeCompare(b[1]))] as const).filter(([, x]) => x.length)
@@ -195,8 +193,8 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
     })), 14.5);
   };
   return months.map((key, i) => `${i ? `<div style="height:14px;font-size:0;line-height:0">&nbsp;</div>` : ""}`
-    + (months.length > 1 || ym(day) !== key ? `<div style="${HTXT}font-size:15px;margin:0 0 5px">${+key.slice(0, 4)}년 ${+key.slice(5)}월</div>` : "")
-    + `<table ${T0} style="width:100%;border-collapse:collapse;table-layout:fixed"><tr><td width="368" style="width:368px;vertical-align:top">${cal(key)}</td><td width="12" style="width:12px"></td><td style="vertical-align:top">${table(key)}</td></tr></table>`).join("");
+    + (months.length > 1 || ym(day) !== key ? `<div style="${HTXT}font-size:15px;color:${NAVY};margin:0 0 7px">${+key.slice(0, 4)}년 ${+key.slice(5)}월</div>` : "")
+    + `<table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr><td width="368" style="width:368px;vertical-align:top">${cal(key)}</td><td width="12" style="width:12px"></td><td style="vertical-align:top">${table(key)}</td></tr></table>`).join("");
 }
 
 /** 휴일·연장 근무: 근무일마다 구분·근무지·업무내용이 같은 사람끼리 한 줄 */
@@ -234,11 +232,9 @@ const clean = (rows: ReportRow[]): ReportRow[] => rows.map((r) => ({
 export function renderReportHtml(day: DateStr, input: ReportRow[], home?: ReportHome | null, donutSrc?: string): string {
   const rows = scheduleToday(day, clean(input));
   const of = (s: string) => rows.filter((r) => r.section === s);
-  const parts = [`<div style="${TXT}background:#ffffff;padding:26px 28px 30px;max-width:920px;min-width:860px;box-sizing:border-box;font-size:15px">`
-    + `<table ${T0} style="width:100%;border-collapse:collapse;border-bottom:2px solid ${NAVY}"><tr><td style="padding-bottom:9px"><div style="${TXT}font-size:14px;color:${SUB}">주식회사 에쓰엔 관리팀</div>`
-    + `<div style="${HTXT}font-size:30px;line-height:1.2;color:${NAVY}">근태현황</div></td>`
-    + `<td style="${HTXT}font-size:20px;text-align:right;vertical-align:bottom;padding-bottom:10px;white-space:nowrap">${dayLabel(day, true)}</td></tr></table>`
-    + `<div style="height:2px;background:#e84340;font-size:0;line-height:0;margin-bottom:15px">&nbsp;</div>`,
+  const parts = [`<div style="${TXT}background:#ffffff;padding:24px 26px 30px;max-width:920px;min-width:860px;box-sizing:border-box;font-size:15px">`
+    + `<table ${T0} style="width:100%;margin-bottom:16px;${SEP}"><tr><td style="padding:0"><div style="${TXT}font-size:13.5px;color:${SUB}">주식회사 에쓰엔 관리팀</div><div style="${HTXT}font-size:31px;line-height:1.25;color:${NAVY}">근태현황<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${RED};margin-left:6px"></span></div></td>`
+      + `<td style="text-align:right;vertical-align:bottom;padding:0 0 4px"><span style="${HTXT}display:inline-block;font-size:17px;color:#ffffff;background:${NAVY};border-radius:99px;padding:8px 20px;white-space:nowrap">${dayLabel(day, true)}</span></td></tr></table>`,
   summary(reportCounts(rows, day), home, donutSrc)];
   // 작일 근무: 월요일 보고서에는 넣지 않는다 (2026-11-23, 12-01 다시 확인)
   if (home && weekday(day) !== 0) parts.push(yesterday(home));
