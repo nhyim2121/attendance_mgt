@@ -120,9 +120,14 @@ function attendance(att: ReportRow[]): string {
   return out.length ? out.join(`<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1px solid ${LINE};border-radius:${RAD};background:#ffffff;padding:12px 16px">오늘 근태 특이사항이 없습니다.</div>`;
 }
 
-/** 휴가 일정: 달마다 왼쪽 달력(날짜에 이름) + 오른쪽 표(휴가 한 건이 한 줄) */
+/** 휴가 종류 알약 색 [바탕, 테두리] */
+const KIND_CHIP: [RegExp, string, string][] = [[/반반차/, "#dcf0ff", "#8ccbf2"], [/반차/, "#e4f5d3", "#a5d86e"], [/연차|월차/, "#fff3bf", "#ffd43b"], [/외출/, "#ffe6ee", "#f5a9c0"], [/./, "#ece6fb", "#c3b1ee"]];
+/** 휴가 일정 (2026-12-01 A안): 달마다 왼쪽 달력(날짜에 이름) + 오른쪽 표. 휴가 한 건이 한 줄이고 날짜를 크게, 종류는 색 알약, 사람마다 진한 줄, 잔여는 이름 밑 */
 function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): string {
-  type P = { r: ReportRow; items: [text: string, first: string, back: string][]; notes: string[] };
+  type Item = { kind: string; date: string; time?: string; len?: string; first: string; back: string };
+  type P = { r: ReportRow; items: Item[]; notes: string[] };
+  /** 12/3(목) ~ 4(금), 달이 바뀌면 12/31(목) ~ 1/4(월) */
+  const span = (a: DateStr, b: DateStr) => (a === b ? dayLabel(a) : `${dayLabel(a)} ~ ${a.slice(0, 7) === b.slice(0, 7) ? dayLabel(b).replace(/^.*\//, "") : dayLabel(b)}`);
   const ppl = new Map<string, P>();
   const marks = new Map<DateStr, string[]>();
   // 같은 사람의 같은 휴가가 두 줄에 겹쳐 적혀 있으면 한 번만: 날짜 많은 줄부터
@@ -135,21 +140,22 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
     const dup = new Set(ds.filter((d) => seen.has(key(d))));
     for (const d of ds) { if (!dup.has(d)) marks.set(d, [...new Set([...(marks.get(d) ?? []), r.name.trim()])]); seen.add(key(d)); }
     const p: P = ppl.get(r.name) ?? { r, items: [], notes: [] };
-    if (!ds.length) p.items.push([`${kind} ${r.note}`.trim(), "", r.value]); // 예전 형식
+    if (!ds.length) p.items.push({ kind, date: r.note.trim(), first: "", back: r.value }); // 예전 형식
     else if (isPartialSchedule(kind)) {
       const time = r.detail.trim() ? timeLabel(r.detail) || r.detail.trim() : "";
-      p.items.push([`${kind} ${ds.map((d) => dayLabel(d)).join(", ")}${time ? ` ${time}` : ""}`, ds[0], "당일 근무"]);
+      const m = /^(.*?)\s*\((.*)\)$/.exec(time);
+      p.items.push({ kind, date: ds.map((d) => dayLabel(d)).join(", "), time: m ? m[1] : time, len: m?.[2], first: ds[0], back: "당일 근무" });
     } else {
       const runs = scheduleRuns(r);
-      if (runs) { for (const [run, b] of runs) if (!run.every((d) => dup.has(d))) p.items.push([`${kind} ${run.length > 1 ? `${dayLabel(run[0])} ~ ${dayLabel(run[run.length - 1])} · ${run.length}일` : dayLabel(run[0])}`, run[0], b]); }
-      else p.items.push([`${kind} ${ds.map((d) => dayLabel(d)).join(", ")}`, ds[0], r.value]);
+      if (runs) { for (const [run, b] of runs) if (!run.every((d) => dup.has(d))) p.items.push({ kind, date: span(run[0], run[run.length - 1]), len: `${run.length}일`, first: run[0], back: b }); }
+      else p.items.push({ kind, date: ds.map((d) => dayLabel(d)).join(", "), len: `${ds.length}일`, first: ds[0], back: r.value });
     }
     if (ds.length && r.note.trim()) p.notes.push(r.note.trim());
     ppl.set(r.name, p);
   }
   const list = [...ppl.values()].filter((p) => p.items.length);
   const ym = (d: string) => (d || day).slice(0, 7);
-  const firsts = list.flatMap((p) => p.items.map((x) => ym(x[1])));
+  const firsts = list.flatMap((p) => p.items.map((x) => ym(x.first)));
   const months: string[] = [];
   for (let y = +day.slice(0, 4), m = +day.slice(5, 7), i = 0; i < 3; m === 12 ? (y++, m = 1) : m++, i++) {
     const k = `${y}-${String(m).padStart(2, "0")}`;
@@ -159,9 +165,9 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
   const monthOf = (d: string) => { const k = ym(d); return k < months[0] ? months[0] : k > months[months.length - 1] ? months[months.length - 1] : months.includes(k) ? k : months[0]; };
   const remain = (n: string, key: string) => {
     const v = h?.remainMonths?.[n]?.[key] ?? h?.remain?.[n];
-    if (v === undefined || v === null || Number.isNaN(v)) return dash;
+    if (v === undefined || v === null || Number.isNaN(v)) return "";
     const x = Math.round(v * 10000) / 10000; // 외출(30분 = 0.0625일)까지 그대로
-    return `<span style="white-space:nowrap;${x < 0 ? `color:${RED};font-weight:700` : ""}">${x}일</span>`;
+    return `잔여 <span style="white-space:nowrap;${x < 0 ? `color:${RED};font-weight:700` : ""}">${x}일</span>`;
   };
   const cal = (key: string) => {
     const [y, m] = key.split("-").map(Number);
@@ -173,9 +179,9 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
       for (let k = 0; k < 7; k++, d = addDays(d, 1)) {
         const inM = +d.slice(5, 7) === m, ns = inM ? marks.get(d) ?? [] : [], now = inM && d === day;
         const on = ns.length > 0;
-        tds.push(`<td${inM && d >= day ? ` data-d="${d}"` : ""} style="height:52px;vertical-align:top;padding:2px"><div style="min-height:48px;box-sizing:border-box;border-radius:9px;padding:3px 5px;${on ? "background:#fff3bf;border:1.5px solid #ffd43b" : now ? `border:1.5px solid ${RED}` : "border:1.5px solid transparent"}">`
-          + (inM ? `<span style="${TXT}font-size:14px;${on || now ? "font-weight:700;" : ""}color:${now ? RED : k === 0 ? RED : k === 6 ? BLUE : INK}">${+d.slice(8)}</span>` : "&nbsp;")
-          + ns.slice(0, 3).map((n) => `<div style="${TXT}font-size:12px;line-height:1.25;font-weight:700;color:${NAVY};white-space:nowrap">${esc(n)}</div>`).join("")
+        tds.push(`<td${inM && d >= day ? ` data-d="${d}"` : ""} style="height:58px;vertical-align:top;padding:2px"><div style="min-height:54px;box-sizing:border-box;border-radius:9px;padding:3px 2px 4px;text-align:center;${on ? "background:#fff3bf;border:1.5px solid #ffd43b" : now ? `border:1.5px solid ${RED}` : "border:1.5px solid transparent"}">`
+          + (inM ? `<div style="${TXT}font-size:15px;text-align:left;padding-left:4px;${on || now ? "font-weight:700;" : ""}color:${now ? RED : k === 0 ? RED : k === 6 ? BLUE : INK}">${+d.slice(8)}</div>` : "&nbsp;")
+          + ns.slice(0, 3).map((n) => `<div style="${TXT}font-size:13.5px;line-height:1.3;font-weight:700;letter-spacing:-.4px;color:${NAVY};white-space:nowrap">${esc(n)}</div>`).join("")
           + (ns.length > 3 ? `<div style="${TXT}font-size:12px;color:${SUB}">외 ${ns.length - 3}</div>` : "") + `</div></td>`);
       }
       trs.push(`<tr>${tds.join("")}</tr>`);
@@ -184,13 +190,23 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
     return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff;padding-bottom:4px"><table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${th}</tr>${trs.join("")}</table></div>`;
   };
   const table = (key: string) => {
-    const mine = list.map((p) => [p, p.items.filter((x) => monthOf(x[1]) === key).sort((a, b) => a[1].localeCompare(b[1]))] as const).filter(([, x]) => x.length)
-      .sort((a, b) => a[1][0][1].localeCompare(b[1][0][1]));
-    return grid([["이름", "112px"], ["휴가", ""], ["잔여", "70px", "right"], ["출근 예정", "92px", "center"]], mine.flatMap(([p, xs]) => xs.map(([t, , back], i) => {
-      const last = i === xs.length - 1, note = last && p.notes.length && monthOf([...p.items].sort((a, b) => a[1].localeCompare(b[1]))[0][1]) === key ? `<div style="${TXT}font-size:13px;color:${SUB}">${esc([...new Set(p.notes)].join(" / "))}</div>` : "";
-      return { cells: [i ? null : { h: `<span style="white-space:nowrap"><b>${esc(p.r.name.trim())}</b>${p.r.rank ? ` ${sub(esc(p.r.rank))}` : ""}</span>`, span: xs.length }, esc(t) + note,
-        i ? null : { h: remain(p.r.name.trim(), key), span: xs.length }, `<span style="white-space:nowrap">${esc(back) || "–"}</span>`] as Cell[] };
-    })), 14.5);
+    const mine = list.map((p) => [p, p.items.filter((x) => monthOf(x.first) === key).sort((a, b) => a.first.localeCompare(b.first))] as const).filter(([, x]) => x.length)
+      .sort((a, b) => a[1][0].first.localeCompare(b[1][0].first));
+    const td = (extra: string, h: string, span = 1) => `<td${span > 1 ? ` rowspan="${span}"` : ""} style="${TXT}font-size:15px;line-height:1.4;padding:9px 5px;vertical-align:middle;${extra}">${h || "&nbsp;"}</td>`;
+    const trs = mine.flatMap(([p, xs], pi) => xs.map((x, i) => {
+      const last = i === xs.length - 1, end = pi === mine.length - 1;
+      const own = end ? "" : "border-bottom:1px solid #b9c7e2;"; // 사람 사이는 진하게
+      const bd = last ? own : `border-bottom:1px solid ${HAIR};`;
+      const note = last && p.notes.length && monthOf([...p.items].sort((a, b) => a.first.localeCompare(b.first))[0].first) === key ? `<div style="${TXT}font-size:12.5px;color:${SUB};word-break:keep-all">${esc([...new Set(p.notes)].join(" / "))}</div>` : "";
+      const [, bg, line] = KIND_CHIP.find(([re]) => re.test(x.kind)) ?? KIND_CHIP[KIND_CHIP.length - 1];
+      const info = [p.r.rank ? esc(p.r.rank) : "", remain(p.r.name.trim(), key)].filter(Boolean).join(" · ");
+      return `<tr>${i ? "" : td(`${own}background:#f8faff;padding-left:12px;white-space:nowrap;`, `<div style="${TXT}font-size:17px;font-weight:700;color:${NAVY}">${esc(p.r.name.trim())}</div>${info ? `<div style="${TXT}font-size:13px;color:${SUB}">${info}</div>` : ""}`, xs.length)}`
+        + td(`${bd}word-break:keep-all;`, `<span style="${TXT}font-size:16px;font-weight:700;${x.date.includes(",") ? "" : "white-space:nowrap"}">${esc(x.date)}</span>${x.time ? `<div style="${TXT}font-size:14px;font-weight:700;color:${NAVY};white-space:nowrap">${esc(x.time)}</div>` : ""}${note}`)
+        + td(`${bd}text-align:center;white-space:nowrap;`, `<span style="${TXT}display:inline-block;background:${bg};border:1.5px solid ${line};border-radius:99px;font-size:13px;font-weight:700;padding:1px 8px">${esc(x.kind)}</span>${x.len ? `<div style="${TXT}font-size:13px;color:${SUB};margin-top:1px">${esc(x.len)}</div>` : ""}`)
+        + td(`${bd}text-align:center;padding-right:8px;font-size:14px;white-space:nowrap;`, esc(x.back) || "–") + "</tr>";
+    }));
+    const th = ([["이름", "112px", "left"], ["날짜", "", "left"], ["종류", "60px", "center"], ["출근 예정", "66px", "center"]] as Col[]).map(([t, w, a], i) => `<th style="${TXT}font-size:14px;font-weight:700;color:${NAVY};background:${HEAD};padding:9px ${i === 3 ? 8 : 5}px 9px ${i ? 5 : 12}px;text-align:${a};white-space:nowrap;${w ? `width:${w};` : ""}">${t}</th>`).join("");
+    return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff"><table ${T0} style="width:100%;${SEP}"><tr>${th}</tr>${trs.join("")}</table></div>`;
   };
   return months.map((key, i) => `${i ? `<div style="height:14px;font-size:0;line-height:0">&nbsp;</div>` : ""}`
     + (months.length > 1 || ym(day) !== key ? `<div style="${HTXT}font-size:15px;color:${NAVY};margin:0 0 7px">${+key.slice(0, 4)}년 ${+key.slice(5)}월</div>` : "")

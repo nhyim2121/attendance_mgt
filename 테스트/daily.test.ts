@@ -202,7 +202,7 @@ describe("휴가일정 묶음", () => {
     expect(scheduleRuns({ types: "2026-11-06", value: "11/10(화), 11/12(목)" })).toBeNull();
     const html = renderReportHtml("2026-11-05", [{ section: "휴가일정", ord: 1, dept: "생산팀", rank: "차장", name: "가나다",
       types: r.types, title: "연차", detail: "", value: r.value, note: "" }]);
-    expect(html).toContain("11/13(금) ~ 11/16(월)"); // 이어지는 휴가는 기간으로
+    expect(html).toContain("11/13(금) ~ 16(월)"); // 이어지는 휴가는 기간으로
     expect(html).toContain('rowspan="3"'); // 묶음 3개 = 세 줄, 성명·종류 칸은 합침
     expect(html).toContain("11/17(화)");
     const part = renderReportHtml("2026-11-05", [{ section: "휴가일정", ord: 1, dept: "생산팀", rank: "차장", name: "가나다",
