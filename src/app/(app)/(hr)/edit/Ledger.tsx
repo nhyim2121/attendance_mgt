@@ -81,7 +81,8 @@ export function MonthCal({ rows }: { rows: LedgerRow[] }) {
 }
 
 /** 한 달 전체 (인쇄도 이 표 그대로) */
-export function MonthTable({ rows, print, sel, onPick, stamp, placeCell }: { rows: LedgerRow[]; print?: boolean; sel?: string; onPick?: (day: string) => void; stamp?: (day: string, x: PayItem) => ReactNode; placeCell?: (day: string) => ReactNode }) {
+export function MonthTable({ rows, print, sel, onPick, stamp, placeCell, stdCell }: { rows: LedgerRow[]; print?: boolean; sel?: string; onPick?: (day: string) => void; stamp?: (day: string, x: PayItem) => ReactNode; placeCell?: (day: string) => ReactNode; stdCell?: (day: string, side: "in" | "out", shown: string) => ReactNode }) {
+  const std = (day: string, side: "in" | "out", v: string) => stdCell?.(day, side, v) ?? (v && <i>({v})</i>);
   return (
     <table className={`pw-month${print ? " print" : ""}`}>
       <thead><tr><th>일</th><th>요일</th><th>출근</th><th>퇴근</th><th>조출</th><th>연장</th><th>휴일</th><th className="l">근무지</th><th className="l">업무내용</th><th className="l">인원</th><th>신청서</th><th>확인</th></tr></thead>
@@ -95,7 +96,7 @@ export function MonthTable({ rows, print, sel, onPick, stamp, placeCell }: { row
             return (
               <tr key={r.day} className={`${idle ? "idle" : ""}${r.trip ? " trip" : ""}${dayCls(r)}${sel === r.day ? " sel" : ""}`} onClick={onPick ? () => onPick(r.day) : undefined}>
                 <td className="d">{onPick ? <button type="button" aria-label={`${+r.day.slice(8)}일 보기`}>{+r.day.slice(8)}</button> : +r.day.slice(8)}</td><td className="w">{r.wd}</td>
-                <td className={`tm${tone("조출")}`}>{r.inS}{r.inStd && <i>({r.inStd})</i>}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.outS}{r.outStd && <i>({r.outStd})</i>}</td>
+                <td className={`tm${tone("조출")}`}>{r.inS}{std(r.day, "in", r.inStd)}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.outS}{std(r.day, "out", r.outStd)}</td>
                 {WORK_KINDS.map(([k, l]) => {
                   const x = r.pay.items.find((i) => i.kind === k);
                   return <td key={k}>{!x || x.state === "N" ? "" : x.state === "W" ? <span className="wait">({x.hours.toFixed(1)})</span> : <b className={`k-${l}`}>{x.hours ? num(x.hours) : "–"}</b>}</td>;

@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Tip, useSnack } from "@/components/ux/Kit";
 import { PROOF_CHECK_NAME } from "@/lib/인사노무/proof";
-import { type Close, CLOSE_STEPS, type EditRow, FACTORIES, hm, isTripRow, noOutOf, num, type PayItem, type PayState, shortKind, sumKind, toLedger, weekHours, weeksOf, WORK_KINDS } from "@/lib/인사노무/payView";
+import { canStd, type Close, CLOSE_STEPS, type EditRow, FACTORIES, hm, isTripRow, noOutOf, num, parseStd, stdLabel, type PayItem, type PayState, shortKind, sumKind, toLedger, weekHours, weeksOf, WORK_KINDS } from "@/lib/인사노무/payView";
 import { dayCls, MonthTable, Signs, Stamp, Totals } from "./Ledger";
 import { revertEdits, saveEdits, setClose, setPayState } from "./actions";
 import { Kinds } from "./kinds";
@@ -190,6 +190,12 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
       </span>
     );
   };
+  /** 한 달 전체의 작은 시각: 8시간이 안 되는 날과 휴일은 직접 적는다 */
+  const stdCell = (day: string, side: "in" | "out", shown: string) => {
+    const i = rows.findIndex((r) => r.day === day), k = side === "in" ? "in_type" : "out_type";
+    if (locked || !canStd({ ...draft[i], pay: rows[i].pay, kinds: rows[i].kinds }, side)) return null;
+    return <StdInput key={shown} value={shown} label={`${label(day)} ${side === "in" ? "출근" : "퇴근"} 작은 시각`} onSave={(t) => set(i, k, stdLabel(t, rows[i].holiday))} />;
+  };
   const choose = (day: string) => { const i = rows.findIndex((r) => r.day === day); if (i >= 0) setSel(i); };
 
   return (
@@ -308,7 +314,7 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
             onChange={(e) => setPick(e.target.checked ? waiting.map(idOf) : [])} />대기 {waiting.length}건 모두</label>
           <button type="button" className="pw-btn" disabled={pending || !picked.length} onClick={() => apply(picked.map((a) => ({ day: a.day, kind: a.x.kind })), "Y", `${picked.length}건을 인정했어요`, "W")}>{picked.length ? `고른 ${picked.length}건 인정` : "고른 것 인정"}</button></span>}
       </div>
-      {filter === "all" ? <MonthTable rows={draft.map(led)} sel={rows[sel]?.day} onPick={choose} stamp={(d, x) => stampOf(d, x)} placeCell={(d) => placeSelect(rows.findIndex((r) => r.day === d))} /> : (
+      {filter === "all" ? <MonthTable rows={draft.map(led)} sel={rows[sel]?.day} onPick={choose} stamp={(d, x) => stampOf(d, x)} placeCell={(d) => placeSelect(rows.findIndex((r) => r.day === d))} stdCell={stdCell} /> : (
         <table className="pw-items">
           <thead><tr><th>일자</th><th>구분</th><th>출퇴근 기록</th><th className="r">인정 시간</th><th>근무지</th><th>업무내용</th><th>인원</th><th>신청서</th><th className="c">확인</th></tr></thead>
           <tbody>{shown.map((a) => {
@@ -387,6 +393,15 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
 }
 const NAME: Record<Field, string> = { clock_in: "출근 시각", in_type: "출근 근무형태", clock_out: "퇴근 시각", out_type: "퇴근 근무형태", place: "근무지", note: "인원", work: "업무내용" };
 
+/** 작은 시각 칸: 730·0730·07:30 모두 된다. 칸을 벗어나거나 Enter를 누르면 저장 */
+function StdInput({ value, label, onSave }: { value: string; label: string; onSave: (t: string) => void }) {
+  const [v, setV] = useState(value);
+  const t = parseStd(v);
+  const done = () => { if (t === null) return; setV(t); if (t !== value) onSave(t); };
+  return <input type="text" inputMode="numeric" className={`pw-std${t === null ? " bad" : ""}`} value={v} placeholder="--:--" maxLength={5} aria-label={label} aria-invalid={t === null} title="작은 시각 (예: 0730)"
+    onClick={(e) => e.stopPropagation()} onChange={(e) => setV(e.target.value)} onBlur={done}
+    onKeyDown={(e) => { if (e.nativeEvent.isComposing) return; if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setV(value); } }} />;
+}
 function useEsc(fn: () => void) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => e.key === "Escape" && fn();

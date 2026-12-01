@@ -71,19 +71,34 @@ export const FACTORIES = ["1공장", "2공장"];
 export const isTripRow = (r: { kinds: string[]; place: string }) => r.kinds.includes("출장") || r.place.trim().startsWith("출장");
 /** 근무형태에 적힌 시각, 없으면 평일은 기준 시각 */
 const stdTime = (label: string, std: string, holiday: boolean) => { const m = /(\d{1,2}):(\d{2})/.exec(label); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : holiday ? "" : std; };
+/** 작은 시각을 직접 적는 칸 (2026-12-01): 평일은 (07:30), 휴일은 휴일(07:30) 꼴로 근무형태에 저장한다. 휴일근무는 이 시각으로 시간을 센다 */
+export const STD_RE = /^(?:휴일)?\((\d{1,2}:\d{2})\)$/;
+const typedStd = (label: string) => STD_RE.exec(label.trim())?.[1] ?? "";
+export const stdLabel = (t: string, holiday: boolean) => (holiday ? (t ? `휴일(${t})` : "휴일") : t ? `(${t})` : "");
+/** 730·0730·7:30 → 07:30 (빈칸은 "", 틀리면 null) */
+export const parseStd = (v: string) => { const t = v.trim(); if (!t) return ""; const m = /^(\d{1,2}):?(\d{2})$/.exec(t); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : null; };
+/** 작은 시각을 적을 수 있는 칸: 휴가가 없고 시각이 찍힌 날 중 정규 근무가 8시간이 안 되는 평일과 휴일. 조출·연장이 적힌 쪽은 그 시각을 쓴다 */
+export function canStd(r: EditRow, side: "in" | "out"): boolean {
+  const label = side === "in" ? r.in_type || r.inAuto : r.out_type || r.outAuto;
+  if (!(side === "in" ? r.clock_in : r.clock_out).trim() || /^(조출|연장)/.test(label)) return false;
+  if (r.pay.items.some((x) => x.kind === (side === "in" ? "조기출근" : "연장근무"))) return false;
+  if (r.kinds.some((k) => !isWork(k) && k !== "출장")) return false;
+  return r.holiday || r.pay.reg < 8;
+}
 /** 휴가 날 업무내용에 시간만 적힌 것((1시간), 15:30~17:30)은 보이지 않는다 */
 export const ONLY_TIME = /^\(?\s*(\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}|\d+(\.\d+)?\s*시간)\s*\)?$/;
 export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow {
   const work = r.pay.items.some((x) => x.state === "Y");
   return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), inS: hms(r.clock_in), outS: hms(r.clock_out), noOut: noOutOf(r, today),
     leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: ONLY_TIME.test(r.work.trim()) ? "" : r.work.trim(), mates, pay: r.pay, form: formOf(r),
-    // 작은 시각은 인정된 조출·연장·휴일근무가 있는 날만
-    inStd: r.clock_in && work ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : "", outStd: r.clock_out && work ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : "" };
+    // 작은 시각: 인정된 조출·연장·휴일근무가 있는 날의 근무형태 시각, 또는 직접 적은 시각
+    inStd: !r.clock_in ? "" : work ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : typedStd(r.in_type), outStd: !r.clock_out ? "" : work ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : typedStd(r.out_type) };
 }
 /** 인쇄·엑셀: 인정한 근무만 남긴다 */
 export const onlyApproved = (l: LedgerRow): LedgerRow => {
   const items = l.pay.items.filter((x) => x.state === "Y");
-  return { ...l, pay: { ...l.pay, items, night: items.length ? l.pay.night : 0 }, form: items.length ? l.form : "" };
+  const hide = l.holiday && !items.length; // 인정하지 않은 휴일근무의 작은 시각은 빼고
+  return { ...l, ...(hide ? { inStd: "", outStd: "" } : {}), pay: { ...l.pay, items, night: items.length ? l.pay.night : 0 }, form: items.length ? l.form : "" };
 };
 
 type WithPay = { pay: Pay };
