@@ -1,5 +1,5 @@
 /** 직원별 근태 > 근태 기입 탭: 직원·월을 골라 날짜별 출퇴근 시각, 근무형태(조출·연장 등), 근무지, 인원, 업무내용을 직접 기입·수정. */
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { ParamMulti, ParamSelect } from "@/components/ParamControls";
 import ScopeSearch from "./ScopeSearch";
 import { NoData } from "@/components/ui";
@@ -9,7 +9,7 @@ import PrintButton from "@/components/PrintButton";
 import * as store from "@/lib/store";
 import { personMonth } from "@/lib/인사노무/personMonth";
 import Editor from "./Editor";
-import { MonthTable, Signs, Totals } from "./Ledger";
+import { MonthCal, MonthTable, Signs, Totals } from "./Ledger";
 import { activeNames } from "@/lib/인사노무/employees";
 
 export default async function EditView({ sp }: { sp: SearchParams }) {
@@ -52,20 +52,25 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
   const pick = String(sp.pick ?? "").split(",").filter((x) => names.includes(x));
   const pickQ = names.filter((x) => pick.includes(x));
 
-  /** 인쇄·PDF용 한 장: 근무 내역 [한 달 전체]와 같은 장부 (A4 한 장) */
+  /** 인쇄·PDF용 한 사람 두 장 (2026-12-01): 첫 장은 달력, 둘째 장은 [한 달 전체] 장부. 장마다 A4 한 장 */
   const printPage = (emp: string) => {
     const { mine, me, ledger, close } = build(emp);
     const rows = ledger();
-    return (
-      <div key={emp} className="print-only doc-page edit-print pw-print">
+    const page = (kind: string, body: React.ReactNode) => (
+      <div className={`print-only doc-page edit-print pw-print ${kind}`}>
         <div className="pw-ph">
           <div className="pw-pt"><img src="/logo.png" alt="" /><span>{y}년 {m}월 1일 ~ {n}일</span><h1>{emp} 근무 확인부</h1><small>{[me?.dept || mine[0]?.dept, me?.rank].filter(Boolean).join(" ")}</small></div>
           <Signs close={close} />
         </div>
         <Totals rows={rows} print />
-        <MonthTable rows={rows} print />
-        <p className="pw-pf">위 근태 내용에 이상이 없음을 확인합니다.</p>
+        {body}
       </div>
+    );
+    return (
+      <Fragment key={emp}>
+        {page("cal-page", <div className="pw-cw"><MonthCal rows={rows} /></div>)}
+        {page("", <><MonthTable rows={rows} print /><p className="pw-pf">위 근태 내용에 이상이 없음을 확인합니다.</p></>)}
+      </Fragment>
     );
   };
 
@@ -88,7 +93,7 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
         : `/api/export?kind=one&month=${month}&emp=${encodeURIComponent(emp)}`}>{pickQ.length ? `엑셀 저장 (${pickQ.length}명)` : "엑셀 저장"}</a>
       <PrintButton label={pickQ.length ? `PDF 저장 / 인쇄 (${pickQ.length}명)` : "PDF 저장 / 인쇄"} />
       {scopeBox}
-      {pickQ.length > 0 && <span className="ux-sub">고른 {pickQ.length}명을 한 사람씩 한 장에 인쇄하고, 엑셀은 ZIP으로 묶어 받습니다.</span>}
+      {pickQ.length > 0 && <span className="ux-sub">고른 {pickQ.length}명을 한 사람에 두 장씩(달력, 한 달 전체) 인쇄하고, 엑셀은 ZIP으로 묶어 받습니다.</span>}
     </>
   );
   return (

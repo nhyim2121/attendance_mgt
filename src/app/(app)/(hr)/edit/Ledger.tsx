@@ -50,6 +50,37 @@ export function Totals({ rows, print }: { rows: { pay: Pay }[]; print?: boolean 
   );
 }
 
+const WD = [..."일월화수목금토"];
+/** 인쇄용 달력 (화면 달력과 같은 내용). 종이 한 장 높이를 채운다 */
+export function MonthCal({ rows }: { rows: LedgerRow[] }) {
+  return (
+    <table className="pw-cal print">
+      <thead><tr>{WD.map((w, i) => <th key={w} className={i === 0 ? "sun" : i === 6 ? "sat" : ""}>{w}</th>)}<th>주 합계</th></tr></thead>
+      <tbody>{weeksOf(rows).map((w, n) => {
+        const lead = n === 0 && w.length ? WD.indexOf(w[0].wd) : 0, tail = 7 - lead - w.length;
+        return (
+          <tr key={n} style={{ height: `${100 / weeksOf(rows).length}%` }}>
+            {Array.from({ length: lead }, (_, i) => <td key={`a${i}`} className="x" />)}
+            {w.map((r) => (
+              <td key={r.day} className={`${dayCls(r)}${r.trip ? " trip" : ""}${!r.in && !r.out && !r.leave.length ? " idle" : ""}`}>
+                <b className="dn">{+r.day.slice(8)}</b>
+                {(r.in || r.out) && <span className="t">{r.in}–{r.noOut ? <em>없음</em> : r.out}</span>}
+                {r.leave.length > 0 && <span className="lv">{r.leave.join(", ")}</span>}
+                {r.trip && r.place.trim() && <span className="pl">{r.place}</span>}
+                {r.pay.items.filter((x) => x.state !== "N").map((x) => (
+                  <span key={x.kind} className="it">{x.state === "Y" ? <b className={`k-${shortKind(x.kind)}`}>{shortKind(x.kind)} {num(x.hours) || "–"}</b> : <span className="wait">{shortKind(x.kind)} ({x.hours.toFixed(1)})</span>}<Stamp x={x} /></span>
+                ))}
+              </td>
+            ))}
+            {Array.from({ length: tail }, (_, i) => <td key={`b${i}`} className="x" />)}
+            <td className="sum"><span><b>{weekHours(w).toFixed(1)}</b> 시간</span>{WORK_KINDS.map(([k, l]) => (sumKind(w, k) ? <small key={k}>{l} {sumKind(w, k).toFixed(1)}</small> : null))}</td>
+          </tr>
+        );
+      })}</tbody>
+    </table>
+  );
+}
+
 /** 한 달 전체 (인쇄도 이 표 그대로) */
 export function MonthTable({ rows, print, sel, onPick, stamp, placeCell }: { rows: LedgerRow[]; print?: boolean; sel?: string; onPick?: (day: string) => void; stamp?: (day: string, x: PayItem) => ReactNode; placeCell?: (day: string) => ReactNode }) {
   return (

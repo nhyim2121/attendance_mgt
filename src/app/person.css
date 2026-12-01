@@ -239,11 +239,11 @@
   .shell.top > .main:has(.att-fit, .wc-page) { max-width: 1760px; }
   .att-fit .ux-panel, .att-fit .ux-card, .wc-page .ux-panel { border-radius: 14px !important; border-color: #d5deee !important; }
   .mt-w { overflow: auto; border: 1px solid #d5deee; border-radius: 12px; } .mt-t thead th { position: sticky; top: 0; z-index: 1; } .mt-t tfoot td { position: sticky; bottom: 0; }
-  .att-fit { padding-bottom: 24px; gap: 14px; } .mt { display: flex; flex-direction: column; min-width: 0; } 
+  .att-fit { padding-bottom: 24px; gap: 14px; } section.mt { display: flex; flex-direction: column; min-width: 0; } 
 }
 @media screen and (min-width: 1181px) { .att-fit .ux-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mt-w { max-height: 900px; } }
 @media screen and (max-width: 720px) { .mt-t { font-size: 14px; } .mt-t :is(th, td) { padding: 6px 7px; } }
-@media print { .mt { border: 0 !important; padding: 0 !important; } .mt-t { font-size: 12px; } .mt-t th { font-size: 12px; } .mt-t td { padding: 4px 8px; } }
+@media print { section.mt { border: 0 !important; padding: 0 !important; } .mt-t { font-size: 12px; } .mt-t th { font-size: 12px; } .mt-t td { padding: 4px 8px; } }
 
 /* 근태 캘린더 (2026-12-01): 출장·교육 + 휴일·연장을 한 달력에, 화면 높이에 맞춤 */
 .wc { display: flex; flex-direction: column; gap: 12px; font-size: 15px; } .wc-page { padding-bottom: 24px; gap: 10px; }
@@ -336,3 +336,9 @@ i.has-ot::after { content: ""; position: absolute; width: 8px; height: 8px; bord
 .lw-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .lw-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; color: #a51b19; font-size: 14px; } .lw-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; } .lw-gt td { padding: 9px 8px; }
 @media (max-width: 900px) { .lw-bg { padding: 0; } .lw { width: 100%; height: 100dvh; border-radius: 0; } .lw-h { flex-wrap: wrap; } .lw-h dl { order: 3; width: 100%; justify-content: space-between; } .lw-cols { grid-template-columns: minmax(0, 1fr); overflow: auto; } .lw-list, .lw-side { overflow: visible; } .lw-side { order: -1; border-left: 0; border-bottom: 1px solid #d5deee; } .lw-t .s { display: none; } .lw-tabs > span { display: none; } }
 @media (max-height: 640px) { .lw-h { padding-block: 8px; } .lw-f { gap: 9px; } .lw-side { padding-block: 10px; } }
+
+/* 직원별 근태 인쇄 첫 장: 달력이 종이 한 장을 채운다 (배율은 PrintFit의 --iz·--pg-h) */
+.measuring .cal-page { zoom: var(--iz, 1); height: var(--pg-h, auto); display: flex !important; flex-direction: column; overflow: hidden; box-sizing: border-box; } .measuring .cal-page .pw-cw { flex: 1; min-height: 0; }
+.pw-cal.print { width: 100%; height: 100%; border-radius: 9px; border-color: #b9c7e2; } .pw-cal.print th { font-size: 14px; padding: 5px 2px; height: 20px; } .pw-cal.print td { height: auto; padding: 6px 6px; overflow: hidden; border-bottom-color: var(--rule); } .pw-cal.print td + td { border-left-color: var(--rule); } .pw-cal.print .dn { font-size: 17px; } .pw-cal.print td.idle .dn { font-weight: 500; } .pw-cal.print td.sun .dn { color: var(--hol); } .pw-cal.print td.sat .dn { color: var(--sat); }
+.pw-cal.print .t { font-size: 13.5px; letter-spacing: -.3px; } .pw-cal.print :is(.lv, .pl) { font-size: 13px; } .pw-cal.print .it { font-size: 13.5px; min-height: 30px; gap: 2px; } .pw-cal.print .sum b { font-size: 18px; } .pw-cal.print .sum :is(span, small) { font-size: 13px; } .pw-cal.print .it .pw-st { width: 26px; height: 26px; font-size: 9.5px; }
+html[data-print="land"] .pw-cal.print :is(.t, .it, .lv, .pl) { font-size: 15px; } html[data-print="land"] .cal-page .pw-sign td { height: 34px; }
