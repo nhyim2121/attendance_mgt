@@ -102,7 +102,7 @@ export const todos = cache(async (admin: boolean): Promise<Todo[]> => {
   const out: Todo[] = [];
   const hr = await hrSnap();
   for (const w of hr.near) {
-    out.push({ area: "hr", cat: "인사", icon: "gauge", title: `${w.emp} 주 ${w.hours}시간`, sub: `주 52시간 관리 · ${w.dept || "부서 없음"}${w.hours > WEEK_LIMIT ? " · 초과" : ""}`, href: "/week52", left: null });
+    out.push({ area: "hr", cat: "인사", icon: "gauge", title: `${w.emp} 주 ${w.hours}시간`, sub: `주 52시간 관리 · ${w.dept || "부서 없음"}${w.hours > WEEK_LIMIT ? " · 초과" : ""}`, href: "/attendance?p=week", left: null });
   }
   if (admin) {
     const [mails, items, certs, rows, bids] = await Promise.all([loadOpenMails(), loadItems(), loadCerts(), ledgerRows(), loadBids()]);

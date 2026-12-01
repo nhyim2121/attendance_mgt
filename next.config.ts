@@ -12,13 +12,16 @@ const OLD_PATHS: Record<string, string> = {
   직원_관리: "/employees",
   사용자_관리: "/users",
 };
+// 없앤 화면 → 합친 화면 (2026-12-01)
+const MERGED: Record<string, string> = { "/calendar/work": "/calendar", "/monthly": "/attendance", "/hours": "/attendance", "/depts": "/attendance", "/week52": "/attendance", "/attendance/classic": "/attendance" };
 
 const nextConfig: NextConfig = {
   async redirects() {
     // 브라우저에 따라 한글 주소가 그대로 오거나 %인코딩되어 오므로 둘 다 연결
-    return Object.entries(OLD_PATHS).flatMap(([old, to]) =>
+    const merged = Object.entries(MERGED).map(([source, destination]) => ({ source, destination, permanent: false }));
+    return merged.concat(Object.entries(OLD_PATHS).flatMap(([old, to]) =>
       [...new Set([`/${old}`, `/${encodeURIComponent(old)}`])].map((source) => ({ source, destination: to, permanent: false })),
-    );
+    ));
   },
   // exceljs·xlsx는 서버에서만 쓰고 번들하지 않는다
   serverExternalPackages: ["exceljs", "xlsx", "nodemailer"],

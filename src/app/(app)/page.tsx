@@ -39,7 +39,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
       { label: "처리 중인 문서", n: docs.length, unit: "건", sub: nextDoc ? `가장 가까운 회신 기한 ${ddayText(nextDoc.left)}` : "문서 수발 대장", icon: "mail", color: "#0e7490", warn: docs.length > 0, href: "/ga/mail?open=1" },
       { label: "만기 임박", n: due30.length, unit: "건", sub: "30일 안 · 인증·차량·인증서 등", icon: "alert", color: "#e84340", warn: due30.length > 0, href: "/cert/home" },
     ] : [
-      { label: `주 ${WEEK_WARN}시간 이상`, n: hr.near.length, unit: "명", sub: "이번 주", icon: "gauge", color: "#b45309", warn: hr.near.length > 0, href: "/week52" },
+      { label: `주 ${WEEK_WARN}시간 이상`, n: hr.near.length, unit: "명", sub: "이번 주", icon: "gauge", color: "#b45309", warn: hr.near.length > 0, href: "/attendance?p=week" },
       { label: "연차 사용률", n: hr.usedRate, unit: "%", sub: `잔여 ${hr.remain}일`, icon: "pie", color: "#0e7490", href: "/leave/status" },
     ]),
   ];

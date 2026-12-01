@@ -98,10 +98,11 @@ export const MENU: MenuArea[] = [
         hrBook("recruit"), { ...hrBook("applicants"), also: ["/hr/applicant"] },
       ] },
       { label: "근태관리", items: [
-        { href: "/attendance", label: "대시보드", desc: "금일·명일·주간·월별·연도별 출퇴근·지각·조퇴·외출·결근·연장및휴일근무", exact: true,
-          also: ["/attendance/classic", "/calendar", "/calendar/work", "/evidence", "/hours", "/depts", "/week52", "/monthly", "/hr/g/work", "/hr/b/holidaywork", "/hr/b/flex", "/hr/b/reserve"] },
+        { href: "/attendance", label: "대시보드", desc: "금일·명일·주간·월별·연도별 출퇴근·지각·조퇴·외출·결근·연장및휴일근무, 월 근태 집계", exact: true,
+          also: ["/hr/g/work", "/hr/b/holidaywork", "/hr/b/flex", "/hr/b/reserve"] },
         { href: "/daily", label: "일일 현황", desc: "날짜별 출근·지각·미출근, 근태 보고서" },
         { href: "/person", label: "직원별 근태", desc: "근태 기입: 직원 한 명의 한 달 시각·근무지·인원·업무내용, 인쇄·엑셀", also: ["/sheets", "/edit"] },
+        { href: "/calendar", label: "근태 캘린더", desc: "출장·외근·교육과 휴일·연장근무를 한 달력에, 날짜별 명단·신청서", also: ["/evidence"] },
         { href: "/hr/apprentice", label: "일학습병행(도제)", desc: "학습근로자 출근·근무시간·지각·결근, 보고서 도제 칸 메모, 사업 기간·다음 할 일" },
       ] },
       { label: "3-2. 휴가·휴직", items: [ 

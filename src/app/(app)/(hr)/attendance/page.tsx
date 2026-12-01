@@ -1,6 +1,5 @@
 /** 근태관리 > 대시보드 (2026-11-27 새로): 기준(금일·명일·주간·월별·연도별)마다 출퇴근·지각·조퇴·외출·결근·연장및휴일근무.
- *  카드를 누르면 명단(모달), 부서별 출근율(진행막대), 오늘 마감 단계, 살펴볼 사람, 아래에 예전 근태 화면·대장 링크.
- *  예전 근태 홈(그래프 모음)은 /attendance/classic */
+ *  카드를 누르면 명단(모달), 부서별 출근율(진행막대), 오늘 마감 단계, 살펴볼 사람, 월 근태 집계(2026-12-01 /monthly에서 옮김). */
 import Link from "next/link";
 import { Suspense } from "react";
 import { ParamDate, ParamSelect } from "@/components/ParamControls";
@@ -13,7 +12,9 @@ import { activeNames } from "@/lib/인사노무/employees";
 import { missingProofs } from "@/lib/인사노무/proofScan";
 import * as store from "@/lib/store";
 import { addDays, dayLabel, isDateStr, todayKst, tsHM, weekday } from "@/lib/time";
+import { monthTotals } from "@/lib/인사노무/monthTotals";
 import CopySummary from "./CopySummary";
+import MonthTotals from "./MonthTotals";
 import { ATT_MENU } from "@/lib/인사노무/attMenu";
 
 export const metadata = { title: "근태 대시보드 · 근태관리통합시스템" };
@@ -108,6 +109,8 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
     days.filter((d) => d.status === "퇴근 기록 없음" && d.day < today).slice(0, 5).forEach((d) => watch.push(["퇴근", d.emp, `${dayLabel(d.day)} 퇴근 미체크`, "#4b5563"]));
   }
 
+  const totals = await monthTotals(at.slice(0, 7), keep);
+
   // 오늘 마감 단계: 캡스 기록 → 근태 확인(퇴근 미체크 없음) → 보고서 작성 → 발송
   const info = await store.reportInfo(today).catch(() => null);
   const stepAt = !records.some((r) => r.day === today) && p === "day" && at === today ? 0 : !info ? 2 : !info.sent_at ? 3 : 4;
@@ -117,8 +120,8 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
 
   return (
     <SnackHost>
-      <div className="ux-page">
-        {head}
+      <div className="ux-page att-fit">
+        <div className="noprint">{head}</div>
         <div className="ux-bar-row noprint">
           <Suspense><Segment name="p" value={p} label="기준" options={PERIODS.map(([v, l]) => [v, l])} /></Suspense>
           <Suspense><ParamDate name="day" label="기준일" value={at} /></Suspense>
@@ -131,14 +134,14 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
         </div>
 
         {p === "day" && at === today && (
-          <section className="ux-panel ux-rise" aria-label="오늘 마감 단계" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+          <section className="ux-panel ux-rise noprint" aria-label="오늘 마감 단계" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <b style={{ fontSize: 13 }}>오늘 마감</b>
             <Steps steps={["캡스 기록 올리기", "근태 확인", "보고서 작성", "발송"]} at={stepAt === 0 ? 0 : stepAt === 2 ? 2 : stepAt === 3 ? 3 : 4} />
             {stepAt < 4 && <Link href={stepAt === 0 ? "/upload" : "/daily"} style={{ marginLeft: "auto", fontSize: 13 }}>{stepAt === 0 ? "캡스 파일 올리기 ›" : stepAt === 2 ? "보고서 쓰기 ›" : "보고서 보내기 ›"}</Link>}
           </section>
         )}
 
-        <div className="ux-cards">
+        <div className="ux-cards noprint">
           {KINDS.map((k, i) => {
             const v = value(k.k);
             const xs = lists[k.k];
@@ -164,7 +167,9 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
           })}
         </div>
 
-        <div className="ux-grid2">
+        <div className="att-split">
+          <MonthTotals month={at.slice(0, 7)} rows={totals} overtimeMin={rule.overtimeMin} />
+          <div className="att-side noprint">
           <section className="ux-panel ux-rise" style={{ animationDelay: ".42s" }}>
             <h2>부서별 출근율<small>{label} · 근무일 기준 (출장·교육 포함)</small></h2>
             {deptRate.length ? deptRate.map((x) => (
@@ -179,17 +184,8 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
               ))}</tbody></table>
             ) : <p className="ux-sub">살펴볼 사람이 없습니다.</p>}
           </section>
-        </div>
-
-        <section className="ux-panel ux-rise noprint" style={{ animationDelay: ".58s" }}>
-          <h2>더 보기<small>예전 근태 화면과 대장</small></h2>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {[["/calendar", "근태 캘린더"], ["/calendar/work", "휴일·연장 달력"], ["/hours", "근로시간 리포트"], ["/week52", "주 52시간"], ["/monthly", "월 근태 집계"],
-              ["/hr/b/holidaywork", "휴일근무·대체휴무 대장"], ["/hr/b/flex", "유연근무 신청"], ["/hr/b/reserve", "예비군·민방위·공가"], ["/attendance/classic", "예전 근태 홈 (그래프)"]].map(([h, l]) => (
-              <Link key={h} href={h} className="ux-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none", color: "#1b2333" }}>{l}</Link>
-            ))}
           </div>
-        </section>
+        </div>
 
         <Fab href="/daily" label="보고서 쓰기" icon="pen" />
       </div>

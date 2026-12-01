@@ -3,25 +3,20 @@ import { Suspense } from "react";
 import { ParamMulti, ParamSelect } from "@/components/ParamControls";
 import ScopeSearch from "./ScopeSearch";
 import { NoData } from "@/components/ui";
-import { isHoliday } from "@/lib/인사노무/analytics";
-import { getHolidays, getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
-import { daysInMonth, makeDate, todayKst, weekdayKr } from "@/lib/time";
+import { getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
+import { daysInMonth, todayKst } from "@/lib/time";
 import PrintButton from "@/components/PrintButton";
 import * as store from "@/lib/store";
 import { personMonth } from "@/lib/인사노무/personMonth";
-import type { EditRow } from "@/lib/인사노무/payView";
 import Editor from "./Editor";
 import { MonthTable, Signs, Totals } from "./Ledger";
 import { activeNames } from "@/lib/인사노무/employees";
-import Link from "next/link";
 
-export default async function EditView({ sp, mode = "table" }: { sp: SearchParams; mode?: "table" | "cal" }) {
-  const cal = mode === "cal";
-  const [rule, base, holidays] = await Promise.all([getRule(), loadBase(), getHolidays()]);
+export default async function EditView({ sp }: { sp: SearchParams }) {
+  const [rule, base] = await Promise.all([getRule(), loadBase()]);
   const head = (
     <>
-      {cal ? <p className="caption noprint">영업팀(임택권)·생산팀·품질팀의 휴일근무·연장근무를 한 달력에 모았습니다. 다른 직원은 [직원 추가] 돋보기로 넣을 수 있습니다. 날짜마다 그날 근무한 사람이 보이고, 날짜를 누르면 오른쪽에 시각·근무지·업무내용·신청서가 나옵니다. 고칠 때는 이름 옆 [고치기]로 근태 기입에 들어갑니다.</p>
-      : <p className="caption noprint">캡스·하이웍스로 채워지지 않은 조출·연장·출장 시각이나 근무지, 같이 근무한 인원, 업무내용을 직접 적습니다. 저장하면 대시보드와 엑셀에 바로 반영되고, 누가 언제 고쳤는지 남습니다.</p>}
+      <p className="caption noprint">캡스·하이웍스로 채워지지 않은 조출·연장·출장 시각이나 근무지, 같이 근무한 인원, 업무내용을 직접 적습니다. 저장하면 대시보드와 엑셀에 바로 반영되고, 누가 언제 고쳤는지 남습니다.</p>
     </>
   );
   if (!base.months.length) return <>{head}<NoData /></>;
@@ -39,138 +34,20 @@ export default async function EditView({ sp, mode = "table" }: { sp: SearchParam
   if (!names.length) names = [...present].sort();
   // 보이는 직원 범위 (2026-11-27): 영업팀은 임택권만, 생산팀·품질팀 전체, 근태 기입은 일학습병행 김진호도.
   // 그 밖의 직원은 돋보기(직원 추가)로 넣으면 설정(edit_scope_extra)에 저장돼 계속 보인다.
-  const view = cal ? "cal" : "edit";
   const extraAll = await store.getSetting<{ cal: string[]; edit: string[] }>("edit_scope_extra", { cal: [], edit: [] });
-  const extra = (extraAll[view] ?? []).filter((x) => names.includes(x));
+  const extra = (extraAll.edit ?? []).filter((x) => names.includes(x));
   const deptOfName = (x: string) => base.employees.find((e) => e.name === x)?.dept ?? "";
-  const inScope = (x: string) => ["생산팀", "품질팀"].includes(deptOfName(x)) || x === "임택권" || (!cal && x === "김진호") || extra.includes(x);
+  const inScope = (x: string) => ["생산팀", "품질팀"].includes(deptOfName(x)) || x === "임택권" || x === "김진호" || extra.includes(x);
   const allNamesOfMonth = names;
-  names = names.filter((x) => inScope(x) || (!cal && x === String(sp.emp)));
+  names = names.filter((x) => inScope(x) || x === String(sp.emp));
   const outside = allNamesOfMonth.filter((x) => !inScope(x));
-  const scopeBox = <Suspense><ScopeSearch view={view} added={extra} candidates={outside} /></Suspense>;
+  const scopeBox = <Suspense><ScopeSearch view="edit" added={extra} candidates={outside} /></Suspense>;
   const emp = names.includes(String(sp.emp)) ? String(sp.emp) : names[0];
 
-  // 휴일·연장 달력 탭 (2026-11-23): 직원 한 명이 아니라 전 직원을 한 달력에
-  if (cal) return <>{head}{teamCal()}</>;
   const { mine, me, rows, close } = build(emp);
   const nextEmp = names[names.indexOf(emp) + 1] ?? "";
   const empOptions: [string, string][] = names.map((x) => [x, x]);
 
-  /** 전 직원 휴일·연장 달력: 날짜 칸마다 그날 휴일근무·연장근무한 사람, 누르면 오른쪽에 그날 명단과 내용 */
-  function teamCal() {
-    const WORK = ["휴일근무", "연장근무"];
-    type P = { name: string; dept: string; kinds: string[]; miss: string[]; r: EditRow };
-    const byDay = new Map<string, P[]>();
-    // 부서 고르기 (2026-11-23): 고른 부서 사람만 달력에. 아무것도 안 고르면 전 직원
-    const deptOf = (x: string) => base.employees.find((e) => e.name === x)?.dept || "부서 없음";
-    const workers = names.filter((x) => build(x).rows.some((r) => r.kinds.some((k) => WORK.includes(k)) || r.proof?.missing.some((k) => WORK.includes(k))));
-    const deptList = [...new Set(workers.map(deptOf))].sort((a, b) => a.localeCompare(b, "ko"));
-    const part = String(sp.part ?? "").split(",").filter((x) => deptList.includes(x));
-    const whoQ = deptList.filter((x) => part.includes(x));
-    for (const x of whoQ.length ? names.filter((x) => whoQ.includes(deptOf(x))) : names) {
-      const dept = deptOf(x);
-      for (const r of build(x).rows) {
-        const miss = (r.proof?.missing ?? []).filter((k) => WORK.includes(k));
-        const kinds = [...new Set([...r.kinds.filter((k) => WORK.includes(k)), ...miss])];
-        if (!kinds.length) continue;
-        byDay.set(r.day, [...(byDay.get(r.day) ?? []), { name: x, dept, kinds, miss, r }]);
-      }
-    }
-    const all = [...byDay.values()].flat();
-    const cnt = (k: string) => all.filter((p) => p.kinds.includes(k)).length;
-    const missN = all.filter((p) => p.miss.length).length;
-    const people = new Set(all.map((p) => p.name)).size;
-    const dayList = [...byDay.keys()].sort();
-    const want = String(sp.day ?? "");
-    const sel = byDay.has(want) ? want : dayList.find((d) => byDay.get(d)!.some((p) => p.miss.length)) ?? dayList[0] ?? "";
-    const today = new Date().toLocaleDateString("sv-SE");
-    const WD = ["월", "화", "수", "목", "금", "토", "일"];
-    const lead = Math.max(0, WD.indexOf(weekdayKr(makeDate(y, m, 1)!)));
-    const href = (d: string) => `/calendar/work?month=${month}&day=${d}${whoQ.length ? `&part=${encodeURIComponent(whoQ.join(","))}` : ""}`;
-    const editHref = (x: string) => `/person?month=${month}&emp=${encodeURIComponent(x)}`;
-    const ps = byDay.get(sel) ?? [];
-    const iSel = dayList.indexOf(sel);
-    return (
-      <>
-        <div className="filters noprint">
-          <Suspense>
-            <ParamSelect name="month" label="월" value={month} options={months.map((x) => [x, x])} />
-            <span style={{ alignSelf: "flex-end" }}>
-              <ParamMulti name="part" values={whoQ} options={deptList} label="부서 고르기" allLabel="전 부서" />
-            </span>
-            <span style={{ alignSelf: "flex-end" }}>{scopeBox}</span>
-          </Suspense>
-          {whoQ.length > 0 && <span className="caption" style={{ alignSelf: "flex-end", margin: 0 }}>{whoQ.join(", ")}만 보는 중</span>}
-        </div>
-        <div className="ed-cal-sum">
-          <span className="tag t-휴일근무">휴일근무 {cnt("휴일근무")}건</span>
-          <span className="tag t-연장근무">연장근무 {cnt("연장근무")}건</span>
-          <span>· {dayList.length}일 · {people}명</span>
-          {missN > 0 && <span><mark className="tc-hl">신청서 없음</mark> {missN}건</span>}
-        </div>
-        <div className="tc-legend noprint">
-          <span><i className="tc-k h">휴</i> 휴일근무</span>
-          <span><i className="tc-k o">연</i> 연장근무 <em>(이름 옆 = 퇴근 시각)</em></span>
-          <span><mark className="tc-hl">형광펜 밑줄</mark> = 신청서 안 냄</span>
-        </div>
-        {!dayList.length ? <p className="fd-empty">{y}년 {m}월에는 휴일근무·연장근무가 없습니다.</p> : (
-          <div className="ed-cal">
-            <div className="ed-cal-grid">
-              {WD.map((w) => <div key={w} className={`ed-cal-wd${w === "토" ? " sat" : w === "일" ? " sun" : ""}`}>{w}</div>)}
-              {Array.from({ length: lead }, (_, i) => <div key={`b${i}`} />)}
-              {Array.from({ length: n }, (_, i) => {
-                const d = makeDate(y, m, i + 1)!;
-                const wd = weekdayKr(d);
-                const dayCls = wd === "일" || isHoliday(d, rule, holidays) ? "sun" : wd === "토" ? "sat" : "";
-                const list = byDay.get(d);
-                if (!list) return <div key={d} className={`ed-cal-day off${d === today ? " today" : ""}`}><b className={dayCls}>{i + 1}</b></div>;
-                const anyHol = list.some((p) => p.kinds.includes("휴일근무"));
-                return (
-                  <Link key={d} href={href(d)} scroll={false}
-                    className={`ed-cal-day tc-day ${anyHol ? "tone-hol" : "tone-ot"}${d === sel ? " sel" : ""}${d === today ? " today" : ""}`}>
-                    <b className={dayCls}>{i + 1}</b>
-                    {[...list].sort((a, b) => Number(!a.kinds.includes("휴일근무")) - Number(!b.kinds.includes("휴일근무")) || (b.r.clock_out || "").localeCompare(a.r.clock_out || "")).map((p) => {
-                      const h = p.kinds.includes("휴일근무");
-                      return (
-                        <span key={p.name} className="tc-name">
-                          <i className={`tc-k ${h ? "h" : "o"}`}>{h ? "휴" : "연"}</i>
-                          <span className={p.miss.length ? "tc-hl" : ""}>{p.name}</span>
-                          {!h && p.r.clock_out && <em className="tc-out">{p.r.clock_out}</em>}
-                        </span>
-                      );
-                    })}
-                  </Link>
-                );
-              })}
-            </div>
-            <div className="ed-cal-panel">
-              <div className="ed-cal-head"><b>{+sel.slice(5, 7)}월 {+sel.slice(8)}일 ({weekdayKr(sel)})</b><span className="caption" style={{ margin: 0 }}>{ps.length}명 근무</span></div>
-              {ps.map((p) => (
-                <div key={p.name} className="tc-person">
-                  <div className="tc-top">
-                    <b>{p.name}</b><span className="muted">{p.dept}</span>
-                    {p.kinds.map((k) => <span key={k} className={`tag t-${k}`}>{k}</span>)}
-                    <Link className="btn tc-edit" href={editHref(p.name)}>고치기</Link>
-                  </div>
-                  <div className="tc-line ed-cal-t">
-                    {p.r.clock_in || "--:--"} ~ {p.r.clock_out || <span className="ed-cal-miss">퇴근 없음</span>}
-                    {p.miss.length ? <> · <mark className="tc-hl">신청서 없음</mark></> : p.r.proof?.need.length ? <span className="ed-cal-ok"> · ✓ 신청서</span> : null}
-                  </div>
-                  {(p.r.place || p.r.work) && <div className="tc-line">{[p.r.place, p.r.work].filter(Boolean).join(" · ")}</div>}
-                </div>
-              ))}
-              <div style={{ display: "flex", gap: 8 }}>
-                {iSel > 0 ? <Link className="btn" href={href(dayList[iSel - 1])} scroll={false}>‹ 이전 날</Link> : <span className="btn" style={{ opacity: .4 }}>‹ 이전 날</span>}
-                {iSel < dayList.length - 1 ? <Link className="btn primary" style={{ flex: 1, textAlign: "center" }} href={href(dayList[iSel + 1])} scroll={false}>다음 근무일 ›</Link>
-                  : <span className="btn primary" style={{ flex: 1, textAlign: "center", opacity: .4 }}>다음 근무일 ›</span>}
-              </div>
-              <p className="caption" style={{ margin: 0 }}>형광펜 밑줄 이름 = 신청서가 없어 아직 인정되지 않은 근무. [고치기]를 누르면 그 사람의 근태 기입으로 갑니다.</p>
-            </div>
-          </div>
-        )}
-      </>
-    );
-  }
   // 여러 명 한꺼번에 인쇄·저장: 고른 직원(주소 pick)마다 한 장씩
   const pick = String(sp.pick ?? "").split(",").filter((x) => names.includes(x));
   const pickQ = names.filter((x) => pick.includes(x));
