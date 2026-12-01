@@ -1,9 +1,9 @@
 /* 근태관리통합시스템 (근태 SaaS 대시보드 형태). 업무용이라 밝은 화면 하나로 고정한다. */
-@font-face { font-family: "Paperlogy"; font-weight: 400; src: url("/fonts/Paperlogy-400.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Paperlogy"; font-weight: 500; src: url("/fonts/Paperlogy-500.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Paperlogy"; font-weight: 600; src: url("/fonts/Paperlogy-600.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Paperlogy"; font-weight: 700; src: url("/fonts/Paperlogy-700.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Paperlogy"; font-weight: 800; src: url("/fonts/Paperlogy-800.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Paperlogy"; font-weight: 400; src: url("/fonts/Paperlogy-400.ttf") format("truetype"); font-display: swap; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Paperlogy"; font-weight: 500; src: url("/fonts/Paperlogy-500.ttf") format("truetype"); font-display: swap; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Paperlogy"; font-weight: 600; src: url("/fonts/Paperlogy-600.ttf") format("truetype"); font-display: swap; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Paperlogy"; font-weight: 700; src: url("/fonts/Paperlogy-700.ttf") format("truetype"); font-display: swap; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Paperlogy"; font-weight: 800; src: url("/fonts/Paperlogy-800.ttf") format("truetype"); font-display: swap; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
 /* 글꼴 적용 규칙은 type.css */
 
 :root {

@@ -90,8 +90,6 @@
   .ux-num { color: var(--bn-d); } .ux-num.zero { color: #a5b0c3; }
   .ux-pcard { border-radius: var(--r); background: #fff; }
 
-  /* 작은 제목은 본고딕 굵게 (잘난체는 화면 제목과 큰 숫자에만) */
-  .ux-panel h2, .shell.top .main .card-title, .shell.top .main .tn-tile-t, .ux-modal-h b, .eg-who b, .eg-d-h b, .shell.top .uw-h h3, .shell.top .main .card :is(h2, h3) { font-family: var(--font) !important; font-weight: 700 !important; }
 
   /* ---------- 조작 부품 */
   .ux-btn, .shell.top .main .btn, .ux-ibtn, .ux-fab, .ux-modal, .ux-snack, .ux-tipbox, .ux-field :is(input, select, textarea) { border-radius: var(--r); }
@@ -124,7 +122,6 @@
   .eg-tools { background: var(--bt); }
   .eg-sum { padding: 11px 18px; border-bottom-color: var(--bt2); }
   .eg-filter { padding: 8px 18px; border-bottom: 1px solid var(--bl); }
-  .eg-day b { font-family: var(--font); font-weight: 700; }
   .eg-d-h { border-bottom: 1px solid var(--bl); } .eg-d-h b { color: var(--bn-d); }
   .eg-drawer { box-shadow: -1px 0 0 var(--bl), -16px 0 40px -20px rgba(10,30,80,.35); }
 
