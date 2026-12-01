@@ -10,8 +10,7 @@ export default function PdfButtons({ name, count }: { name: string; count: numbe
     setBusy(kind); setErr("");
     try {
       const html = [...document.querySelectorAll(".edit-print")].map((x) => x.outerHTML).join("");
-      const css = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].map((l) => new URL(l.href).pathname);
-      const r = await fetch("/api/print", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ html, css }) });
+      const r = await fetch("/api/print", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ html }) });
       if (!r.ok || !r.headers.get("content-type")?.includes("pdf")) throw new Error(r.ok ? "다시 로그인해 주세요." : await r.text());
       const url = URL.createObjectURL(await r.blob());
       if (kind === "save") {
