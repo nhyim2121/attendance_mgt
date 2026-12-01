@@ -120,6 +120,7 @@ export const weekHours = (rows: WithPay[]) => rows.reduce((t, r) => t + r.pay.re
 // ------------------------------------------------------------ 확인 완료(마감)
 export const CLOSE_KEY = "person_close";
 export interface CloseStep { by: string; at: string }
-export interface Close { own?: CloseStep; team?: CloseStep; pay?: CloseStep }
-export const CLOSE_STEPS: [keyof Close, string][] = [["own", "담당 확인"], ["team", "팀장 확인"], ["pay", "급여 반영"]];
+/** staff = 직원 확인 (2026-12-01, 전에는 급여 반영 pay). 관리자가 대신 누르고 그 직원 이름이 남는다 */
+export interface Close { own?: CloseStep; team?: CloseStep; staff?: CloseStep }
+export const CLOSE_STEPS: [keyof Close, string][] = [["own", "담당 확인"], ["team", "팀장 확인"], ["staff", "직원 확인"]];
 export const closeKey = (emp: string, month: string) => `${emp}|${month}`;

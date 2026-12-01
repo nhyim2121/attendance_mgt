@@ -15,7 +15,7 @@ export function Stamp({ x, big, disabled, onClick }: { x: PayItem; big?: boolean
     title={x.why || (x.state === "Y" ? (x.how === "free" ? "신청서 없이 인정되는 근무입니다. 누르면 인정을 끕니다" : "누르면 인정을 취소합니다") : x.state === "W" ? "누르면 인정합니다" : "누르면 다시 확인합니다")} onClick={onClick}>{text}</button>;
 }
 
-/** 담당 확인 · 팀장 확인 · 급여 반영 */
+/** 담당 확인 · 팀장 확인 · 직원 확인 */
 export function Signs({ close, cell }: { close: Close; cell?: (k: keyof Close) => ReactNode }) {
   return (
     <table className="pw-sign"><tbody>

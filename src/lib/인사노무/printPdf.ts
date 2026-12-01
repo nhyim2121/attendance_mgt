@@ -43,6 +43,29 @@ export function printPage(html: string, css: string[]) {
   return { body, csp: `default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; script-src 'nonce-${nonce}'; form-action 'none'; base-uri 'none'` };
 }
 
+/** PDF를 열면 한 장이 화면에 다 들어오게: 문서 정보(Catalog)에 첫 화면 맞춤을 덧붙인다. 모르는 모양이면 그대로 둔다 */
+export function fitWindow(pdf: Buffer): Buffer {
+  const t = pdf.toString("latin1");
+  const objOf = (n: string) => { const a = t.indexOf(`\n${n} 0 obj`); return a < 0 ? "" : t.slice(a, t.indexOf("endobj", a)); };
+  const root = /\/Root (\d+) 0 R/.exec(t.slice(t.lastIndexOf("trailer"))), size = /\/Size (\d+)/.exec(t.slice(t.lastIndexOf("trailer"))), prev = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(t);
+  const at = root ? t.indexOf(`\n${root[1]} 0 obj`) : -1, end = t.indexOf("endobj", at);
+  const obj = at < 0 || end < 0 ? "" : t.slice(at + 1, end);
+  const pages = /\/Pages (\d+) 0 R/.exec(obj), kid = pages && /\/Kids \[\s*(\d+) 0 R/.exec(objOf(pages[1]));
+  if (!root || !size || !prev || !kid || !obj.includes("<</Type /Catalog") || /\/OpenAction|\/PageLayout/.test(obj)) return pdf;
+  // 첫 장이 묶음(Pages)이면 그 안의 첫 장까지 내려간다
+  let page = kid[1];
+  for (let i = 0; i < 8; i++) {
+    const n = objOf(page);
+    const k = /\/Type \/Pages\b/.test(n) && /\/Kids \[\s*(\d+) 0 R/.exec(n);
+    if (!k) break;
+    page = k[1];
+  }
+  const body = `\n${obj.replace("<</Type /Catalog", `<</Type /Catalog\n/PageLayout /SinglePage\n/OpenAction [${page} 0 R /Fit]`)}endobj\n`;
+  const xref = pdf.length + body.length;
+  const tail = `xref\n${root[1]} 1\n${String(pdf.length + 1).padStart(10, "0")} 00000 n \ntrailer\n<</Size ${size[1]}\n/Root ${root[1]} 0 R\n/Prev ${prev[1]}>>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.concat([pdf, Buffer.from(body + tail, "latin1")]);
+}
+
 export async function makePdf(html: string): Promise<Buffer> {
   const exe = BROWSERS.find((x) => existsSync(/*turbopackIgnore: true*/ x));
   if (!exe) throw new Error("서버 PC에 크롬이나 엣지가 없어 PDF를 만들지 못했습니다.");
@@ -56,7 +79,7 @@ export async function makePdf(html: string): Promise<Buffer> {
       "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", `--user-data-dir=${path.join(/*turbopackIgnore: true*/ dir, "p")}`,
       "--window-size=1600,1200", "--virtual-time-budget=10000", "--no-pdf-header-footer", `--print-to-pdf=${out}`, `${ORIGIN}/api/print/page?t=${t}`,
     ], { timeout: 90_000, windowsHide: true }, (e) => (e ? no(e) : ok())));
-    return await readFile(/*turbopackIgnore: true*/ out);
+    return fitWindow(await readFile(/*turbopackIgnore: true*/ out));
   } finally {
     jobs.delete(t);
     await rm(/*turbopackIgnore: true*/ dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});

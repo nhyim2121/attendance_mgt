@@ -349,9 +349,15 @@ html:not([data-pdf]) .pw-cal.print .t { font-size: 13.5px; letter-spacing: -.3px
 /* 한 달 전체: 휴일·조출·연장 날의 출퇴근 시각을 근무 색으로 (작은 시각도 같은 색, 굵게) */
 .pw-month td.tm.on { font-weight: 700; } .pw-month td.tm.on i { color: inherit; font-weight: 700; } .pw-month.print td.tm.on i { font-size: 12px; }
 
-/* 한 달 전체: 칸과 칸 사이를 회색 점선으로 (화면·인쇄). 머리글 아래와 주 합계 아래는 실선 */
-table.pw-month :is(th, td):not(:last-child) { border-right: 1px dashed #a9b0bd; } table.pw-month tbody tr:not(.wsum) td { border-bottom: 1px dashed #a9b0bd; } table.pw-month thead th { border-bottom: 1px solid #a9b0bd; }
+/* 한 달 전체: 칸 사이는 아주 얇은 회색 실선 (화면·인쇄). 주 합계 위아래만 조금 진하게 */
+table.pw-month :is(th, td):not(:last-child) { border-right: 1px solid #e3e8f0; } table.pw-month tbody tr:not(.wsum) td { border-bottom: 1px solid #e3e8f0; } table.pw-month thead th, table.pw-month tbody tr.wsum td { border-bottom: 1px solid #c9d3e6; } table.pw-month tbody:last-child tr.wsum td { border-bottom: 0; }
+table.pw-month.print td { padding-top: 2px; padding-bottom: 2px; } table.pw-month.print tbody tr:not(.idle, .wsum) td { height: 35px; }
 /* 한 달 전체: 작은 시각을 직접 적는 칸 */
 .main .pw .pw-month input.pw-std { width: 58px; min-height: 26px; height: 26px; margin-left: 5px; padding: 0 3px; border: 1px solid var(--hair); border-radius: 5px; background: #fff; font: inherit; font-size: 13px; font-style: italic; text-align: center; color: inherit; } .main .pw .pw-month input.pw-std::placeholder { color: #a9b0bd; } .main .pw .pw-month input.pw-std:is(:hover, :focus) { border-color: var(--navy); } .main .pw .pw-month input.pw-std.bad { border-color: #d8322f; background: #fdecec; }
 /* 저장·인쇄 줄에서 펼친 목록이 아래 달력에 가리지 않게 */
 .eg .pw-tools { position: relative; z-index: 6; }
+/* 결재 칸의 취소 */
+.main .pw .pw-sign .pw-link.undo { display: block; min-height: 20px; margin: 0 auto; font-size: 12px; font-weight: 400; color: var(--sub); }
+.main .pw .pw-sign td:has(.undo) { line-height: 1.15; padding-top: 4px; padding-bottom: 2px; } .main .pw .pw-sign .pw-link.undo { min-height: 18px; line-height: 1.2; }
+/* 한 달 전체: 출장 줄의 선, 머리글 왼쪽 맞춤 */
+table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border-bottom-color: #ccd8f0; } table.pw-month th.l { padding-left: 8px; } table.pw-month.print th.l { padding-left: 4px; }

@@ -133,7 +133,7 @@ export async function setPayState(employee: string, items: { day: string; kind: 
   return setProof(employee, list, state === "Y");
 }
 
-/** 담당 확인 → 팀장 확인 → 급여 반영. 담당 확인을 하면 그 달이 잠기고, 앞 단계를 풀면 뒤 단계도 풀린다. */
+/** 담당 확인을 하면 그 달이 잠기고, 그 뒤 팀장·직원 확인을 따로 한다. 담당 확인을 풀면 모두 풀린다. 직원 확인에는 그 직원 이름이 남는다. */
 export async function setClose(employee: string, month: string, step: keyof Close, on: boolean): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
   const user = await requireUser();
@@ -142,13 +142,14 @@ export async function setClose(employee: string, month: string, step: keyof Clos
   const all = await store.getSetting<Record<string, Close>>(CLOSE_KEY, {});
   const key = closeKey(employee, month), cur: Close = { ...all[key] };
   if (on) {
-    if (i > 0 && !cur[CLOSE_STEPS[i - 1][0]]) return { error: `${CLOSE_STEPS[i - 1][1]}을 먼저 해 주세요.` };
+    if (i > 0 && !cur.own) return { error: "담당 확인을 먼저 해 주세요." };
     if (step === "own") {
       const wait = (await personMonth(month)).build(employee).rows.reduce((t, r) => t + r.pay.items.filter((x) => x.state === "W").length, 0);
       if (wait) return { error: `확인 대기 ${wait}건을 먼저 처리해 주세요.` };
     }
-    cur[step] = { by: step === "own" ? OWNER : user.name, at: todayKst() };
-  } else for (const [k] of CLOSE_STEPS.slice(i)) delete cur[k];
+    cur[step] = { by: step === "own" ? OWNER : step === "staff" ? employee : user.name, at: todayKst() };
+  } else if (step === "own") for (const k of Object.keys(cur) as (keyof Close)[]) delete cur[k];
+  else delete cur[step];
   const next = { ...all };
   if (Object.keys(cur).length) next[key] = cur; else delete next[key];
   await store.setSetting(CLOSE_KEY, next);

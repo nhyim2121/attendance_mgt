@@ -212,10 +212,9 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
           <button type="button" className="pw-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>저장·인쇄</button>
         </div>
         <Signs close={close} cell={(k) => {
-          const i = CLOSE_STEPS.findIndex(([x]) => x === k);
-          if (close[k]) return null;
+          if (close[k]) return k === "own" ? null : <button type="button" className="pw-link undo" disabled={pending} aria-label={`${CLOSE_STEPS.find(([x]) => x === k)![1]} 취소`} onClick={() => closeStep(k, false)}>취소</button>;
           if (k === "own") return waiting.length ? <small>대기 {waiting.length}건<br />처리 후</small> : <button type="button" className="pw-link" disabled={pending || changes.length > 0} onClick={() => closeStep("own", true)}>확인</button>;
-          return close[CLOSE_STEPS[i - 1][0]] ? <button type="button" className="pw-link" disabled={pending} onClick={() => closeStep(k, true)}>{k === "pay" ? "반영" : "확인"}</button> : null;
+          return close.own ? <button type="button" className="pw-link" disabled={pending} onClick={() => closeStep(k, true)}>확인</button> : null;
         }} />
       </div>
       {menu && (
@@ -340,7 +339,7 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
 
       {open >= 0 && draft[open] && <Drawer onClose={() => setOpen(-1)}>{drawer(open)}</Drawer>}
       {unlock && <Pop title="담당 확인 풀기" onClose={() => setUnlock(false)}>
-        <p style={{ margin: "0 0 14px" }}>{employee}의 {+month.slice(5)}월 확인을 풀면 기록을 다시 고칠 수 있습니다.{close.team || close.pay ? " 팀장 확인과 급여 반영 표시도 함께 지워집니다." : ""}</p>
+        <p style={{ margin: "0 0 14px" }}>{employee}의 {+month.slice(5)}월 확인을 풀면 기록을 다시 고칠 수 있습니다.{close.team || close.staff ? " 팀장 확인과 직원 확인 표시도 함께 지워집니다." : ""}</p>
         <div className="eg-pop-f"><button type="button" className="pw-btn" onClick={() => setUnlock(false)}>그대로 두기</button><button type="button" className="pw-btn pri" disabled={pending} onClick={() => closeStep("own", false)}>확인 풀기</button></div>
       </Pop>}
       {undoOpen && <Pop title="수정 되돌리기" onClose={() => setUndoOpen(false)}><Revert rows={editedRows} busy={pending} onGo={(days) => start(async () => {
