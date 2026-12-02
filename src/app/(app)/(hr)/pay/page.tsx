@@ -90,7 +90,8 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       <UxHead crumb="인사노무 › 근태관리" title="잔업·수당 계산" menu={ATT_MENU} />
 
       {/* 인쇄·PDF: 한 달 전체 보고서 (A4 세로 한 장) */}
-      <div className="print-only doc-page edit-print pw-print otp-doc">
+      {/* 보고서는 인정된 근무가 있는 날만 (2026-12-02 B안). 배율별 금액 표는 화면에만 */}
+      <div className="print-only doc-page edit-print pw-print otp-doc" data-maxz="1.2">
         <div className="pw-ph">
           <div className="pw-pt"><img src="/logo.png" alt="" /><span>{y}년 {m}월 1일 ~ {daysInMonth(month)}일 · 시급 {wage ? `${won(wage)}원` : "미입력"}</span><h1>{emp} 잔업시간 및 수당계산서</h1><small>{dept}</small></div>
           <table className="pw-sign"><tbody>
@@ -102,8 +103,8 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           {FOUR.map((k) => <td key={k}><span className={`k-${k}`}>{k}</span><b>{h(c.sum[k]) || "0"}</b>시간</td>)}
           <td className="sum"><span>수당 합계</span><b>{won(c.total)}</b>원</td>
         </tr></tbody></table>
-        {dayTable(c.days, true)}
-        <div className="otp-pfoot">{lineTable}<p className="pw-pf">위 잔업시간 및 수당이 맞음을 확인합니다.<br />출력일 {todayKst()}</p></div>
+        {dayTable(c.days.filter((d) => d.spans.length), true)}
+        <div className="otp-pfoot"><p className="pw-pf">위 잔업시간 및 수당이 맞음을 확인합니다.<br />출력일 {todayKst()}</p></div>
       </div>
 
       <div className="noprint pw otp-screen">

@@ -31,7 +31,7 @@ export const takeJob = (t: string) => { const h = jobs.get(t); jobs.delete(t); r
 /** 한 달 전체(A4 세로)는 장마다 종이를 꽉 채우는 배율을 찾고, 달력(A4 가로)은 종이 크기로 편다. 숫자는 PrintFit과 같다 */
 const FIT = `const MM=96/25.4,W=200*MM,H=287*MM*.98;
 function fit(){for(const p of document.querySelectorAll(".edit-print:not(.cal-page)")){let z=1;p.style.setProperty("--lz","1");
-for(let i=0;i<6;i++){p.style.setProperty("--lw",W/z+"px");const h=p.offsetHeight;if(!h)break;const n=Math.max(.35,Math.min(1.6,H/h));if(Math.abs(n-z)<.004){z=Math.min(n,z);break}z=n}
+for(let i=0;i<6;i++){p.style.setProperty("--lw",W/z+"px");const h=p.offsetHeight;if(!h)break;const n=Math.max(.35,Math.min(+(p.dataset.maxz||1.6),H/h));if(Math.abs(n-z)<.004){z=Math.min(n,z);break}z=n}
 p.style.setProperty("--lw",(Math.floor(W/z)-1)+"px");p.style.setProperty("--lz",String(z))}}
 const r=document.documentElement.style;r.setProperty("--pg-w",(Math.floor(287*MM)-1)+"px");r.setProperty("--pg-h",Math.floor(200*MM*.97)+"px");
 fit();document.fonts.ready.then(fit);addEventListener("beforeprint",fit);`;

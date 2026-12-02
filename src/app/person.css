@@ -416,3 +416,8 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .otp-doc .pw-pt h1 { white-space: nowrap; font-size: 24px; } .otp-doc .otp-days.print { width: 100%; display: table; }
 .otp-days td.sp-a { padding-right: 3px; } .otp-days td.sp-b { padding-left: 3px; } .otp-days td.sp-a + td.sp-b { border-left: 1px solid #eef1f7; }
 .otp-doc .otp-pfoot { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; } .otp-doc .otp-pfoot .pw-pf { text-align: right; word-break: keep-all; }
+/* 수당계산서 보고서 (B안): 인정된 근무만, 칸마다 회색 선 */
+.otp-doc .otp-pfoot { display: block; margin-top: 10px; } .otp-doc .otp-pfoot .pw-pf { text-align: right; }
+.otp-doc .otp-days.print :is(th, td) { border-bottom: 1px solid #cfd6e2; padding: 9px 6px; } .otp-doc .otp-days.print :is(th, td):not(:last-child) { border-right: 1px solid #cfd6e2; }
+.otp-doc .otp-days.print tbody tr:last-child td { border-bottom: 1px solid #cfd6e2; } .otp-doc .otp-days.print tfoot td { border-bottom: 0; border-top: 1px solid #b9c7e2; }
+.otp-doc .otp-days.print :is(th, td).sp-a + td.sp-b, .otp-doc .otp-days.print td.sp-a { border-color: #cfd6e2; } .otp-doc .otp-days.print { font-size: 14px; }
