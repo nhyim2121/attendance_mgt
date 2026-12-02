@@ -149,7 +149,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
                 <tr><td className="l">기본 08:30~17:30 <small>점심 뺌</small></td><td>–</td><td>150%</td><td>150%</td></tr>
                 <tr><td className="l">조출 06:00~08:30</td><td>150%</td><td>150%</td><td>150%</td></tr>
                 <tr><td className="l">연장·야간 18:00~22:00</td><td>150%</td><td>150%</td><td>200%</td></tr>
-                <tr><td className="l">심야 22:00~익일 06:00</td><td>200%</td><td>200%</td><td>200%</td></tr>
+                <tr><td className="l">심야 22:00~익일 06:00</td><td>200%</td><td>200%</td><td>250%</td></tr>
               </tbody>
             </table>
           </details>
