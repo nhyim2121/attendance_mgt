@@ -120,7 +120,7 @@ function attendance(att: ReportRow[]): string {
     const place = r.title.trim(), work = r.detail.trim();
     return { cells: [`<b style="color:${ts.includes("출장") ? NAVY : BLUE}">${esc(ts.join("·"))}</b>`,
       place ? `<b style="font-weight:700;color:${INK}">${esc(place)}</b>` : dash,
-      work ? `<div style="border-left:3px solid #c9d6ef;padding:1px 0 1px 10px;font-size:14px;color:#4b5568">${esc(work).split("\n").join("<br>")}</div>` : dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일"] };
+      work ? `<div style="border-left:3px solid #c9d6ef;padding:1px 0 1px 10px;font-size:13px;line-height:1.45;color:#4b5568">${esc(work).split("\n").join("<br>")}</div>` : dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일"] };
   })));
   return out.length ? out.join(`<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1px solid ${LINE};border-radius:${RAD};background:#ffffff;padding:12px 16px">오늘 근태 특이사항이 없습니다.</div>`;
 }
