@@ -38,3 +38,13 @@ it("사용자 확정 배율 (2026-12-02): 휴일 심야 250%, 토요일 연장·
     pay: { reg: 0, night: 0, items: [{ kind: "휴일근무", state: "Y", hours: 5, calc: "", how: "proof" }] } } as never;
   expect(monthPay([row], 10000, er, {}).total).toBe(4 * 20000 + 25000); // 18~22 200% + 22~23 250%
 });
+it("토요일 근무는 연장근무 (공휴일인 토요일은 휴일근무), 예전 휴일근무 신청서도 인정", async () => {
+  const { kindsOf, isSatOt, proofOf } = await import("@/lib/인사노무/proof");
+  const d = { leave: "", in: 1, out: 2 };
+  expect(isSatOt("2026-11-07", {})).toBe(true);
+  expect(isSatOt("2026-11-07", { "2026-11-07": "공휴일" })).toBe(false);
+  expect(kindsOf(d, "휴일(17:30)", true, "휴일(08:30)", true)).toEqual(["연장근무"]);
+  expect(kindsOf(d, "휴일(17:30)", true, "휴일(08:30)", false)).toEqual(["휴일근무"]);
+  const att = [{ id: 1, name: "가나다", dayFrom: "2026-11-07", dayTo: "2026-11-07", type: "휴일근무", fileName: "a.pdf" }];
+  expect(proofOf("가나다", "2026-11-07", ["연장근무"], att, [], "생산팀", true).missing).toEqual([]);
+});

@@ -57,12 +57,25 @@ export function holidaySpan(inType: string, outType: string, clockIn: string, cl
   return [a, b];
 }
 
+/** 토요일 연장 구간: 출근 근무형태(휴일·특근·조출) 시각 ~ 퇴근 근무형태(휴일·특근·연장) 시각, 없으면 출퇴근 기록을 30분 단위로 */
+export function satSpan(inType: string, outType: string, clockIn: string, clockOut: string, er: Pick<WorkRule, "roundMin">): [number, number] | null {
+  const r = er.roundMin || 30;
+  let a = at(inType, /^(휴일|특근|조출)/), b = at(outType, /^(휴일|특근|연장)/);
+  if (a === null) { const c = clock(clockIn); a = c === null ? null : Math.ceil(c / r) * r; }
+  if (b === null) { const c = clock(clockOut); b = c === null ? null : Math.floor(c / r) * r; }
+  if (a === null || b === null) return null;
+  if (b <= a) b += 1440;
+  return [a, b];
+}
+
 /** 하루의 인정 구간 (확인부에서 '인정'한 근무만) */
-export function daySpans(r: Pick<EditRow, "in_type" | "out_type" | "inAuto" | "outAuto" | "clock_in" | "clock_out" | "pay">, er: Pick<WorkRule, "start" | "end" | "roundMin">): [number, number][] {
+export function daySpans(r: Pick<EditRow, "in_type" | "out_type" | "inAuto" | "outAuto" | "clock_in" | "clock_out" | "pay">, er: Pick<WorkRule, "start" | "end" | "roundMin">, kind: DayKind = "평일"): [number, number][] {
   const inT = r.in_type || r.inAuto, outT = r.out_type || r.outAuto, on = (k: string) => r.pay.items.some((x) => x.kind === k && x.state === "Y");
   const spans: [number, number][] = [];
+  // 토요일 연장 (2026-12-02): 하루 근무 전체가 연장
+  if (kind === "토요일" && on("연장근무")) { const s = satSpan(inT, outT, r.clock_in, r.clock_out, er); if (s) spans.push(s); }
   if (on("조기출근")) { const t = at(inT, /^조출/); if (t !== null && t < er.start) spans.push([t, er.start]); }
-  if (on("연장근무")) {
+  if (on("연장근무") && kind !== "토요일") {
     const t = at(outT, /^연장/), c = clock(r.clock_out), rr = er.roundMin || 30;
     const e = t !== null ? (t <= er.end ? t + 1440 : t) : c === null ? null : OT_FROM + Math.floor(Math.max(0, (c <= er.end ? c + 1440 : c) - OT_FROM) / rr) * rr;
     if (e !== null && e > OT_FROM) spans.push([OT_FROM, e]);
@@ -80,7 +93,7 @@ export function monthPay(rows: EditRow[], wage: number, er: Pick<WorkRule, "star
   const kindOf = (r: EditRow): DayKind => (r.wd === "토" && !holidays[r.day] ? "토요일" : r.wd === "일" || r.holiday ? "휴일" : "평일");
   const amt = (h: Hours) => BUCKETS.reduce((t, [k, , rate]) => t + h[k] * wage * rate, 0);
   const days = rows.map((r) => {
-    const kind = kindOf(r), spans = daySpans(r, er), hours = classify(spans, kind, er);
+    const kind = kindOf(r), spans = daySpans(r, er, kind), hours = classify(spans, kind, er);
     return { day: r.day, wd: r.wd, kind, inT: r.clock_in, outT: r.clock_out, spans, hours, amount: amt(hours) };
   });
   const hours = zero();

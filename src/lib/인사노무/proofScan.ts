@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { isHoliday } from "./analytics";
 import { computeDays, getHolidays, getRecords, getRule } from "./data";
-import { kindsOf, offKey, PROOF_FROM, PROOF_NO_KEY, proofOf } from "./proof";
+import { isSatOt, keyOn, kindsOf, PROOF_FROM, PROOF_NO_KEY, proofOf } from "./proof";
 import { employeeRows, SHEET_COLUMNS } from "./splitter";
 import { noProofFor } from "../config";
 import * as store from "../store";
@@ -33,9 +33,10 @@ export const missingProofs = cache(async (): Promise<Missing[]> => {
       if (d.day < from) continue;
       const r = sheet.filter((x) => x[C("발생일자")] === d.day);
       const ins = r.find((x) => x[C("모드")] === "출근"), outs = r.find((x) => x[C("모드")] === "퇴근");
-      const kinds = kindsOf(d, outs?.[C("근무형태")] ?? "", isHoliday(d.day, rule, holidays, emp), ins?.[C("근무형태")] ?? "");
-      const p = proofOf(emp, d.day, kinds, atts, noProofFor(rule, emp), dept);
-      const miss = p.missing.filter((k) => !no.has(offKey(emp, d.day, k)));
+      const sat = isSatOt(d.day, holidays);
+      const kinds = kindsOf(d, outs?.[C("근무형태")] ?? "", isHoliday(d.day, rule, holidays, emp), ins?.[C("근무형태")] ?? "", sat);
+      const p = proofOf(emp, d.day, kinds, atts, noProofFor(rule, emp), dept, sat);
+      const miss = p.missing.filter((k) => !keyOn(no, emp, d.day, k, sat));
       if (miss.length) out.push({ emp, day: d.day, kinds: miss });
     }
   }

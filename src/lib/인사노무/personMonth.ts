@@ -7,7 +7,8 @@ import { daysInMonth, hhmm, makeDate, shortKst, todayKst, tsHM, weekdayKr } from
 import { splitPlaceWork, splitReportTypes } from "./daily";
 import { VACATION_TYPES } from "./vacation";
 import * as store from "../store";
-import { kindsOf, offKey, PROOF_CHECK_NAME, PROOF_FROM, PROOF_NO_KEY, PROOF_OFF_KEY, proofOf } from "./proof";
+import { isSatOt, keyOn, kindsOf, PROOF_CHECK_NAME, PROOF_FROM, PROOF_NO_KEY, PROOF_OFF_KEY, proofOf } from "./proof";
+import { classify, satSpan } from "./overtimePay";
 import { noProofFor, ruleFor } from "../config";
 import { hoursFor, payOf } from "./payHours";
 import { type Close, CLOSE_KEY, closeKey, type EditRow, type LedgerRow, onlyApproved, type PayItem, toLedger, WORK_KINDS } from "./payView";
@@ -119,7 +120,7 @@ export async function personMonth(month: string) {
         placeHint: r[0]?.[C("근무지")] ?? "", noteHint: r[0]?.[C("비고")] ?? "",
         workHint: dayOf.get(d)?.leaveContent?.split("\n")[0] ?? "",
         holiday: isHoliday(d, rule, holidays, emp),
-        kinds: kindsOf(dayOf.get(d), outs?.[C("근무형태")] ?? "", isHoliday(d, rule, holidays, emp), ins?.[C("근무형태")] ?? ""),
+        kinds: kindsOf(dayOf.get(d), outs?.[C("근무형태")] ?? "", isHoliday(d, rule, holidays, emp), ins?.[C("근무형태")] ?? "", isSatOt(d, holidays)),
         edited: o ? `${o.editedBy} ${shortKst(o.editedAt)}` : "",
         pay: { reg: 0, night: 0, items: [] },
         std: [hhmm(er.start), hhmm(er.end)] as [string, string], tripPlace: tripPlaceOf.get(d) ?? "",
@@ -127,13 +128,14 @@ export async function personMonth(month: string) {
       };
     }).map((r) => {
       const o = ov.get(r.day);
-      const base0 = proofOf(emp, r.day, r.kinds, atts, noProofFor(rule, emp), me?.dept ?? "");
+      const sat = isSatOt(r.day, holidays);
+      const base0 = proofOf(emp, r.day, r.kinds, atts, noProofFor(rule, emp), me?.dept ?? "", sat);
       // 신청서 없이 인정되는 사람의 휴일·연장근무도 스위치로 끌 수 있다. 근무형태를 직접 지운 날은 꺼진 것으로 본다 (2026-11-30)
       const auto = r.day >= PROOF_FROM ? ["휴일근무", "연장근무"].filter((k) => r.kinds.includes(k) && !base0.need.includes(k)) : [];
       const erased = (k: string) => (k === "연장근무" ? o?.outType === "" : o?.inType === "" && o?.outType === "");
-      const off = auto.filter((k) => !base0.files.some((f) => f.type === k) && (proofOff.has(offKey(emp, r.day, k)) || erased(k)));
+      const off = auto.filter((k) => !base0.files.some((f) => f.type === k) && (keyOn(proofOff, emp, r.day, k, sat) || erased(k)));
       // 검토하고 인정하지 않기로 한 근무(no)는 대기에서 뺀다 (2026-12)
-      const no = base0.missing.filter((k) => proofNo.has(offKey(emp, r.day, k)));
+      const no = base0.missing.filter((k) => keyOn(proofNo, emp, r.day, k, sat));
       const proof = { ...base0, missing: base0.missing.filter((k) => !no.includes(k)), no, auto, off };
       const hide = [...proof.missing, ...no, ...off];
       // 확인할 근무와 시간 (근무형태를 감추기 전 값으로 계산)
@@ -143,7 +145,9 @@ export async function personMonth(month: string) {
         const state = how === "proof" ? (no.includes(kind) ? "N" : proof.missing.includes(kind) ? "W" : "Y") : off.includes(kind) ? "N" : "Y";
         const real = base0.files.some((f) => f.type === kind && f.fileName !== PROOF_CHECK_NAME);
         const why = state === "Y" && real ? "첨부한 신청서로 인정된 근무" : how === "free" && erased(kind) ? "근무형태를 지운 날 — 고치기에서 다시 적으면 인정" : how === "fixed" ? "신청서 확인 대상이 아닌 근무" : "";
-        return { kind, state, how, why, ...hoursFor(kind, r.in_type || r.inAuto, r.out_type || r.outAuto, dr, er) };
+        // 토요일 연장: 08:30~17:30(점심 뺌) + 18시 뒤를 시간대별로 (잔업·수당 계산과 같음)
+        const satH = () => { const sp = satSpan(r.in_type || r.inAuto, r.out_type || r.outAuto, r.clock_in, r.clock_out, er); if (!sp) return { hours: 0, calc: "시각을 알 수 없음" }; const h = classify([sp], "토요일", er); const f = (m: number) => `${String(Math.floor((m % 1440) / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; return { hours: Math.round((h.sBase + h.sOt + h.sNight) * 10000) / 10000, calc: `${f(sp[0])}~${f(sp[1])} (토요일, 점심·17:30~18:00 뺌)` }; };
+        return { kind, state, how, why, ...(sat && kind === "연장근무" ? satH() : hoursFor(kind, r.in_type || r.inAuto, r.out_type || r.outAuto, dr, er)) };
       });
       const pay = payOf(items, dr, er);
       const mateOut: Record<string, string> = {};

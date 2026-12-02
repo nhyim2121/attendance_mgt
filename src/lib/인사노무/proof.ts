@@ -41,20 +41,27 @@ export const needProof = (kinds: string[], day: string, need: string[] = DEFAULT
   (day >= PROOF_FROM ? need.filter((k) => kinds.includes(k)) : []);
 
 /** 그날·그 직원의 신청서 확인 결과. exempt = 그 직원이 신청서 없이 인정되는 근태 (직원별 기준 noProof), dept = 명부 부서 */
-export function proofOf(name: string, day: string, kinds: string[], atts: Att[], exempt: string[] = [], dept = ""): Proof {
+export function proofOf(name: string, day: string, kinds: string[], atts: Att[], exempt: string[] = [], dept = "", sat = false): Proof {
   const need = needProof(kinds, day, proofNeedFor(name, dept)).filter((k) => !exempt.includes(k));
+  // 토요일(연장): 전에 '휴일근무'로 낸 신청서·확인도 연장근무 신청서로 본다 (2026-12-02)
   const files = atts.filter((a) => a.name === name && a.dayFrom <= day && a.dayTo >= day && (PROOF_KINDS as readonly string[]).includes(a.type))
-    .map((a) => ({ id: a.id, fileName: a.fileName, type: a.type }));
+    .map((a) => ({ id: a.id, fileName: a.fileName, type: sat && a.type === "휴일근무" ? "연장근무" : a.type }));
   const ok = need.filter((k) => files.some((f) => f.type === k));
   return { need: [...need], ok, missing: need.filter((k) => !ok.includes(k)), files };
 }
 
 /** 그날 근태 구분: 휴가·출장 등 근태 종류 + 휴일근무(공휴일·주말에 출퇴근 기록이 있는 날만) + 조기출근(조출을 직접 적은 날) + 연장근무 */
-export function kindsOf(d: { leave: string; in: number | null; out: number | null } | undefined, outType: string, redDay: boolean, inType = ""): string[] {
+/** 토요일(공휴일이 아닌 날)의 근무는 휴일근무가 아니라 연장근무 (2026-12-02 사용자 결정) */
+export const isSatOt = (day: string, holidays: Record<string, unknown>) => new Date(`${day}T00:00:00Z`).getUTCDay() === 6 && !holidays[day];
+/** 토요일 연장근무는 전에 '휴일근무'로 저장한 설정(인정 끔·인정 안 함)도 함께 본다 */
+export const keyOn = (set: Set<string>, name: string, day: string, kind: string, sat: boolean) =>
+  set.has(offKey(name, day, kind)) || (sat && kind === "연장근무" && set.has(offKey(name, day, "휴일근무")));
+export function kindsOf(d: { leave: string; in: number | null; out: number | null } | undefined, outType: string, redDay: boolean, inType = "", sat = false): string[] {
   const out = (d?.leave ?? "").split(",").map((x) => x.trim()).filter(Boolean).filter((x) => x !== "휴일근무" && x !== "연장근무");
   // 휴일근무는 빨간날(공휴일·주말)에 출퇴근 기록이 있는 경우만. 휴일근무로 적혀만 있고 기록이 없으면 붙이지 않는다.
   const leave = d?.leave ?? "";
-  if (redDay && d && (d.in !== null || d.out !== null)) out.push("휴일근무");
+  if (redDay && !sat && d && (d.in !== null || d.out !== null)) out.push("휴일근무");
+  if (sat && d && (d.in !== null || d.out !== null)) out.push("연장근무"); // 토요일 = 연장
   if (inType.startsWith("조출")) out.push("조기출근");
   if (outType.startsWith("연장") || leave.includes("연장근무")) out.push("연장근무");
   return [...new Set(out)];
