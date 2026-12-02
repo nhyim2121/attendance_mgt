@@ -1,13 +1,16 @@
 /** 근무 확인부의 시간 계산 (2026-12): 근무형태에 적힌 시각(조출(06:30)·연장(20:00)·휴일(08:30))으로 센다.
- *  - 조출 = 근무형태 시각 ~ 출근 기준, 연장 = 퇴근 기준 ~ 근무형태 시각, 휴일 = 출근 형태 ~ 퇴근 형태에서 휴게(8시간 이상 1시간, 4시간 이상 30분)를 뺀 시간
+ *  - 조출 = 근무형태 시각 ~ 출근 기준, 연장 = 18:00(퇴근 기준 + 30분) ~ 근무형태 시각 (2026-12-02 회사 규정: 연장은 18시부터 인정, 지난 달 포함), 휴일 = 출근 형태 ~ 퇴근 형태에서 휴게(8시간 이상 1시간, 4시간 이상 30분)를 뺀 시간
  *  - 근무형태에 시각이 없으면 출퇴근 기록으로 계산 (dashboard.ts와 같은 식) */
 import type { DayRow } from "./analytics";
 import type { WorkRule } from "../config";
-import { hhmm } from "../time";
-import { holidayHours, netHours, nightHours, overtimeHours } from "./dashboard";
+import { hhmm, ts } from "../time";
+const MIN = 60_000;
+import { holidayHours, netHours, nightHours } from "./dashboard";
 import type { Pay, PayItem } from "./payView";
 
 const at = (label: string, pre: RegExp) => { const m = pre.test(label) ? /(\d{1,2}):(\d{2})/.exec(label) : null; return m ? +m[1] * 60 + +m[2] : null; };
+/** 연장근무 인정 시작: 퇴근 기준 + 30분 (17:30 → 18:00) */
+export const OT_FROM_MIN = 30;
 const rest = (h: number) => (h >= 8 ? 1 : h >= 4 ? 0.5 : 0);
 const restText = (h: number) => (h === 1 ? ", 휴게 1시간 뺌" : h ? ", 휴게 30분 뺌" : "");
 
@@ -18,10 +21,12 @@ export function hoursFor(kind: string, inType: string, outType: string, d: DayRo
     return t === null ? none : { hours: Math.max(0, er.start - t) / 60, calc: `${hhmm(t)}~${hhmm(er.start)}` };
   }
   if (kind === "연장근무") {
-    const t = at(outType, /^연장/);
-    if (t !== null) return { hours: ((t <= er.end ? t + 1440 : t) - er.end) / 60, calc: `${hhmm(er.end)}~${hhmm(t)}` };
-    const h = d ? overtimeHours(d, er) : 0;
-    return h ? { hours: h, calc: `${hhmm(er.end)}~${hhmm(er.end + h * 60)}` } : none;
+    const from = er.end + OT_FROM_MIN, t = at(outType, /^연장/);
+    if (t !== null) { const e = t <= er.end ? t + 1440 : t; return { hours: Math.max(0, e - from) / 60, calc: e > from ? `${hhmm(from)}~${hhmm(t)}` : `${hhmm(from)}부터 인정 (${hhmm(t)}까지)` }; }
+    // 근무형태에 시각이 없으면 퇴근 기록으로: 18:00 뒤를 30분 단위로 버림
+    const out = d?.out != null && !d.holiday ? Math.round((d.out - ts(d.day)) / MIN) : null;
+    const m = out === null ? 0 : Math.floor(Math.max(0, out - from) / er.roundMin) * er.roundMin;
+    return m ? { hours: m / 60, calc: `${hhmm(from)}~${hhmm(from + m)}` } : none;
   }
   const a = at(inType, /^(휴일|특근)/), b = at(outType, /^(휴일|특근)/) ?? (/^연장/.test(outType) ? er.end : null);
   if (a !== null && b !== null) {
