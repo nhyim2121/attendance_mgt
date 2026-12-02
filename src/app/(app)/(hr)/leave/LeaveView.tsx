@@ -69,10 +69,9 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   const adjAll = await bookAdjusts(fy); // 자동 이월 포함
   const book = leaveBook(emps, base.leaves, adjAll, fy, policy, hwRows);
   const { bal: raw, useHw, past, hwAt } = book(asOf, (b) => onAt(b.name, asOf));
-  // '예정'을 따로 나누지 않는다 (2026-12-01): 하이웍스 숫자를 쓸 때는 결재된 앞날 휴가도 사용에 넣고(하이웍스와 같은 방식),
-  // 사이트에서 셀 때는 기준일까지 쓴 것만 뺀다. 어느 쪽이든 총 부여 − 사용 = 잔여.
+  // '예정'을 따로 나누지 않는다: 하이웍스처럼 등록된 앞날 휴가도 사용에 넣는다 (2026-12-02, 사이트에서 셀 때도). 총 부여 − 사용 = 잔여.
   const r4 = (x: number) => Math.round(x * 10000) / 10000;
-  const bal = raw.map((b) => (useHw ? { ...b, used: r4(b.used + b.planned), planned: 0 } : { ...b, remain: r4(b.total - b.used), planned: 0 }));
+  const bal = raw.map((b) => ({ ...b, used: r4(b.used + b.planned), planned: 0, remain: r4(b.total - b.used - b.planned) }));
   const active = emps.filter((e) => (!e.leaveDate || e.leaveDate >= today) && (!e.joinDate || e.joinDate <= addDays(today, 60)));
   const deptOf = new Map(emps.map((e) => [e.name, e.dept]));
 
