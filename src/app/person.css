@@ -435,3 +435,8 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 /* 보고서 칸: 연장 · 휴일 · 연장야간 · 휴일야간 · 휴일심야 (있는 칸만) */
 .otp-doc .otp-ptot td { width: auto; } .otp-doc .otp-ptot .g-연장 { color: #0c3994; } .otp-doc .otp-ptot .g-휴일 { color: #d8322f; } .otp-doc .otp-ptot .g-연장야간 { color: #6d28d9; } .otp-doc .otp-ptot .g-휴일야간 { color: #b45309; } .otp-doc .otp-ptot .g-휴일심야 { color: #7f1d1d; }
 .otp-doc .otp-rep tr.hol td.dn { color: #d8322f; } .otp-doc .otp-rep tr.sat td.dn { color: #2f62c4; } .otp-doc .otp-rep tbody tr td:nth-child(2), .otp-doc .otp-rep tbody tr td:nth-child(3) { color: #9aa3b5; font-weight: 400; }
+/* 직원별 근태: 수당 기준 시간 (잔업·수당과 같은 다섯 칸) */
+.pw-tot tr.pw-cat-h th { background: #f4f7fd; color: #0c3994; font-size: 13.5px; text-align: left; padding: 6px 9px; } .pw-tot tr.pw-cat-h small { font-weight: 400; color: #5c677d; margin-left: 6px; }
+.pw-tot tr.pw-cat td.z { text-align: left; font-size: 13px; } .pw-tot tr.pw-cat td b { font-size: 20px; }
+:is(.pw-tot, .otp-ptot) .g-연장 { color: #0c3994; } :is(.pw-tot, .otp-ptot) .g-휴일 { color: #d8322f; } :is(.pw-tot, .otp-ptot) .g-연장야간 { color: #6d28d9; } :is(.pw-tot, .otp-ptot) .g-휴일야간 { color: #b45309; } :is(.pw-tot, .otp-ptot) .g-휴일심야 { color: #7f1d1d; }
+.pw-tot.print.pw-cats td { width: auto; }

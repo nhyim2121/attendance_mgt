@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth";
 import { ruleFor } from "@/lib/config";
 import { ATT_MENU } from "@/lib/인사노무/attMenu";
 import { loadBase, type SearchParams } from "@/lib/인사노무/data";
-import { BUCKETS, type Hours, monthPay, PAY_CLOSE_KEY, PAY_STEPS, type PayClose, payIssues } from "@/lib/인사노무/overtimePay";
+import { BUCKETS, CATS, type Hours, monthPay, PAY_CLOSE_KEY, PAY_STEPS, type PayClose, payIssues } from "@/lib/인사노무/overtimePay";
 import { personMonth } from "@/lib/인사노무/personMonth";
 import { personScope } from "@/lib/인사노무/personScope";
 import { loadHourly } from "@/lib/인사노무/private";
@@ -76,9 +76,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   );
   /** 보고서(인쇄·PDF) 표: 엑셀 수당계산서처럼 근무시간(주간·야간·심야)과 수당내역(주간·야간·심야·합계). 인정된 날만 (2026-12-02) */
   // 보고서 칸 (2026-12-02 사용자 결정): 연장 · 휴일 · 연장야간 · 휴일야간 · 휴일심야. 그 직원의 그 달에 있는 칸만 보인다
-  const G = {
-    연장: ["wEarly", "wOt", "sBase", "sOt"], 휴일: ["hBase"], 연장야간: ["wNight", "sNight"], 휴일야간: ["hOt"], 휴일심야: ["hNight"],
-  } as const;
+  const G = CATS;
   type GKey = keyof typeof G;
   const rateOf = Object.fromEntries(BUCKETS.map(([k, , r]) => [k, r])) as Record<string, number>;
   const gh = (x: Hours, g: GKey) => G[g].reduce((t, k) => t + x[k], 0);

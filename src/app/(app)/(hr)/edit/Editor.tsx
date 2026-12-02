@@ -29,8 +29,8 @@ const FILTERS: [string, string][] = [["ot", "휴일·연장"], ["W", "대기"], 
 const trip = isTripRow;
 const leaveOf = (r: EditRow) => r.kinds.filter((k) => k !== "출장" && !WORK_KINDS.some(([x]) => x === k));
 
-export default function Editor({ employee, dept = "", month, rows, close, today, facts = "", staff = [], deptOf = {}, prevHref, nextHref, picker, tools }: {
-  employee: string; dept?: string; month: string; rows: EditRow[]; close: Close; today: string; facts?: string; staff?: string[]; deptOf?: Record<string, string>; prevHref?: string; nextHref?: string;
+export default function Editor({ employee, dept = "", month, rows, close, today, facts = "", staff = [], deptOf = {}, cats, prevHref, nextHref, picker, tools }: {
+  employee: string; dept?: string; month: string; rows: EditRow[]; close: Close; today: string; facts?: string; staff?: string[]; deptOf?: Record<string, string>; cats?: [string, number][]; prevHref?: string; nextHref?: string;
   picker?: ReactNode; // 월·직원 고르기
   tools?: ReactNode; // 저장·인쇄: 엑셀·인쇄·여러 명·직원 추가
 }) {
@@ -297,7 +297,7 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
                 <button type="button" className="pw-btn sm" aria-label="전날" disabled={sel === 0} onClick={() => setSel(sel - 1)}>‹</button><button type="button" className="pw-btn sm" aria-label="다음날" disabled={sel >= rows.length - 1} onClick={() => setSel(sel + 1)}>›</button></div>
             </div>
           </section>
-          <Totals rows={rows} />
+          <Totals rows={rows} cats={cats} />
         </div>
       </div>
 

@@ -4,6 +4,8 @@ import { currentUser } from "@/lib/auth";
 import { buildWorkbook, buildZip, safeSheetName } from "@/lib/인사노무/splitter";
 import { addLedgerSheet } from "@/lib/인사노무/payExcel";
 import { personMonth } from "@/lib/인사노무/personMonth";
+import { monthCats } from "@/lib/인사노무/overtimePay";
+import { ruleFor } from "@/lib/config";
 import { sheetData, summaryRows } from "../../(app)/(hr)/sheets/compute";
 
 export async function GET(req: NextRequest) {
@@ -19,7 +21,8 @@ export async function GET(req: NextRequest) {
     if (!pm) return undefined;
     const { mine, me, ledger, close } = pm.build(emp);
     const dept = [me?.dept || mine[0]?.dept, me?.rank].filter(Boolean).join(" ");
-    return (wb, used) => addLedgerSheet(wb, safeSheetName("근무 확인부", used), { emp, dept, month, rows: ledger(), close });
+    const cats = monthCats(pm.build(emp).rows, ruleFor(pm.rule, emp), pm.holidays); // 수당 기준 칸 (화면·인쇄와 같음)
+    return (wb, used) => addLedgerSheet(wb, safeSheetName("근무 확인부", used), { emp, dept, month, rows: ledger(), close, cats });
   };
 
   let body: Buffer, name: string, type: string;

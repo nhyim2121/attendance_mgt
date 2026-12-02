@@ -11,6 +11,8 @@ import Editor from "./Editor";
 import { MonthCal, MonthTable, Signs, Totals } from "./Ledger";
 import { activeNames } from "@/lib/인사노무/employees";
 import { personScope } from "@/lib/인사노무/personScope";
+import { monthCats } from "@/lib/인사노무/overtimePay";
+import { ruleFor } from "@/lib/config";
 
 export default async function EditView({ sp }: { sp: SearchParams }) {
   const [rule, base] = await Promise.all([getRule(), loadBase()]);
@@ -25,7 +27,8 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
   const month = months.includes(String(sp.month)) ? String(sp.month) : months[0];
   const [y, m] = month.split("-").map(Number);
   const n = daysInMonth(month);
-  const { records, build } = await personMonth(month);
+  const { records, build, holidays } = await personMonth(month);
+  const catsOf = (e: string) => monthCats(build(e).rows, ruleFor(rule, e), holidays); // 수당 기준 칸 (잔업·수당 계산과 같음)
   // 보이는 직원 (2026-12-02): 생산팀(조진호 제외)·품질팀(김동수 제외)·영업팀 임택권 + 돋보기로 넣은 사람. 잔업·수당 계산과 같이 쓴다
   const scope = await personScope(month, base, records, rule, String(sp.emp ?? ""));
   const names = scope.names, extra = scope.extra;
@@ -50,7 +53,7 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
           <div className="pw-pt"><img src="/logo.png" alt="" /><span>{y}년 {m}월 1일 ~ {n}일</span><h1>{emp} 근무 확인부</h1><small>{[me?.dept || mine[0]?.dept, me?.rank].filter(Boolean).join(" ")}</small></div>
           <Signs close={close} />
         </div>
-        <Totals rows={rows} print />
+        <Totals rows={rows} print cats={catsOf(emp)} />
         {body}
       </div>
     );
@@ -91,6 +94,7 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
         <Editor key={`${emp}|${month}`} employee={emp} dept={[me?.dept || mine[0]?.dept, me?.rank].filter(Boolean).join(" ")} month={month} rows={rows} close={close} today={todayKst()}
           facts={facts} picker={picker} tools={tools}
           prevHref={at > 0 ? hrefOf(names[at - 1]) : undefined} nextHref={nextEmp ? hrefOf(nextEmp) : undefined}
+          cats={catsOf(emp)}
           deptOf={Object.fromEntries(base.employees.map((e) => [e.name, e.dept]))}
           staff={base.employees.filter((e) => activeNames([e], `${month}-01`, `${month}-31`).length > 0).map((e) => e.name)} />
         <details className="eg-help"><summary>작성 안내</summary>

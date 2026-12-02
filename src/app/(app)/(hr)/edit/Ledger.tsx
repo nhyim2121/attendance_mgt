@@ -25,9 +25,17 @@ export function Signs({ close, cell }: { close: Close; cell?: (k: keyof Close) =
   );
 }
 
+/** 수당 기준 칸 설명 */
+const CAT_NOTE: Record<string, string> = { 연장: "평일·토 18~22시, 조출, 토요일 · 150%", 휴일: "일·공휴일 기본 · 150%", 연장야간: "평일·토 22~06시 · 200%", 휴일야간: "일·공휴일 18~22시 · 200%", 휴일심야: "일·공휴일 22~06시 · 250%" };
 /** 급여 반영 집계 */
-export function Totals({ rows, print }: { rows: { pay: Pay }[]; print?: boolean }) {
+export function Totals({ rows, print, cats }: { rows: { pay: Pay }[]; print?: boolean; cats?: [string, number][] }) {
   if (print) {
+    // 수당 기준 칸 (연장·휴일·연장야간·휴일야간·휴일심야 중 있는 것)
+    if (cats) return (
+      <table className="pw-tot print pw-cats"><tbody><tr>
+        {cats.length ? cats.map(([l, h]) => <td key={l}><span className={`g-${l}`}>{l}</span><b>{h.toFixed(1)}</b>시간</td>) : <td><span>인정된 근무</span><b>0</b>시간</td>}
+      </tr></tbody></table>
+    );
     return (
       <table className="pw-tot print"><tbody><tr>
         {WORK_KINDS.map(([k, l]) => <td key={k}><span className={`k-${l}`}>{l}근무</span><b>{sumKind(rows, k).toFixed(1)}</b>시간</td>)}
@@ -43,7 +51,11 @@ export function Totals({ rows, print }: { rows: { pay: Pay }[]; print?: boolean 
           return <tr key={k}><th className={`k-${l}`}>{l}근무</th><td>{y ? `${y}건` : "–"}</td><td><b>{sumKind(rows, k).toFixed(1)}</b> 시간</td>
             <td className={w ? "" : "z"}>{w ? `${w}건 · ${sumKind(rows, k, "W").toFixed(1)}` : "–"}</td><td className="z">{no ? `${no}건` : "–"}</td></tr>;
         })}
-        <tr><th>야간</th><td>{nightCnt(rows) ? `${nightCnt(rows)}건` : "–"}</td><td><b>{nightOf(rows).toFixed(1)}</b> 시간</td><td className="z">–</td><td className="z">–</td></tr>
+        {cats ? <>
+          <tr className="pw-cat-h"><th colSpan={5}>수당 기준 시간 <small>인정한 근무를 시간대별로 (잔업·수당 계산과 같음)</small></th></tr>
+          {cats.length ? cats.map(([l, h]) => <tr key={l} className="pw-cat"><th className={`g-${l}`}>{l}</th><td colSpan={2}><b>{h.toFixed(1)}</b> 시간</td><td colSpan={2} className="z">{CAT_NOTE[l] ?? ""}</td></tr>)
+            : <tr className="pw-cat"><th>–</th><td colSpan={4} className="z">인정된 근무가 없습니다.</td></tr>}
+        </> : <tr><th>야간</th><td>{nightCnt(rows) ? `${nightCnt(rows)}건` : "–"}</td><td><b>{nightOf(rows).toFixed(1)}</b> 시간</td><td className="z">–</td><td className="z">–</td></tr>}
       </tbody>
     </table>
   );

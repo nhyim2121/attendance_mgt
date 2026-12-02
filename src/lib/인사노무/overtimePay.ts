@@ -116,3 +116,16 @@ export const PAY_CLOSE_KEY = "pay_close";
 export interface PayCloseStep { by: string; at: string }
 export interface PayClose { own?: PayCloseStep; team?: PayCloseStep; ceo?: PayCloseStep }
 export const PAY_STEPS: [keyof PayClose, string][] = [["own", "담당"], ["team", "팀장"], ["ceo", "대표이사"]];
+
+// ------------------------------------------------------------ 수당 기준 다섯 칸 (2026-12-02 사용자 확정: 보고서·직원별 근태·엑셀 공용)
+export const CATS = {
+  연장: ["wEarly", "wOt", "sBase", "sOt"], 휴일: ["hBase"], 연장야간: ["wNight", "sNight"], 휴일야간: ["hOt"], 휴일심야: ["hNight"],
+} as const satisfies Record<string, readonly Bucket[]>;
+export type Cat = keyof typeof CATS;
+export const CAT_KEYS = Object.keys(CATS) as Cat[];
+export const catHours = (h: Hours, g: Cat) => Math.round(CATS[g].reduce((t, k) => t + h[k], 0) * 10000) / 10000;
+/** 한 달 칸별 인정 시간 (있는 칸만) */
+export function monthCats(rows: EditRow[], er: Pick<WorkRule, "start" | "end" | "roundMin">, holidays: Record<string, unknown>): [Cat, number][] {
+  const c = monthPay(rows, 0, er, holidays);
+  return CAT_KEYS.map((g) => [g, catHours(c.hours, g)] as [Cat, number]).filter(([, x]) => x > 0);
+}

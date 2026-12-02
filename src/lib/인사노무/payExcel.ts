@@ -8,9 +8,9 @@ const thin = { style: "thin" as const, color: { argb: "FFD5DEEE" } }, thick = { 
 const fill = (argb: string) => ({ type: "pattern" as const, pattern: "solid" as const, fgColor: { argb } });
 const r1 = (h: number) => (h ? Math.round(h * 10) / 10 : null);
 
-export interface LedgerInfo { emp: string; dept: string; month: string; rows: LedgerRow[]; close: Close }
+export interface LedgerInfo { emp: string; dept: string; month: string; rows: LedgerRow[]; close: Close; cats?: [string, number][] }
 
-export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, month, rows, close }: LedgerInfo): void {
+export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, month, rows, close, cats }: LedgerInfo): void {
   const ws = wb.addWorksheet(name, {
     pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 1, horizontalCentered: true, margins: { left: 0.2, right: 0.2, top: 0.2, bottom: 0.2, header: 0, footer: 0 } },
     views: [{ showGridLines: false, state: "frozen", ySplit: 6 }],
@@ -31,8 +31,12 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
     put(2, 11 + i, s ? `${s.by}\n${s.at}` : "", { border: box, font: { size: 10 }, ...mid("center", true) });
   });
   // 합계
-  const sums: [string, number, string][] = [...WORK_KINDS.map(([k, l]): [string, number, string] => [`${l}근무`, sumKind(rows, k), COLOR[l]]), ["야간", nightOf(rows), "FF17213A"]];
-  const span: [number, number][] = [[1, 4], [5, 9], [10, 10], [11, 13]];
+  // 합계 칸: 수당 기준(연장·휴일·연장야간·휴일야간·휴일심야 중 있는 것), 없으면 예전처럼 조출·연장·휴일·야간
+  const CAT_COLOR: Record<string, string> = { 연장: "FF0C3994", 휴일: "FFD8322F", 연장야간: "FF6D28D9", 휴일야간: "FFB45309", 휴일심야: "FF7F1D1D" };
+  const sums: [string, number, string][] = cats ? (cats.length ? cats.map(([l, h]): [string, number, string] => [l, h, CAT_COLOR[l] ?? "FF17213A"]) : [["인정된 근무", 0, "FF17213A"]])
+    : [...WORK_KINDS.map(([k, l]): [string, number, string] => [`${l}근무`, sumKind(rows, k), COLOR[l]]), ["야간", nightOf(rows), "FF17213A"]];
+  const SPANS: Record<number, [number, number][]> = { 1: [[1, 13]], 2: [[1, 6], [7, 13]], 3: [[1, 4], [5, 9], [10, 13]], 4: [[1, 4], [5, 9], [10, 10], [11, 13]], 5: [[1, 2], [3, 4], [5, 8], [9, 10], [11, 13]] };
+  const span = SPANS[sums.length];
   sums.forEach(([l, h, c], i) => {
     const [a, b] = span[i];
     if (b > a) ws.mergeCells(4, a, 4, b);
