@@ -272,8 +272,9 @@ export interface LeaveBalance {
   items: UseItem[];
 }
 
-/** 전년도에서 넘어온 조정 (사유에 '이월'·'초과'). 입사 1년 날이 있는 해의 이월분은 월차이므로 소멸 계산에 넣는다. */
-const CARRY_RE = /이월|초과/;
+/** 월차로 보는 조정 (사유에 '이월'·'초과'·'월차'). 입사 1년 날이 있는 해의 이 조정은 월차이므로 소멸 계산에 넣는다.
+ *  예: 전년도에 못 준 입사월 추가 1일을 올해 '월차 생성'으로 주면, 1년 날까지 안 쓰면 같이 사라진다 (2026-12-02) */
+const CARRY_RE = /이월|초과|월차/;
 
 /** 직원별 회계연도 연차 현황 (휴가 등록·근태현황 파일·하이웍스 결재의 휴가만, 일일 보고서 휴가는 뺌). 퇴사일이 회계연도 시작 전이거나 입사일이 끝 뒤인 직원은 뺀다. */
 export function leaveBalances(emps: Employee[], leaves: Leave[], adjust: Adjust[], fy: number, asOf: DateStr,
