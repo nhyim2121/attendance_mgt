@@ -59,19 +59,19 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   /** 날짜별 표 (화면·인쇄 같은 칸) */
   const dayTable = (ds: typeof c.days, print = false) => (
     <table className={`otp-t otp-days${print ? " print" : ""}`}>
-      <thead><tr><th>일</th><th>요일</th><th>구분</th><th>출근</th><th>퇴근</th><th className="l">인정 시각</th>{FOUR.map((k) => <th key={k} className={`k-${k}`}>{k}</th>)}<th className="r">금액</th></tr></thead>
+      <thead><tr><th>일</th><th>요일</th><th>구분</th><th>출근</th><th>퇴근</th><th colSpan={2}>인정 시각</th>{FOUR.map((k) => <th key={k} className={`k-${k}`}>{k}</th>)}<th className="r">금액</th></tr></thead>
       <tbody>
         {ds.map((d) => { const f = four(d.hours); return (
           <tr key={d.day} className={`${d.kind === "휴일" ? "hol" : d.kind === "토요일" ? "sat" : ""}${d.spans.length ? "" : " idle"}`}>
             <td>{+d.day.slice(8)}</td><td>{d.wd}</td><td>{d.kind}</td><td className="tm">{d.inT.slice(0, 5)}</td><td className="tm">{d.outT.slice(0, 5)}</td>
-            <td className="l tm">{d.spans.map(([a, b]) => `${hm(a)}~${hm(b)}`).join(", ")}</td>
+            <td className="tm sp-a">{d.spans.map(([a], i) => <div key={i}>{hm(a)}</div>)}</td><td className="tm sp-b">{d.spans.map(([, b], i) => <div key={i}>{hm(b)}</div>)}</td>
             {FOUR.map((k) => <td key={k} className={f[k] ? `on k-${k}` : ""}>{h(f[k])}</td>)}
             <td className="r">{d.amount ? won(d.amount) : ""}</td>
           </tr>
         ); })}
-        {!ds.length && <tr><td colSpan={11} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
+        {!ds.length && <tr><td colSpan={12} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
       </tbody>
-      <tfoot><tr><td colSpan={6} className="l">합계 {c.days.filter((d) => d.spans.length).length}일</td>{FOUR.map((k) => <td key={k}>{h(c.sum[k])}</td>)}<td className="r">{won(c.total)}</td></tr></tfoot>
+      <tfoot><tr><td colSpan={7} className="l">합계 {c.days.filter((d) => d.spans.length).length}일</td>{FOUR.map((k) => <td key={k}>{h(c.sum[k])}</td>)}<td className="r">{won(c.total)}</td></tr></tfoot>
     </table>
   );
   const lineTable = (
@@ -103,8 +103,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           <td className="sum"><span>수당 합계</span><b>{won(c.total)}</b>원</td>
         </tr></tbody></table>
         {dayTable(c.days, true)}
-        <div className="otp-pfoot">{lineTable}<p className="pw-pf">기본 08:30~17:30(점심 12~13시 뺌) · 연장 18:00~22:00 · 심야 22:00~06:00. 평일 연장 150%·심야 200%, 토요일 150%·심야 200%, 일요일·공휴일 기본 150%·연장 200%·심야 250%.
-          금액 = 시간 × 시급 × 배율 (합계 원 단위 반올림). 직원별 근태에서 인정한 근무만 셉니다.<br />위 잔업시간 및 수당이 맞음을 확인합니다. (출력일 {todayKst()})</p></div>
+        <div className="otp-pfoot">{lineTable}<p className="pw-pf">위 잔업시간 및 수당이 맞음을 확인합니다.<br />출력일 {todayKst()}</p></div>
       </div>
 
       <div className="noprint pw otp-screen">
