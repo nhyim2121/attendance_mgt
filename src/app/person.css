@@ -429,6 +429,9 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 /* 수당계산서 보고서 표 (엑셀 형식: 근무 시간 주간·야간·심야 / 수당 내역) */
 .otp-doc .otp-rep { font-size: 13.5px; } .otp-doc .otp-rep thead tr:first-child th { background: #e3ebfa; } .otp-doc .otp-rep thead tr + tr th { font-size: 12.5px; }
 .otp-doc .otp-rep td.lt { color: #9aa3b5; font-size: 12.5px; } .otp-doc .otp-rep td.st { color: #17213a; font-weight: 700; }
-.otp-doc .otp-rep td.dn { white-space: nowrap; font-weight: 700; } .otp-doc .otp-rep tr.hol td:nth-child(-n+2) { color: #d8322f; } .otp-doc .otp-rep tr.sat td:nth-child(-n+2) { color: #2f62c4; }
-.otp-doc .otp-rep tr.hol td:nth-child(-n+2), .otp-doc .otp-rep tr.sat td:nth-child(-n+2) { font-weight: 700; } .otp-doc .otp-rep tbody tr td { padding: 8px 5px; }
+.otp-doc .otp-rep td.dn { white-space: nowrap; font-weight: 700; } .otp-doc .otp-rep tr.hol td:nth-child(1) { color: #d8322f; } .otp-doc .otp-rep tr.sat td:nth-child(1) { color: #2f62c4; }
+.otp-doc .otp-rep tr.hol td:nth-child(1), .otp-doc .otp-rep tr.sat td:nth-child(1) { font-weight: 700; } .otp-doc .otp-rep tbody tr td { padding: 8px 5px; }
 .otp-doc .otp-rep tbody tr td.lt { color: #9aa3b5; font-weight: 400; } .otp-doc .otp-rep :is(th, td) { white-space: nowrap; } .otp-doc .otp-rep tbody tr td { padding: 8px 6px; }
+/* 보고서 칸: 연장 · 휴일 · 연장야간 · 휴일야간 · 휴일심야 (있는 칸만) */
+.otp-doc .otp-ptot td { width: auto; } .otp-doc .otp-ptot .g-연장 { color: #0c3994; } .otp-doc .otp-ptot .g-휴일 { color: #d8322f; } .otp-doc .otp-ptot .g-연장야간 { color: #6d28d9; } .otp-doc .otp-ptot .g-휴일야간 { color: #b45309; } .otp-doc .otp-ptot .g-휴일심야 { color: #7f1d1d; }
+.otp-doc .otp-rep tr.hol td.dn { color: #d8322f; } .otp-doc .otp-rep tr.sat td.dn { color: #2f62c4; } .otp-doc .otp-rep tbody tr td:nth-child(2), .otp-doc .otp-rep tbody tr td:nth-child(3) { color: #9aa3b5; font-weight: 400; }
