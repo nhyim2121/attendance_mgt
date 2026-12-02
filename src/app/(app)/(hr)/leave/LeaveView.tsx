@@ -340,7 +340,6 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
       <div className="print-only">
         <DocHead title="연차 현황표" sub={<>{fyText} ({fs} ~ {fe}) · 기준일 {asOf} · 출력일 {today}{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</>} />
       </div>
-      {!useHw && <div className="msg warn noprint">하이웍스 휴가현황이 없어 근태 기록으로 센 숫자입니다. 하이웍스와 맞추려면 <Link href="/leave/register">휴가 등록·설정</Link>에서 휴가현황(종류별) 파일을 올려 주세요.</div>}
       {noJoin.length > 0 && !useHw && <div className="msg warn noprint">입사일이 없어 기본 {policy.baseDays}일로 계산한 직원: {noJoin.join(", ")}. <Link href="/employees">직원 관리</Link>에서 입사일을 넣어 주세요.</div>}
       <div className="lv-top">
         <section className="ux-panel lv-sum">
