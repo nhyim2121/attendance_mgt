@@ -1,0 +1,32 @@
+/** 잔업시간 및 수당계산서 (2026-12-02, 엑셀 '잔업시간계산'과 법정 기준표) */
+import { describe, expect, it } from "vitest";
+import { classify, monthPay } from "@/lib/인사노무/overtimePay";
+
+const er = { start: 510, end: 1050, roundMin: 30 };
+const T = (s: string) => +s.slice(0, 2) * 60 + +s.slice(3);
+describe("시간대 나누기", () => {
+  it("평일: 18~22시 150%, 22~06시 200%, 조출 150%, 17:30~18:00은 세지 않음", () => {
+    expect(classify([[T("17:30"), T("23:30")]], "평일", er)).toMatchObject({ wOt: 4, wNight: 1.5 });
+    expect(classify([[T("05:30"), T("08:30")]], "평일", er)).toMatchObject({ wEarly: 2.5, wNight: 0.5 });
+  });
+  it("토요일: 기본 150%(점심 뺌), 연장 150%, 심야 200%", () => {
+    expect(classify([[T("08:30"), T("23:00")]], "토요일", er)).toMatchObject({ sBase: 8, sOt: 4, sNight: 1 });
+  });
+  it("일요일·공휴일: 기본 150%, 연장 200%, 심야 250%, 자정 넘김", () => {
+    expect(classify([[T("08:30"), T("01:00") + 1440]], "휴일", er)).toMatchObject({ hBase: 8, hOt: 4, hNight: 3 });
+  });
+});
+it("엑셀 예시: 일요일 08:30~17:30, 시급 17,230원 → 206,760원 (시급이 다르면 금액도 다름)", () => {
+  const row = (o: object) => ({ day: "2026-11-01", wd: "일", holiday: true, clock_in: "08:23:19", clock_out: "17:40:17", in_type: "휴일(08:30)", out_type: "휴일(17:30)", inAuto: "", outAuto: "",
+    pay: { reg: 0, night: 0, items: [{ kind: "휴일근무", state: "Y", hours: 8, calc: "", how: "proof" }] }, ...o }) as never;
+  expect(monthPay([row({})], 17230, er, {}).total).toBe(206760);
+  expect(monthPay([row({})], 12000, er, {}).total).toBe(144000);
+  // 인정하지 않은 근무는 빼고, 평일 연장(20:00) 2시간 = 2 × 17,230 × 1.5
+  expect(monthPay([row({ pay: { reg: 0, night: 0, items: [{ kind: "휴일근무", state: "W", hours: 8, calc: "", how: "proof" }] } })], 17230, er, {}).total).toBe(0);
+  const ot = row({ day: "2026-11-03", wd: "화", holiday: false, in_type: "", out_type: "연장(20:00)", pay: { reg: 8, night: 0, items: [{ kind: "연장근무", state: "Y", hours: 2, calc: "", how: "proof" }] } });
+  expect(monthPay([ot], 17230, er, {}).total).toBe(51690);
+  // 토요일 공휴일이면 휴일(주휴일) 배율
+  const sat = row({ day: "2026-11-07", wd: "토", in_type: "휴일(08:30)", out_type: "휴일(20:00)" });
+  expect(monthPay([sat], 10000, er, {}).total).toBe(8 * 15000 + 2 * 15000);
+  expect(monthPay([sat], 10000, er, { "2026-11-07": "공휴일" }).total).toBe(8 * 15000 + 2 * 20000);
+});

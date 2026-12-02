@@ -101,3 +101,16 @@ export async function dropPrivate(name: string): Promise<void> {
   await sb.from("emp_private").delete().eq("name", name);
   await sb.from("ga_files").delete().eq("ref", fref(name));
 }
+
+// ---------------------------------------------------------------- 통상시급 (잔업시간 및 수당계산서, 2026-12-02)
+export async function loadHourly(): Promise<Record<string, number>> {
+  const sb = await createClient();
+  const { data, error } = await sb.from("emp_private").select("name, hourly").not("hourly", "is", null);
+  if (error) throw new Error(`시급 읽기 실패: ${error.message}`);
+  return Object.fromEntries((data as { name: string; hourly: number }[]).map((r) => [r.name, Number(r.hourly)]));
+}
+export async function saveHourly(name: string, hourly: number | null): Promise<void> {
+  const sb = await createClient();
+  const { error } = await sb.from("emp_private").upsert({ name, hourly, updated_at: new Date().toISOString() }, { onConflict: "name" });
+  if (error) throw new Error(`시급 저장 실패: ${error.message}`);
+}

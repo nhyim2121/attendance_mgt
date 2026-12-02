@@ -47,7 +47,7 @@ const G: Record<string, ReactNode> = {
 
 /** 주소 → 아이콘. 대장(/ga/fixtures 등)은 끝 이름으로 찾는다. */
 const BY_HREF: Record<string, string> = {
-  "/": "dashboard", "/attendance": "clock", "/daily": "calendarCheck", "/person": "userClock", "/calendar": "calendar",
+  "/": "dashboard", "/attendance": "clock", "/daily": "calendarCheck", "/person": "userClock", "/pay": "table", "/calendar": "calendar",
   "/hours": "chart", "/week52": "gauge", "/monthly": "table", "/leave": "umbrella", "/leave/status": "pie",
   "/leave/calendar": "calendarStar", "/employees": "users", "/org": "org", "/users": "userCog",
   "/ga": "building", "/ga/mail": "mail", "/ga/issue": "doc", "/ga/certs": "key",

@@ -102,6 +102,7 @@ export const MENU: MenuArea[] = [
           also: ["/hr/g/work", "/hr/b/holidaywork", "/hr/b/flex", "/hr/b/reserve"] },
         { href: "/daily", label: "일일 현황", desc: "캡스 올리기·부서별 출근 현황과 근태 보고서를 한 화면에" },
         { href: "/person", label: "직원별 근태", desc: "근태 기입: 직원 한 명의 한 달 시각·근무지·인원·업무내용, 인쇄·엑셀", also: ["/sheets", "/edit"] },
+        { href: "/pay", label: "잔업·수당 계산", desc: "직원별 시급으로 조출·연장·휴일·심야 수당 계산 (근무 확인부에서 인정한 근무)", admin: true },
         { href: "/calendar", label: "근태 캘린더", desc: "출장·외근·교육과 휴일·연장근무를 한 달력에, 날짜별 명단·신청서", also: ["/evidence"] },
         { href: "/hr/apprentice", label: "일학습병행(도제)", desc: "학습근로자 출근·근무시간·지각·결근, 보고서 도제 칸 메모, 사업 기간·다음 할 일" },
       ] },

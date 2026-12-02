@@ -1,0 +1,92 @@
+/** 잔업시간 및 수당 계산 (2026-12-02, '잔업시간계산(명로완)' 엑셀과 그 안의 법정 기준표를 따름). 서버·브라우저 어디서나.
+ *
+ * 근무 확인부에서 인정한 조출·연장·휴일근무 시각을 시간대별로 나누고, 직원마다 다른 시급에 배율을 곱한다.
+ *   평일        조출(06:00~출근 기준)·연장(18:00~22:00) 150%,  심야(22:00~06:00) 200%
+ *   토요일      기본(점심 12~13시 뺌) 150%, 연장(18:00~22:00) 150%, 심야 200%   (무급휴일 = 연장근로)
+ *   일요일·공휴일 기본 150%, 연장(18:00~22:00) 200%, 심야 250%                    (주휴일·관공서 공휴일 = 휴일근로)
+ * 연장은 18:00부터 인정 (17:30~18:00은 세지 않음). 금액 = 시간 × 시급 × 배율.
+ */
+import type { WorkRule } from "../config";
+import type { EditRow } from "./payView";
+
+export type DayKind = "평일" | "토요일" | "휴일";
+export const BUCKETS = [
+  ["wEarly", "평일 조출", 1.5], ["wOt", "평일 연장 (18~22시)", 1.5], ["wNight", "평일 심야 (22~06시)", 2],
+  ["sBase", "토요일 기본", 1.5], ["sOt", "토요일 연장 (18~22시)", 1.5], ["sNight", "토요일 심야 (22~06시)", 2],
+  ["hBase", "휴일 기본", 1.5], ["hOt", "휴일 연장 (18~22시)", 2], ["hNight", "휴일 심야 (22~06시)", 2.5],
+] as const;
+export type Bucket = (typeof BUCKETS)[number][0];
+export type Hours = Record<Bucket, number>;
+const zero = (): Hours => Object.fromEntries(BUCKETS.map(([k]) => [k, 0])) as Hours;
+
+const OT_FROM = 18 * 60, NIGHT_FROM = 22 * 60, NIGHT_TO = 6 * 60, LUNCH: [number, number] = [12 * 60, 13 * 60];
+const isNight = (m: number) => { const x = ((m % 1440) + 1440) % 1440; return x < NIGHT_TO || x >= NIGHT_FROM; };
+
+/** 시각 구간(분, 자정 넘으면 1440 이상)을 칸별 시간으로 나눈다. 겹치는 구간은 한 번만 센다 */
+export function classify(spans: [number, number][], kind: DayKind, er: Pick<WorkRule, "start" | "end">): Hours {
+  const out = zero(), seen = new Set<number>();
+  for (const [a, b] of spans) for (let m = Math.max(0, a); m < b; m++) {
+    if (seen.has(m)) continue;
+    seen.add(m);
+    let k: Bucket | null;
+    if (kind === "평일") k = isNight(m) ? "wNight" : m < er.start ? "wEarly" : m >= OT_FROM ? "wOt" : null;
+    else {
+      const p = kind === "토요일" ? "s" : "h";
+      if (isNight(m)) k = `${p}Night` as Bucket;
+      else if (m >= OT_FROM || m >= 1440) k = `${p}Ot` as Bucket;
+      else if ((m >= LUNCH[0] && m < LUNCH[1]) || (m >= er.end && m < OT_FROM)) k = null; // 점심, 퇴근 기준~18시
+      else k = `${p}Base` as Bucket;
+    }
+    if (k) out[k] += 1 / 60;
+  }
+  for (const [k] of BUCKETS) out[k] = Math.round(out[k] * 10000) / 10000;
+  return out;
+}
+
+const at = (label: string, pre: RegExp) => { const m = pre.test(label) ? /(\d{1,2}):(\d{2})/.exec(label) : null; return m ? +m[1] * 60 + +m[2] : null; };
+const clock = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t.trim()); return m ? +m[1] * 60 + +m[2] : null; };
+
+/** 휴일근무 시각 구간: 근무형태 시각(휴일(08:30)~휴일(17:30)), 없으면 출퇴근 기록을 30분 단위로 */
+export function holidaySpan(inType: string, outType: string, clockIn: string, clockOut: string, er: Pick<WorkRule, "end" | "roundMin">): [number, number] | null {
+  const r = er.roundMin || 30;
+  let a = at(inType, /^(휴일|특근)/), b = at(outType, /^(휴일|특근)/) ?? (/^연장/.test(outType) ? er.end : null);
+  if (a === null) { const c = clock(clockIn); a = c === null ? null : Math.ceil(c / r) * r; }
+  if (b === null) { const c = clock(clockOut); b = c === null ? null : Math.floor(c / r) * r; }
+  if (a === null || b === null) return null;
+  if (b <= a) b += 1440;
+  return [a, b];
+}
+
+/** 하루의 인정 구간 (확인부에서 '인정'한 근무만) */
+export function daySpans(r: Pick<EditRow, "in_type" | "out_type" | "inAuto" | "outAuto" | "clock_in" | "clock_out" | "pay">, er: Pick<WorkRule, "start" | "end" | "roundMin">): [number, number][] {
+  const inT = r.in_type || r.inAuto, outT = r.out_type || r.outAuto, on = (k: string) => r.pay.items.some((x) => x.kind === k && x.state === "Y");
+  const spans: [number, number][] = [];
+  if (on("조기출근")) { const t = at(inT, /^조출/); if (t !== null && t < er.start) spans.push([t, er.start]); }
+  if (on("연장근무")) {
+    const t = at(outT, /^연장/), c = clock(r.clock_out), rr = er.roundMin || 30;
+    const e = t !== null ? (t <= er.end ? t + 1440 : t) : c === null ? null : OT_FROM + Math.floor(Math.max(0, (c <= er.end ? c + 1440 : c) - OT_FROM) / rr) * rr;
+    if (e !== null && e > OT_FROM) spans.push([OT_FROM, e]);
+  }
+  if (on("휴일근무")) { const s = holidaySpan(inT, outT, r.clock_in, r.clock_out, er); if (s) spans.push(s); }
+  return spans;
+}
+
+export interface PayDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; hours: Hours; amount: number }
+export interface PayCalc { wage: number; days: PayDay[]; hours: Hours; amounts: Record<Bucket, number>; total: number;
+  /** 근무 확인부와 같은 네 갈래 시간 */ sum: { 조출: number; 연장: number; 휴일: number; 심야: number } }
+
+/** 한 달 계산. holidays = 관공서 공휴일(회사 휴일) 날짜. 토요일은 공휴일이 아니면 '토요일'(무급휴일) */
+export function monthPay(rows: EditRow[], wage: number, er: Pick<WorkRule, "start" | "end" | "roundMin">, holidays: Record<string, unknown>): PayCalc {
+  const kindOf = (r: EditRow): DayKind => (r.wd === "토" && !holidays[r.day] ? "토요일" : r.wd === "일" || r.holiday ? "휴일" : "평일");
+  const amt = (h: Hours) => BUCKETS.reduce((t, [k, , rate]) => t + h[k] * wage * rate, 0);
+  const days = rows.map((r) => {
+    const kind = kindOf(r), spans = daySpans(r, er), hours = classify(spans, kind, er);
+    return { day: r.day, wd: r.wd, kind, inT: r.clock_in, outT: r.clock_out, spans, hours, amount: amt(hours) };
+  });
+  const hours = zero();
+  for (const d of days) for (const [k] of BUCKETS) hours[k] = Math.round((hours[k] + d.hours[k]) * 10000) / 10000;
+  const amounts = Object.fromEntries(BUCKETS.map(([k, , rate]) => [k, hours[k] * wage * rate])) as Record<Bucket, number>;
+  const s = (...k: Bucket[]) => Math.round(k.reduce((t, x) => t + hours[x], 0) * 10000) / 10000;
+  return { wage, days, hours, amounts, total: Math.round(Object.values(amounts).reduce((t, x) => t + x, 0)),
+    sum: { 조출: s("wEarly"), 연장: s("wOt"), 휴일: s("sBase", "sOt", "hBase", "hOt"), 심야: s("wNight", "sNight", "hNight") } };
+}
