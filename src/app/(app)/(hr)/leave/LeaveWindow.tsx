@@ -122,11 +122,37 @@ function Items({ r, env, pending, run, setDirty }: Pane) {
   const refOf = (it: ItemView): LeaveRef => ({ name: r.name, day: it.day, type: it.applied || it.type, content: it.content, src: it.src });
   const done = () => { setEdit(null); setN((x) => x + 1); setDirty(false); };
   const same = (a: ItemView | null, b: ItemView) => !!a && a.day === b.day && a.type === b.type && a.content === b.content;
+  // 구분별로 보기·찾기 (2026-12-02): 유형 단추 + 날짜·내용 찾기
+  const [kind, setKind] = useState("");
+  const [q, setQ] = useState("");
+  const kinds = [...new Set(r.items.map((it) => it.type))].sort((a, b) => (env.types.indexOf(a) + 1 || 99) - (env.types.indexOf(b) + 1 || 99));
+  const t = q.trim();
+  const shown = r.items.filter((it) => (!kind || it.type === kind) && (!t || `${dayText(it.day)} ${it.day} ${it.type} ${it.applied ?? ""} ${it.content} ${srcText(it.src)}`.includes(t)));
+  const sumDays = shown.reduce((x, it) => x + it.days, 0);
+  // 표 머리글이 찾기 줄 바로 아래에 붙도록 그 높이를 잰다
+  const flt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = flt.current;
+    if (!el) return;
+    const set = () => el.parentElement?.style.setProperty("--lw-flt-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className="lw-cols">
       <div className="lw-list">
+        <div className="lw-flt" ref={flt}>
+          <div className="lw-kinds" role="group" aria-label="유형별로 보기">
+            <button type="button" aria-pressed={!kind} className={!kind ? "on" : ""} onClick={() => setKind("")}>전체 <b>{r.items.length}</b></button>
+            {kinds.map((k) => <button key={k} type="button" aria-pressed={kind === k} className={kind === k ? "on" : ""} style={kind === k ? { background: leaveBg(k), color: leaveFg(k), borderColor: leaveFg(k) } : undefined}
+              onClick={() => setKind(kind === k ? "" : k)}>{k} <b>{r.items.filter((it) => it.type === k).length}</b></button>)}
+          </div>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="날짜·내용 찾기 (예: 11/2, 병원)" aria-label="날짜·내용 찾기" />
+          {(kind || t) && <span className="lw-fsum">{shown.length}건 · 차감 <b>{n4(sumDays)}</b>일</span>}
+        </div>
         <table className="lw-t"><thead><tr><th>일자</th><th>유형</th><th className="r">차감</th><th>내용</th><th className="s">출처</th><th /></tr></thead>
-          <tbody>{r.items.map((it, i) => (
+          <tbody>{shown.map((it, i) => (
             <tr key={`${it.day}${it.type}${i}`} className={same(edit, it) ? "on" : ""}>
               <td className="nw">{dayText(it.day)}</td>
               <td className="nw"><span className="lw-pill" style={{ color: leaveFg(it.type), background: leaveBg(it.type) }}>{it.type}</span>{it.applied && it.applied !== it.type && <small>{it.applied} 신청</small>}</td>
@@ -137,6 +163,7 @@ function Items({ r, env, pending, run, setDirty }: Pane) {
             </tr>
           ))}
           {!r.items.length && <tr><td colSpan={6} className="lw-no">이 회계연도 휴가 기록이 없습니다. 오른쪽에서 등록하세요.</td></tr>}
+          {r.items.length > 0 && !shown.length && <tr><td colSpan={6} className="lw-no">찾는 휴가가 없습니다.</td></tr>}
           </tbody></table>
         {r.hidden.length > 0 && (
           <details className="lw-hid"><summary>지운 기록 {r.hidden.length}건</summary>

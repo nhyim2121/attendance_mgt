@@ -443,3 +443,9 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 /* 한 달 전체 수당 기준 칸 색 */
 .pw-month :is(th, b).g-연장 { color: #0c3994; } .pw-month :is(th, b).g-휴일 { color: #d8322f; } .pw-month :is(th, b).g-연장야간 { color: #6d28d9; } .pw-month :is(th, b).g-휴일야간 { color: #b45309; } .pw-month :is(th, b).g-휴일심야 { color: #7f1d1d; }
 .pw-month th.g-연장야간, .pw-month th.g-휴일야간, .pw-month th.g-휴일심야 { font-size: 12px; white-space: nowrap; }
+/* 연차 현황 창: 휴가 내역 유형별 보기·찾기 */
+.lw-flt { position: sticky; top: 0; z-index: 2; background: #fff; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 0 10px; border-bottom: 1px solid #e6ebf4; }
+.lw-kinds { display: flex; flex-wrap: wrap; gap: 6px; } .main .lw .lw-kinds button { border: 1px solid #c3cfe4; background: #fff; border-radius: 99px; min-height: 32px; padding: 0 12px; font-size: 14px; cursor: pointer; color: #17213a; }
+.main .lw .lw-kinds button b { font-weight: 700; margin-left: 3px; } .main .lw .lw-kinds button.on { border-width: 2px; font-weight: 700; } .main .lw .lw-kinds button:first-child.on { background: #0c3994; color: #fff; border-color: #0c3994; }
+.main .lw .lw-flt input[type=search] { flex: 1; min-width: 180px; height: 36px; border: 1px solid #c3cfe4; border-radius: 10px; padding: 0 12px; font-size: 14.5px; } .lw-fsum { font-size: 14px; color: #3b4a6b; white-space: nowrap; } .lw-fsum b { color: #0c3994; }
+.lw-list > .lw-t th { top: var(--lw-flt-h, 0px); }
