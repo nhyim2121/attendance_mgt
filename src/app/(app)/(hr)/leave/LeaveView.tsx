@@ -288,7 +288,6 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   // ---------------------------------------------------------------- 연차 현황
   const n4 = (x: number) => String(r4(x));
   const total = bal.reduce((t, b) => t + b.total, 0), used = bal.reduce((t, b) => t + b.used, 0), remain = bal.reduce((t, b) => t + b.remain, 0);
-  const noJoin = bal.filter((b) => !b.joinDate).map((b) => b.name);
   const LEAVE_ONLY = ["연차", "월차", "포상", "반차", "반반차", "외출", "공가", "경조휴가", "병가"];
   const notInHw = useHw ? bal.filter((b) => !b.hw).map((b) => b.name) : [];
   const types = LEAVE_ONLY.filter((t) => bal.some((b) => b.counts[t]));
@@ -340,7 +339,6 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
       <div className="print-only">
         <DocHead title="연차 현황표" sub={<>{fyText} ({fs} ~ {fe}) · 기준일 {asOf} · 출력일 {today}{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</>} />
       </div>
-      {noJoin.length > 0 && !useHw && <div className="msg warn noprint">입사일이 없어 기본 {policy.baseDays}일로 계산한 직원: {noJoin.join(", ")}. <Link href="/employees">직원 관리</Link>에서 입사일을 넣어 주세요.</div>}
       <div className="lv-top">
         <section className="ux-panel lv-sum">
           {([["대상 인원", bal.length, "명", `1년 미만 ${news}명`], ["총 부여", n4(total), "일", ""], ["사용", n4(used), "일", ""], ["잔여", n4(remain), "일", over.length ? `초과 사용 ${over.length}명` : "초과 사용 없음"]] as const).map(([l, v, u, d]) => <div key={l}><small>{l}</small><b>{v}<span>{u}</span></b>{d && <em className={/초과 사용 \d/.test(d) ? "neg" : ""}>{d}</em>}</div>)}
