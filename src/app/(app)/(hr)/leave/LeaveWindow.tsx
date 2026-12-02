@@ -69,6 +69,8 @@ function nthWorkday(start: string, n: number, off: Set<string>): string {
 const FIXED: Record<string, number> = { 반차: 0.5, 반반차: 0.25 };
 
 interface Init { type: string; start: string; days: number; reason: string }
+/** 사유 기본값: 공가는 비우고 그 밖의 휴가는 '개인사정' (2026-12-02) */
+export const defaultReason = (type: string) => (type === "공가" ? "" : "개인사정");
 /** 휴가 한 건 입력 칸 (등록·수정 공용): 종류 · 날짜 · 일수 · 비고 */
 function LeaveEditor({ name, init, env, off, pending, title, label, onSave, onDirty, children }: {
   name: string; init: Init; env: WinEnv; off: Set<string>; pending: boolean; title: string; label: string;
@@ -84,6 +86,8 @@ function LeaveEditor({ name, init, env, off, pending, title, label, onSave, onDi
   const end = range ? nthWorkday(start, days, off) : start;
   const changeType = (t: string) => {
     setType(t); onDirty();
+    // 사유를 손대지 않았으면 종류에 맞춰 바꾼다
+    setReason((r) => (r === "" || r === defaultReason(type) ? defaultReason(t) : r));
     if (t === "외출") setDays((d) => (d > 0 && d < 4 / hoursPerDay ? d : 1 / hoursPerDay));
     else if (ranges.includes(t)) setDays((d) => (d >= 1 ? Math.round(d) : 1));
   };
@@ -99,7 +103,7 @@ function LeaveEditor({ name, init, env, off, pending, title, label, onSave, onDi
             : <Stepper label="일수" value={FIXED[type] ?? days} step={step} disabled={type in FIXED} min={1} max={60} onChange={(n) => { setDays(n); onDirty(); }} />}</div>
       </div>
       <p className="lw-hint">{out ? `${n4(days)}일 차감` : range && days > 1 ? `${dayText(start)} ~ ${dayText(end)} · 쉬는 날은 빼고 셉니다` : type in FIXED ? `${type}는 ${FIXED[type]}일로 정해져 있습니다` : off.has(start) ? "쉬는 날입니다. 날짜를 확인해 주세요." : `${dayText(start)} 하루`}</p>
-      <label>비고<input type="text" placeholder="사유 (개인사유, 병원 등)" value={reason} onChange={(e) => { setReason(e.target.value); onDirty(); }} /></label>
+      <label>비고<input type="text" placeholder="사유 (개인사정, 병원 등)" value={reason} onChange={(e) => { setReason(e.target.value); onDirty(); }} /></label>
       <div className="lw-act"><button type="submit" className="lw-b pri" disabled={pending || !start}>{pending ? "저장 중" : label}</button>{children}</div>
     </form>
   );
@@ -152,7 +156,7 @@ function Items({ r, env, pending, run, setDirty }: Pane) {
           </LeaveEditor>
         ) : (
           <LeaveEditor key={`n${n}`} name={r.name} env={env} off={off} pending={pending} title="휴가 등록" label="등록" onDirty={() => setDirty(true)}
-            init={{ type: "연차", start: env.today, days: 1, reason: "" }} onSave={(v) => run(() => saveLeaveAction(null, v), done)} />
+            init={{ type: "연차", start: env.today, days: 1, reason: defaultReason("연차") }} onSave={(v) => run(() => saveLeaveAction(null, v), done)} />
         )}
         <p className="lw-n">고치거나 등록한 휴가는 근태 판정·캘린더·보고서에도 같이 반영됩니다. 파일이나 보고서에서 온 기록을 지우면 &apos;지운 기록&apos;에서 되살릴 수 있습니다.</p>
       </div>

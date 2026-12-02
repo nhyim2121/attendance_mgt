@@ -20,6 +20,7 @@ export function VacationForm({ names, types, rangeTypes, today }: {
   const [r, action, pending] = useActionState(addVacationAction, null);
   const [type, setType] = useState("연차");
   const [start, setStart] = useState(today);
+  const [reason, setReason] = useState("개인사정"); // 공가 말고는 '개인사정'
   const [times, setTimes] = useState<[string, string]>(["", ""]);
   const range = rangeTypes.includes(type);
   const timed = !range;
@@ -34,7 +35,7 @@ export function VacationForm({ names, types, rangeTypes, today }: {
           </select>
         </label>
         <label className="field">유형
-          <select name="type" value={type} onChange={(e) => { setType(e.target.value); setTimes(["", ""]); }}>
+          <select name="type" value={type} onChange={(e) => { const t = e.target.value; setReason((r) => (r === "" || r === (type === "공가" ? "" : "개인사정") ? (t === "공가" ? "" : "개인사정") : r)); setType(t); setTimes(["", ""]); }}>
             {types.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
@@ -55,7 +56,7 @@ export function VacationForm({ names, types, rangeTypes, today }: {
         )}
       </div>
       <div className="row end">
-        <label className="field" style={{ flex: 2, minWidth: 220 }}>사유<input type="text" name="reason" placeholder="개인사유, 병원 등" /></label>
+        <label className="field" style={{ flex: 2, minWidth: 220 }}>사유<input type="text" name="reason" placeholder="개인사정, 병원 등" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
         <label className="field" style={{ flex: 1, minWidth: 160 }}>비고<input type="text" name="note" placeholder="하이웍스 결재번호 등" /></label>
         <button className="btn primary" disabled={pending}>등록</button>
       </div>
