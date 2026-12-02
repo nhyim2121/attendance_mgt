@@ -119,7 +119,7 @@ export async function personMonth(month: string) {
         ],
         placeHint: r[0]?.[C("근무지")] ?? "", noteHint: r[0]?.[C("비고")] ?? "",
         workHint: dayOf.get(d)?.leaveContent?.split("\n")[0] ?? "",
-        holiday: isHoliday(d, rule, holidays, emp),
+        holiday: isHoliday(d, rule, holidays, emp), pubHoliday: !!holidays[d],
         kinds: kindsOf(dayOf.get(d), outs?.[C("근무형태")] ?? "", isHoliday(d, rule, holidays, emp), ins?.[C("근무형태")] ?? "", isSatOt(d, holidays)),
         edited: o ? `${o.editedBy} ${shortKst(o.editedAt)}` : "",
         pay: { reg: 0, night: 0, items: [] },

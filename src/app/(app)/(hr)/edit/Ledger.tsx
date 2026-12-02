@@ -2,6 +2,7 @@
  *  로고 색(연장 남색·조출 파랑·휴일 빨강, 출장 칸 옅은 남색)과 둥근 표 (2026-12-01). */
 import type { ReactNode } from "react";
 import { type Close, CLOSE_STEPS, cntKind, type LedgerRow, nightCnt, nightOf, num, type Pay, type PayItem, sumKind, weekHours, weeksOf, WORK_KINDS, shortKind } from "@/lib/인사노무/payView";
+import { CAT_KEYS } from "@/lib/인사노무/overtimePay";
 
 const sun = (r: { wd: string; holiday: boolean }) => r.wd === "일" || (r.holiday && r.wd !== "토");
 export const dayCls = (r: { wd: string; holiday: boolean }) => (sun(r) ? " sun" : r.wd === "토" ? " sat" : "");
@@ -84,7 +85,7 @@ export function MonthCal({ rows }: { rows: LedgerRow[] }) {
               </td>
             ))}
             {Array.from({ length: tail }, (_, i) => <td key={`b${i}`} className="x" />)}
-            <td className="sum"><span><b>{weekHours(w).toFixed(1)}</b> 시간</span>{WORK_KINDS.map(([k, l]) => (sumKind(w, k) ? <small key={k}>{l} {sumKind(w, k).toFixed(1)}</small> : null))}</td>
+            <td className="sum"><span><b>{weekHours(w).toFixed(1)}</b> 시간</span>{CAT_KEYS.map((g) => { const x = w.reduce((t, r) => t + (r.cats[g] ?? 0), 0); return x ? <small key={g}>{g} {x.toFixed(1)}</small> : null; })}</td>
           </tr>
         );
       })}</tbody>
@@ -95,9 +96,12 @@ export function MonthCal({ rows }: { rows: LedgerRow[] }) {
 /** 한 달 전체 (인쇄도 이 표 그대로) */
 export function MonthTable({ rows, print, sel, onPick, stamp, placeCell, stdCell }: { rows: LedgerRow[]; print?: boolean; sel?: string; onPick?: (day: string) => void; stamp?: (day: string, x: PayItem) => ReactNode; placeCell?: (day: string) => ReactNode; stdCell?: (day: string, side: "in" | "out", shown: string) => ReactNode }) {
   const std = (day: string, side: "in" | "out", v: string) => stdCell?.(day, side, v) ?? (v && <i>({v})</i>);
+  // 날짜별 칸 = 수당 기준 (연장·휴일·연장야간·휴일야간·휴일심야 중 그 달에 있는 것, 2026-12-02)
+  const cols = CAT_KEYS.filter((g) => rows.some((r) => r.cats?.[g] || r.wait?.[g]));
+  if (!cols.length) cols.push("연장", "휴일");
   return (
     <table className={`pw-month${print ? " print" : ""}`}>
-      <thead><tr><th>일</th><th>요일</th><th>출근</th><th>퇴근</th><th>조출</th><th>연장</th><th>휴일</th><th className="l">근무지</th><th className="l">업무내용</th><th className="l">인원</th><th>신청서</th><th>확인</th></tr></thead>
+      <thead><tr><th>일</th><th>요일</th><th>출근</th><th>퇴근</th>{cols.map((g) => <th key={g} className={`g-${g}`}>{g}</th>)}<th className="l">근무지</th><th className="l">업무내용</th><th className="l">인원</th><th>신청서</th><th>확인</th></tr></thead>
       {weeksOf(rows).map((w, n) => (
         <tbody key={n}>
           {w.map((r) => {
@@ -109,10 +113,7 @@ export function MonthTable({ rows, print, sel, onPick, stamp, placeCell, stdCell
               <tr key={r.day} className={`${idle ? "idle" : ""}${r.trip ? " trip" : ""}${dayCls(r)}${sel === r.day ? " sel" : ""}`} onClick={onPick ? () => onPick(r.day) : undefined}>
                 <td className="d">{onPick ? <button type="button" aria-label={`${+r.day.slice(8)}일 보기`}>{+r.day.slice(8)}</button> : +r.day.slice(8)}</td><td className="w">{r.wd}</td>
                 <td className={`tm${tone("조출")}`}>{r.inS}{std(r.day, "in", r.inStd)}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.outS}{std(r.day, "out", r.outStd)}</td>
-                {WORK_KINDS.map(([k, l]) => {
-                  const x = r.pay.items.find((i) => i.kind === k);
-                  return <td key={k}>{!x || x.state === "N" ? "" : x.state === "W" ? <span className="wait">({x.hours.toFixed(1)})</span> : <b className={`k-${l}`}>{x.hours ? num(x.hours) : "–"}</b>}</td>;
-                })}
+                {cols.map((g) => <td key={g}>{r.cats[g] ? <b className={`g-${g}`}>{num(r.cats[g])}</b> : r.wait[g] ? <span className="wait">({r.wait[g].toFixed(1)})</span> : ""}</td>)}
                 <td className="l pc" onClick={placeCell ? (e) => e.stopPropagation() : undefined}>{placeCell && (r.in || r.out || r.place) ? placeCell(r.day) : r.place}</td>
                 <td className="l tx">{r.leave.length > 0 && <span className="lv">{r.leave.join(", ")}</span>}{r.work}</td>
                 <td className="l mt">{r.mates.map((x, i) => <span key={x}>{x}{i < r.mates.length - 1 ? ", " : ""}</span>)}</td>
@@ -122,7 +123,7 @@ export function MonthTable({ rows, print, sel, onPick, stamp, placeCell, stdCell
             );
           })}
           <tr className="wsum"><td colSpan={4} className="l"><b>{n + 1}주</b> 근무 {w.filter((r) => r.in || r.out).length}일</td>
-            {WORK_KINDS.map(([k]) => <td key={k}>{num(sumKind(w, k))}</td>)}
+            {cols.map((g) => <td key={g}>{num(w.reduce((t, r) => t + (r.cats[g] ?? 0), 0))}</td>)}
             <td colSpan={5} className="l">주 근로 <b>{weekHours(w).toFixed(1)}</b>시간 <span>/ 52시간</span></td></tr>
         </tbody>
       ))}

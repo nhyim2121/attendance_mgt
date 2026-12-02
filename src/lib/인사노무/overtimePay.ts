@@ -90,7 +90,7 @@ export interface PayCalc { wage: number; days: PayDay[]; hours: Hours; amounts: 
 
 /** 한 달 계산. holidays = 관공서 공휴일(회사 휴일) 날짜. 토요일은 공휴일이 아니면 '토요일'(무급휴일) */
 export function monthPay(rows: EditRow[], wage: number, er: Pick<WorkRule, "start" | "end" | "roundMin">, holidays: Record<string, unknown>): PayCalc {
-  const kindOf = (r: EditRow): DayKind => (r.wd === "토" && !holidays[r.day] ? "토요일" : r.wd === "일" || r.holiday ? "휴일" : "평일");
+  const kindOf = (r: EditRow): DayKind => rowKind({ ...r, pubHoliday: r.pubHoliday ?? !!holidays[r.day] });
   const amt = (h: Hours) => BUCKETS.reduce((t, [k, , rate]) => t + h[k] * wage * rate, 0);
   const days = rows.map((r) => {
     const kind = kindOf(r), spans = daySpans(r, er, kind), hours = classify(spans, kind, er);
@@ -141,4 +141,20 @@ export const catHours = (h: Hours, g: Cat) => Math.round(CATS[g].reduce((t, k) =
 export function monthCats(rows: EditRow[], er: Pick<WorkRule, "start" | "end" | "roundMin">, holidays: Record<string, unknown>): [Cat, number][] {
   const c = monthPay(rows, 0, er, holidays);
   return CAT_KEYS.map((g) => [g, catHours(c.hours, g)] as [Cat, number]).filter(([, x]) => x > 0);
+}
+
+/** 그날 종류: 토요일(공휴일 아님) · 휴일(일요일·공휴일) · 평일. pubHoliday = 관공서 공휴일 */
+export const rowKind = (r: Pick<EditRow, "wd" | "holiday" | "pubHoliday">): DayKind => (r.wd === "토" && !r.pubHoliday ? "토요일" : r.wd === "일" || r.holiday ? "휴일" : "평일");
+const toMin = (t: string, d: number) => { const m = /^(\d{1,2}):(\d{2})/.exec(t ?? ""); return m ? +m[1] * 60 + +m[2] : d; };
+/** 하루의 수당 기준 칸 시간 (인정한 근무만) — 직원별 근태 한 달 전체·달력 공용 */
+export function rowCats(r: EditRow): Record<Cat, number> {
+  const er = { start: toMin(r.std?.[0], 510), end: toMin(r.std?.[1], 1050), roundMin: 30 };
+  const h = classify(daySpans(r, er, rowKind(r)), rowKind(r), er);
+  return Object.fromEntries(CAT_KEYS.map((g) => [g, catHours(h, g)])) as Record<Cat, number>;
+}
+/** 확인 대기 시간 (괄호로 보이는 것): 조출·연장 → 연장, 휴일 → 휴일 */
+export function rowWait(r: Pick<EditRow, "pay">): Partial<Record<Cat, number>> {
+  const out: Partial<Record<Cat, number>> = {};
+  for (const x of r.pay.items.filter((x) => x.state === "W")) { const g: Cat = x.kind === "휴일근무" ? "휴일" : "연장"; out[g] = (out[g] ?? 0) + x.hours; }
+  return out;
 }

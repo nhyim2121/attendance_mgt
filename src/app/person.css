@@ -440,3 +440,6 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .pw-tot tr.pw-cat td.z { text-align: left; font-size: 13px; } .pw-tot tr.pw-cat td b { font-size: 20px; }
 :is(.pw-tot, .otp-ptot) .g-연장 { color: #0c3994; } :is(.pw-tot, .otp-ptot) .g-휴일 { color: #d8322f; } :is(.pw-tot, .otp-ptot) .g-연장야간 { color: #6d28d9; } :is(.pw-tot, .otp-ptot) .g-휴일야간 { color: #b45309; } :is(.pw-tot, .otp-ptot) .g-휴일심야 { color: #7f1d1d; }
 .pw-tot.print.pw-cats td { width: auto; }
+/* 한 달 전체 수당 기준 칸 색 */
+.pw-month :is(th, b).g-연장 { color: #0c3994; } .pw-month :is(th, b).g-휴일 { color: #d8322f; } .pw-month :is(th, b).g-연장야간 { color: #6d28d9; } .pw-month :is(th, b).g-휴일야간 { color: #b45309; } .pw-month :is(th, b).g-휴일심야 { color: #7f1d1d; }
+.pw-month th.g-연장야간, .pw-month th.g-휴일야간, .pw-month th.g-휴일심야 { font-size: 12px; white-space: nowrap; }
