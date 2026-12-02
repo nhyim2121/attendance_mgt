@@ -10,7 +10,7 @@ import { reportNames, type ReportRow } from "@/lib/인사노무/daily";
 const P = { ...DEFAULT_POLICY, prorateRound: "halfRound" as const };
 const hw = (o: Partial<HwStatus>): HwStatus => ({ fy: 2026, name: "가나다", loginId: "", empNo: "", joinDate: null, state: "정상", granted: 6, grant: { 정기: 6, 포상: 0, 기타: 0 }, used: {}, remain: 6, months: {}, exportedAt: "2026-11-05 11:49", baseDay: "2026-11-05", edited: "", ...o });
 const emp = (o: Partial<Employee>) => ({ name: "가나다", dept: "생산팀", rank: "", joinDate: "2026-04-15", leaveDate: null, ord: 1, ...o }) as Employee;
-const lv = (day: string, type = "연차", name = "가나다") => ({ day, name, dept: "", rank: "", type, content: "", note: "", sheet: "사이트" }) as Leave;
+const lv = (day: string, type = "연차", name = "가나다") => ({ day, name, dept: "", rank: "", type, content: "", note: "", sheet: "휴가관리" }) as Leave;
 
 describe("월차 자동", () => {
   it("숫자 날짜 뒤 입사일마다 +1, 같은 날은 두 번 더하지 않음", () => {
@@ -57,4 +57,10 @@ it("출장과 교육에 함께 적힌 사람은 한 명", () => {
   const r = { section: "근태", ord: 0, dept: "", rank: "", name: "가나다", types: "출장,교육", title: "", detail: "", value: "", note: "" } as ReportRow;
   const n = reportNames([r]);
   expect(new Set([...n.출장, ...n.교육]).size).toBe(1);
+});
+
+it("연차 현황은 일일 보고서 휴가를 세지 않는다 (휴가 등록·파일만)", () => {
+  const emps = [emp({ joinDate: "2020-01-02" })];
+  const b = leaveBalances(emps, [lv("2026-11-03"), { ...lv("2026-11-04"), sheet: "사이트" } as Leave], [], 2026, "2026-12-01", P)[0];
+  expect(b.used).toBe(1);
 });

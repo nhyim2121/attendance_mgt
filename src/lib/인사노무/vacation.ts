@@ -275,13 +275,15 @@ export interface LeaveBalance {
 /** 전년도에서 넘어온 조정 (사유에 '이월'·'초과'). 입사 1년 날이 있는 해의 이월분은 월차이므로 소멸 계산에 넣는다. */
 const CARRY_RE = /이월|초과/;
 
-/** 직원별 회계연도 연차 현황. 퇴사일이 회계연도 시작 전이거나 입사일이 끝 뒤인 직원은 뺀다. */
+/** 직원별 회계연도 연차 현황 (휴가 등록·근태현황 파일·하이웍스 결재의 휴가만, 일일 보고서 휴가는 뺌). 퇴사일이 회계연도 시작 전이거나 입사일이 끝 뒤인 직원은 뺀다. */
 export function leaveBalances(emps: Employee[], leaves: Leave[], adjust: Adjust[], fy: number, asOf: DateStr,
   p: LeavePolicy): LeaveBalance[] {
   const [s, e] = fyRange(fy, p);
   const byName = new Map<string, Leave[]>();
   for (const l of leaves) {
     if (l.day < s || l.day > e) continue;
+    // 연차 현황은 일일 근태 보고서의 휴가를 세지 않는다 (2026-12-02 사용자 결정: 연차 현황은 처음부터 직접 입력, 보고서는 그대로 둠)
+    if (l.sheet === "사이트") continue;
     if (!byName.has(l.name)) byName.set(l.name, []);
     byName.get(l.name)!.push(l);
   }
