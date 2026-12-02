@@ -116,7 +116,11 @@ function attendance(att: ReportRow[]): string {
   });
   if (fgroups.length) out.push(grid([["구분", "84px"], ["근무지", "190px"], ["업무내용", ""], ["인원", "230px"], ["기간", "104px", "center"]], fgroups.map((g) => {
     const r = g[0], v = parseAttValue(r.value), ts = splitReportTypes(r.types);
-    return { cells: [`<b style="color:${ts.includes("출장") ? NAVY : BLUE}">${esc(ts.join("·"))}</b>`, esc(r.title.trim()) || dash, esc(r.detail.trim()).split("\n").join("<br>") || dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일"] };
+    // 근무지와 업무내용이 섞여 보이지 않게 (2026-12-03): 근무지는 진하게, 업무내용은 왼쪽 세로줄 + 회색 글씨
+    const place = r.title.trim(), work = r.detail.trim();
+    return { cells: [`<b style="color:${ts.includes("출장") ? NAVY : BLUE}">${esc(ts.join("·"))}</b>`,
+      place ? `<b style="font-weight:700;color:${INK}">${esc(place)}</b>` : dash,
+      work ? `<div style="border-left:3px solid #c9d6ef;padding:1px 0 1px 10px;font-size:14px;color:#4b5568">${esc(work).split("\n").join("<br>")}</div>` : dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일"] };
   })));
   return out.length ? out.join(`<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1px solid ${LINE};border-radius:${RAD};background:#ffffff;padding:12px 16px">오늘 근태 특이사항이 없습니다.</div>`;
 }
