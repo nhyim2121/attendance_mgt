@@ -74,6 +74,38 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       <tfoot><tr><td colSpan={7} className="l">합계 {c.days.filter((d) => d.spans.length).length}일</td>{FOUR.map((k) => <td key={k}>{h(c.sum[k])}</td>)}<td className="r">{won(c.total)}</td></tr></tfoot>
     </table>
   );
+  /** 보고서(인쇄·PDF) 표: 엑셀 수당계산서처럼 근무시간(주간·야간·심야)과 수당내역(주간·야간·심야·합계). 인정된 날만 (2026-12-02) */
+  const G = { 주간: ["wEarly", "sBase", "hBase"], 야간: ["wOt", "sOt", "hOt"], 심야: ["wNight", "sNight", "hNight"] } as const;
+  const rateOf = Object.fromEntries(BUCKETS.map(([k, , r]) => [k, r])) as Record<string, number>;
+  const gh = (x: Hours, g: keyof typeof G) => G[g].reduce((t, k) => t + x[k], 0);
+  const gw = (x: Hours, g: keyof typeof G) => G[g].reduce((t, k) => t + x[k] * wage * rateOf[k], 0);
+  const GK = ["주간", "야간", "심야"] as const;
+  const repDays = c.days.filter((d) => d.spans.length);
+  const reportTable = (
+    <table className="otp-t otp-days otp-rep print">
+      <thead>
+        <tr><th colSpan={2}>구분</th><th colSpan={2}>출퇴근</th><th colSpan={2}>인정 시각</th><th colSpan={3}>근무 시간</th><th colSpan={4}>수당 내역</th></tr>
+        <tr><th>일</th><th>구분</th><th>출근</th><th>퇴근</th><th>시작</th><th>끝</th>{GK.map((g) => <th key={g}>{g}</th>)}{GK.map((g) => <th key={g}>{g}수당</th>)}<th>합계</th></tr>
+      </thead>
+      <tbody>
+        {repDays.map((d) => (
+          <tr key={d.day} className={d.kind === "휴일" ? "hol" : d.kind === "토요일" ? "sat" : ""}>
+            <td className="dn">{+d.day.slice(8)}({d.wd})</td><td>{d.kind}</td>
+            <td className="lt">{d.inT.slice(0, 5)}</td><td className="lt">{d.outT.slice(0, 5)}</td>
+            <td className="st">{d.spans.map(([a], i) => <div key={i}>{hm(a)}</div>)}</td><td className="st">{d.spans.map(([, b], i) => <div key={i}>{hm(b)}</div>)}</td>
+            {GK.map((g) => <td key={g}>{h(gh(d.hours, g))}</td>)}
+            {GK.map((g) => <td key={g} className="r">{gw(d.hours, g) ? won(gw(d.hours, g)) : ""}</td>)}
+            <td className="r"><b>{won(d.amount)}</b></td>
+          </tr>
+        ))}
+        {!repDays.length && <tr><td colSpan={13} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
+      </tbody>
+      <tfoot><tr><td colSpan={6} className="l">합계 {repDays.length}일</td>
+        {GK.map((g) => <td key={g}>{h(gh(c.hours, g)) || "0"}</td>)}
+        {GK.map((g) => <td key={g} className="r">{won(gw(c.hours, g))}</td>)}
+        <td className="r">{won(c.total)}</td></tr></tfoot>
+    </table>
+  );
   const lineTable = (
     <table className="otp-t otp-lines">
       <thead><tr><th className="l">구분</th><th>시간</th><th>배율</th><th className="r">금액</th></tr></thead>
@@ -91,7 +123,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
 
       {/* 인쇄·PDF: 한 달 전체 보고서 (A4 세로 한 장) */}
       {/* 보고서는 인정된 근무가 있는 날만 (2026-12-02 B안). 배율별 금액 표는 화면에만 */}
-      <div className="print-only doc-page edit-print pw-print otp-doc" data-maxz="1.2">
+      <div className="print-only doc-page edit-print pw-print otp-doc" data-maxz="1">
         <div className="pw-ph">
           <div className="pw-pt"><img src="/logo.png" alt="" /><span>{y}년 {m}월 1일 ~ {daysInMonth(month)}일 · 시급 {wage ? `${won(wage)}원` : "미입력"}</span><h1>{emp} 잔업시간 및 수당계산서</h1><small>{dept}</small></div>
           <table className="pw-sign"><tbody>
@@ -103,7 +135,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           {FOUR.map((k) => <td key={k}><span className={`k-${k}`}>{k}</span><b>{h(c.sum[k]) || "0"}</b>시간</td>)}
           <td className="sum"><span>수당 합계</span><b>{won(c.total)}</b>원</td>
         </tr></tbody></table>
-        {dayTable(c.days.filter((d) => d.spans.length), true)}
+        {reportTable}
         <div className="otp-pfoot"><p className="pw-pf">위 잔업시간 및 수당이 맞음을 확인합니다.<br />출력일 {todayKst()}</p></div>
       </div>
 
