@@ -5,6 +5,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { leaveBg, leaveFg } from "@/lib/인사노무/leaveColors";
+import { addMonths, leaveTypeOn } from "@/lib/인사노무/vacation";
 import {
   deleteHwRowAction, grantLeaveAction, type LeaveInput, type LeaveRef, removeLeaveAction, restoreLeaveAction, saveHwRowAction, saveLeaveAction,
 } from "./actions";
@@ -72,13 +73,17 @@ interface Init { type: string; start: string; days: number; reason: string }
 /** 사유 기본값: 공가는 비우고 그 밖의 휴가는 '개인사정' (2026-12-02) */
 export const defaultReason = (type: string) => (type === "공가" ? "" : "개인사정");
 /** 휴가 한 건 입력 칸 (등록·수정 공용): 종류 · 날짜 · 일수 · 비고 */
-function LeaveEditor({ name, init, env, off, pending, title, label, onSave, onDirty, children }: {
-  name: string; init: Init; env: WinEnv; off: Set<string>; pending: boolean; title: string; label: string;
+function LeaveEditor({ name, join, init, env, off, pending, title, label, onSave, onDirty, children }: {
+  name: string; join?: string | null; init: Init; env: WinEnv; off: Set<string>; pending: boolean; title: string; label: string;
   onSave: (v: LeaveInput) => void; onDirty: () => void; children?: React.ReactNode;
 }) {
   const { types, ranges, hoursPerDay } = env;
-  const [type, setType] = useState(init.type);
+  const [type0, setType] = useState(init.type);
   const [start, setStart] = useState(init.start);
+  // 1년 미만(그날 기준)은 연차 없이 월차, 1년이 지나면 연차 (2026-12-02)
+  const type = leaveTypeOn(type0, start, join);
+  const young = !!join && start < addMonths(join, 12);
+  const shownTypes = join ? types.filter((t) => t !== (young ? "연차" : "월차")) : types;
   const [reason, setReason] = useState(init.reason);
   const [days, setDays] = useState(init.days);
   const range = ranges.includes(type), out = type === "외출";
@@ -95,13 +100,14 @@ function LeaveEditor({ name, init, env, off, pending, title, label, onSave, onDi
     <form className="lw-f" onSubmit={(e) => { e.preventDefault(); onSave({ name, type, start, end, startTime: "", endTime: "", reason, hours: out ? Math.round(days * hoursPerDay * 2) / 2 : undefined }); }}>
       <h3>{title}</h3>
       <fieldset><legend>종류</legend>
-        <div className="lw-types">{types.map((t) => <button key={t} type="button" aria-pressed={t === type} className={t === type ? "on" : ""} style={t === type ? { background: leaveBg(t), color: leaveFg(t), borderColor: leaveFg(t) } : undefined} onClick={() => changeType(t)}>{t}</button>)}</div></fieldset>
+        <div className="lw-types">{shownTypes.map((t) => <button key={t} type="button" aria-pressed={t === type} className={t === type ? "on" : ""} style={t === type ? { background: leaveBg(t), color: leaveFg(t), borderColor: leaveFg(t) } : undefined} onClick={() => changeType(t)}>{t}</button>)}</div></fieldset>
       <div className="lw-two">
         <label>{range ? "시작일" : "날짜"}<input type="date" required value={start} onChange={(e) => { setStart(e.target.value); onDirty(); }} /></label>
         <div><span>{out ? "시간" : "일수"}</span>
           {out ? <Stepper label="시간" value={Math.round(days * hoursPerDay * 2) / 2} step={0.5} min={0.5} max={3.5} onChange={(h) => { setDays(h / hoursPerDay); onDirty(); }} />
             : <Stepper label="일수" value={FIXED[type] ?? days} step={step} disabled={type in FIXED} min={1} max={60} onChange={(n) => { setDays(n); onDirty(); }} />}</div>
       </div>
+      {young && <p className="lw-hint">입사 1년 미만이라 연차 대신 <b>월차</b>로 씁니다. 월차를 넘겨 쓰면 다음 해 연차에서 뺍니다.</p>}
       <p className="lw-hint">{out ? `${n4(days)}일 차감` : range && days > 1 ? `${dayText(start)} ~ ${dayText(end)} · 쉬는 날은 빼고 셉니다` : type in FIXED ? `${type}는 ${FIXED[type]}일로 정해져 있습니다` : off.has(start) ? "쉬는 날입니다. 날짜를 확인해 주세요." : `${dayText(start)} 하루`}</p>
       <label>비고<input type="text" placeholder="사유 (개인사정, 병원 등)" value={reason} onChange={(e) => { setReason(e.target.value); onDirty(); }} /></label>
       <div className="lw-act"><button type="submit" className="lw-b pri" disabled={pending || !start}>{pending ? "저장 중" : label}</button>{children}</div>
@@ -175,14 +181,14 @@ function Items({ r, env, pending, run, setDirty }: Pane) {
       </div>
       <div className="lw-side">
         {edit ? (
-          <LeaveEditor key={`e${n}`} name={r.name} env={env} off={off} pending={pending} title={`${dayText(edit.day)} ${edit.applied || edit.type} 수정`} label="저장" onDirty={() => setDirty(true)}
+          <LeaveEditor key={`e${n}`} name={r.name} join={r.joinDate} env={env} off={off} pending={pending} title={`${dayText(edit.day)} ${edit.applied || edit.type} 수정`} label="저장" onDirty={() => setDirty(true)}
             init={{ type: edit.type === "외출" ? "외출" : edit.applied || edit.type, start: edit.day, reason: plainReason(edit.content), days: edit.type === "외출" ? (edit.hours || 1) / env.hoursPerDay : 1 }}
             onSave={(v) => run(() => saveLeaveAction(refOf(edit), v), done)}>
             <button type="button" className="lw-b" disabled={pending} onClick={done}>취소</button>
             <Del ask="이 기록을 지울까요?" disabled={pending} onYes={() => run(() => removeLeaveAction(refOf(edit)), done)} />
           </LeaveEditor>
         ) : (
-          <LeaveEditor key={`n${n}`} name={r.name} env={env} off={off} pending={pending} title="휴가 등록" label="등록" onDirty={() => setDirty(true)}
+          <LeaveEditor key={`n${n}`} name={r.name} join={r.joinDate} env={env} off={off} pending={pending} title="휴가 등록" label="등록" onDirty={() => setDirty(true)}
             init={{ type: "연차", start: env.today, days: 1, reason: defaultReason("연차") }} onSave={(v) => run(() => saveLeaveAction(null, v), done)} />
         )}
         <p className="lw-n">고치거나 등록한 휴가는 근태 판정·캘린더·보고서에도 같이 반영됩니다. 파일이나 보고서에서 온 기록을 지우면 &apos;지운 기록&apos;에서 되살릴 수 있습니다.</p>

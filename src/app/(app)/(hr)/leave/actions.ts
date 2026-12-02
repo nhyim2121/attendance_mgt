@@ -9,7 +9,14 @@ import * as store from "@/lib/store";
 import { addDays, dayLabel, isDateStr, parseHM, todayKst } from "@/lib/time";
 import { leaveKey } from "@/lib/인사노무/leave";
 import { autoMonthly, HW_DEDUCT, hwRemain } from "@/lib/인사노무/leaveStatus";
-import { DEFAULT_POLICY, fyRange, leaveBalances, type LeavePolicy, RANGE_TYPES, VACATION_TYPES, vacationDays } from "@/lib/인사노무/vacation";
+import { DEFAULT_POLICY, fyRange, leaveBalances, type LeavePolicy, leaveTypeOn, RANGE_TYPES, VACATION_TYPES, vacationDays } from "@/lib/인사노무/vacation";
+
+/** 1년 미만 직원은 연차 대신 월차로 (입사일 기준) */
+async function typeFor(name: string, type: string, day: string) {
+  if (type !== "연차" && type !== "월차") return type;
+  const e = (await loadBase()).employees.find((x) => x.name === name && (!x.joinDate || x.joinDate <= day) && (!x.leaveDate || x.leaveDate >= day));
+  return leaveTypeOn(type, day, e?.joinDate);
+}
 
 type Res = { ok?: string; error?: string } | null;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -17,8 +24,8 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 export async function addVacationAction(_prev: Res, f: FormData): Promise<Res> {
   await requirePerm("create");
   const user = await requireUser();
-  const name = str(f, "name"), type = str(f, "type");
-  const startDay = str(f, "start"), endDay = RANGE_TYPES.has(type) ? str(f, "end") || startDay : startDay;
+  const name = str(f, "name"), startDay = str(f, "start"), type = await typeFor(name, str(f, "type"), startDay);
+  const endDay = RANGE_TYPES.has(type) ? str(f, "end") || startDay : startDay;
   const startTime = str(f, "startTime"), endTime = str(f, "endTime");
   if (!name) return { error: "직원을 골라 주세요." };
   if (!VACATION_TYPES.includes(type)) return { error: "휴가 유형을 골라 주세요." };
@@ -138,7 +145,7 @@ export async function removeLeaveAction(ref: LeaveRef): Promise<Res> {
 export async function saveLeaveAction(old: LeaveRef | null, v: LeaveInput): Promise<Res> {
   await requirePerm("update");
   const user = await requireUser();
-  const type = v.type, startDay = v.start, endDay = RANGE_TYPES.has(type) && v.end ? v.end : v.start;
+  const startDay = v.start, type = await typeFor(v.name, v.type, v.start), endDay = RANGE_TYPES.has(type) && v.end ? v.end : v.start;
   const startTime = v.startTime.trim(), endTime = v.endTime.trim();
   if (!v.name) return { error: "직원이 없습니다." };
   if (!VACATION_TYPES.includes(type)) return { error: "휴가 유형을 골라 주세요." };

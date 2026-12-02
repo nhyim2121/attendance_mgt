@@ -142,6 +142,12 @@ export function monthlyGrants(join: DateStr | null, p: LeavePolicy): [DateStr, n
   return out;
 }
 
+/** 연차·월차 이름 맞추기 (2026-12-02): 입사 1년이 안 된 날은 연차 없이 월차, 1년이 지난 날은 연차. 그 밖의 휴가·입사일 없음은 그대로 */
+export function leaveTypeOn(type: string, day: string, join: string | null | undefined): string {
+  if (!join || (type !== "연차" && type !== "월차")) return type;
+  return day < addMonths(join, 12) ? "월차" : "연차";
+}
+
 // ---------------------------------------------------------------- 사용
 const TIME_SPAN = /(\d{1,2}):(\d{2})\s*[~\-]\s*(\d{1,2}):(\d{2})/;
 
