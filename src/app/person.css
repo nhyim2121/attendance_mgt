@@ -421,3 +421,8 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .otp-doc .otp-days.print :is(th, td) { border-bottom: 1px solid #cfd6e2; padding: 9px 6px; } .otp-doc .otp-days.print :is(th, td):not(:last-child) { border-right: 1px solid #cfd6e2; }
 .otp-doc .otp-days.print tbody tr:last-child td { border-bottom: 1px solid #cfd6e2; } .otp-doc .otp-days.print tfoot td { border-bottom: 0; border-top: 1px solid #b9c7e2; }
 .otp-doc .otp-days.print :is(th, td).sp-a + td.sp-b, .otp-doc .otp-days.print td.sp-a { border-color: #cfd6e2; } .otp-doc .otp-days.print { font-size: 14px; }
+/* 화면: 오른쪽 칸에 배율별 금액 + 계산 기준, 날짜별 표도 회색 선 */
+.otp-right { gap: 0; } .otp-right .otp-law { margin: 0; border: 0; border-top: 1px solid #d5deee; border-radius: 0; padding: 10px 14px 12px; }
+.otp-right .otp-law .otp-t { font-size: 13.5px; } .otp-right .otp-law .otp-t :is(th, td) { padding: 6px 6px; }
+.otp-screen .otp-days :is(th, td) { border-bottom: 1px solid #dfe4ee; } .otp-screen .otp-days :is(th, td):not(:last-child) { border-right: 1px solid #dfe4ee; } .otp-screen .otp-days tbody tr:last-child td { border-bottom: 1px solid #dfe4ee; } .otp-screen .otp-days tfoot td { border-bottom: 0; }
+.otp-right .otp-law small { color: #5c677d; font-size: 12px; }

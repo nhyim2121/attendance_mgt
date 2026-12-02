@@ -120,7 +120,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           </span>
           <WageForm name={emp} wage={wage} />
           <span className="sp" />
-          <PdfButtons name={`수당계산서_${month}_${emp}`} count={0} note="한 달 전체 A4 세로 · 결재란 포함" />
+          <PdfButtons name={`수당계산서_${month}_${emp}`} count={0} note="인정된 근무만 · A4 세로 · 결재란 포함" />
         </div>
 
         {issues.length > 0 && (
@@ -140,7 +140,20 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
             <div className="otp-sum">{FOUR.map((k) => <div key={k} className={`k-${k}`}><small>{k}</small><b>{h(c.sum[k]) || "0"}<span>시간</span></b></div>)}</div>
             <PaySigns emp={emp} month={month} close={close} />
           </section>
-          <section className="otp-card">{lineTable}</section>
+          <section className="otp-card otp-right">{lineTable}
+        <details className="otp-law" open>
+            <summary>계산 기준 (회사 규정)</summary>
+            <table className="otp-t">
+              <thead><tr><th className="l">시간대</th><th>평일</th><th>토요일</th><th>일·공휴일</th></tr></thead>
+              <tbody>
+                <tr><td className="l">기본 08:30~17:30 <small>점심 뺌</small></td><td>–</td><td>150%</td><td>150%</td></tr>
+                <tr><td className="l">조출 06:00~08:30</td><td>150%</td><td>150%</td><td>150%</td></tr>
+                <tr><td className="l">연장·야간 18:00~22:00</td><td>150%</td><td>150%</td><td>200%</td></tr>
+                <tr><td className="l">심야 22:00~익일 06:00</td><td>200%</td><td>200%</td><td>200%</td></tr>
+              </tbody>
+            </table>
+          </details>
+          </section>
         </div>
 
         <div className="otp-tabs">
@@ -149,20 +162,6 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
         </div>
         {dayTable(shown)}
 
-        <details className="otp-law">
-          <summary>계산 기준 (근로기준법 · 회사 규정)</summary>
-          <table className="otp-t">
-            <thead><tr><th className="l">시간대</th><th>평일</th><th>토요일 (무급휴일)</th><th>일요일·공휴일 (주휴일)</th></tr></thead>
-            <tbody>
-              <tr><td className="l">기본 08:30~17:30 (점심 12~13시 뺌)</td><td>–</td><td>150%</td><td>150%</td></tr>
-              <tr><td className="l">조출 06:00~08:30</td><td>150%</td><td>150%</td><td>150%</td></tr>
-              <tr><td className="l">연장 18:00~22:00</td><td>150%</td><td>150%</td><td>200%</td></tr>
-              <tr><td className="l">심야 22:00~06:00</td><td>200%</td><td>200%</td><td>250%</td></tr>
-            </tbody>
-          </table>
-          <p>연장근로·야간(심야)근로·휴일근로는 각각 통상임금의 50%를 더 줍니다(근로기준법 제56조). 연장은 18:00부터 인정하고, 17:30~18:00은 세지 않습니다.
-            직원별 근태에서 <b>인정</b>한 조출·연장·휴일근무만 셉니다. 금액 = 시간 × 시급 × 배율.</p>
-        </details>
       </div>
     </div>
   );

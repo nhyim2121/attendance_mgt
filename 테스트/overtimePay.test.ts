@@ -12,7 +12,7 @@ describe("시간대 나누기", () => {
   it("토요일: 기본 150%(점심 뺌), 연장 150%, 심야 200%", () => {
     expect(classify([[T("08:30"), T("23:00")]], "토요일", er)).toMatchObject({ sBase: 8, sOt: 4, sNight: 1 });
   });
-  it("일요일·공휴일: 기본 150%, 연장 200%, 심야 250%, 자정 넘김", () => {
+  it("일요일·공휴일: 기본 150%, 야간 200%, 심야 200%, 자정 넘김", () => {
     expect(classify([[T("08:30"), T("01:00") + 1440]], "휴일", er)).toMatchObject({ hBase: 8, hOt: 4, hNight: 3 });
   });
 });
@@ -29,4 +29,12 @@ it("엑셀 예시: 일요일 08:30~17:30, 시급 17,230원 → 206,760원 (시�
   const sat = row({ day: "2026-11-07", wd: "토", in_type: "휴일(08:30)", out_type: "휴일(20:00)" });
   expect(monthPay([sat], 10000, er, {}).total).toBe(8 * 15000 + 2 * 15000);
   expect(monthPay([sat], 10000, er, { "2026-11-07": "공휴일" }).total).toBe(8 * 15000 + 2 * 20000);
+});
+it("사용자 확정 배율 (2026-12-02): 휴일 심야 200%, 토요일 연장·야간은 평일과 같음", () => {
+  const n = (d: string, a: string, b: string) => { const h = classify([[T(a), T(b) + (T(b) <= T(a) ? 1440 : 0)]], d as never, er); return h; };
+  expect(n("휴일", "22:00", "02:00")).toMatchObject({ hNight: 4 });
+  expect(n("토요일", "18:00", "23:00")).toMatchObject({ sOt: 4, sNight: 1 });
+  const row = { day: "2026-11-01", wd: "일", holiday: true, clock_in: "", clock_out: "", in_type: "휴일(18:00)", out_type: "휴일(23:00)", inAuto: "", outAuto: "",
+    pay: { reg: 0, night: 0, items: [{ kind: "휴일근무", state: "Y", hours: 5, calc: "", how: "proof" }] } } as never;
+  expect(monthPay([row], 10000, er, {}).total).toBe(5 * 20000); // 18~22 200% + 22~23 200%
 });
