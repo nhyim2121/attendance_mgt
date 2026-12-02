@@ -48,3 +48,9 @@ it("토요일 근무는 연장근무 (공휴일인 토요일은 휴일근무), �
   const att = [{ id: 1, name: "가나다", dayFrom: "2026-11-07", dayTo: "2026-11-07", type: "휴일근무", fileName: "a.pdf" }];
   expect(proofOf("가나다", "2026-11-07", ["연장근무"], att, [], "생산팀", true).missing).toEqual([]);
 });
+it("토요일 연장근무의 신청서는 휴일근무 기준 (휴일근무만 신청서인 사람도 토요일은 신청서 필요)", async () => {
+  const { proofOf } = await import("@/lib/인사노무/proof");
+  expect(proofOf("김운경", "2026-11-07", ["연장근무"], [], [], "영업팀", true).need).toEqual(["연장근무"]); // 휴일근무만 신청서 → 토요일 필요
+  expect(proofOf("김운경", "2026-11-03", ["연장근무"], [], [], "영업팀", false).need).toEqual([]); // 평일 연장은 신청서 없이
+  expect(proofOf("가나다", "2026-11-07", ["연장근무"], [], ["연장근무"], "생산팀", true).need).toEqual(["연장근무"]); // 연장만 면제 → 토요일은 필요
+});

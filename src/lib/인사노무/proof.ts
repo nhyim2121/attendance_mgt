@@ -42,7 +42,9 @@ export const needProof = (kinds: string[], day: string, need: string[] = DEFAULT
 
 /** 그날·그 직원의 신청서 확인 결과. exempt = 그 직원이 신청서 없이 인정되는 근태 (직원별 기준 noProof), dept = 명부 부서 */
 export function proofOf(name: string, day: string, kinds: string[], atts: Att[], exempt: string[] = [], dept = "", sat = false): Proof {
-  const need = needProof(kinds, day, proofNeedFor(name, dept)).filter((k) => !exempt.includes(k));
+  // 토요일 연장근무의 신청서는 휴일근무 신청서로 낸다 (2026-12-02): 신청서가 필요한지·면제인지도 휴일근무 기준
+  const asHol = (xs: string[]) => (sat ? [...xs.filter((k) => k !== "연장근무"), ...(xs.includes("휴일근무") ? ["연장근무"] : [])] : xs);
+  const need = needProof(kinds, day, asHol(proofNeedFor(name, dept))).filter((k) => !asHol(exempt).includes(k));
   // 토요일(연장): 전에 '휴일근무'로 낸 신청서·확인도 연장근무 신청서로 본다 (2026-12-02)
   const files = atts.filter((a) => a.name === name && a.dayFrom <= day && a.dayTo >= day && (PROOF_KINDS as readonly string[]).includes(a.type))
     .map((a) => ({ id: a.id, fileName: a.fileName, type: sat && a.type === "휴일근무" ? "연장근무" : a.type }));
