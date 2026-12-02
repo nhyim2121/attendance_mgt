@@ -90,3 +90,29 @@ export function monthPay(rows: EditRow[], wage: number, er: Pick<WorkRule, "star
   return { wage, days, hours, amounts, total: Math.round(Object.values(amounts).reduce((t, x) => t + x, 0)),
     sum: { 조출: s("wEarly"), 연장: s("wOt"), 휴일: s("sBase", "sOt", "hBase", "hOt"), 심야: s("wNight", "sNight", "hNight") } };
 }
+
+// ------------------------------------------------------------ 확인할 것 (화면에 알림, 2026-12-02)
+export interface PayIssue { day: string; text: string }
+/** 근무 확인부와 수당 계산이 어긋나거나 빠진 것: 확인 대기, 시각을 알 수 없는 인정 근무, 확인부 시간과 수당 시간이 다른 날 */
+export function payIssues(rows: EditRow[], c: PayCalc): PayIssue[] {
+  const out: PayIssue[] = [];
+  const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const short = (k: string) => (k === "조기출근" ? "조출" : k === "연장근무" ? "연장" : k === "휴일근무" ? "휴일" : k);
+  if (!c.wage) out.push({ day: "", text: "시급이 없어 금액이 0원입니다. 위 시급 칸에 통상시급을 넣어 주세요." });
+  rows.forEach((r, i) => {
+    const d = c.days[i], ys = r.pay.items.filter((x) => x.state === "Y");
+    for (const x of r.pay.items.filter((x) => x.state === "W")) out.push({ day: r.day, text: `${md(r.day)} ${short(x.kind)} 확인 대기 — 직원별 근태에서 인정해야 수당에 들어갑니다.` });
+    for (const x of ys.filter((x) => !x.hours)) out.push({ day: r.day, text: `${md(r.day)} ${short(x.kind)} 인정했지만 시각을 알 수 없습니다 (${x.calc || "근무형태 시각 없음"}) — 근무형태에 시각을 적어 주세요.` });
+    const book = Math.round(ys.reduce((t, x) => t + x.hours, 0) * 100) / 100;
+    const pay = Math.round(BUCKETS.reduce((t, [k]) => t + d.hours[k], 0) * 100) / 100;
+    if (ys.length && Math.abs(book - pay) > 0.01) out.push({ day: r.day, text: `${md(r.day)} 직원별 근태 ${book}시간 ↔ 수당 ${pay}시간이 다릅니다 (${d.spans.map(([a, b]) => `${String(Math.floor((a % 1440) / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}~${String(Math.floor((b % 1440) / 60)).padStart(2, "0")}:${String(b % 60).padStart(2, "0")}`).join(", ") || "인정 시각 없음"}).` });
+    if (ys.length && r.clock_in && !r.clock_out) out.push({ day: r.day, text: `${md(r.day)} 퇴근 기록이 없습니다 — 근무형태 시각으로만 셉니다.` });
+  });
+  return out;
+}
+
+// ------------------------------------------------------------ 결재 (담당 → 팀장 → 대표이사)
+export const PAY_CLOSE_KEY = "pay_close";
+export interface PayCloseStep { by: string; at: string }
+export interface PayClose { own?: PayCloseStep; team?: PayCloseStep; ceo?: PayCloseStep }
+export const PAY_STEPS: [keyof PayClose, string][] = [["own", "담당"], ["team", "팀장"], ["ceo", "대표이사"]];

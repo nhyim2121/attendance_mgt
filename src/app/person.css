@@ -383,8 +383,34 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .otp-t tfoot td { background: #f6f8fd; border-top: 1px solid #b9c7e2; font-weight: 700; } .otp-t td.none { color: #5c677d; padding: 14px; }
 .otp-days thead tr + tr th { font-size: 12.5px; padding: 5px 6px; } .otp-days thead tr:first-child th[colspan] { border-left: 1px solid #d5deee; }
 .otp-days tr.hol td:nth-child(-n+3) { color: #d8322f; font-weight: 700; } .otp-days tr.sat td:nth-child(-n+3) { color: #2f62c4; font-weight: 700; }
-.otp-days tbody td:nth-child(7), .otp-days tbody td:nth-child(10), .otp-days tbody td:nth-child(13), .otp-days tbody td:last-child, .otp-days tfoot td:nth-child(2), .otp-days tfoot td:nth-child(5), .otp-days tfoot td:nth-child(8), .otp-days tfoot td:last-child, .otp-days thead tr + tr th:nth-child(3n+1) { border-left: 1px solid #e6ebf4; } .otp-days thead th[rowspan].r { border-left: 1px solid #d5deee; }
 .otp-law { background: #fff; border: 1px solid #d5deee; border-radius: 14px; padding: 10px 16px; } .otp-law summary { cursor: pointer; font-weight: 700; color: #0c3994; padding: 4px 0; }
 .otp-law .otp-t { margin-top: 8px; } .otp-law p { font-size: 13.5px; color: #3b4a6b; margin: 8px 0 2px; line-height: 1.6; }
-@media (max-width: 900px) { .otp-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .otp-days, .otp-lines { display: block; overflow-x: auto; } }
+@media screen and (max-width: 900px) { .otp-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .otp-days, .otp-lines { display: block; overflow-x: auto; } }
 @media print { .otp-law[open] summary { display: none; } .otp-t { font-size: 12px; } .otp-days td, .otp-days th { padding: 3px 4px; } }
+/* 잔업·수당 계산 화면 다시 맞춤 (2026-12-02) */
+.otp-bar { align-items: center; } .otp-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .otp-nav select { height: 40px; }
+.otp-issues { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 16px; align-items: start; background: #fff7e6; border: 1px solid #f5c26b; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+.otp-issues b { color: #b45309; white-space: nowrap; padding-top: 2px; } .otp-issues ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.6; } .otp-issues .pw-btn { white-space: nowrap; }
+.otp-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; align-items: start; }
+.otp-card { background: #fff; border: 1px solid #d5deee; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.otp-card .otp-lines { border: 0; border-radius: 0; } .otp-card:has(.otp-lines) { padding: 0; overflow: hidden; }
+.otp-card .otp-h { border-bottom: 0; padding-bottom: 0; } .otp-card .otp-h h2 { font-size: 24px; margin: 2px 0 0; } .otp-card .otp-h h2 span { font-size: 15px; color: #5c677d; font-weight: 500; margin-left: 4px; }
+.otp-sum > div { padding: 8px 14px; } .otp-sum b { font-size: 24px; }
+.otp-signs { display: flex; align-items: center; gap: 10px; justify-content: flex-end; } .otp-signs small { color: #be123c; }
+.otp-tabs { display: flex; align-items: center; gap: 14px; margin: 4px 0 8px; } .otp-tabs h3 { margin: 0; font-size: 18px; color: #0c3994; }
+.otp-days td.on.k-조출 { color: #1d4ed8; font-weight: 700; } .otp-days td.on.k-연장 { color: #0c3994; font-weight: 700; } .otp-days td.on.k-휴일 { color: #d8322f; font-weight: 700; } .otp-days td.on.k-심야 { color: #6d28d9; font-weight: 700; }
+.otp-days th.k-조출 { color: #1d4ed8; } .otp-days th.k-휴일 { color: #d8322f; } .otp-days th.k-심야 { color: #6d28d9; }
+.otp-days tr.idle td { color: #9aa3b5; } .otp-days tbody td:nth-child(7), .otp-days tfoot td:nth-child(2) { border-left: 1px solid #e6ebf4; } .otp-days tbody td:last-child, .otp-days tfoot td:last-child { border-left: 1px solid #e6ebf4; }
+.otp-law { margin-top: 16px; }
+@media screen and (max-width: 1100px) { .otp-top { grid-template-columns: 1fr; } .otp-issues { grid-template-columns: 1fr; } }
+/* 인쇄·PDF 보고서 (한 달 전체, A4 세로) */
+.otp-doc .otp-ptot td { width: 20%; } .otp-doc .otp-ptot td.sum b { color: #0c3994; } .otp-doc .otp-ptot .k-조출 { color: #1d4ed8; } .otp-doc .otp-ptot .k-휴일 { color: #d8322f; } .otp-doc .otp-ptot .k-심야 { color: #6d28d9; }
+.otp-doc .otp-days.print { font-size: 13px; border-radius: 9px; border-color: #b9c7e2; } .otp-doc .otp-days.print :is(th, td) { padding: 3px 5px; } .otp-doc .otp-days.print tr.idle td { padding-top: 1px; padding-bottom: 1px; }
+.otp-doc .otp-pfoot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; align-items: start; } .otp-doc .otp-lines { font-size: 12.5px; border-radius: 9px; border-color: #b9c7e2; } .otp-doc .otp-lines :is(th, td) { padding: 3px 6px; }
+.otp-doc .pw-pf { margin: 0; line-height: 1.5; }
+/* 돋보기(직원 추가) 체크박스 */
+.sc-body { min-width: 320px; max-width: 420px; } .sc-body input[type=search] { width: 100%; box-sizing: border-box; height: 38px; border: 1px solid #cfd5df; border-radius: 9px; padding: 0 10px; }
+.sc-list { max-height: 50vh; overflow-y: auto; margin-top: 8px; } .sc-dept { padding: 6px 0; border-top: 1px solid #e6ebf4; } .sc-dept:first-child { border-top: 0; } .sc-dept > b { display: block; font-size: 13px; color: #0c3994; margin-bottom: 2px; }
+.sc-dept > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .sc-dept label { display: flex; align-items: center; gap: 6px; min-height: 32px; font-size: 14.5px; cursor: pointer; white-space: nowrap; } .sc-dept label.on { font-weight: 700; }
+.sc-dept input { width: 17px; height: 17px; min-height: 0; margin: 0; flex: none; } .sc-n { margin: 8px 0 0; }
+.otp-doc .pw-pt h1 { white-space: nowrap; font-size: 24px; } .otp-doc .otp-days.print { width: 100%; display: table; }

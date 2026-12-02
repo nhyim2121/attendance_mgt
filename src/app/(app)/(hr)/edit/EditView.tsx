@@ -6,11 +6,11 @@ import { NoData } from "@/components/ui";
 import { getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
 import { daysInMonth, todayKst } from "@/lib/time";
 import PdfButtons from "./PdfButtons";
-import * as store from "@/lib/store";
 import { personMonth } from "@/lib/인사노무/personMonth";
 import Editor from "./Editor";
 import { MonthCal, MonthTable, Signs, Totals } from "./Ledger";
 import { activeNames } from "@/lib/인사노무/employees";
+import { personScope } from "@/lib/인사노무/personScope";
 
 export default async function EditView({ sp }: { sp: SearchParams }) {
   const [rule, base] = await Promise.all([getRule(), loadBase()]);
@@ -26,22 +26,10 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
   const [y, m] = month.split("-").map(Number);
   const n = daysInMonth(month);
   const { records, build } = await personMonth(month);
-  const present = new Set(records.map((r) => r.emp));
-  // 그 달 캡스 기록이 있는 직원 + 기록이 없어도 직접 기입한 날이 있거나 직원별 근무 기준(도제 등)이 있는 재직자
-  const typedIn = new Set(base.overrides.filter((o) => o.day.startsWith(month)).map((o) => o.employee));
-  const employed = new Set(base.employees.filter((e) => activeNames([e], `${month}-01`, `${month}-31`).length > 0).map((e) => e.name));
-  let names = base.roster.map((r) => r.name).filter((x) => present.has(x) || (employed.has(x) && (typedIn.has(x) || !!rule.byEmp?.[x])));
-  if (!names.length) names = [...present].sort();
-  // 보이는 직원 범위 (2026-11-27): 영업팀은 임택권만, 생산팀·품질팀 전체, 근태 기입은 일학습병행 김진호도.
-  // 그 밖의 직원은 돋보기(직원 추가)로 넣으면 설정(edit_scope_extra)에 저장돼 계속 보인다.
-  const extraAll = await store.getSetting<{ cal: string[]; edit: string[] }>("edit_scope_extra", { cal: [], edit: [] });
-  const extra = (extraAll.edit ?? []).filter((x) => names.includes(x));
-  const deptOfName = (x: string) => base.employees.find((e) => e.name === x)?.dept ?? "";
-  const inScope = (x: string) => ["생산팀", "품질팀"].includes(deptOfName(x)) || x === "임택권" || x === "김진호" || extra.includes(x);
-  const allNamesOfMonth = names;
-  names = names.filter((x) => inScope(x) || x === String(sp.emp));
-  const outside = allNamesOfMonth.filter((x) => !inScope(x));
-  const scopeBox = <Suspense><ScopeSearch view="edit" added={extra} candidates={outside} /></Suspense>;
+  // 보이는 직원 (2026-12-02): 생산팀(조진호 제외)·품질팀(김동수 제외)·영업팀 임택권 + 돋보기로 넣은 사람. 잔업·수당 계산과 같이 쓴다
+  const scope = await personScope(month, base, records, rule, String(sp.emp ?? ""));
+  const names = scope.names, extra = scope.extra;
+  const scopeBox = <Suspense><ScopeSearch view="edit" added={extra} candidates={scope.outside} deptOf={scope.deptOf} /></Suspense>;
   const emp = names.includes(String(sp.emp)) ? String(sp.emp) : names[0];
 
   const { mine, me, rows, close } = build(emp);

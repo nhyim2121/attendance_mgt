@@ -3,7 +3,7 @@
 /** 근무 확인부 PDF 저장·인쇄: 서버에서 만든 PDF(달력 A4 가로 + 한 달 전체 A4 세로)를 내려받거나 바로 인쇄한다 */
 import { useState } from "react";
 
-export default function PdfButtons({ name, count }: { name: string; count: number }) {
+export default function PdfButtons({ name, count, note = "달력은 A4 가로, 한 달 전체는 A4 세로" }: { name: string; count: number; note?: string }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const run = async (kind: "save" | "print") => {
@@ -32,7 +32,7 @@ export default function PdfButtons({ name, count }: { name: string; count: numbe
     <>
       <button type="button" className="btn" disabled={!!busy} onClick={() => run("save")}>{busy === "save" ? "PDF 만드는 중…" : `PDF 저장${n}`}</button>
       <button type="button" className="btn" disabled={!!busy} onClick={() => run("print")}>{busy === "print" ? "인쇄 준비 중…" : `인쇄${n}`}</button>
-      <span className="ux-sub" role="status">{err ? <b style={{ color: "#d8322f" }}>{err}</b> : busy ? "몇 초 걸립니다." : "달력은 A4 가로, 한 달 전체는 A4 세로"}</span>
+      <span className="ux-sub" role="status">{err ? <b style={{ color: "#d8322f" }}>{err}</b> : busy ? "몇 초 걸립니다." : note}</span>
     </>
   );
 }
