@@ -142,9 +142,10 @@ export function monthlyGrants(join: DateStr | null, p: LeavePolicy): [DateStr, n
   return out;
 }
 
-/** 연차·월차 이름 맞추기 (2026-12-02): 입사 1년이 안 된 날은 연차 없이 월차, 1년이 지난 날은 연차. 그 밖의 휴가·입사일 없음은 그대로 */
+/** 연차·월차 이름 맞추기 (2026-12-02): 입사 1년이 안 된 날은 연차 없이 월차. 1년이 지난 날은 고른 그대로
+ *  (1년 전에 결재받은 월차를 1년 뒤 날짜에 쓰는 경우가 있어 '월차'도 둔다 — 하이웍스와 같음) */
 export function leaveTypeOn(type: string, day: string, join: string | null | undefined): string {
-  if (!join || (type !== "연차" && type !== "월차")) return type;
+  if (!join || type !== "연차") return type;
   return day < addMonths(join, 12) ? "월차" : "연차";
 }
 
@@ -268,8 +269,9 @@ export interface LeaveBalance {
   expired: number; // 입사 1년이 되어 사라진 미사용 월차 (기준일까지, adjust에 포함)
   expireDay: DateStr | null; // 이 회계연도 안의 입사 1년 날 (월차 소멸일)
   expireLater: number; // 기준일 뒤 소멸 예정 월차 (지금 기록 기준, adjust에 넣지 않음)
-  total: number; // 연차 + 발생 월차 + 조정
-  used: number;
+  total: number; // 연차 + 발생 월차 + 조정 (하이웍스처럼 만료 월차를 빼지 않은 생성 합계)
+  used: number; // 쓴 휴가 + 만료된 월차 (하이웍스 '사용(월차만료 포함)'과 같음)
+  usedLeave: number; // 쓴 휴가만 (만료 빼고)
   planned: number;
   remain: number; // total - used - planned
   counts: Record<string, number>; // 유형별 건수 (예정 포함)
@@ -302,9 +304,9 @@ export function leaveBalances(emps: Employee[], leaves: Leave[], adjust: Adjust[
     const adj = adjust.filter((j) => j.name === x.name && j.fy === fy).reduce((t, j) => t + j.days, 0);
     // 재직 기간 밖의 기록은 뺀다 (동명이인 퇴사자의 휴가가 새 입사자에게 잡히지 않도록)
     const mine = (byName.get(x.name) ?? []).filter((l) => (!x.joinDate || l.day >= x.joinDate) && (!x.leaveDate || l.day <= x.leaveDate));
-    // 연차·월차는 쓴 날로 나눈다: 입사 1년이 되기 전 = 월차, 1년이 지난 뒤 = 연차 (신청한 이름과 관계없이)
+    // 연차·월차는 쓴 날로 나눈다: 입사 1년이 되기 전 = 월차, 1년이 지난 뒤 = 연차. 단 1년 뒤라도 '월차'로 등록한 것은 월차 (1년 전 사전 결재분)
     const anniv = x.joinDate ? addMonths(x.joinDate, 12) : null;
-    const kind = (l: Leave) => (anniv && (l.type === "연차" || l.type === "월차") ? (l.day < anniv ? "월차" : "연차") : l.type);
+    const kind = (l: Leave) => (anniv && l.type === "연차" && l.day < anniv ? "월차" : l.type);
     const byDay = new Map<string, Leave[]>();
     for (const l of mine) byDay.set(l.day, [...(byDay.get(l.day) ?? []), l]);
     const items: UseItem[] = [...byDay.values()].flatMap(normalizeDay).map(({ l, type, hours }) => {
@@ -319,7 +321,7 @@ export function leaveBalances(emps: Employee[], leaves: Leave[], adjust: Adjust[
       typeDays[it.type] = Math.round(((typeDays[it.type] ?? 0) + d) * 10000) / 10000;
     }
     const sum = (xs: UseItem[]) => Math.round(xs.reduce((t, it) => t + it.days, 0) * 10000) / 10000;
-    const used = sum(items.filter((it) => !it.planned)), planned = sum(items.filter((it) => it.planned));
+    const used0 = sum(items.filter((it) => !it.planned)), planned = sum(items.filter((it) => it.planned));
     // 월차 소멸: 입사 1년이 되는 날 남은 월차는 사라진다. 그날이 이 회계연도에 있으면
     // (이 해에 생긴 월차 + 전년도 이월·초과 조정) - (그날 전에 쓴 휴가) 를 뺀다. 그 전에 쓴 휴가는 모두 월차로 센다.
     let expired = 0, expireLater = 0;
@@ -327,15 +329,19 @@ export function leaveBalances(emps: Employee[], leaves: Leave[], adjust: Adjust[
     if (expireDay) {
       const carry = adjust.filter((j) => j.name === x.name && j.fy === fy && CARRY_RE.test(j.reason)).reduce((t, j) => t + j.days, 0);
       const pool = mg.filter(([d]) => d < expireDay).reduce((t, [, n]) => t + n, 0) + carry;
-      const left = Math.max(0, Math.round((pool - sum(items.filter((it) => it.day < expireDay))) * 10000) / 10000);
+      // 1년 날 전에 쓴 휴가 + 1년 뒤라도 '월차'로 쓴 것 (사전 결재분)
+      const left = Math.max(0, Math.round((pool - sum(items.filter((it) => it.day < expireDay || it.type === "월차"))) * 10000) / 10000);
       if (expireDay <= asOf) expired = left; else expireLater = left;
     }
-    const adjAll = Math.round((adj - expired) * 10000) / 10000;
-    const total = a.days + monthly + adjAll;
+    // 하이웍스와 같게 (2026-12-02): 총 부여 = 연차 + 월차 + 조정 (만료 전), 만료된 월차는 사용에 넣는다. 잔여는 같다
+    const adjAll = Math.round(adj * 10000) / 10000;
+    const used = Math.round((used0 + expired) * 10000) / 10000;
+    const total = Math.round((a.days + monthly + adjAll) * 10000) / 10000;
     return {
       name: x.name, dept: x.dept, rank: x.rank, joinDate: x.joinDate, years: a.years, annual: a.days,
       annualNote: a.note, monthly, monthlyLater, monthlyItems: mg, adjust: adjAll, expired, expireDay, expireLater, total, used, planned,
       remain: Math.round((total - used - planned) * 10000) / 10000, counts, typeDays,
+      usedLeave: used0,
       outingHours: items.filter((it) => it.type === "외출").reduce((t, it) => t + it.hours, 0),
       items: items.sort((m, n) => (m.day < n.day ? -1 : m.day > n.day ? 1 : 0)),
     };

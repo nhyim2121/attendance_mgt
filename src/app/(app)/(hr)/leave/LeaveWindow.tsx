@@ -83,7 +83,7 @@ function LeaveEditor({ name, join, init, env, off, pending, title, label, onSave
   // 1년 미만(그날 기준)은 연차 없이 월차, 1년이 지나면 연차 (2026-12-02)
   const type = leaveTypeOn(type0, start, join);
   const young = !!join && start < addMonths(join, 12);
-  const shownTypes = join ? types.filter((t) => t !== (young ? "연차" : "월차")) : types;
+  const shownTypes = young ? types.filter((t) => t !== "연차") : types;
   const [reason, setReason] = useState(init.reason);
   const [days, setDays] = useState(init.days);
   const range = ranges.includes(type), out = type === "외출";

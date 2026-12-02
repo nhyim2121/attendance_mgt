@@ -274,7 +274,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
               })}</tbody></table>
           ) : <p className="muted">조정 내역이 없습니다.</p>}
           <p className="caption" style={{ marginTop: 8 }}>
-            월차 소멸은 자동입니다: 입사 1년이 되는 날, 그 해에 생긴 월차와 사유에 &apos;이월&apos;·&apos;초과&apos;가 들어간 조정을 더하고 그날 전에 쓴 휴가를 뺀 나머지를 없앱니다.
+            월차 소멸은 자동입니다: 입사 1년이 되는 날, 그 해에 생긴 월차와 사유에 &apos;이월&apos;·&apos;초과&apos;·&apos;월차&apos;가 들어간 조정을 더하고 그날 전에 쓴 휴가(1년 뒤라도 &apos;월차&apos;로 쓴 것 포함)를 뺀 나머지를 없앱니다. 없앤 월차는 하이웍스처럼 사용에 넣습니다.
             기준일 뒤의 소멸은 &apos;예정&apos;으로만 보이고 잔여에서 빼지 않습니다.</p>
         </div>
       </>
@@ -318,12 +318,12 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
     give: useHw
       ? [[n4(b.hw ? b.annual : b.annual + b.monthly), b.hw ? b.annualNote : `연차 ${n4(b.annual)} + 월차 ${n4(b.monthly)}`], [b.adjust ? n4(b.adjust) : ""]]
       : [[n4(b.annual), b.annualNote], [`${n4(b.monthly)}${b.monthlyLater ? ` (+${n4(b.monthlyLater)})` : ""}`, b.monthlyItems.map(([d, n, why]) => `${d} +${n} (${why})`).join("\n")],
-        [b.adjust ? n4(b.adjust) : "", b.expired ? `월차 소멸 -${n4(b.expired)} (${b.expireDay}) 포함` : b.expireLater ? `${b.expireDay}에 월차 ${n4(b.expireLater)}일 소멸` : undefined]],
+        [b.adjust ? n4(b.adjust) : "", b.expired ? `월차 만료 ${n4(b.expired)}일 (${b.expireDay})은 사용에 포함` : b.expireLater ? `${b.expireDay}에 월차 ${n4(b.expireLater)}일 만료 예정` : undefined]],
     days: Object.fromEntries(types.filter((t) => b.counts[t]).map((t) => [t, b.typeDays[t] ?? 0])),
     tips: Object.fromEntries(types.filter((t) => b.counts[t]).map((t) => [t, `${t} ${b.counts[t]}건${t === "외출" ? ` · ${n4(b.outingHours)}시간` : ""}`])),
     mark: b.hw?.edited ? ["✎", `연차 현황에서 직접 고친 숫자 (${b.hw.edited})`]
       : b.hw && hwRemainDiffers(b.hw) ? ["*", `하이웍스 파일의 잔여 칸은 ${n4(b.hw.remain)}일입니다 (입사 1년 미만 연차 선사용을 빼지 않음). 여기서는 생성 − 사용으로 적습니다.`] : null,
-    note: b.hw ? b.annualNote : `연차 ${n4(b.annual)}일 (${b.annualNote})${b.monthlyItems.length ? ` · 월차 ${b.monthlyItems.map(([d, n]) => `${+d.slice(5, 7)}/${+d.slice(8)} +${n}`).join(", ")}` : ""}${b.expired ? ` · 월차 소멸 -${n4(b.expired)} (${b.expireDay})` : ""}`,
+    note: b.hw ? b.annualNote : `연차 ${n4(b.annual)}일 (${b.annualNote})${b.monthlyItems.length ? ` · 월차 ${b.monthlyItems.map(([d, n]) => `${+d.slice(5, 7)}/${+d.slice(8)} +${n}`).join(", ")}` : ""}${b.expired ? ` · 월차 만료 ${n4(b.expired)}일 (${b.expireDay}, 사용에 포함)` : ""}`,
     // 휴가만 (출장·교육·휴일근무·연장근무 제외), 최근 것이 위
     items: b.items.filter((it) => LEAVE_ONLY.includes(it.type)).map((it) => ({ day: it.day, type: it.type, applied: it.applied, days: it.days, hours: it.hours, content: it.content, src: it.src })).reverse(),
     hidden: hidden.filter((h) => h.name === b.name).map((h) => ({ key: leaveKey(h), day: h.day, type: h.type, content: h.content, src: h.src, by: h.by })),

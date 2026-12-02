@@ -88,11 +88,16 @@ describe("회계연도 연차", () => {
     ];
     // 2026년 월차 1/21·2/21·3/21 = 3 + 이월 2 - 1년 전 사용 4 = 1일 소멸 (4/21)
     const [a] = leaveBalances(emps, lv, adj, 2026, "2026-11-04", P);
-    expect(a).toMatchObject({ monthly: 3, expired: 1, expireDay: "2026-04-21", adjust: 2, used: 5 });
-    expect(a.total).toBe(a.annual + 3 + 2);
+    // 하이웍스처럼: 총 부여는 만료 전 (연차 + 월차 3 + 조정 3), 만료 1일은 사용에 포함 (쓴 휴가 5 + 만료 1)
+    expect(a).toMatchObject({ monthly: 3, expired: 1, expireDay: "2026-04-21", adjust: 3, used: 6, usedLeave: 5 });
+    expect(a.total).toBe(a.annual + 3 + 3);
+    expect(a.remain).toBe(a.annual + 3 + 2 - 5);
     // 기준일이 1년 날 전이면 예정으로만 (잔여에서 빼지 않음)
     const [b] = leaveBalances(emps, lv, adj, 2026, "2026-03-31", P);
     expect(b).toMatchObject({ expired: 0, expireLater: 1, adjust: 3 });
+    // 1년 뒤라도 '월차'로 등록한 것(1년 전 사전 결재분)은 월차에서 쓴 것으로 본다
+    const [c] = leaveBalances(emps, [...lv.slice(0, 4), leave("2026-06-01", "가나다", "", "", "월차", "")], adj, 2026, "2026-11-04", P);
+    expect(c).toMatchObject({ expired: 0, used: 5 });
     // 1년 날이 없는 회계연도는 소멸 없음
     expect(leaveBalances(emps, lv, [], 2025, "2025-12-31", P)[0]).toMatchObject({ expired: 0, expireDay: null });
   });
