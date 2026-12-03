@@ -1,6 +1,7 @@
 "use client";
 /** 근태 보고서 작성 표 (2026-12-01): 휴가 표(구분·인원·시간·사유) / 출장·외근·교육 표(구분·인원·기간·근무지·업무) / 휴일·연장 근무 표.
  *  근무지는 1공장·2공장·직접 입력, 인원은 검색창 + 체크박스 창에서 고른다. */
+import { LEAVE_REASONS, PERSONAL, reasonForKind, specialKindOf } from "@/lib/인사노무/leaveReasons";
 import { type ReactNode, useEffect, useState } from "react";
 import { addWorkHours, attCat, isDateStrList, leaveUnit, parsePlan, planNote, splitReportTypes, timeLabel } from "@/lib/인사노무/daily";
 import { addDays, dayLabel } from "@/lib/time";
@@ -95,7 +96,8 @@ const Kind = ({ g, opts, setG }: { g: Group; opts: string[]; setG: (p: Partial<G
   return (
     <select className="rw-kind" aria-label="구분" value={cur} onChange={(e) => {
       const v = e.target.value;
-      setG({ types: v, ...(leaveUnit(v) !== leaveUnit(g.types) || isField(v) !== isField(g.types) ? (isField(v) ? {} : { detail: "" }) : {}) });
+      setG({ types: v, ...(leaveUnit(v) !== leaveUnit(g.types) || isField(v) !== isField(g.types) ? (isField(v) ? {} : { detail: "" }) : {}),
+        ...(!isField(v) && !isField(g.types) ? { title: reasonForKind(g.types, v, g.title) } : {}) });
     }}>
       {!cur && <option value="">고르기</option>}{!opts.includes(cur) && cur && <option value={cur}>{cur.replaceAll(",", "·")}</option>}{opts.map((t) => <option key={t}>{t}</option>)}
     </select>
@@ -112,6 +114,28 @@ const Period = ({ g, day, setG }: { g: Group; day: string; setG: (p: Partial<Gro
     </span>
   );
 };
+/** 휴가 사유 (2026-12-03): 공가·경조휴가·병가는 법령·회사 규정 목록에서 고르기(없으면 직접 입력), 그 밖은 '개인사정'이 기본 */
+function Reason({ g, set }: { g: Group; set: (p: Partial<Group>) => void }) {
+  const k = specialKindOf(g.types);
+  const opts = k ? LEAVE_REASONS[k] : [];
+  const inList = opts.some((x) => x.label === g.title.trim());
+  const [own, setOwn] = useState(!!k && !!g.title.trim() && !inList);
+  if (!k) return <input type="text" aria-label="사유" value={g.title} placeholder={PERSONAL} onChange={(e) => set({ title: e.target.value })} />;
+  const law = opts.find((x) => x.label === g.title.trim())?.law;
+  return (
+    <span className="rw-reason">
+      <select aria-label={`${k} 사유`} value={own ? "__own" : inList ? g.title.trim() : ""} title={law ? `근거: ${law}` : undefined}
+        onChange={(e) => { const v = e.target.value; if (v === "__own") { setOwn(true); set({ title: "" }); } else { setOwn(false); set({ title: v }); } }}>
+        <option value="">{k} 사유 고르기</option>
+        {opts.map((x) => <option key={x.label} value={x.label}>{x.label}</option>)}
+        <option value="__own">직접 입력</option>
+      </select>
+      {law && <small className="rw-law">근거: {law}</small>}
+      {own && <input type="text" aria-label="사유 직접 입력" value={g.title} placeholder="사유 직접 입력" onChange={(e) => set({ title: e.target.value })} />}
+    </span>
+  );
+}
+
 const Del = ({ on }: { on: () => void }) => <button type="button" className="rw-del" aria-label="이 줄 지우기" title="이 줄 지우기" onClick={on}>×</button>;
 
 interface TableProps { groups: Group[]; day: string; staff: string[]; deptOf: Record<string, string>; setG: (id: number, p: Partial<Group>) => void; remove: (id: number) => void; isWorkday: (d: string) => boolean }
@@ -136,7 +160,7 @@ export function LeaveTable({ groups, day, staff, deptOf, setG, remove }: TablePr
                     {unit === 4 || unit === 2 ? <span>{st ? addWorkHours(st, unit) : "--:--"}</span>
                       : <Slot label="끝 시각" v={et} on={(x) => set({ detail: st && x ? `${st}~${x}` : "" })} opts={SLOTS.filter((t) => !st || t > st)} />}
                     <small>{unit === 4 || unit === 2 ? `${unit}시간` : timeLabel(g.detail).replace(/^.*\(|\)$/g, "")}</small></span>}</td>
-            <td><input type="text" aria-label="사유" value={g.title} placeholder={special ? "예: 본인 결혼, 예비군" : "예: 개인사유, 병원"} onChange={(e) => set({ title: e.target.value })} /></td>
+            <td><Reason g={g} set={set} /></td>
             <td><Del on={() => remove(g.id)} /></td>
           </tr>
         );

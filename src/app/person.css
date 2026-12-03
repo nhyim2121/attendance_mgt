@@ -486,3 +486,8 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .ls-seg { gap: 6px; flex-wrap: wrap; }
 .shell.top .main .ls-seg button, .main .ls-seg button, .main .ls-seg button:first-child, .main .ls-seg button:last-child { border: 1px solid #c3cfe4 !important; border-radius: 10px !important; }
 .shell.top .main .ls-seg button.on, .main .ls-seg button.on { border-color: #0c3994 !important; }
+/* 근태 보고서 휴가 사유 (2026-12-03): 공가·경조휴가·병가는 고르기 + 직접 입력 */
+.rw-t .rw-reason { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rw-t .rw-reason select, .rw-t .rw-reason input { width: 100%; max-width: 260px; min-width: 150px; }
+.rw-t .rw-reason .rw-law { font-size: 11.5px; color: #5c677d; line-height: 1.3; }
+.rw-t select.rw-kind { min-width: 108px; } /* 경조휴가 글자가 잘리지 않게 */

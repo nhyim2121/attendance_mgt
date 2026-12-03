@@ -1,5 +1,6 @@
 "use client";
 
+import { defaultLeaveReason, normalReason } from "@/lib/인사노무/leaveReasons";
 import { REPORT_W, reportImage } from "./capture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -52,7 +53,7 @@ function toGroups(rows: ReportRow[]): Group[] {
     const types = splitReportTypes(r.types).join(",");
     const k = [splitReportTypes(r.types).sort().join(","), r.title.trim(), r.detail.trim(), r.value].join("\u0000"); // 비고 칸은 없앰 (2026-11-11)
     const v = parseAttValue(r.value ?? "");
-    const g = m.get(k) ?? newGroup({ types, title: r.title, detail: r.detail, note: parsePlan(r.note) ? r.note : "", from: v.from, to: v.to, until: v.until });
+    const g = m.get(k) ?? newGroup({ types, title: isField(types) ? r.title : normalReason(types, r.title), detail: r.detail, /* 빈 휴가 사유는 개인사정 (공가·경조·병가 제외) */ note: parsePlan(r.note) ? r.note : "", from: v.from, to: v.to, until: v.until });
     if (r.name && !g.names.includes(r.name)) g.names.push(r.name);
     m.set(k, g);
   }
@@ -332,7 +333,7 @@ export default function ReportEditor(p: Props) {
           {tab === "출퇴근" && p.board}
           {tab === "근태" && (() => {
             const props = { day: p.day, staff: p.staff, deptOf: p.deptOf, setG, isWorkday, remove: (id: number) => setGroups((gs) => gs.filter((x) => x.id !== id)) };
-            const add = (types: string) => setGroups((gs) => [...gs, newGroup({ types })]);
+            const add = (types: string) => setGroups((gs) => [...gs, newGroup({ types, title: isField(types) ? "" : defaultLeaveReason(types) })]); // 휴가 사유 기본 '개인사정'
             return (
               <>
                 <Head title="휴가" note="연차·월차·반차·반반차·외출·공가·경조휴가·병가"><button type="button" className="pw-btn" onClick={() => add("연차")}>＋ 한 줄 추가</button></Head>

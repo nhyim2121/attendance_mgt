@@ -94,7 +94,8 @@ function attendance(att: ReportRow[]): string {
     const ts = splitReportTypes(r.types).sort((a, b) => SCHEDULE_TYPES.indexOf(a) - SCHEDULE_TYPES.indexOf(b));
     const k = ts.join("·") || "기타";
     const special = ts.some((t) => ["경조휴가", "공가", "병가"].includes(t));
-    const why = [r.title.trim(), special && !timeLabel(r.detail) ? r.detail.trim() : ""].filter((t) => t && !LEAVE.has(t)).join(" · "); // 사유에 종류 이름만 적힌 것은 뺀다
+    const why = [r.title.trim(), special && !timeLabel(r.detail) ? r.detail.trim() : ""].filter((t) => t && !LEAVE.has(t)).map((t) => (t === "개인사유" ? "개인사정" : t)).join(" · ") // 사유에 종류 이름만 적힌 것은 뺀다, 개인사유 → 개인사정
+      || (special ? "" : "개인사정"); // 공가·경조휴가·병가를 뺀 휴가는 사유가 없으면 개인사정 (2026-12-03)
     const time = leaveUnit(r.types) === "day" ? "종일" : timeLabel(r.detail) || (special ? "종일" : r.detail.trim());
     const m = byType.get(k) ?? new Map<string, ReportRow[]>();
     const key = `${time}\u0000${why}`;
