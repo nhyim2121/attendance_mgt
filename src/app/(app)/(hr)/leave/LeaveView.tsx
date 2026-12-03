@@ -324,17 +324,13 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   }));
   // 월별 사용률 (2026-12-03, 연차/휴가 사용현황 보고서와 같은 계산): 회계연도 시작부터 기준일까지 매달 말일 기준 누적, 그 시점 재직자.
   // 그날까지 쓴 휴가만 (예정 휴가 제외) — 근태 보고서 연차 사용률과 같은 기준
-  // 챙길 직원도 달마다 (2026-12-03): 그달 말일 기준 잔여(그날까지 쓴 휴가만)로 초과 사용(잔여 < 0)·5일 이상 남음
-  const trend: { label: string; asOf: string; total: number; used: number; over: [string, number][]; many: [string, number][] }[] = [];
+  const trend: { label: string; asOf: string; total: number; used: number }[] = [];
   for (let m = fs.slice(0, 7); `${m}-01` <= asOf; m = addDays(`${m}-${daysInMonth(m)}`, 1).slice(0, 7)) {
     const end = `${m}-${String(daysInMonth(m)).padStart(2, "0")}`;
     const d = end > asOf ? asOf : end;
     const bs = book(d, (b) => onAt(b.name, d)).bal;
-    const left = bs.map((b): [string, number] => [b.name, r4(b.total - b.used)]);
-    trend.push({ label: `${+m.slice(5)}월`, asOf: d, total: bs.reduce((t, b) => t + b.total, 0), used: bs.reduce((t, b) => t + b.used, 0),
-      over: left.filter(([, x]) => x < 0).sort((a, b) => a[1] - b[1]), many: left.filter(([, x]) => x >= 5).sort((a, b) => b[1] - a[1]) });
+    trend.push({ label: `${+m.slice(5)}월`, asOf: d, total: bs.reduce((t, b) => t + b.total, 0), used: bs.reduce((t, b) => t + b.used, 0) });
   }
-  const who = (xs: [string, number][]) => xs.map(([n, x]) => `${n} ${n4(x)}일`).join(String.fromCharCode(10));
   const pctOf = (u: number, t: number) => (t ? Math.round((u / t) * 1000) / 10 : 0);
   const names = (xs: typeof bal) => (
     <ul>{xs.slice(0, 4).map((b) => <li key={b.name}><b>{b.name}</b><span>{b.dept}</span><em className={b.remain < 0 ? "neg" : ""}>{n4(b.remain)}일</em></li>)}{xs.length > 4 && <li className="more">외 {xs.length - 4}명</li>}{!xs.length && <li className="more">없습니다</li>}</ul>
@@ -362,9 +358,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
               <tr><th>월</th>{trend.map((t) => <th key={t.label} title={`${t.asOf} 기준`}>{t.label}</th>)}</tr>
               <tr><th>당해연차</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.total * 100) / 100)}</td>)}</tr>
               <tr><th>사용일수</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.used * 100) / 100)}</td>)}</tr>
-              <tr className="lv-who"><th>초과 사용</th>{trend.map((t) => <td key={t.label} title={t.over.length ? who(t.over) : "없음"} className={t.over.length ? "neg" : "z"}>{t.over.length ? `${t.over.length}명` : "–"}</td>)}</tr>
-            <tr className="lv-who"><th>5일↑ 남음</th>{trend.map((t) => <td key={t.label} title={t.many.length ? who(t.many) : "없음"} className={t.many.length ? "" : "z"}>{t.many.length ? `${t.many.length}명` : "–"}</td>)}</tr>
-            <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
+              <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
             </tbody></table></div>
           </section>
         )}

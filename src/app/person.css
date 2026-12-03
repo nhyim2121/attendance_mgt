@@ -482,5 +482,3 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .lv-trend table { font-size: 12px; } .lv-trend :is(th, td) { padding: 2px 5px; } .lv-trend th:first-child { width: 58px; }
 @media screen and (max-width: 1300px) { .lv-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lv-top > .lv-trend { grid-column: 1 / -1; } }
 @media screen and (max-width: 720px) { .lv-top { grid-template-columns: minmax(0, 1fr); } }
-/* 월별 사용률 표: 달마다 초과 사용·5일 이상 남음 인원 (마우스를 올리면 이름) */
-.lv-trend tr.lv-who td { cursor: help; } .lv-trend tr.lv-who td.neg { color: #d8322f; font-weight: 700; } .lv-trend tr.lv-who td.z { color: #b6c0d4; }
