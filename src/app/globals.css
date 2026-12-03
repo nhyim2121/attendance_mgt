@@ -1403,7 +1403,3 @@ table.tbl.jd-guide td { font-size: .84rem; white-space: normal; }
   .pp-signimg { height: 30px; }
   .pp-hist tr.editing td { background: none !important; }
 }
-
-/* 연차 현황표 (2026-12-03): 가로로만, 인쇄 가능한 여백 4mm 안에 꽉 */
-@page lvland { size: A4 landscape; margin: 4mm; }
-html[data-print] main.main:has(.lvp) { page: lvland; }

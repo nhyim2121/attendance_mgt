@@ -29,8 +29,7 @@ export default function PrintFit() {
       // 인쇄 버튼에서 고른 방향 (없으면 문서형은 세로, 그 밖은 가로)
       const pick = document.documentElement.getAttribute("data-print");
       const portrait = main.querySelector(".cal-page") ? true : pick ? pick === "port" : !!main.querySelector(".doc-page");
-      const lvp = !!main.querySelector(".lvp"), mg = lvp ? 4 : MARGIN; // 연차 현황표: 여백 4mm (globals.css @page lvland), 여유를 적게 해 크게
-      const W = ((portrait ? 210 : 297) - 2 * mg) * MM, H = ((portrait ? 297 : 210) - 2 * mg) * MM * (main.querySelector(".pw-print") || lvp ? 0.98 : SAFE); // 근무 확인부는 줄 높이가 정해져 있어 여유를 적게
+      const W = ((portrait ? 210 : 297) - 2 * MARGIN) * MM, H = ((portrait ? 297 : 210) - 2 * MARGIN) * MM * (main.querySelector(".pw-print") ? 0.98 : SAFE); // 근무 확인부는 줄 높이가 정해져 있어 여유를 적게
       // 배율 z로 줄이면 배치 너비는 W/z, 인쇄 높이는 (그 너비에서의 높이) × z. 이것이 H가 되도록 몇 번 맞춘다.
       // 모든 화면(모든 탭)을 한 장에 맞춘다. 종이가 남으면 1.6배까지 키워 상하좌우 여백 없이 꽉 채운다
       const MAX = Number(main.querySelector<HTMLElement>("[data-maxz]")?.dataset.maxz) || 1.6; // 줄이 적은 보고서는 너무 키우지 않는다
