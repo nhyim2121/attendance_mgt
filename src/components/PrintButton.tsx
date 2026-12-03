@@ -7,10 +7,11 @@ import { useEffect, useState } from "react";
 
 type Orient = "port" | "land";
 
-export default function PrintButton({ label = "인쇄 / PDF 저장", className = "btn" }: { label?: string; className?: string }) {
-  const [orient, setOrient] = useState<Orient>("land");
+/** orient를 주면 그 방향으로만 인쇄 (세로·가로 고르기 없음) */
+export default function PrintButton({ label = "인쇄 / PDF 저장", className = "btn", orient: fixed }: { label?: string; className?: string; orient?: Orient }) {
+  const [orient, setOrient] = useState<Orient>(fixed ?? "land");
   useEffect(() => {
-    setOrient(document.querySelector("main.main .doc-page") ? "port" : "land");
+    if (!fixed) setOrient(document.querySelector("main.main .doc-page") ? "port" : "land");
     return () => document.documentElement.removeAttribute("data-print");
   }, []);
   const print = () => {
@@ -19,11 +20,11 @@ export default function PrintButton({ label = "인쇄 / PDF 저장", className =
   };
   return (
     <span className="print-ctl noprint">
-      <span className="seg" role="group" aria-label="용지 방향">
+      {!fixed && <span className="seg" role="group" aria-label="용지 방향">
         {([["port", "세로"], ["land", "가로"]] as const).map(([v, l]) => (
           <button key={v} type="button" className={orient === v ? "on" : ""} onClick={() => setOrient(v)}>{l}</button>
         ))}
-      </span>
+      </span>}
       <button type="button" className={className} onClick={print}>🖨 {label}</button>
     </span>
   );

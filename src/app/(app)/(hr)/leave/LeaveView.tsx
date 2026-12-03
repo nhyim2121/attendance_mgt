@@ -52,9 +52,14 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
   const fy = fys.includes(Number(sp.fy)) ? Number(sp.fy) : curFy;
   const [fs, fe] = fyRange(fy, policy);
   // 기준일: 주소의 asof(회계연도 안) 또는 오늘. 월말 기준 보고서를 뽑을 때 바꾼다.
-  const want = isDateStr(sp.asof) ? String(sp.asof) : today;
+  const want0 = isDateStr(sp.asof) ? String(sp.asof) : today;
+  // 연차 현황은 달 단위 (2026-12-03): 기준은 그달 말일 (예: 1월 = 1/1~1/31)
+  const monthEnd = (d: string) => `${d.slice(0, 7)}-${String(daysInMonth(d.slice(0, 7))).padStart(2, "0")}`;
+  const want = page === "status" && tab === "status" ? monthEnd(want0) : want0;
   const asOf = want < fs ? fs : want > fe ? fe : want;
   const isWorkday = (d: string) => !isHoliday(d, rule, holidays);
+  const fyMonths: string[] = [];
+  for (let m = fs.slice(0, 7); m <= fe.slice(0, 7); m = addDays(`${m}-${daysInMonth(m)}`, 1).slice(0, 7)) fyMonths.push(m);
 
   const emps = base.employees;
   // 연차 대상: 기준일 재직자 중 '연차 기준'에서 뺀 사람(임원 등) 제외
@@ -89,9 +94,11 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
       )}
       <div className="filters">
         <Suspense><ParamSelect name="fy" label="회계연도" value={String(fy)} options={fys.map((y) => [String(y), fyLabel(y, policy)])} /></Suspense>
-        <Suspense><ParamDate name="asof" label="기준일" value={asOf} /></Suspense>
-        <span className="caption" style={{ margin: 0, paddingBottom: 8 }}>{fs} ~ {fe} · 기준일 재직자{excl.size ? ` (대상 제외 ${excl.size}명)` : ""}</span>
-        {tab === "status" && <><span className="spacer" /><PrintButton label="인쇄" /></>}
+        {tab === "status"
+          ? <Suspense><ParamSelect name="asof" label="기준 월" value={asOf} options={fyMonths.map((m): [string, string] => { const e = monthEnd(`${m}-01`); return [e, `${+m.slice(5)}월 (${+m.slice(5)}/1~${+m.slice(5)}/${+e.slice(8)})`]; })} /></Suspense>
+          : <Suspense><ParamDate name="asof" label="기준일" value={asOf} /></Suspense>}
+        <span className="caption" style={{ margin: 0, paddingBottom: 8 }}>{fs} ~ {fe} · {tab === "status" ? "그달 말일" : "기준일"} 재직자{excl.size ? ` (대상 제외 ${excl.size}명)` : ""}</span>
+        {tab === "status" && <><span className="spacer" /><PrintButton label="인쇄" orient="land" /></>}
       </div>
     </div>
   );
