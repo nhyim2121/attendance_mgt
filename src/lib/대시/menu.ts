@@ -107,12 +107,9 @@ export const MENU: MenuArea[] = [
         { href: "/hr/apprentice", label: "일학습병행(도제)", desc: "학습근로자 출근·근무시간·지각·결근, 보고서 도제 칸 메모, 사업 기간·다음 할 일" },
       ] },
       { label: "3-2. 휴가·휴직", items: [ 
-        { href: "/leave", label: "휴가 홈", desc: "사용률·다가오는 휴가", exact: true },
-        { href: "/leave/status", label: "연차 현황", desc: "직원별 발생·사용·잔여" },
+        // 2026-12-03 사용자 결정: 휴가 캘린더 + 연차 현황(현황표만) 두 개만. 휴가 홈·신청서 증빙·등록·설정·연차촉진·휴직 대장은 메뉴에서만 숨김 (주소로는 열림)
         { href: "/leave/calendar", label: "휴가 캘린더", desc: "달력으로 보는 휴가" },
-        { href: "/leave/evidence", label: "신청서 증빙", desc: "휴가 신청서와 증빙 파일" },
-        { href: "/leave/register", label: "휴가 등록·설정", desc: "휴가 직접 등록, 연차 기준" },
-        hrBook("leavepromo"), hrBook("absence"),
+        { href: "/leave/status", label: "연차 현황", desc: "직원별 발생·사용·잔여, 월별 사용률", also: ["/leave/evidence", "/leave/register", "/hr/b/leavepromo", "/hr/b/absence"] },
       ] },
       { label: "3-4. 노무관리", items: [gdash("labor"), hrBook("compliance"), hrBook("council"), hrBook("agreements"), hrBook("labor"), hrBook("discipline"), hrBook("injuries")] },
       { label: "3-6. 인사관리", items: [gdash("people"),

@@ -449,3 +449,14 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .main .lw .lw-kinds button b { font-weight: 700; margin-left: 3px; } .main .lw .lw-kinds button.on { border-width: 2px; font-weight: 700; } .main .lw .lw-kinds button:first-child.on { background: #0c3994; color: #fff; border-color: #0c3994; }
 .main .lw .lw-flt input[type=search] { flex: 1; min-width: 180px; height: 36px; border: 1px solid #c3cfe4; border-radius: 10px; padding: 0 12px; font-size: 14.5px; } .lw-fsum { font-size: 14px; color: #3b4a6b; white-space: nowrap; } .lw-fsum b { color: #0c3994; }
 .lw-list > .lw-t th { top: var(--lw-flt-h, 0px); }
+/* 연차 현황표: 월별 사용률 (2026-12-03) */
+.shell.top .main .lvp .lv-trend h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; font-size: 18px; color: #0c3994; }
+.lv-trend-w { overflow-x: auto; }
+.lv-trend table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lv-trend :is(th, td) { border: 1px solid #e3e8f1; padding: 5px 8px; text-align: right; white-space: nowrap; }
+.lv-trend tr:first-child th { background: #eef3fc; color: #0c3994; text-align: center; }
+.lv-trend th:first-child { background: #f6f8fc; color: #17213a; text-align: left; width: 84px; }
+.lv-trend tr.rt td b { display: block; color: #0c3994; }
+.lv-trend tr.rt td u { display: block; height: 5px; margin-top: 3px; background: #eef1f7; border-radius: 3px; overflow: hidden; text-decoration: none; }
+.lv-trend tr.rt td u i { display: block; height: 100%; background: #2f62c4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.measuring .lv-trend table { font-size: 11.5px; } .measuring .lv-trend :is(th, td) { padding: 2px 5px; }
