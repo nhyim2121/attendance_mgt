@@ -7,24 +7,17 @@ import LeaveWindow, { n4, type WinEnv, type WinRow, type WinTab } from "./LeaveW
 
 export interface BoardRow extends WinRow { give: [string, string?][]; days: Record<string, number>; tips: Record<string, string>; mark: [string, string] | null }
 
-const STATES: [string, string, (r: BoardRow) => boolean][] = [
-  ["", "전체", () => true], ["over", "초과 사용", (r) => r.remain < 0], ["low", "2일 이하", (r) => r.remain >= 0 && r.remain <= 2], ["many", "5일 이상", (r) => r.remain >= 5], ["new", "1년 미만", (r) => r.isNew],
-];
 const rateOf = (r: BoardRow) => (r.total ? (r.used / r.total) * 100 : 0);
-const SORTS: [string, string, ((a: BoardRow, b: BoardRow) => number) | null][] = [
-  ["join", "입사일 순", null], ["dept", "부서 순", null], ["remain", "잔여 많은 순", (a, b) => b.remain - a.remain], ["less", "잔여 적은 순", (a, b) => a.remain - b.remain], ["rate", "사용률 높은 순", (a, b) => rateOf(b) - rateOf(a)],
-];
+/** 구분 단추 (2026-12-03): 전체 · 부서별 · 초과 사용 · 1년 미만 (입사일 순 고정, 부서·정렬 고르기는 뺌) */
+const stateOf = (k: string): ((r: BoardRow) => boolean) =>
+  k === "" ? () => true : k === "over" ? (r) => r.remain < 0 : k === "new" ? (r) => r.isNew : (r) => r.dept === k.slice(2);
 
 export default function StatusBoard({ rows, heads, types, depts, env }: { rows: BoardRow[]; heads: [string, string?][]; types: string[]; depts: string[]; env: WinEnv }) {
-  const [q, setQ] = useState(""), [dept, setDept] = useState(""), [st, setSt] = useState(""), [sort, setSort] = useState("join");
+  const [q, setQ] = useState(""), [st, setSt] = useState("");
   const [open, setOpen] = useState<string | null>(null), [tab, setTab] = useState<WinTab>("items");
-  const base = useMemo(() => rows.filter((r) => (!dept || r.dept === dept) && (!q.trim() || `${r.name}${r.dept}${r.rank}`.includes(q.trim()))), [rows, dept, q]);
-  const shown = useMemo(() => {
-    const xs = base.filter(STATES.find((s) => s[0] === st)![2]);
-    if (sort === "dept") return [...xs].sort((a, b) => depts.indexOf(a.dept) - depts.indexOf(b.dept));
-    const f = SORTS.find((s) => s[0] === sort)![2];
-    return f ? [...xs].sort(f) : xs;
-  }, [base, st, sort, depts]);
+  const base = useMemo(() => rows.filter((r) => !q.trim() || `${r.name}${r.dept}${r.rank}`.includes(q.trim())), [rows, q]);
+  const shown = useMemo(() => base.filter(stateOf(st)), [base, st]);
+  const segs: [string, string][] = [["", "전체"], ...depts.map((d): [string, string] => [`d:${d}`, d]), ["over", "초과 사용"], ["new", "1년 미만"]];
   const sum = (f: (r: BoardRow) => number) => n4(shown.reduce((t, r) => t + f(r), 0));
   const cur = open === null ? null : rows.find((r) => r.name === open) ?? null;
   const show = (name: string, t: WinTab) => { setTab(t); setOpen(name); };
@@ -40,9 +33,7 @@ export default function StatusBoard({ rows, heads, types, depts, env }: { rows: 
       <div className="ls-h">
         <h2>직원별 연차현황표<small>{shown.length === rows.length ? `${rows.length}명` : `${shown.length}명 / ${rows.length}명`}</small></h2>
         <div className="ls-tools noprint">
-          <div className="ls-seg" role="group" aria-label="상태">{STATES.map(([k, l, f]) => { const n = base.filter(f).length; return <button key={k} type="button" aria-pressed={st === k} className={st === k ? "on" : ""} onClick={() => setSt(k)}>{l} <b>{n}</b></button>; })}</div>
-          <select aria-label="부서" value={dept} onChange={(e) => setDept(e.target.value)}><option value="">모든 부서</option>{depts.map((d) => <option key={d}>{d}</option>)}</select>
-          <select aria-label="정렬" value={sort} onChange={(e) => setSort(e.target.value)}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          <div className="ls-seg" role="group" aria-label="구분">{segs.map(([k, l]) => { const n = base.filter(stateOf(k)).length; return <button key={k} type="button" aria-pressed={st === k} className={`${st === k ? "on" : ""}${k.startsWith("d:") ? " dp" : ""}`} onClick={() => setSt(k)}>{l} <b>{n}</b></button>; })}</div>
           <input type="search" aria-label="직원 찾기" placeholder="이름·부서 찾기" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
