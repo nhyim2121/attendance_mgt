@@ -47,7 +47,7 @@ export default function StatusBoard({ rows, heads, types, depts, env }: { rows: 
                 <td className="d">{r.dept}</td>
                 <td className="nm"><b>{r.name}</b> <span>{r.rank}</span>{r.isNew && <i title="입사 1년 미만: 쓴 휴가는 월차로 셉니다">1년 미만</i>}</td>
                 <td className="j">{r.joinDate ?? "-"}</td>
-                {r.give.map(([v, t], i) => <td key={i} className="c" title={t}>{v}</td>)}
+                {r.give.map(([v, t], i) => { const adj = /조정|포상/.test(heads[i]?.[0] ?? ""), n = parseFloat(v); return <td key={i} className={`c${adj && n < 0 ? " adj-neg" : adj && n > 0 ? " adj-pos" : ""}`} title={t}>{v}</td>; })}
                 <td className="c"><b>{n4(r.total)}</b></td><td className="c">{n4(r.used)}</td>
                 <td className="c"><span className={`ls-r${r.remain < 0 ? " neg" : r.remain <= 2 ? " low" : ""}`}>{n4(r.remain)}</span>{r.mark && <span className="ls-mk" title={r.mark[1]}>{r.mark[0]}</span>}</td>
                 <td className="rt"><div><span><i className={rate > 100 ? "over" : ""} style={{ width: `${Math.min(100, rate)}%` }} /></span>{Math.round(rate)}%</div></td>

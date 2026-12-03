@@ -481,3 +481,8 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 /* 연차 현황표 인쇄 머리 (2026-12-03): 제목 17px, 밑에는 기준일만, 결재란 담당·검토·승인은 잘난체 */
 .lvp .doc-head .doc-title h2 { font-size: 17px !important; }
 .lvp .doc-sign tr:first-child td { font-family: var(--font-head) !important; font-weight: 400 !important; }
+/* 연차 현황표 (2026-12-03): 조정 칸 − 빨강 · + 파랑 / 구분 단추는 모두 둥근 모서리 낱개 단추로 */
+.ls-t td.adj-neg { color: #d8322f !important; font-weight: 700; } .ls-t td.adj-pos { color: #1f6feb !important; font-weight: 700; }
+.ls-seg { gap: 6px; flex-wrap: wrap; }
+.shell.top .main .ls-seg button, .main .ls-seg button, .main .ls-seg button:first-child, .main .ls-seg button:last-child { border: 1px solid #c3cfe4 !important; border-radius: 10px !important; }
+.shell.top .main .ls-seg button.on, .main .ls-seg button.on { border-color: #0c3994 !important; }
