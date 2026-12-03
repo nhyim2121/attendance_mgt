@@ -482,3 +482,14 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .lv-trend table { font-size: 12px; } .lv-trend :is(th, td) { padding: 2px 5px; } .lv-trend th:first-child { width: 58px; }
 @media screen and (max-width: 1300px) { .lv-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lv-top > .lv-trend { grid-column: 1 / -1; } }
 @media screen and (max-width: 720px) { .lv-top { grid-template-columns: minmax(0, 1fr); } }
+/* '챙길 직원' 다시 보임 + 달 고르기 (2026-12-03): 화면 위쪽 한 줄 = 요약 | 부서별 | 챙길 직원 | 월별 사용률 */
+.lvp .lv-see { display: block; }
+.lv-top { grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.85fr) minmax(0, 1.05fr) minmax(0, 2fr); }
+.shell.top .main .lvp .lv-top .lv-see h2 { font-size: 15px; margin: 0 0 6px; }
+.lv-see h2 select { margin-left: auto; height: 26px; padding: 0 6px; font-size: 12.5px; border: 1px solid #d5deee; border-radius: 6px; background: #fff; color: #17213a; }
+.lv-see > div { gap: 12px; } .shell.top .main .lv-see h3 { font-size: 12.5px; } .lv-see h3 b { font-size: 14px; } .lv-see li { font-size: 13px; padding: 2px 0; }
+.lv-see li.more button { border: 0; background: none; padding: 0; color: #2f62c4; font-size: 12.5px; cursor: pointer; }
+.lv-see ul { max-height: 150px; overflow-y: auto; }
+@media screen and (max-width: 1500px) { .lv-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); } .lv-top > .lv-trend { grid-column: 1 / -1; } }
+@media screen and (max-width: 1100px) { .lv-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lv-top > .lv-see { grid-column: 1 / -1; } }
+@media screen and (max-width: 720px) { .lv-top { grid-template-columns: minmax(0, 1fr); } }
