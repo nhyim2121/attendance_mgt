@@ -34,7 +34,7 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   let bal = new Map<string, { total: number; used: number; remain: number }>();
   try {
     const b = leaveBook(active, base.leaves, await bookAdjusts(fy), fy, policy, await store.loadLeaveStatus(fy))(today).bal;
-    bal = new Map(b.map((x) => [x.name, { total: x.total, used: Math.round((x.used + x.planned) * 10000) / 10000, remain: x.remain }]));
+    bal = new Map(b.map((x) => [x.name, { total: x.total, used: x.used, remain: Math.round((x.total - x.used) * 10000) / 10000 } /* 기준일(오늘)까지 쓴 휴가만 */]));
   } catch { /* 연차 계산이 안 돼도 명부는 보인다 */ }
 
   // 관리자만: 생년월일·주민번호(가린 값)·급여, 첨부 파일
