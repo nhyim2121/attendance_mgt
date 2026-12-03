@@ -1,6 +1,5 @@
 /** 휴가 공간의 각 화면: 연차 현황, 신청서 증빙, 현황 보고서, 휴가 등록, 휴가 캘린더, 연차 조정, 연차 기준.
  * 주소는 /leave/<화면> (예: /leave/status). 휴가 홈은 /leave (Home.tsx). */
-import SeePanel, { type SeeMonth, type SeePerson } from "./SeePanel";
 import PageHead from "@/components/대시/PageHead";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -323,20 +322,9 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
     grantNow: b.hw ? { 연차: isNew(b) ? 0 : b.hw.grant.정기, 포상: b.hw.grant.포상 + b.hw.grant.기타, 월차: isNew(b) ? b.hw.grant.정기 : 0 } : { 연차: b.annual, 포상: rewardOf(b.name), 월차: b.monthly },
     hw: useHw ? { isNew: !b.hw, edited: b.hw?.edited ?? "", ...(b.hw ? { grant: b.hw.grant, used: b.hw.used, remain: hwRemain(b.hw) } : { grant: { 정기: b.total, 포상: 0, 기타: 0 }, used: b.typeDays, remain: b.remain }) } : null,
   }));
-  // 월별 사용률 (2026-12-03, 연차/휴가 사용현황 보고서와 같은 계산): 회계연도 시작부터 기준일까지 매달 말일 기준 누적, 그 시점 재직자.
-  // 그날까지 쓴 휴가만 (예정 휴가 제외) — 근태 보고서 연차 사용률과 같은 기준
-  const trend: { label: string; asOf: string; total: number; used: number }[] = [];
-  const see: SeeMonth[] = [];
-  for (let m = fs.slice(0, 7); `${m}-01` <= asOf; m = addDays(`${m}-${daysInMonth(m)}`, 1).slice(0, 7)) {
-    const end = `${m}-${String(daysInMonth(m)).padStart(2, "0")}`;
-    const d = end > asOf ? asOf : end;
-    const bs = book(d, (b) => onAt(b.name, d)).bal;
-    trend.push({ label: `${+m.slice(5)}월`, asOf: d, total: bs.reduce((t, b) => t + b.total, 0), used: bs.reduce((t, b) => t + b.used, 0) });
-    // 챙길 직원도 달마다 (2026-12-03): 지난달은 그달 말일까지 쓴 휴가로, 기준일 달은 위 표와 같은 숫자(예정 휴가 포함)로
-    const ppl: SeePerson[] = d === asOf ? bal.map((b) => [b.name, b.dept, b.remain]) : bs.map((b) => [b.name, b.dept, r4(b.total - b.used)]);
-    see.push({ label: `${+m.slice(5)}월`, asOf: d, over: ppl.filter((p) => p[2] < 0).sort((a, b) => a[2] - b[2]), many: ppl.filter((p) => p[2] >= 5).sort((a, b) => b[2] - a[2]) });
-  }
-  const pctOf = (u: number, t: number) => (t ? Math.round((u / t) * 1000) / 10 : 0);
+  const names = (xs: typeof bal) => (
+    <ul>{xs.slice(0, 4).map((b) => <li key={b.name}><b>{b.name}</b><span>{b.dept}</span><em className={b.remain < 0 ? "neg" : ""}>{n4(b.remain)}일</em></li>)}{xs.length > 4 && <li className="more">외 {xs.length - 4}명</li>}{!xs.length && <li className="more">없습니다</li>}</ul>
+  );
   return (
     <div className="lvp print-fill">
       {head}
@@ -351,17 +339,9 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
         <section className="ux-panel lv-dep"><h2>부서별 사용률</h2>
           {deptRates.map((d) => <div key={d.dept} title={`${d.people}명 · 사용 ${n4(d.used)} / 부여 ${n4(d.total)}일`}><span>{d.dept}</span><u><i className={d.rate > 100 ? "over" : ""} style={{ width: `${Math.min(100, d.rate)}%` }} /></u><b>{Math.round(d.rate)}%</b><small>{n4(d.used)}/{n4(d.total)}일</small></div>)}
         </section>
-        <SeePanel months={see} />
-        {trend.length > 0 && (
-          <section className="ux-panel lv-trend"><h2>월별 사용률 <small>매달 말일 기준 누적 · 그날까지 쓴 휴가 (예정 제외)</small></h2>
-            <div className="lv-trend-w"><table><tbody>
-              <tr><th>월</th>{trend.map((t) => <th key={t.label} title={`${t.asOf} 기준`}>{t.label}</th>)}</tr>
-              <tr><th>당해연차</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.total * 100) / 100)}</td>)}</tr>
-              <tr><th>사용일수</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.used * 100) / 100)}</td>)}</tr>
-              <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
-            </tbody></table></div>
-          </section>
-        )}
+        <section className="ux-panel lv-see noprint"><h2>챙길 직원</h2>
+          <div><div><h3>초과 사용 <b className="neg">{over.length}</b></h3>{names(over)}</div><div><h3>5일 이상 남음 <b>{many.length}</b></h3>{names(many)}</div></div>
+        </section>
       </div>
       <StatusBoard rows={rows} heads={heads} types={types} depts={depts}
         env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, asOf, hwAt }} />
