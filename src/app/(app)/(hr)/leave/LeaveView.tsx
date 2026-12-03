@@ -332,9 +332,10 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
     const d = end > asOf ? asOf : end;
     const bs = book(d, (b) => onAt(b.name, d)).bal;
     trend.push({ label: `${+m.slice(5)}월`, asOf: d, total: bs.reduce((t, b) => t + b.total, 0), used: bs.reduce((t, b) => t + b.used, 0) });
-    // 챙길 직원도 달마다 (2026-12-03): 지난달은 그달 말일까지 쓴 휴가로, 기준일 달은 위 표와 같은 숫자(예정 휴가 포함)로
-    const ppl: SeePerson[] = d === asOf ? bal.map((b) => [b.name, b.dept, b.remain]) : bs.map((b) => [b.name, b.dept, r4(b.total - b.used)]);
-    see.push({ label: `${+m.slice(5)}월`, asOf: d, over: ppl.filter((p) => p[2] < 0).sort((a, b) => a[2] - b[2]), many: ppl.filter((p) => p[2] >= 5).sort((a, b) => b[2] - a[2]) });
+    // 챙길 직원도 달마다 (2026-12-03): 그달 1일~말일까지 쓴(잡힌) 휴가를 모두 넣은 말일 잔여. 기준일 달도 말일까지 (예: 12/1~12/31)
+    const be = end === d ? bs : book(end, (b) => onAt(b.name, end)).bal;
+    const ppl: SeePerson[] = be.map((b) => [b.name, b.dept, r4(b.total - b.used)]);
+    see.push({ label: `${+m.slice(5)}월`, asOf: end, over: ppl.filter((p) => p[2] < 0).sort((a, b) => a[2] - b[2]), many: ppl.filter((p) => p[2] >= 5).sort((a, b) => b[2] - a[2]) });
   }
   const pctOf = (u: number, t: number) => (t ? Math.round((u / t) * 1000) / 10 : 0);
   return (
@@ -346,23 +347,24 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
       <div className="lv-top">
         <section className="ux-panel lv-sum">
           {([["대상 인원", bal.length, "명", `1년 미만 ${news}명`], ["총 부여", n4(total), "일", ""], ["사용", n4(used), "일", ""], ["잔여", n4(remain), "일", over.length ? `초과 사용 ${over.length}명` : "초과 사용 없음"]] as const).map(([l, v, u, d]) => <div key={l}><small>{l}</small><b>{v}<span>{u}</span></b>{d && <em className={/초과 사용 \d/.test(d) ? "neg" : ""}>{d}</em>}</div>)}
-          <div className="lv-bar"><small>평균 사용률 <b>{total ? Math.round((used / total) * 100) : 0}%</b></small><span><i style={{ width: `${total ? Math.min(100, (used / total) * 100) : 0}%` }} /></span></div>
         </section>
         <section className="ux-panel lv-dep"><h2>부서별 사용률</h2>
-          {deptRates.map((d) => <div key={d.dept} title={`${d.people}명 · 사용 ${n4(d.used)} / 부여 ${n4(d.total)}일`}><span>{d.dept}</span><u><i className={d.rate > 100 ? "over" : ""} style={{ width: `${Math.min(100, d.rate)}%` }} /></u><b>{Math.round(d.rate)}%</b><small>{n4(d.used)}/{n4(d.total)}일</small></div>)}
+          {deptRates.map((d) => <div key={d.dept} title={`${d.people}명 · 사용 ${n4(d.used)} / 부여 ${n4(d.total)}일`}><span>{d.dept}</span><u><i className={d.rate > 100 ? "over" : ""} style={{ width: `${Math.min(100, d.rate)}%` }} /></u><b>{Math.round(d.rate)}%</b></div>)}
         </section>
         <SeePanel months={see} />
-        {trend.length > 0 && (
-          <section className="ux-panel lv-trend"><h2>월별 사용률 <small>매달 말일 기준 누적 · 그날까지 쓴 휴가 (예정 제외)</small></h2>
-            <div className="lv-trend-w"><table><tbody>
-              <tr><th>월</th>{trend.map((t) => <th key={t.label} title={`${t.asOf} 기준`}>{t.label}</th>)}</tr>
-              <tr><th>당해연차</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.total * 100) / 100)}</td>)}</tr>
-              <tr><th>사용일수</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.used * 100) / 100)}</td>)}</tr>
-              <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
-            </tbody></table></div>
-          </section>
-        )}
       </div>
+      {trend.length > 0 && (
+        <section className="ux-panel lv-trend">
+          <div className="lv-bar"><small>평균 사용률 <b>{total ? Math.round((used / total) * 100) : 0}%</b></small><span><i style={{ width: `${total ? Math.min(100, (used / total) * 100) : 0}%` }} /></span></div>
+          <h2>월별 사용률 <small>매달 말일 기준 누적 · 그날까지 쓴 휴가 (예정 제외)</small></h2>
+          <div className="lv-trend-w"><table><tbody>
+            <tr><th>월</th>{trend.map((t) => <th key={t.label} title={`${t.asOf} 기준`}>{t.label}</th>)}</tr>
+            <tr><th>당해연차</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.total * 100) / 100)}</td>)}</tr>
+            <tr><th>사용일수</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.used * 100) / 100)}</td>)}</tr>
+            <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
+          </tbody></table></div>
+        </section>
+      )}
       <StatusBoard rows={rows} heads={heads} types={types} depts={depts}
         env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, asOf, hwAt }} />
       <details className="lv-note noprint"><summary>숫자 보는 법{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</summary>

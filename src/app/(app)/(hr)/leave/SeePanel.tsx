@@ -1,5 +1,5 @@
 "use client";
-/** 연차 현황표 '챙길 직원' (2026-12-03): 달을 고르면 그달 말일 기준 초과 사용·5일 이상 남음. 기본은 기준일이 있는 달 */
+/** 연차 현황표 '챙길 직원' (2026-12-03): 달을 고르면 그달 1일~말일까지 쓴 휴가를 모두 넣은 말일 잔여로 초과 사용·5일 이상 남음. 기본은 기준일이 있는 달 */
 import { useState } from "react";
 
 export type SeePerson = [name: string, dept: string, remain: number];
@@ -27,7 +27,7 @@ export default function SeePanel({ months }: { months: SeeMonth[] }) {
     <section className="ux-panel lv-see noprint">
       <h2>챙길 직원
         <select aria-label="달 고르기" value={i} onChange={(e) => setI(+e.target.value)}>
-          {months.map((x, k) => <option key={x.label} value={k}>{x.label}{k === months.length - 1 ? " (기준일)" : " 말"}</option>)}
+          {months.map((x, k) => <option key={x.label} value={k}>{x.label} ({+x.asOf.slice(5, 7)}/1~{+x.asOf.slice(5, 7)}/{+x.asOf.slice(8)})</option>)}
         </select>
       </h2>
       <div key={i}>
