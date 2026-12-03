@@ -19,5 +19,6 @@
     "next.config.ts": "vitest.config.ts",
     "README.md": "AGENTS.md",
     ".gitignore": ".env.example, .env.local, .env"
-  }
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }
