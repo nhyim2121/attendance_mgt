@@ -352,17 +352,17 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
         <section className="ux-panel lv-see noprint"><h2>챙길 직원</h2>
           <div><div><h3>초과 사용 <b className="neg">{over.length}</b></h3>{names(over)}</div><div><h3>5일 이상 남음 <b>{many.length}</b></h3>{names(many)}</div></div>
         </section>
+        {trend.length > 0 && (
+          <section className="ux-panel lv-trend"><h2>월별 사용률 <small>매달 말일 기준 누적 · 그날까지 쓴 휴가 (예정 제외)</small></h2>
+            <div className="lv-trend-w"><table><tbody>
+              <tr><th>월</th>{trend.map((t) => <th key={t.label} title={`${t.asOf} 기준`}>{t.label}</th>)}</tr>
+              <tr><th>당해연차</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.total * 100) / 100)}</td>)}</tr>
+              <tr><th>사용일수</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.used * 100) / 100)}</td>)}</tr>
+              <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
+            </tbody></table></div>
+          </section>
+        )}
       </div>
-      {trend.length > 0 && (
-        <section className="ux-panel lv-trend"><h2>월별 사용률 <small>매달 말일 기준 누적 · 그날까지 쓴 휴가 (예정 제외)</small></h2>
-          <div className="lv-trend-w"><table><tbody>
-            <tr><th>월</th>{trend.map((t) => <th key={t.label} title={`${t.asOf} 기준`}>{t.label}</th>)}</tr>
-            <tr><th>당해연차</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.total * 100) / 100)}</td>)}</tr>
-            <tr><th>사용일수</th>{trend.map((t) => <td key={t.label}>{n4(Math.round(t.used * 100) / 100)}</td>)}</tr>
-            <tr className="rt"><th>사용률</th>{trend.map((t) => <td key={t.label}><b>{pctOf(t.used, t.total)}%</b><u><i style={{ width: `${Math.min(100, pctOf(t.used, t.total))}%` }} /></u></td>)}</tr>
-          </tbody></table></div>
-        </section>
-      )}
       <StatusBoard rows={rows} heads={heads} types={types} depts={depts}
         env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, asOf, hwAt }} />
       <details className="lv-note noprint"><summary>숫자 보는 법{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</summary>
