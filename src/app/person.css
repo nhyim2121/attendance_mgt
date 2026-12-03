@@ -478,3 +478,6 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .measuring .ls-t :is(th, td) { border: 1px solid #e3e8f1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .measuring .ls-t th { font-size: 12.5px; padding: 4px 5px; } .measuring .ls-t td { padding: 3px 5px; font-size: 13.5px; }
 .measuring .ls-t .nm b { font-size: 14px; } .measuring .ls-t .nm span, .measuring .ls-t td.ty span { font-size: 12.5px; } .measuring .ls-t td.rt > div { font-size: 12.5px; }
+/* 연차 현황표 인쇄 머리 (2026-12-03): 제목 17px, 밑에는 기준일만, 결재란 담당·검토·승인은 잘난체 */
+.lvp .doc-head .doc-title h2 { font-size: 17px !important; }
+.lvp .doc-sign tr:first-child td { font-family: var(--font-head) !important; font-weight: 400 !important; }

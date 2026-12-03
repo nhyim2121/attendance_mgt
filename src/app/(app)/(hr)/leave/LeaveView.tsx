@@ -338,7 +338,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
     <div className="lvp print-fill">
       {head}
       <div className="print-only">
-        <DocHead title="연차 현황표" sub={<>{fyText} ({fs} ~ {fe}) · 기준일 {asOf} · 출력일 {today}{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</>} />
+        <DocHead title="연차 현황표" sub={<>기준일 {asOf}</>} />
       </div>
       <div className="lv-top">
         <section className="ux-panel lv-sum">
