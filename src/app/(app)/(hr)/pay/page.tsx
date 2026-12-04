@@ -56,22 +56,35 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const fixHref = `/person?month=${month}&emp=${encodeURIComponent(emp)}`;
   const dept = [me?.dept, me?.rank].filter(Boolean).join(" ");
 
+  // 조출과 연장을 칸으로 나눈다 (2026-12-04): 평일 출근 시각 전에 끝나는 구간 = 조출, 나머지 = 연장·휴일
+  const W0 = ruleFor(rule, emp).start ?? 510;
+  const early = (d: (typeof c.days)[number]) => d.spans.filter(([a, b]) => d.kind === "평일" && a < W0 && b <= W0);
+  const later = (d: (typeof c.days)[number]) => d.spans.filter(([a, b]) => !(d.kind === "평일" && a < W0 && b <= W0));
+  const hasEarly = c.days.some((d) => early(d).length > 0);
+  const spanCells = (d: (typeof c.days)[number], cls: string) => {
+    const col = (xs: [number, number][]) => [<td key="a" className={cls}>{xs.map(([a], i) => <div key={i}>{hm(a)}</div>)}</td>, <td key="b" className={cls}>{xs.map(([, b], i) => <div key={i}>{hm(b)}</div>)}</td>];
+    return hasEarly ? [...col(early(d)), ...col(later(d))] : col(d.spans);
+  };
+  const SPAN_N = hasEarly ? 4 : 2;
   /** 날짜별 표 (화면·인쇄 같은 칸) */
   const dayTable = (ds: typeof c.days, print = false) => (
     <table className={`otp-t otp-days${print ? " print" : ""}`}>
-      <thead><tr><th>일</th><th>요일</th><th>구분</th><th>출근</th><th>퇴근</th><th colSpan={2}>인정 시각</th>{FOUR.map((k) => <th key={k} className={`k-${k}`}>{k}</th>)}<th className="r">금액</th></tr></thead>
+      <thead>{hasEarly ? <>
+        <tr><th rowSpan={2}>일</th><th rowSpan={2}>요일</th><th rowSpan={2}>구분</th><th rowSpan={2}>출근</th><th rowSpan={2}>퇴근</th><th colSpan={2} className="sp-g">조출 인정</th><th colSpan={2} className="sp-g">연장·휴일 인정</th>{FOUR.map((k) => <th key={k} rowSpan={2} className={`k-${k}`}>{k}</th>)}<th rowSpan={2} className="r">금액</th></tr>
+        <tr><th>시작</th><th>끝</th><th>시작</th><th>끝</th></tr></>
+        : <tr><th>일</th><th>요일</th><th>구분</th><th>출근</th><th>퇴근</th><th colSpan={2}>인정 시각</th>{FOUR.map((k) => <th key={k} className={`k-${k}`}>{k}</th>)}<th className="r">금액</th></tr>}</thead>
       <tbody>
         {ds.map((d) => { const f = four(d.hours); return (
           <tr key={d.day} className={`${d.kind === "휴일" ? "hol" : d.kind === "토요일" ? "sat" : ""}${d.spans.length ? "" : " idle"}`}>
             <td>{+d.day.slice(8)}</td><td>{d.wd}</td><td>{d.kind}</td><td className="tm">{d.inT.slice(0, 5)}</td><td className="tm">{d.outT.slice(0, 5)}</td>
-            <td className="tm sp-a">{d.spans.map(([a], i) => <div key={i}>{hm(a)}</div>)}</td><td className="tm sp-b">{d.spans.map(([, b], i) => <div key={i}>{hm(b)}</div>)}</td>
+            {spanCells(d, "tm sp-a")}
             {FOUR.map((k) => <td key={k} className={f[k] ? `on k-${k}` : ""}>{h(f[k])}</td>)}
             <td className="r">{d.amount ? won(d.amount) : ""}</td>
           </tr>
         ); })}
-        {!ds.length && <tr><td colSpan={12} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
+        {!ds.length && <tr><td colSpan={10 + SPAN_N} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
       </tbody>
-      <tfoot><tr><td colSpan={7} className="l">합계 {c.days.filter((d) => d.spans.length).length}일</td>{FOUR.map((k) => <td key={k}>{h(c.sum[k])}</td>)}<td className="r">{won(c.total)}</td></tr></tfoot>
+      <tfoot><tr><td colSpan={5 + SPAN_N} className="l">합계 {c.days.filter((d) => d.spans.length).length}일</td>{FOUR.map((k) => <td key={k}>{h(c.sum[k])}</td>)}<td className="r">{won(c.total)}</td></tr></tfoot>
     </table>
   );
   /** 보고서(인쇄·PDF) 표: 엑셀 수당계산서처럼 근무시간(주간·야간·심야)과 수당내역(주간·야간·심야·합계). 인정된 날만 (2026-12-02) */
@@ -86,23 +99,23 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const reportTable = (
     <table className="otp-t otp-days otp-rep print">
       <thead>
-        <tr><th rowSpan={2}>일</th><th colSpan={2}>출퇴근</th><th colSpan={2}>인정 시각</th>{GK.length > 0 && <th colSpan={GK.length}>근무 시간</th>}<th colSpan={GK.length + 1}>수당 내역</th></tr>
-        <tr><th>출근</th><th>퇴근</th><th>시작</th><th>끝</th>{GK.map((g) => <th key={g}>{g}</th>)}{GK.map((g) => <th key={g}>{g}</th>)}<th>합계</th></tr>
+        <tr><th rowSpan={2}>일</th><th colSpan={2}>출퇴근</th>{hasEarly ? <><th colSpan={2}>조출 인정</th><th colSpan={2}>연장·휴일 인정</th></> : <th colSpan={2}>인정 시각</th>}{GK.length > 0 && <th colSpan={GK.length}>근무 시간</th>}<th colSpan={GK.length + 1}>수당 내역</th></tr>
+        <tr><th>출근</th><th>퇴근</th><th>시작</th><th>끝</th>{hasEarly && <><th>시작</th><th>끝</th></>}{GK.map((g) => <th key={g}>{g}</th>)}{GK.map((g) => <th key={g}>{g}</th>)}<th>합계</th></tr>
       </thead>
       <tbody>
         {repDays.map((d) => (
           <tr key={d.day} className={d.kind === "휴일" ? "hol" : d.kind === "토요일" ? "sat" : ""}>
             <td className="dn">{+d.day.slice(8)}({d.wd})</td>
             <td className="lt">{d.inT.slice(0, 5)}</td><td className="lt">{d.outT.slice(0, 5)}</td>
-            <td className="st">{d.spans.map(([a], i) => <div key={i}>{hm(a)}</div>)}</td><td className="st">{d.spans.map(([, b], i) => <div key={i}>{hm(b)}</div>)}</td>
+            {spanCells(d, "st")}
             {GK.map((g) => <td key={g}>{h(gh(d.hours, g))}</td>)}
             {GK.map((g) => <td key={g} className="r">{gw(d.hours, g) ? won(gw(d.hours, g)) : ""}</td>)}
             <td className="r"><b>{won(d.amount)}</b></td>
           </tr>
         ))}
-        {!repDays.length && <tr><td colSpan={6 + GK.length * 2} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
+        {!repDays.length && <tr><td colSpan={4 + SPAN_N + GK.length * 2} className="none">인정된 조출·연장·휴일근무가 없습니다.</td></tr>}
       </tbody>
-      <tfoot><tr><td colSpan={5} className="l">합계 {repDays.length}일</td>
+      <tfoot><tr><td colSpan={3 + SPAN_N} className="l">합계 {repDays.length}일</td>
         {GK.map((g) => <td key={g}>{h(gh(c.hours, g))}</td>)}
         {GK.map((g) => <td key={g} className="r">{won(gw(c.hours, g))}</td>)}
         <td className="r">{won(c.total)}</td></tr></tfoot>
