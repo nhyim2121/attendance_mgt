@@ -84,23 +84,37 @@ export function daySpans(r: Pick<EditRow, "in_type" | "out_type" | "inAuto" | "o
   return spans;
 }
 
-export interface PayDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; hours: Hours; amount: number }
+export interface PayDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; hours: Hours; money: Record<Bucket, number>; amount: number }
 export interface PayCalc { wage: number; days: PayDay[]; hours: Hours; amounts: Record<Bucket, number>; total: number;
   /** 근무 확인부와 같은 네 갈래 시간 */ sum: { 조출: number; 연장: number; 휴일: number; 심야: number } }
 
 /** 한 달 계산. holidays = 관공서 공휴일(회사 휴일) 날짜. 토요일은 공휴일이 아니면 '토요일'(무급휴일) */
+/** 원 단위 나누기: 각 값을 내림한 뒤, 모두 더해 반올림한 금액이 되도록 소수점이 큰 것부터 1원씩 더한다 → 합이 정확한 반올림 금액과 같다 */
+export function allocWon(xs: number[]): number[] {
+  const total = Math.round(xs.reduce((t, x) => t + x, 0) + 1e-9);
+  const out = xs.map((x) => Math.floor(x + 1e-9));
+  let rem = total - out.reduce((t, x) => t + x, 0);
+  const order = xs.map((x, i) => [x - Math.floor(x + 1e-9), i] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (const [, i] of order) { if (rem <= 0) break; out[i]++; rem--; }
+  return out;
+}
 export function monthPay(rows: EditRow[], wage: number, er: Pick<WorkRule, "start" | "end" | "roundMin">, holidays: Record<string, unknown>): PayCalc {
   const kindOf = (r: EditRow): DayKind => rowKind({ ...r, pubHoliday: r.pubHoliday ?? !!holidays[r.day] });
-  const amt = (h: Hours) => BUCKETS.reduce((t, [k, , rate]) => t + h[k] * wage * rate, 0);
-  const days = rows.map((r) => {
+  const base = rows.map((r) => {
     const kind = kindOf(r), spans = daySpans(r, er, kind), hours = classify(spans, kind, er);
-    return { day: r.day, wd: r.wd, kind, inT: r.clock_in, outT: r.clock_out, spans, hours, amount: amt(hours) };
+    return { day: r.day, wd: r.wd, kind, inT: r.clock_in, outT: r.clock_out, spans, hours };
+  });
+  // 금액 (2026-12-04): 칸마다 한 달 금액 = 시간 × 시급 × 배율을 원 단위로 반올림하고, 그 금액을 날짜별로 나눠(allocWon) 날짜별 합 = 칸별 합 = 총 금액이 1원도 어긋나지 않게
+  const per = Object.fromEntries(BUCKETS.map(([k, , rate]) => [k, allocWon(base.map((d) => d.hours[k] * wage * rate))])) as Record<Bucket, number[]>;
+  const days: PayDay[] = base.map((d, i) => {
+    const money = Object.fromEntries(BUCKETS.map(([k]) => [k, per[k][i]])) as Record<Bucket, number>;
+    return { ...d, money, amount: BUCKETS.reduce((t, [k]) => t + money[k], 0) };
   });
   const hours = zero();
   for (const d of days) for (const [k] of BUCKETS) hours[k] = Math.round((hours[k] + d.hours[k]) * 10000) / 10000;
-  const amounts = Object.fromEntries(BUCKETS.map(([k, , rate]) => [k, hours[k] * wage * rate])) as Record<Bucket, number>;
+  const amounts = Object.fromEntries(BUCKETS.map(([k]) => [k, per[k].reduce((t, x) => t + x, 0)])) as Record<Bucket, number>;
   const s = (...k: Bucket[]) => Math.round(k.reduce((t, x) => t + hours[x], 0) * 10000) / 10000;
-  return { wage, days, hours, amounts, total: Math.round(Object.values(amounts).reduce((t, x) => t + x, 0)),
+  return { wage, days, hours, amounts, total: Object.values(amounts).reduce((t, x) => t + x, 0),
     sum: { 조출: s("wEarly"), 연장: s("wOt"), 휴일: s("sBase", "sOt", "hBase", "hOt"), 심야: s("wNight", "sNight", "hNight") } };
 }
 
@@ -204,14 +218,18 @@ export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: Daily
     // 8시간보다 짧은 날은 알리지 않는다 (2026-12-04 사용자: 일한 시간만큼 셈이 맞음)
     if (worked && (!r.clock_in || !r.clock_out) && r.day < today) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in ? "퇴근" : "출근"} 기록이 없어 8시간(일당)으로 셉니다. 맞는지 확인해 주세요.` });
     if (worked && r.leaveInfo) issues.push({ day: r.day, text: `${md(r.day)} 휴가(${r.leaveInfo.split(String.fromCharCode(10))[0]})가 있는 날입니다 — 일한 시간만큼 셉니다.` });
-    const baseAmt = !worked ? 0 : baseH >= 8 ? cfg.daily : baseH * hourly;
+    const baseAmt = !worked ? 0 : baseH >= 8 ? cfg.daily : baseH * hourly; // 원 단위는 아래에서 나눔
     return { day: r.day, wd: r.wd, kind: d.kind, inT: r.clock_in, outT: r.clock_out, spans: d.spans, worked, baseH, extra, amount: worked ? baseAmt + extra * hourly : 0, early: worked ? d.hours.wEarly : 0 };
   });
+  // 원 단위 (2026-12-04): 짧은 날 금액·추가 금액을 각각 한 달 반올림 금액으로 맞춰 날짜별로 나눈다 → 날짜별 합 = 총액
+  const shortWon = allocWon(days.map((d) => (d.worked && d.baseH < 8 ? d.baseH * hourly : 0)));
+  const extraWon = allocWon(days.map((d) => (d.worked ? d.extra * hourly : 0)));
+  days.forEach((d, i) => { if (d.worked) d.amount = (d.baseH >= 8 ? cfg.daily : shortWon[i]) + extraWon[i]; });
   const w = days.filter((d) => d.worked), full = w.filter((d) => d.baseH >= 8), short = w.filter((d) => d.baseH < 8);
   const early = r4(w.reduce((t, d) => t + d.early, 0));
   const extra = r4(w.reduce((t, d) => t + d.extra, 0));
-  const shortHours = r4(short.reduce((t, d) => t + d.baseH, 0)), shortAmt = Math.round(shortHours * hourly);
-  const base = full.length * cfg.daily + shortAmt, extraAmt = Math.round(extra * hourly), supply = base + extraAmt;
+  const shortHours = r4(short.reduce((t, d) => t + d.baseH, 0)), shortAmt = shortWon.reduce((t, x) => t + x, 0);
+  const base = full.length * cfg.daily + shortAmt, extraAmt = extraWon.reduce((t, x) => t + x, 0), supply = base + extraAmt;
   const vat = Math.round(supply * cfg.vat);
   return { days, workDays: w.length, fullDays: full.length, shortDays: short.length, shortHours, shortAmt, early, extra, base, extraAmt, supply, vat, total: supply + vat, issues };
 }

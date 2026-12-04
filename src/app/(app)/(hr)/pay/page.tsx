@@ -96,7 +96,8 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   type GKey = keyof typeof G;
   const rateOf = Object.fromEntries(BUCKETS.map(([k, , r]) => [k, r])) as Record<string, number>;
   const gh = (x: Hours, g: GKey) => G[g].reduce((t, k) => t + x[k], 0);
-  const gw = (x: Hours, g: GKey) => G[g].reduce((t, k) => t + x[k] * wage * rateOf[k], 0);
+  // 칸 금액: 날짜는 칸마다 원 단위 반올림, 한 달은 그 합 (monthPay와 같음) → 세로합·가로합·총액이 맞는다
+  const gw = (x: Hours, g: GKey) => (x === c.hours ? G[g].reduce((t, k) => t + c.amounts[k], 0) : G[g].reduce((t, k) => t + (c.days.find((d) => d.hours === x)?.money[k] ?? Math.round(x[k] * wage * rateOf[k])), 0));
   const GK = (Object.keys(G) as GKey[]).filter((g) => gh(c.hours, g) > 0);
   const repDays = c.days.filter((d) => d.spans.length);
   const reportTable = (
