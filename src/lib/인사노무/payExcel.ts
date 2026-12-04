@@ -7,7 +7,7 @@ const COLOR: Record<string, string> = { 조출: "FF2A78C8", 연장: "FF0C3994", 
 const HEAD = "FFEEF3FC", TRIP = "FFDFE9FB", RED = "FFD8322F", BLUE = "FF2F62C4", GRAY = "FF5C677D";
 const thin = { style: "thin" as const, color: { argb: "FFD5DEEE" } }, thick = { style: "medium" as const, color: { argb: "FF0C3994" } };
 const fill = (argb: string) => ({ type: "pattern" as const, pattern: "solid" as const, fgColor: { argb } });
-const CAT_COLOR: Record<string, string> = { 연장: "FF0C3994", 휴일: "FFD8322F", 연장야간: "FF6D28D9", 휴일야간: "FFB45309", 휴일심야: "FF7F1D1D" };
+const CAT_COLOR: Record<string, string> = { 근무시간: "FF17213A", 연장: "FF0C3994", 휴일: "FFD8322F", 연장야간: "FF6D28D9", 휴일야간: "FFB45309", 휴일심야: "FF7F1D1D" };
 const r1 = (h: number) => (h ? Math.round(h * 10) / 10 : null);
 
 export interface LedgerInfo { emp: string; dept: string; month: string; rows: LedgerRow[]; close: Close; cats?: [string, number][] }
@@ -47,7 +47,7 @@ export function addLedgerSheet(wb: ExcelJS.Workbook, name: string, { emp, dept, 
   ws.getRow(4).height = 28; ws.getRow(3).height = 6; ws.getRow(5).height = 6;
   // 표
   // 숫자 칸 넷 = 수당 기준 칸 (그 달에 있는 것, 다섯이면 휴일야간·휴일심야를 한 칸에)
-  const present = CAT_KEYS.filter((g) => rows.some((d) => d.cats?.[g]));
+  const present: string[] = [...(rows.some((d) => d.cats?.근무시간) ? ["근무시간"] : []), ...CAT_KEYS.filter((g) => rows.some((d) => d.cats?.[g]))]; // 일당제는 근무시간 + 연장
   const slots: [string, string[]][] = (present.length > 4 ? [...present.slice(0, 3).map((g): [string, string[]] => [g, [g]]), ["휴일야간·심야", present.slice(3)]] : present.map((g): [string, string[]] => [g, [g]]));
   while (slots.length < 4) slots.push(["", []]);
   const slotH = (d: { cats: Record<string, number> }, gs: string[]) => gs.reduce((t, g) => t + (d.cats?.[g] ?? 0), 0);

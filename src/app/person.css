@@ -495,3 +495,4 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .main .rpw .rw-t .rw-kind { min-width: 0; padding: 0 4px; }
 .rw-t.field th:nth-child(2) { width: 150px; } .rw-t.field th:nth-child(4), .rw-t.field th:nth-child(5) { width: auto !important; }
 .rw-t.field td { overflow: hidden; }
+.pw-month :is(th, b).g-근무시간, :is(.pw-tot, .otp-ptot) .g-근무시간 { color: #17213a; } /* 일당제 근무시간 칸 */

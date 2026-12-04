@@ -25,7 +25,7 @@ export async function personMonth(month: string) {
   const records = await getRecords(`${month}-01`, `${month}-${String(n).padStart(2, "0")}`);
   const days = await computeDays(records, rule);
   const atts = await store.loadAttachments(`${month}-01`, `${month}-${String(n).padStart(2, "0")}`);
-  const [offList, noList, closes] = await Promise.all([store.getSetting<string[]>(PROOF_OFF_KEY, []), store.getSetting<string[]>(PROOF_NO_KEY, []), store.getSetting<Record<string, Close>>(CLOSE_KEY, {})]);
+  const [offList, noList, closes, dailyAll] = await Promise.all([store.getSetting<string[]>(PROOF_OFF_KEY, []), store.getSetting<string[]>(PROOF_NO_KEY, []), store.getSetting<Record<string, Close>>(CLOSE_KEY, {}), store.getSetting<Record<string, unknown>>("pay_daily", {})]);
   const proofOff = new Set(offList), proofNo = new Set(noList);
   const rep = (await store.loadReportRows()).filter((r) => r.day?.startsWith(month) || r.section === "휴일근무");
   // 인원 칸에는 직원 이름만. 그 밖의 글(하이웍스 사유 등)은 업무내용 쪽으로
@@ -153,14 +153,14 @@ export async function personMonth(month: string) {
       const mateOut: Record<string, string> = {};
       for (const x of r.note.split(/[\s,·/]+/).filter(Boolean)) { const t = outOf.get(`${x}|${r.day}`); if (t) mateOut[x] = t; }
       const files = atts.filter((a) => a.name === emp && a.dayFrom <= r.day && a.dayTo >= r.day).map((a) => ({ id: a.id, fileName: a.fileName, type: a.type }));
-      if (!hide.length) return { ...r, proof, files, pay, mateOut };
+      if (!hide.length) return { ...r, proof, files, pay, mateOut, daily: emp in dailyAll };
       // (2026-11-19 사용자 결정) 신청서가 없어 인정되지 않은 휴일·연장근무·조출은 보이지 않게: 근태 구분·줄 색·자동 근무형태에서 뺀다.
       // 직접 적은 근무형태는 그대로 두고, 인정 칸의 스위치로 언제든 인정할 수 있다.
       const pre = hide.map((k) => (k === "휴일근무" ? "휴일" : k === "연장근무" ? "연장" : "조출"));
       const strip = (v: string, typed: string | null | undefined) => (typed == null && pre.some((p) => v.startsWith(p)) ? "" : v);
       const kinds = r.kinds.filter((k) => !hide.includes(k));
       return {
-        ...r, proof, files, kinds, pay, mateOut,
+        ...r, proof, files, kinds, pay, mateOut, daily: emp in dailyAll,
         status: hide.includes(r.status) ? (r.holiday ? "휴일" : "정상") : r.status,
         in_type: strip(r.in_type, o?.inType), out_type: strip(r.out_type, o?.outType),
         inAuto: strip(r.inAuto, o?.inType), outAuto: strip(r.outAuto, o?.outType),

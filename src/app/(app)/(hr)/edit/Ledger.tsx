@@ -85,7 +85,7 @@ export function MonthCal({ rows }: { rows: LedgerRow[] }) {
               </td>
             ))}
             {Array.from({ length: tail }, (_, i) => <td key={`b${i}`} className="x" />)}
-            <td className="sum"><span><b>{weekHours(w).toFixed(1)}</b> 시간</span>{CAT_KEYS.map((g) => { const x = w.reduce((t, r) => t + (r.cats[g] ?? 0), 0); return x ? <small key={g}>{g} {x.toFixed(1)}</small> : null; })}</td>
+            <td className="sum"><span><b>{weekHours(w).toFixed(1)}</b> 시간</span>{["근무시간", ...CAT_KEYS].map((g) => { const x = w.reduce((t, r) => t + (r.cats[g] ?? 0), 0); return x ? <small key={g}>{g} {x.toFixed(1)}</small> : null; })}</td>
           </tr>
         );
       })}</tbody>
@@ -97,7 +97,7 @@ export function MonthCal({ rows }: { rows: LedgerRow[] }) {
 export function MonthTable({ rows, print, sel, onPick, stamp, placeCell, stdCell }: { rows: LedgerRow[]; print?: boolean; sel?: string; onPick?: (day: string) => void; stamp?: (day: string, x: PayItem) => ReactNode; placeCell?: (day: string) => ReactNode; stdCell?: (day: string, side: "in" | "out", shown: string) => ReactNode }) {
   const std = (day: string, side: "in" | "out", v: string) => stdCell?.(day, side, v) ?? (v && <i>({v})</i>);
   // 날짜별 칸 = 수당 기준 (연장·휴일·연장야간·휴일야간·휴일심야 중 그 달에 있는 것, 2026-12-02)
-  const cols = CAT_KEYS.filter((g) => rows.some((r) => r.cats?.[g] || r.wait?.[g]));
+  const cols: string[] = [...(rows.some((r) => r.cats?.근무시간) ? ["근무시간"] : []), ...CAT_KEYS.filter((g) => rows.some((r) => r.cats?.[g] || r.wait?.[g]))]; // 일당제는 근무시간 + 연장
   if (!cols.length) cols.push("연장", "휴일");
   return (
     <table className={`pw-month${print ? " print" : ""}`}>
@@ -113,7 +113,7 @@ export function MonthTable({ rows, print, sel, onPick, stamp, placeCell, stdCell
               <tr key={r.day} className={`${idle ? "idle" : ""}${r.trip ? " trip" : ""}${dayCls(r)}${sel === r.day ? " sel" : ""}`} onClick={onPick ? () => onPick(r.day) : undefined}>
                 <td className="d">{onPick ? <button type="button" aria-label={`${+r.day.slice(8)}일 보기`}>{+r.day.slice(8)}</button> : +r.day.slice(8)}</td><td className="w">{r.wd}</td>
                 <td className={`tm${tone("조출")}`}>{r.inS}{std(r.day, "in", r.inStd)}</td><td className={`tm${tone("연장")}`}>{r.noOut ? <em>없음</em> : r.outS}{std(r.day, "out", r.outStd)}</td>
-                {cols.map((g) => <td key={g}>{r.cats[g] ? <b className={`g-${g}`}>{num(r.cats[g])}</b> : r.wait[g] ? <span className="wait">({r.wait[g].toFixed(1)})</span> : ""}</td>)}
+                {cols.map((g) => <td key={g}>{r.cats[g] ? <b className={`g-${g}`}>{g === "근무시간" ? String(+r.cats[g].toFixed(2)) : num(r.cats[g])}</b> : r.wait[g] ? <span className="wait">({r.wait[g].toFixed(1)})</span> : ""}</td>)}
                 <td className="l pc" onClick={placeCell ? (e) => e.stopPropagation() : undefined}>{placeCell && (r.in || r.out || r.place) ? placeCell(r.day) : r.place}</td>
                 <td className="l tx">{r.leave.length > 0 && <span className="lv">{r.leave.join(", ")}</span>}{r.work}</td>
                 <td className="l mt">{r.mates.map((x, i) => <span key={x}>{x}{i < r.mates.length - 1 ? ", " : ""}</span>)}</td>

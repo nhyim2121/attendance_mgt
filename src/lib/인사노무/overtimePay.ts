@@ -160,11 +160,30 @@ export function rowWait(r: Pick<EditRow, "pay">): Partial<Record<Cat, number>> {
 }
 
 // ------------------------------------------------------------ 일당제 (2026-12-04 사용자 결정, 대상 직원은 settings pay_daily)
+/** 일당 밖의 시간: 평일 조출·연장·야간, 토·휴일의 18시 뒤 (08:30~17:30 기본은 일당에 들어 있음) */
+const DAILY_EXTRA: Bucket[] = ["wEarly", "wOt", "wNight", "sOt", "sNight", "hOt", "hNight"];
+/** 일당제 하루 근무시간: 정규 시간 안에서 출근 30분 올림·퇴근 30분 내림, 점심 뺌, 최대 8시간. 출퇴근 한쪽이 없으면 8시간 */
+export function dailyBaseH(clockIn: string, clockOut: string, er: Pick<WorkRule, "start" | "end" | "roundMin">): number {
+  const tm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
+  const ci = tm(clockIn), co = tm(clockOut);
+  if (ci === null || co === null) return 8;
+  const R = er.roundMin || 30, a = Math.max(er.start ?? 510, Math.ceil(ci / R) * R), b = Math.min(er.end ?? 1050, Math.floor(co / R) * R);
+  const lunch = Math.max(0, Math.min(b, LUNCH[1]) - Math.max(a, LUNCH[0]));
+  return Math.min(8, Math.max(0, (b - a - lunch) / 60));
+}
+/** 일당제 직원의 직원별 근태 하루 칸 (2026-12-04): 근무시간(8시간 이하) + 연장(인정한 조출·연장, 휴일 칸 없음) */
+export function dailyRowCats(r: EditRow): Record<string, number> {
+  const toM = (t: string, d: number) => { const m = /^(\d{1,2}):(\d{2})/.exec(t ?? ""); return m ? +m[1] * 60 + +m[2] : d; };
+  const er = { start: toM(r.std?.[0], 510), end: toM(r.std?.[1], 1050), roundMin: 30 };
+  const kind = rowKind(r), spans = daySpans(r, er, kind);
+  const worked = !!(r.clock_in || r.clock_out) || spans.length > 0;
+  if (!worked) return {};
+  const h = classify(spans, kind, er);
+  return { 근무시간: dailyBaseH(r.clock_in, r.clock_out, er), 연장: Math.round(DAILY_EXTRA.reduce((t, k) => t + h[k], 0) * 10000) / 10000 };
+}
 /** 일당제 직원 설정 (settings pay_daily): 일당, 부가세율(계산서 발행이면 0.1) */
 export interface DailyCfg { daily: number; vat: number }
 export const PAY_DAILY_KEY = "pay_daily";
-/** 일당 밖의 시간: 평일 조출·연장·야간, 토·휴일의 18시 뒤 (08:30~17:30 기본은 일당에 들어 있음) */
-const DAILY_EXTRA: Bucket[] = ["wEarly", "wOt", "wNight", "sOt", "sNight", "hOt", "hNight"];
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
 export interface DailyDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; worked: boolean; baseH: number; extra: number; early: number; amount: number }
 export interface DailyCalc { days: DailyDay[]; workDays: number; fullDays: number; shortDays: number; shortHours: number; shortAmt: number; early: number; extra: number; base: number; extraAmt: number; supply: number; vat: number; total: number; issues: PayIssue[] }
@@ -177,18 +196,12 @@ export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: Daily
   if (!cfg.daily) issues.push({ day: "", text: "일당이 없어 금액이 0원입니다." });
   if (!hourly) issues.push({ day: "", text: "시급이 없어 짧게 일한 날·조출·연장 금액이 0원입니다. 위 시급 칸에 시급을 넣어 주세요." });
   if (hourly && cfg.daily && Math.round(hourly * 8) !== Math.round(cfg.daily)) issues.push({ day: "", text: `시급 ${hourly.toLocaleString("ko-KR")}원 × 8시간 = ${(hourly * 8).toLocaleString("ko-KR")}원이 일당 ${cfg.daily.toLocaleString("ko-KR")}원과 다릅니다.` });
-  const R = er.roundMin || 30, S0 = er.start ?? 510, E0 = er.end ?? 1050;
-  const tm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
   const days: DailyDay[] = rows.map((r, i) => {
     const d = c.days[i];
     const worked = !!(r.clock_in || r.clock_out) || d.spans.length > 0;
     const extra = worked ? r4(DAILY_EXTRA.reduce((t, k) => t + d.hours[k], 0)) : 0;
-    const ci = tm(r.clock_in), co = tm(r.clock_out);
-    let baseH = worked ? 8 : 0;
-    if (worked && ci !== null && co !== null) {
-      const a = Math.max(S0, Math.ceil(ci / R) * R), b = Math.min(E0, Math.floor(co / R) * R);
-      const lunch = Math.max(0, Math.min(b, LUNCH[1]) - Math.max(a, LUNCH[0]));
-      baseH = Math.min(8, Math.max(0, (b - a - lunch) / 60));
+    const baseH = worked ? dailyBaseH(r.clock_in, r.clock_out, er) : 0;
+    if (worked && r.clock_in && r.clock_out) {
       if (baseH < 8) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in.slice(0, 5)}~${r.clock_out.slice(0, 5)}로 8시간보다 짧아 ${baseH}시간 × 시급으로 셉니다. 맞는지 확인해 주세요.` });
     }
     if (worked && (!r.clock_in || !r.clock_out) && r.day < today) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in ? "퇴근" : "출근"} 기록이 없어 8시간(일당)으로 셉니다. 맞는지 확인해 주세요.` });

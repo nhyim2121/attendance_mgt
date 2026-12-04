@@ -1,6 +1,6 @@
 /** 근무 확인부(직원별 근태) 공용 — 화면·인쇄·엑셀이 같이 쓰는 모양과 합계. 서버·브라우저 어디서나. */
 import type { Proof } from "./proof";
-import { rowCats, rowWait } from "./overtimePay";
+import { dailyRowCats, rowCats, rowWait } from "./overtimePay";
 
 /** Y = 인정, W = 확인 대기, N = 인정 안 함(검토하고 뺀 것) */
 export type PayState = "Y" | "W" | "N";
@@ -30,6 +30,7 @@ export interface EditRow {
   kinds: string[]; // 근태 구분: 휴가·출장 종류 + 인정된 휴일근무·연장근무·조기출근
   holiday: boolean;
   pubHoliday?: boolean; // 관공서 공휴일 (토요일 연장·휴일 가름)
+  daily?: boolean; // 일당제 직원 (settings pay_daily): 칸은 근무시간 + 연장
   edited: string; // 최근 수정 (수정자 MM-DD HH:MM)
   proof?: Proof; // 휴일·연장근무 신청서 확인 (2026-11부터)
   files?: { id: number; fileName: string; type: string }[]; // 그날 첨부 (신청서·증빙)
@@ -96,7 +97,7 @@ export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow 
   return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), inS: hms(r.clock_in), outS: hms(r.clock_out), noOut: noOutOf(r, today),
     leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: ONLY_TIME.test(r.work.trim()) ? "" : r.work.trim(), mates, pay: r.pay, form: formOf(r),
     // 작은 시각: 인정된 조출·연장·휴일근무가 있는 날의 근무형태 시각, 또는 직접 적은 시각
-    cats: rowCats(r), wait: rowWait(r) as Record<string, number>,
+    cats: r.daily ? dailyRowCats(r) : rowCats(r), wait: rowWait(r) as Record<string, number>,
     inStd: !r.clock_in ? "" : work ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : typedStd(r.in_type), outStd: !r.clock_out ? "" : work ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : typedStd(r.out_type) };
 }
 /** 인쇄·엑셀: 인정한 근무만 남긴다 */

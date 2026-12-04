@@ -11,7 +11,7 @@ import Editor from "./Editor";
 import { MonthCal, MonthTable, Signs, Totals } from "./Ledger";
 import { activeNames } from "@/lib/인사노무/employees";
 import { personScope } from "@/lib/인사노무/personScope";
-import { monthCats } from "@/lib/인사노무/overtimePay";
+import { dailyRowCats, monthCats } from "@/lib/인사노무/overtimePay";
 import { ruleFor } from "@/lib/config";
 
 export default async function EditView({ sp }: { sp: SearchParams }) {
@@ -28,7 +28,13 @@ export default async function EditView({ sp }: { sp: SearchParams }) {
   const [y, m] = month.split("-").map(Number);
   const n = daysInMonth(month);
   const { records, build, holidays } = await personMonth(month);
-  const catsOf = (e: string) => monthCats(build(e).rows, ruleFor(rule, e), holidays); // 수당 기준 칸 (잔업·수당 계산과 같음)
+  // 수당 기준 칸 (잔업·수당 계산과 같음). 일당제 직원은 근무시간 + 연장 (2026-12-04)
+  const catsOf = (e: string): [string, number][] => {
+    const rs = build(e).rows;
+    if (!rs.some((r) => r.daily)) return monthCats(rs, ruleFor(rule, e), holidays);
+    const sum = (k: string) => Math.round(rs.reduce((t, r) => t + (dailyRowCats(r)[k] ?? 0), 0) * 100) / 100;
+    return ([["근무시간", sum("근무시간")], ["연장", sum("연장")]] as [string, number][]).filter(([, x]) => x > 0);
+  };
   // 보이는 직원 (2026-12-02): 생산팀(조진호 제외)·품질팀(김동수 제외)·영업팀 임택권 + 돋보기로 넣은 사람. 잔업·수당 계산과 같이 쓴다
   const scope = await personScope(month, base, records, rule, String(sp.emp ?? ""));
   const names = scope.names, extra = scope.extra;
