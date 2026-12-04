@@ -25,7 +25,7 @@ import WageForm from "./WageForm";
 
 export const metadata = { title: "잔업·수당 계산 · 근태관리통합시스템" };
 const h = (x: number) => (x ? String(Math.round(x * 100) / 100) : "");
-const won = (x: number) => (Math.round(x * 100) / 100).toLocaleString("ko-KR", { maximumFractionDigits: 2 }); // 소수점까지 그대로 (2026-12-04)
+const won = (x: number) => Math.round(x).toLocaleString("ko-KR");
 const hm = (m: number) => `${String(Math.floor((m % 1440) / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 /** 하루의 네 갈래 시간 (근무 확인부와 같은 나눔): 조출 · 연장 · 휴일 · 심야 */
 const four = (x: Hours) => ({ 조출: x.wEarly, 연장: x.wOt, 휴일: x.sBase + x.sOt + x.hBase + x.hOt, 심야: x.wNight + x.sNight + x.hNight });
@@ -97,7 +97,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const rateOf = Object.fromEntries(BUCKETS.map(([k, , r]) => [k, r])) as Record<string, number>;
   const gh = (x: Hours, g: GKey) => G[g].reduce((t, k) => t + x[k], 0);
   // 칸 금액: 날짜는 칸마다 원 단위 반올림, 한 달은 그 합 (monthPay와 같음) → 세로합·가로합·총액이 맞는다
-  const gw = (x: Hours, g: GKey) => (x === c.hours ? G[g].reduce((t, k) => t + c.amounts[k], 0) : G[g].reduce((t, k) => t + (c.days.find((d) => d.hours === x)?.money[k] ?? x[k] * wage * rateOf[k]), 0));
+  const gw = (x: Hours, g: GKey) => (x === c.hours ? G[g].reduce((t, k) => t + c.amounts[k], 0) : G[g].reduce((t, k) => t + (c.days.find((d) => d.hours === x)?.money[k] ?? Math.round(x[k] * wage * rateOf[k])), 0));
   const GK = (Object.keys(G) as GKey[]).filter((g) => gh(c.hours, g) > 0);
   const repDays = c.days.filter((d) => d.spans.length);
   const reportTable = (
