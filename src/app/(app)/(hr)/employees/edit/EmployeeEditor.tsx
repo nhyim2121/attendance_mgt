@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Employee } from "@/lib/인사노무/employees";
 import { type HrEvent, tenure, tenureYears } from "@/lib/인사노무/hrEvents";
 import { type CharOpts, characterSvg, guessHair, HAIRS, renderCharacter, STYLES } from "@/components/인사노무/character";
-import { deleteEmployee, dropAvatar, type PrivateInput, removeEmpFile, saveAvatar, saveEmployee, showRrn, uploadEmpFiles } from "./actions";
+import { deleteEmployee, dropAvatar, type PrivateInput, removeEmpFile, saveAvatar, saveEmployee, showRrn, uploadEmpFiles } from "../actions";
 
 type Res = { ok?: string; error?: string } | null;
 export interface Priv { birth: string | null; rrnMask: string; salaryType: string; salary: number | null; salaryNote: string }
@@ -39,19 +39,19 @@ export function Avatar({ name, src, size = 34 }: { name: string; src?: string; s
 type SortKey = "ord" | "name" | "dept" | "rank" | "joinDate" | "tenure";
 const COLS: [SortKey | null, string][] = [["name", "이름"], ["dept", "부서"], ["rank", "직급"], ["joinDate", "입사일"], ["tenure", "근속"], [null, "연락처"], [null, "상태"]];
 
-export default function EmployeeEditor({ emps, depts, today, extra, avatars, admin, openNew, events, fyLabel }: {
+export default function EmployeeEditor({ emps, depts, today, extra, avatars, admin, openNew, openName, events, fyLabel }: {
   emps: Employee[]; depts: string[]; today: string; extra: Record<string, Extra>; avatars: Record<string, number>;
-  admin: boolean; openNew?: boolean; events: HrEvent[]; fyLabel: string;
+  admin: boolean; openNew?: boolean; openName?: string; events: HrEvent[]; fyLabel: string;
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [dept, setDept] = useState("");
   const [view, setView] = useState<"전체" | "재직" | "퇴사">("전체");
   const [sort, setSort] = useState<[SortKey, 1 | -1]>(["ord", 1]);
-  const [open, setOpen] = useState<Employee | null>(openNew ? BLANK : null);
+  const [open, setOpen] = useState<Employee | null>(openNew ? BLANK : openName ? emps.find((x) => x.name === openName) ?? null : null);
   const [printMode, setPrintMode] = useState<"list" | "contacts">("list");
   const [allEvents, setAllEvents] = useState(false);
-  const close = () => { setOpen(null); if (openNew) router.replace("/employees", { scroll: false }); };
+  const close = () => { setOpen(null); if (openNew) router.replace("/employees/edit", { scroll: false }); };
   const src = (n: string) => (avatars[n] ? `/api/ga/file/${avatars[n]}` : undefined);
 
   useEffect(() => {

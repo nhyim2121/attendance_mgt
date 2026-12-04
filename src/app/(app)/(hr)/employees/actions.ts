@@ -156,3 +156,18 @@ export async function removeEmpFile(id: number): Promise<Res> {
   revalidatePath("/employees");
   return { ok: "파일을 지웠습니다." };
 }
+
+/** 인사 정보 저장 (직원 명부 › 인사기록카드 › 수정, 관리자만) */
+export async function saveHrProfile(name: string, profile: Record<string, unknown>): Promise<Res> {
+  await requireAdmin();
+  const { cleanProfile, saveProfile } = await import("@/lib/인사노무/profile");
+  const list = await store.loadEmployees();
+  if (!list.some((x) => x.name === name)) return { error: "명부에서 이 직원을 찾지 못했습니다. 새로고침해 주세요." };
+  try {
+    await saveProfile(name, cleanProfile(profile));
+  } catch (exc) {
+    return { error: (exc as Error).message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: `${name} 인사 정보를 저장했어요.` };
+}

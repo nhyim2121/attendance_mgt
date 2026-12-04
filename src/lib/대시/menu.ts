@@ -66,7 +66,7 @@ export const HR_DASH: Record<string, { group: string; name: string; en: string; 
   leave: { group: "3-2. 휴가·휴직", name: "휴가·휴직", en: "LEAVE", emoji: "🏖️" },
   labor: { group: "3-4. 노무관리", name: "노무", en: "LABOR", emoji: "⚖️" },
   org: { group: "인력계획", name: "조직", en: "ORGANIZATION", emoji: "🌳" },
-  people: { group: "3-6. 인사관리", name: "인사", en: "PEOPLE", emoji: "🪪" },
+  people: { group: "3-6. 인사관리", name: "인사현황", en: "PEOPLE", emoji: "🪪" },
   edu: { group: "3-7. 교육훈련 관리", name: "교육훈련", en: "TRAINING", emoji: "🎓" },
 };
 /** 이 주소(화면·대장)가 속한 인사노무 업무분장 묶음 */
@@ -112,8 +112,12 @@ export const MENU: MenuArea[] = [
         { href: "/leave/status", label: "연차 현황", desc: "직원별 발생·사용·잔여, 월별 사용률", also: ["/leave/evidence", "/leave/register", "/hr/b/leavepromo", "/hr/b/absence"] },
       ] },
       { label: "3-4. 노무관리", items: [gdash("labor"), hrBook("compliance"), hrBook("council"), hrBook("agreements"), hrBook("labor"), hrBook("discipline"), hrBook("injuries")] },
-      { label: "3-6. 인사관리", items: [gdash("people"),
-        { href: "/employees", label: "직원 관리", desc: "직원 명부(사원현황)·입사일·근무 기준, 비상연락망" },
+      // 2026-12-04 재구성: 인사현황(홈 대시보드) · 직원 명부(인사기록카드·타임라인) · 재직현황표 · 월중 인원현황표 · 피벗 분석. 등록·수정은 /employees/edit
+      { label: "3-6. 인사관리", items: [{ ...gdash("people"), desc: "재직 인원·근속·연령·고용형태·직군·입퇴사·챙길 일 대시보드", admin: true },
+        { href: "/employees", label: "직원 명부", desc: "보기 7가지·항목 고르기, 인사기록카드(기본 정보·타임라인·인사 정보 수정), 직원 등록·수정", admin: true, also: ["/employees/edit"] },
+        { href: "/hr/people/status", label: "재직현황표", desc: "재직자 목록 + 연령대·성비·고용보험·학력·근속·직군·직무·부서 요약표", admin: true },
+        { href: "/hr/people/monthly", label: "월중 인원현황표", desc: "그달 입·퇴사자 + 부서 × 직군 × 성별 전월·당월 인원, 결재란", admin: true },
+        { href: "/hr/people/pivot", label: "피벗 분석", desc: "직원 명부 항목을 행·열로 놓고 인원·비율·평균 근속·연령·경력", admin: true },
         hrBook("onoff"), hrBook("contracts"), hrBook("appointments"), hrBook("evaluations"), hrBook("awards"), hrBook("certificates"), hrBook("licenses"),
         { href: "/hr/qual", label: "정비적격심사 기술자 등급", desc: "현장심사 관련 자격증·학과 적용표, 경력·등급 자동 계산, 서류 첨부", admin: true },
         hrBook("foreign"), hrBook("programs")] },
@@ -205,7 +209,7 @@ const EMOJI: Record<string, string> = {
   hrroutine: "🔁", garoutine: "🔁", ehsroutine: "🔁", certroutine: "🔁", "/it?from=ga": "💻",
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
-  "/company": "🏢", "/employees": "🪪", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
+  "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
   "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
