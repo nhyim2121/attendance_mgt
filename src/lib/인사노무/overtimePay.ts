@@ -166,31 +166,41 @@ export const PAY_DAILY_KEY = "pay_daily";
 /** 일당 밖의 시간: 평일 조출·연장·야간, 토·휴일의 18시 뒤 (08:30~17:30 기본은 일당에 들어 있음) */
 const DAILY_EXTRA: Bucket[] = ["wEarly", "wOt", "wNight", "sOt", "sNight", "hOt", "hNight"];
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
-export interface DailyDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; worked: boolean; extra: number; early: number; amount: number }
-export interface DailyCalc { days: DailyDay[]; workDays: number; early: number; extra: number; base: number; extraAmt: number; supply: number; vat: number; total: number; issues: PayIssue[] }
-/** 일당제 한 달: 출퇴근 기록이 있는 날 = 8시간(일당), 인정한 조출·연장 시간은 시급 그대로(배율 없음) 더하고, 합계에 부가세를 더한다 */
-export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: DailyCfg, today = "9999-12-31"): DailyCalc {
+export interface DailyDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; worked: boolean; baseH: number; extra: number; early: number; amount: number }
+export interface DailyCalc { days: DailyDay[]; workDays: number; fullDays: number; shortDays: number; shortHours: number; shortAmt: number; early: number; extra: number; base: number; extraAmt: number; supply: number; vat: number; total: number; issues: PayIssue[] }
+/** 일당제 한 달: 출퇴근 기록이 있는 날 = 8시간(일당). 8시간보다 짧게 일한 날은 일한 시간 × 시급 (2026-12-04 사용자 결정).
+ *  일한 시간 = 정규 시간(출근~퇴근 기준 시각) 안에서 출근은 30분 올림·퇴근은 30분 내림, 점심 12~13시 뺌, 최대 8시간.
+ *  인정한 조출·연장 시간은 시급 그대로(배율 없음) 더하고, 합계에 부가세를 더한다 */
+export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: DailyCfg, today = "9999-12-31", er: Pick<WorkRule, "start" | "end" | "roundMin"> = { start: 510, end: 1050, roundMin: 30 }): DailyCalc {
   const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
   const issues: PayIssue[] = [];
   if (!cfg.daily) issues.push({ day: "", text: "일당이 없어 금액이 0원입니다." });
-  if (!hourly) issues.push({ day: "", text: "시급이 없어 조출·연장 금액이 0원입니다. 위 시급 칸에 시급을 넣어 주세요." });
+  if (!hourly) issues.push({ day: "", text: "시급이 없어 짧게 일한 날·조출·연장 금액이 0원입니다. 위 시급 칸에 시급을 넣어 주세요." });
   if (hourly && cfg.daily && Math.round(hourly * 8) !== Math.round(cfg.daily)) issues.push({ day: "", text: `시급 ${hourly.toLocaleString("ko-KR")}원 × 8시간 = ${(hourly * 8).toLocaleString("ko-KR")}원이 일당 ${cfg.daily.toLocaleString("ko-KR")}원과 다릅니다.` });
+  const R = er.roundMin || 30, S0 = er.start ?? 510, E0 = er.end ?? 1050;
+  const tm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
   const days: DailyDay[] = rows.map((r, i) => {
     const d = c.days[i];
     const worked = !!(r.clock_in || r.clock_out) || d.spans.length > 0;
     const extra = worked ? r4(DAILY_EXTRA.reduce((t, k) => t + d.hours[k], 0)) : 0;
-    // 8시간보다 짧게 있던 날 (점심 1시간 뺌): 일당은 그대로지만 알린다
-    const tm = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
     const ci = tm(r.clock_in), co = tm(r.clock_out);
-    if (worked && ci !== null && co !== null && co > ci) { const stay = (co - ci - (ci < 720 && co > 780 ? 60 : 0)) / 60; if (stay < 8) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in.slice(0, 5)}~${r.clock_out.slice(0, 5)}로 8시간보다 짧습니다 (${Math.round(stay * 10) / 10}시간) — 일당 전부로 셉니다. 맞는지 확인해 주세요.` }); }
-    if (worked && (!r.clock_in || !r.clock_out) && r.day < today) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in ? "퇴근" : "출근"} 기록이 없습니다 — 일당은 그대로 셉니다. 맞는지 확인해 주세요.` });
-    if (worked && r.leaveInfo) issues.push({ day: r.day, text: `${md(r.day)} 휴가(${r.leaveInfo.split("\n")[0]})가 있는 날인데 출퇴근 기록이 있어 일당 전부로 셉니다.` });
-    return { day: r.day, wd: r.wd, kind: d.kind, inT: r.clock_in, outT: r.clock_out, spans: d.spans, worked, extra, amount: worked ? cfg.daily + extra * hourly : 0, early: worked ? d.hours.wEarly : 0 };
+    let baseH = worked ? 8 : 0;
+    if (worked && ci !== null && co !== null) {
+      const a = Math.max(S0, Math.ceil(ci / R) * R), b = Math.min(E0, Math.floor(co / R) * R);
+      const lunch = Math.max(0, Math.min(b, LUNCH[1]) - Math.max(a, LUNCH[0]));
+      baseH = Math.min(8, Math.max(0, (b - a - lunch) / 60));
+      if (baseH < 8) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in.slice(0, 5)}~${r.clock_out.slice(0, 5)}로 8시간보다 짧아 ${baseH}시간 × 시급으로 셉니다. 맞는지 확인해 주세요.` });
+    }
+    if (worked && (!r.clock_in || !r.clock_out) && r.day < today) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in ? "퇴근" : "출근"} 기록이 없어 8시간(일당)으로 셉니다. 맞는지 확인해 주세요.` });
+    if (worked && r.leaveInfo) issues.push({ day: r.day, text: `${md(r.day)} 휴가(${r.leaveInfo.split(String.fromCharCode(10))[0]})가 있는 날입니다 — 일한 시간만큼 셉니다.` });
+    const baseAmt = !worked ? 0 : baseH >= 8 ? cfg.daily : baseH * hourly;
+    return { day: r.day, wd: r.wd, kind: d.kind, inT: r.clock_in, outT: r.clock_out, spans: d.spans, worked, baseH, extra, amount: worked ? baseAmt + extra * hourly : 0, early: worked ? d.hours.wEarly : 0 };
   });
-  const w = days.filter((d) => d.worked);
+  const w = days.filter((d) => d.worked), full = w.filter((d) => d.baseH >= 8), short = w.filter((d) => d.baseH < 8);
   const early = r4(w.reduce((t, d) => t + d.early, 0));
   const extra = r4(w.reduce((t, d) => t + d.extra, 0));
-  const base = w.length * cfg.daily, extraAmt = Math.round(extra * hourly), supply = base + extraAmt;
+  const shortHours = r4(short.reduce((t, d) => t + d.baseH, 0)), shortAmt = Math.round(shortHours * hourly);
+  const base = full.length * cfg.daily + shortAmt, extraAmt = Math.round(extra * hourly), supply = base + extraAmt;
   const vat = Math.round(supply * cfg.vat);
-  return { days, workDays: w.length, early, extra, base, extraAmt, supply, vat, total: supply + vat, issues };
+  return { days, workDays: w.length, fullDays: full.length, shortDays: short.length, shortHours, shortAmt, early, extra, base, extraAmt, supply, vat, total: supply + vat, issues };
 }
