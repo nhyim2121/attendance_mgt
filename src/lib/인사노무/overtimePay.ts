@@ -201,9 +201,7 @@ export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: Daily
     const worked = !!(r.clock_in || r.clock_out) || d.spans.length > 0;
     const extra = worked ? r4(DAILY_EXTRA.reduce((t, k) => t + d.hours[k], 0)) : 0;
     const baseH = worked ? dailyBaseH(r.clock_in, r.clock_out, er) : 0;
-    if (worked && r.clock_in && r.clock_out) {
-      if (baseH < 8) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in.slice(0, 5)}~${r.clock_out.slice(0, 5)}로 8시간보다 짧아 ${baseH}시간 × 시급으로 셉니다. 맞는지 확인해 주세요.` });
-    }
+    // 8시간보다 짧은 날은 알리지 않는다 (2026-12-04 사용자: 일한 시간만큼 셈이 맞음)
     if (worked && (!r.clock_in || !r.clock_out) && r.day < today) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in ? "퇴근" : "출근"} 기록이 없어 8시간(일당)으로 셉니다. 맞는지 확인해 주세요.` });
     if (worked && r.leaveInfo) issues.push({ day: r.day, text: `${md(r.day)} 휴가(${r.leaveInfo.split(String.fromCharCode(10))[0]})가 있는 날입니다 — 일한 시간만큼 셉니다.` });
     const baseAmt = !worked ? 0 : baseH >= 8 ? cfg.daily : baseH * hourly;
