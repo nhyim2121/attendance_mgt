@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Tip, useSnack } from "@/components/ux/Kit";
 import { PROOF_CHECK_NAME } from "@/lib/인사노무/proof";
-import { canStd, type Close, CLOSE_STEPS, type EditRow, FACTORIES, hm, isTripRow, noOutOf, num, parseStd, stdLabel, type PayItem, type PayState, shortKind, sumKind, toLedger, weekHours, weeksOf, WORK_KINDS } from "@/lib/인사노무/payView";
+import { canStd, type Close, CLOSE_STEPS, type EditRow, FACTORIES, hideDailyItem, hm, isTripRow, noOutOf, num, parseStd, stdLabel, type PayItem, type PayState, shortKind, sumKind, toLedger, weekHours, weeksOf, WORK_KINDS } from "@/lib/인사노무/payView";
 import { dayCls, MonthTable, Signs, Stamp, Totals } from "./Ledger";
 import { revertEdits, saveEdits, setClose, setPayState } from "./actions";
 import { Kinds } from "./kinds";
@@ -249,7 +249,7 @@ export default function Editor({ employee, dept = "", month, rows, close, today,
                 {lead > 0 && Array.from({ length: lead }, (_, i) => <td key={`a${i}`} className="x" />)}
                 {w.map((r0) => {
                   const i = rows.indexOf(r0), r = draft[i], lv = leaveOf(r0), miss = outMiss.includes(r);
-                  const items = r0.pay.items.filter((x) => x.state !== "N");
+                  const items = r0.pay.items.filter((x) => x.state !== "N" && !hideDailyItem(r0, x.kind)); // 일당제는 하루 근무 인정 표시 숨김
                   return (
                     <td key={r0.day} className={`${dayCls(r0)}${trip(r0) ? " trip" : ""}${!r.clock_in && !r.clock_out && !lv.length ? " idle" : ""}${sel === i ? " sel" : ""}${r0.day === today ? " today" : ""}`}>
                       <button type="button" className="pw-hit" aria-pressed={sel === i} aria-label={`${+r0.day.slice(8)}일 ${r0.wd}요일 보기`} onClick={() => setSel(i)} onDoubleClick={() => setOpen(i)}><b>{+r0.day.slice(8)}</b></button>

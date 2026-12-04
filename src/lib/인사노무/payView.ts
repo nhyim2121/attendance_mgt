@@ -51,6 +51,7 @@ export interface LedgerRow {
   leave: string[]; place: string; work: string; mates: string[]; pay: Pay; form: string;
   // inS·outS = 초까지 (한 달 전체·엑셀)
   inStd: string; outStd: string; // 근무형태 시각 (작은 글씨)
+  daily?: boolean; // 일당제 직원
   cats: Record<string, number>; // 수당 기준 칸 시간 (연장·휴일·연장야간·휴일야간·휴일심야, 인정한 근무만)
   wait: Record<string, number>; // 확인 대기 시간 (연장·휴일)
 }
@@ -97,9 +98,12 @@ export function toLedger(r: EditRow, mates: string[], today: string): LedgerRow 
   return { day: r.day, wd: r.wd, holiday: r.holiday, trip: isTripRow(r), in: hm(r.clock_in), out: hm(r.clock_out), inS: hms(r.clock_in), outS: hms(r.clock_out), noOut: noOutOf(r, today),
     leave: r.kinds.filter((k) => !isWork(k) && k !== "출장"), place: r.place.trim(), work: ONLY_TIME.test(r.work.trim()) ? "" : r.work.trim(), mates, pay: r.pay, form: formOf(r),
     // 작은 시각: 인정된 조출·연장·휴일근무가 있는 날의 근무형태 시각, 또는 직접 적은 시각
-    cats: r.daily ? dailyRowCats(r) : rowCats(r), wait: rowWait(r) as Record<string, number>,
+    daily: r.daily, cats: r.daily ? dailyRowCats(r) : rowCats(r), wait: rowWait(r) as Record<string, number>,
     inStd: !r.clock_in ? "" : work ? stdTime(r.in_type || r.inAuto, r.std[0], r.holiday) : typedStd(r.in_type), outStd: !r.clock_out ? "" : work ? stdTime(r.out_type || r.outAuto, r.std[1], r.holiday) : typedStd(r.out_type) };
 }
+/** 일당제 직원은 토·일·휴일의 하루 근무(휴일근무·토요일 연장근무) 인정 표시를 숨긴다 — 근무시간 칸으로 보이므로 (2026-12-04) */
+export const hideDailyItem = (r: { daily?: boolean; wd: string; holiday: boolean }, kind: string) =>
+  !!r.daily && (kind === "휴일근무" || (kind === "연장근무" && (r.wd === "토" || r.wd === "일" || r.holiday)));
 /** 인쇄·엑셀: 인정한 근무만 남긴다 */
 export const onlyApproved = (l: LedgerRow): LedgerRow => {
   const items = l.pay.items.filter((x) => x.state === "Y");

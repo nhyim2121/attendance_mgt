@@ -1,7 +1,7 @@
 /** 근무 확인부의 장부 조각 (화면·인쇄 공용): 결재 칸, 급여 반영 집계, 한 달 전체 표, 확인 도장.
  *  로고 색(연장 남색·조출 파랑·휴일 빨강, 출장 칸 옅은 남색)과 둥근 표 (2026-12-01). */
 import type { ReactNode } from "react";
-import { type Close, CLOSE_STEPS, cntKind, type LedgerRow, nightCnt, nightOf, num, type Pay, type PayItem, sumKind, weekHours, weeksOf, WORK_KINDS, shortKind } from "@/lib/인사노무/payView";
+import { type Close, CLOSE_STEPS, cntKind, hideDailyItem, type LedgerRow, nightCnt, nightOf, num, type Pay, type PayItem, sumKind, weekHours, weeksOf, WORK_KINDS, shortKind } from "@/lib/인사노무/payView";
 import { CAT_KEYS } from "@/lib/인사노무/overtimePay";
 
 const sun = (r: { wd: string; holiday: boolean }) => r.wd === "일" || (r.holiday && r.wd !== "토");
@@ -79,7 +79,7 @@ export function MonthCal({ rows }: { rows: LedgerRow[] }) {
                 {(r.in || r.out) && <span className="t">{r.in}–{r.noOut ? <em>없음</em> : r.out}</span>}
                 {r.leave.length > 0 && <span className="lv">{r.leave.join(", ")}</span>}
                 {r.trip && r.place.trim() && <span className="pl">{r.place}</span>}
-                {r.pay.items.filter((x) => x.state !== "N").map((x) => (
+                {r.pay.items.filter((x) => x.state !== "N" && !hideDailyItem(r, x.kind)).map((x) => (
                   <span key={x.kind} className="it">{x.state === "Y" ? <b className={`k-${shortKind(x.kind)}`}>{shortKind(x.kind)} {num(x.hours) || "–"}</b> : <span className="wait">{shortKind(x.kind)} ({x.hours.toFixed(1)})</span>}<Stamp x={x} /></span>
                 ))}
               </td>
