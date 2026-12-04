@@ -199,7 +199,7 @@ export function dailyRowCats(r: EditRow): Record<string, number> {
 export interface DailyCfg { daily: number; vat: number }
 export const PAY_DAILY_KEY = "pay_daily";
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
-export interface DailyDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; worked: boolean; baseH: number; extra: number; early: number; amount: number }
+export interface DailyDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; worked: boolean; baseH: number; extra: number; early: number; amount: number; baseWon: number; earlyWon: number; otWon: number }
 export interface DailyCalc { days: DailyDay[]; workDays: number; fullDays: number; shortDays: number; shortHours: number; shortAmt: number; early: number; extra: number; base: number; extraAmt: number; supply: number; vat: number; total: number; issues: PayIssue[] }
 /** 일당제 한 달: 출퇴근 기록이 있는 날 = 8시간(일당). 8시간보다 짧게 일한 날은 일한 시간 × 시급 (2026-12-04 사용자 결정).
  *  일한 시간 = 정규 시간(출근~퇴근 기준 시각) 안에서 출근은 30분 올림·퇴근은 30분 내림, 점심 12~13시 뺌, 최대 8시간.
@@ -219,12 +219,14 @@ export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: Daily
     if (worked && (!r.clock_in || !r.clock_out) && r.day < today) issues.push({ day: r.day, text: `${md(r.day)} ${r.clock_in ? "퇴근" : "출근"} 기록이 없어 8시간(일당)으로 셉니다. 맞는지 확인해 주세요.` });
     if (worked && r.leaveInfo) issues.push({ day: r.day, text: `${md(r.day)} 휴가(${r.leaveInfo.split(String.fromCharCode(10))[0]})가 있는 날입니다 — 일한 시간만큼 셉니다.` });
     const baseAmt = !worked ? 0 : baseH >= 8 ? cfg.daily : baseH * hourly; // 원 단위는 아래에서 나눔
-    return { day: r.day, wd: r.wd, kind: d.kind, inT: r.clock_in, outT: r.clock_out, spans: d.spans, worked, baseH, extra, amount: worked ? baseAmt + extra * hourly : 0, early: worked ? d.hours.wEarly : 0 };
+    return { day: r.day, wd: r.wd, kind: d.kind, inT: r.clock_in, outT: r.clock_out, spans: d.spans, worked, baseH, extra, amount: worked ? baseAmt + extra * hourly : 0, early: worked ? d.hours.wEarly : 0, baseWon: 0, earlyWon: 0, otWon: 0 };
   });
   // 원 단위 (2026-12-04): 짧은 날 금액·추가 금액을 각각 한 달 반올림 금액으로 맞춰 날짜별로 나눈다 → 날짜별 합 = 총액
   const shortWon = allocWon(days.map((d) => (d.worked && d.baseH < 8 ? d.baseH * hourly : 0)));
   const extraWon = allocWon(days.map((d) => (d.worked ? d.extra * hourly : 0)));
-  days.forEach((d, i) => { if (d.worked) d.amount = (d.baseH >= 8 ? cfg.daily : shortWon[i]) + extraWon[i]; });
+  const earlyWon = allocWon(days.map((d) => (d.worked ? d.early * hourly : 0)));
+  // 보고서 수당 내역 (2026-12-04): 날짜별 일당 · 조출 · 연장 금액 (조출 + 연장 = 추가 금액)
+  days.forEach((d, i) => { if (d.worked) { d.baseWon = d.baseH >= 8 ? cfg.daily : shortWon[i]; d.earlyWon = Math.min(earlyWon[i], extraWon[i]); d.otWon = extraWon[i] - d.earlyWon; d.amount = d.baseWon + extraWon[i]; } });
   const w = days.filter((d) => d.worked), full = w.filter((d) => d.baseH >= 8), short = w.filter((d) => d.baseH < 8);
   const early = r4(w.reduce((t, d) => t + d.early, 0));
   const extra = r4(w.reduce((t, d) => t + d.extra, 0));

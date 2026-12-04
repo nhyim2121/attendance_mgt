@@ -169,6 +169,38 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       </tfoot>
     </table>
   );
+  /** 일당제 보고서(인쇄·PDF) 표 (2026-12-04): 다른 직원 보고서처럼 일(숫자+요일) · 출퇴근(출근·퇴근) · 인정 시각(조출·연장) · 근무 시간 · 수당 내역 */
+  const rng = (xs: [number, number][]) => xs.map(([a, b], i) => <div key={i}>{hm(a)}~{hm(b)}</div>);
+  const dRep = dp ? dp.days.filter((d) => d.worked) : [];
+  const dSum = (f: (d: (typeof dRep)[number]) => number) => dRep.reduce((t, d) => t + f(d), 0);
+  const dailyReport = dp && (
+    <table className="otp-t otp-days otp-rep print">
+      <thead>
+        <tr><th rowSpan={2}>일</th><th colSpan={2}>출퇴근</th><th colSpan={2}>인정 시각</th><th colSpan={3}>근무 시간</th><th colSpan={4}>수당 내역</th></tr>
+        <tr><th>출근</th><th>퇴근</th><th>조출</th><th>연장</th><th>일당</th><th>조출</th><th>연장</th><th>일당</th><th>조출</th><th>연장</th><th>합계</th></tr>
+      </thead>
+      <tbody>
+        {dRep.map((d) => (
+          <tr key={d.day} className={d.kind === "휴일" ? "hol" : d.kind === "토요일" ? "sat" : ""}>
+            <td className="dn">{+d.day.slice(8)}({d.wd})</td>
+            <td className="lt">{d.inT.slice(0, 5)}</td><td className="lt">{d.outT.slice(0, 5)}</td>
+            <td className="st">{rng(dEarly(d))}</td><td className="st">{rng(dOt(d))}</td>
+            <td>{h(d.baseH)}</td><td>{h(d.early)}</td><td>{h(d.extra - d.early)}</td>
+            <td className="r">{won(d.baseWon)}</td><td className="r">{d.earlyWon ? won(d.earlyWon) : ""}</td><td className="r">{d.otWon ? won(d.otWon) : ""}</td>
+            <td className="r"><b>{won(d.amount)}</b></td>
+          </tr>
+        ))}
+        {!dRep.length && <tr><td colSpan={12} className="none">근무한 날이 없습니다.</td></tr>}
+      </tbody>
+      <tfoot>
+        <tr><td colSpan={5} className="l">합계 {dp.workDays}일</td>
+          <td>{h(dSum((d) => d.baseH))}</td><td>{h(dp.early)}</td><td>{h(dp.extra - dp.early)}</td>
+          <td className="r">{won(dp.base)}</td><td className="r">{won(dSum((d) => d.earlyWon))}</td><td className="r">{won(dSum((d) => d.otWon))}</td><td className="r">{won(dp.supply)}</td></tr>
+        <tr><td colSpan={11} className="l">부가세 {Math.round(dcfg!.vat * 100)}% (계산서 발행)</td><td className="r">{won(dp.vat)}</td></tr>
+        <tr><td colSpan={11} className="l"><b>총 합계</b></td><td className="r"><b>{won(dp.total)}</b></td></tr>
+      </tfoot>
+    </table>
+  );
   const lineTable = (
     <table className="otp-t otp-lines">
       <thead><tr><th className="l">구분</th><th>시간</th><th>배율</th><th className="r">금액</th></tr></thead>
@@ -202,7 +234,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
             <td><span>부가세 {Math.round(dcfg!.vat * 100)}%</span><b>{won(dp.vat)}</b>원</td>
             <td className="sum"><span>합계</span><b>{won(dp.total)}</b>원</td>
           </tr></tbody></table>
-          {dailyDays(false, true)}
+          {dailyReport}
         </> : <>
         <table className="pw-tot print otp-ptot"><tbody><tr>
           {GK.map((g) => <td key={g}><span className={`g-${g}`}>{g}</span><b>{h(gh(c.hours, g))}</b>시간</td>)}
