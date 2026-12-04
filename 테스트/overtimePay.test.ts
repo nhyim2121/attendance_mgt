@@ -1,6 +1,6 @@
 /** 잔업시간 및 수당계산서 (2026-12-02, 엑셀 '잔업시간계산'과 법정 기준표) */
 import { describe, expect, it } from "vitest";
-import { classify, monthPay } from "@/lib/인사노무/overtimePay";
+import { classify, dailyPay, monthPay } from "@/lib/인사노무/overtimePay";
 
 const er = { start: 510, end: 1050, roundMin: 30 };
 const T = (s: string) => +s.slice(0, 2) * 60 + +s.slice(3);
@@ -53,4 +53,15 @@ it("토요일 연장근무의 신청서는 휴일근무 기준 (휴일근무만 
   expect(proofOf("김운경", "2026-11-07", ["연장근무"], [], [], "영업팀", true).need).toEqual(["연장근무"]); // 휴일근무만 신청서 → 토요일 필요
   expect(proofOf("김운경", "2026-11-03", ["연장근무"], [], [], "영업팀", false).need).toEqual([]); // 평일 연장은 신청서 없이
   expect(proofOf("가나다", "2026-11-07", ["연장근무"], [], ["연장근무"], "생산팀", true).need).toEqual(["연장근무"]); // 연장만 면제 → 토요일은 필요
+});
+
+it("일당제 금액은 십의 자리에서 반올림해 100원 단위 (2026-12-04): 시급 23,125원 연장 1시간 → 23,100원", () => {
+  const ot = { day: "2026-11-03", wd: "화", holiday: false, clock_in: "07:27:00", clock_out: "19:04:00", in_type: "", out_type: "연장(19:00)", inAuto: "", outAuto: "",
+    pay: { reg: 8, night: 0, items: [{ kind: "연장근무", state: "Y", hours: 1, calc: "", how: "proof" }] } } as never;
+  const c = monthPay([ot], 23125, er, {});
+  const dp = dailyPay([ot], c, 23125, { daily: 185000, vat: 0.1 }, "9999-12-31", er);
+  expect(dp.days[0]).toMatchObject({ baseWon: 185000, otWon: 23100, amount: 208100 });
+  expect(dp.supply).toBe(208100);
+  expect(dp.vat).toBe(20800); // 20,810 → 20,800
+  expect(dp.total).toBe(228900);
 });

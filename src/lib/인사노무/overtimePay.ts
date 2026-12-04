@@ -198,6 +198,8 @@ export function dailyRowCats(r: EditRow): Record<string, number> {
 /** 일당제 직원 설정 (settings pay_daily): 일당, 부가세율(계산서 발행이면 0.1) */
 export interface DailyCfg { daily: number; vat: number }
 export const PAY_DAILY_KEY = "pay_daily";
+/** 일당제 금액 단위: 100원 (십의 자리에서 반올림) */
+export const DAILY_UNIT = 100;
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
 export interface DailyDay { day: string; wd: string; kind: DayKind; inT: string; outT: string; spans: [number, number][]; worked: boolean; baseH: number; extra: number; early: number; amount: number; baseWon: number; earlyWon: number; otWon: number }
 export interface DailyCalc { days: DailyDay[]; workDays: number; fullDays: number; shortDays: number; shortHours: number; shortAmt: number; early: number; extra: number; base: number; extraAmt: number; supply: number; vat: number; total: number; issues: PayIssue[] }
@@ -221,17 +223,19 @@ export function dailyPay(rows: EditRow[], c: PayCalc, hourly: number, cfg: Daily
     const baseAmt = !worked ? 0 : baseH >= 8 ? cfg.daily : baseH * hourly; // 원 단위는 아래에서 나눔
     return { day: r.day, wd: r.wd, kind: d.kind, inT: r.clock_in, outT: r.clock_out, spans: d.spans, worked, baseH, extra, amount: worked ? baseAmt + extra * hourly : 0, early: worked ? d.hours.wEarly : 0, baseWon: 0, earlyWon: 0, otWon: 0 };
   });
-  // 원 단위 (2026-12-04): 짧은 날 금액·추가 금액을 각각 한 달 반올림 금액으로 맞춰 날짜별로 나눈다 → 날짜별 합 = 총액
-  const shortWon = allocWon(days.map((d) => (d.worked && d.baseH < 8 ? d.baseH * hourly : 0)));
-  const extraWon = allocWon(days.map((d) => (d.worked ? d.extra * hourly : 0)));
-  const earlyWon = allocWon(days.map((d) => (d.worked ? d.early * hourly : 0)));
-  // 보고서 수당 내역 (2026-12-04): 날짜별 일당 · 조출 · 연장 금액 (조출 + 연장 = 추가 금액)
-  days.forEach((d, i) => { if (d.worked) { d.baseWon = d.baseH >= 8 ? cfg.daily : shortWon[i]; d.earlyWon = Math.min(earlyWon[i], extraWon[i]); d.otWon = extraWon[i] - d.earlyWon; d.amount = d.baseWon + extraWon[i]; } });
+  // 금액 단위 (2026-12-04 사용자 결정): 십의 자리에서 반올림해 100원 단위로. 날짜마다 일당(짧은 날)·조출·연장 금액을 각각 맞추고, 한 달은 그 합 → 날짜별 합 = 총액
+  const r100 = (x: number) => Math.round(x / DAILY_UNIT + 1e-9) * DAILY_UNIT;
+  const shortWon = days.map((d) => (d.worked && d.baseH < 8 ? r100(d.baseH * hourly) : 0));
+  const earlyWon = days.map((d) => (d.worked ? r100(d.early * hourly) : 0));
+  const otWon = days.map((d) => (d.worked ? r100((d.extra - d.early) * hourly) : 0));
+  const extraWon = days.map((_, i) => earlyWon[i] + otWon[i]);
+  // 보고서 수당 내역: 날짜별 일당 · 조출 · 연장 금액
+  days.forEach((d, i) => { if (d.worked) { d.baseWon = d.baseH >= 8 ? cfg.daily : shortWon[i]; d.earlyWon = earlyWon[i]; d.otWon = otWon[i]; d.amount = d.baseWon + extraWon[i]; } });
   const w = days.filter((d) => d.worked), full = w.filter((d) => d.baseH >= 8), short = w.filter((d) => d.baseH < 8);
   const early = r4(w.reduce((t, d) => t + d.early, 0));
   const extra = r4(w.reduce((t, d) => t + d.extra, 0));
   const shortHours = r4(short.reduce((t, d) => t + d.baseH, 0)), shortAmt = shortWon.reduce((t, x) => t + x, 0);
   const base = full.length * cfg.daily + shortAmt, extraAmt = extraWon.reduce((t, x) => t + x, 0), supply = base + extraAmt;
-  const vat = Math.round(supply * cfg.vat);
+  const vat = Math.round(supply * cfg.vat / DAILY_UNIT + 1e-9) * DAILY_UNIT;
   return { days, workDays: w.length, fullDays: full.length, shortDays: short.length, shortHours, shortAmt, early, extra, base, extraAmt, supply, vat, total: supply + vat, issues };
 }
