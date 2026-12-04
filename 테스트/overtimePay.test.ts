@@ -55,13 +55,13 @@ it("토요일 연장근무의 신청서는 휴일근무 기준 (휴일근무만 
   expect(proofOf("가나다", "2026-11-07", ["연장근무"], [], ["연장근무"], "생산팀", true).need).toEqual(["연장근무"]); // 연장만 면제 → 토요일은 필요
 });
 
-it("일당제 금액은 십의 자리에서 반올림해 100원 단위 (2026-12-04): 시급 23,125원 연장 1시간 → 23,100원", () => {
+it("일당제 금액은 일의 자리에서 반올림해 10원 단위 (2026-12-04): 시급 23,125원 연장 1시간 → 23,130원", () => {
   const ot = { day: "2026-11-03", wd: "화", holiday: false, clock_in: "07:27:00", clock_out: "19:04:00", in_type: "", out_type: "연장(19:00)", inAuto: "", outAuto: "",
     pay: { reg: 8, night: 0, items: [{ kind: "연장근무", state: "Y", hours: 1, calc: "", how: "proof" }] } } as never;
   const c = monthPay([ot], 23125, er, {});
   const dp = dailyPay([ot], c, 23125, { daily: 185000, vat: 0.1 }, "9999-12-31", er);
-  expect(dp.days[0]).toMatchObject({ baseWon: 185000, otWon: 23100, amount: 208100 });
-  expect(dp.supply).toBe(208100);
-  expect(dp.vat).toBe(20800); // 20,810 → 20,800
-  expect(dp.total).toBe(228900);
+  expect(dp.days[0]).toMatchObject({ baseWon: 185000, otWon: 23130, amount: 208130 });
+  expect(dp.supply).toBe(208130);
+  expect(dp.vat).toBe(20810); // 20,813 → 20,810
+  expect(dp.total).toBe(228940);
 });
