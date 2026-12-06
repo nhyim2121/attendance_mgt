@@ -8,6 +8,7 @@
  */
 import { dedupeLeaves, type Leave, sortLeaves } from "./leave";
 import { addDays, type DateStr, dayLabel, isDateStr, makeDate, weekday } from "../time";
+import { HOLIDAYS_2026 } from "../config";
 
 export const SECTIONS = ["근태", "도제", "휴가일정", "휴일근무"] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -45,6 +46,13 @@ export function splitReportTypes(v: string | string[] | null | undefined): strin
 export const isDateStrList = (v: string): DateStr[] => splitReportTypes(v).filter(isDateStr).sort();
 export const isOtRow = (r: Pick<ReportRow, "section" | "value">) => r.section === "휴일근무" && String(r.value ?? "").startsWith("연장");
 export const otUntil = (r: Pick<ReportRow, "value">) => /~(\d{2}:\d{2})/.exec(String(r.value ?? ""))?.[1] ?? "";
+/** 휴일·연장 근무의 구분 (2026-12-07, 작업수당 계산과 같은 기준): 근무일이 일요일·공휴일이면 휴일, 월~토는 연장.
+ *  공휴일인 토요일은 휴일. 근무일이 없으면 적은 대로(isOtRow). holidays = 공휴일 날짜들 (없으면 기본 공휴일표) */
+export function workKindOn(r: Pick<ReportRow, "section" | "value">, d: string, holidays?: Iterable<string>): "휴일" | "연장" {
+  if (!isDateStr(d)) return isOtRow(r) ? "연장" : "휴일";
+  const hs = holidays ? new Set(holidays) : new Set(Object.keys(HOLIDAYS_2026));
+  return weekday(d) === 6 || hs.has(d) ? "휴일" : "연장";
+}
 
 /** 휴일·연장 근무 줄의 제목 '근무지 / 작업내용' 나누기 (근무지를 안 적은 제목은 작업내용으로 본다) */
 export function splitPlaceWork(title: string): [place: string, work: string] {
@@ -171,10 +179,11 @@ export const attValue = (from: string, to: string, until: string) =>
   [from && to && to > from ? `${from}~${to}` : "", until ? `~${until}` : ""].filter(Boolean).join("|");
 
 /** 요약 카드 숫자 (사람 수). 휴일·연장은 근태 목록 + 휴일근무 표. */
-export const reportCounts = (rows: ReportRow[], day?: DateStr): Record<string, number> =>
-  Object.fromEntries(Object.entries(reportNames(rows, day)).map(([k, v]) => [k, v.size]));
+export const reportCounts = (rows: ReportRow[], day?: DateStr, holidays?: Iterable<string>): Record<string, number> =>
+  Object.fromEntries(Object.entries(reportNames(rows, day, holidays)).map(([k, v]) => [k, v.size]));
 /** 칸마다 사람 이름 (여러 칸을 합칠 때 같은 사람을 두 번 세지 않도록) */
-export function reportNames(rows: ReportRow[], day?: DateStr): Record<string, Set<string>> {
+export function reportNames(rows: ReportRow[], day?: DateStr, holidays?: Iterable<string>): Record<string, Set<string>> {
+  const hs = holidays ? [...holidays] : undefined;
   const att = rows.filter((r) => r.section === "근태");
   const out: Record<string, Set<string>> = {};
   for (const [label, , types] of SUMMARY_CARDS) {
@@ -183,8 +192,10 @@ export function reportNames(rows: ReportRow[], day?: DateStr): Record<string, Se
     if (label === "휴가") rows.filter((r) => r.section === "휴가일정" && splitReportTypes(r.types).includes(day ?? r.day ?? "")).forEach((r) => names.add(r.name));
     // (2026-11-23) 휴일·연장 근무는 근무일(types의 날짜)이 보고일인 사람만 '오늘'로 센다. 날짜가 없으면 보고일로 본다.
     const onDay = (r: ReportRow) => { const ds = splitReportTypes(r.types).filter(isDateStr); return !ds.length || !day || ds.includes(day); };
-    if (label === "휴일") rows.filter((r) => r.section === "휴일근무" && !isOtRow(r) && onDay(r)).forEach((r) => names.add(r.name));
-    if (label === "연장") rows.filter((r) => r.section === "휴일근무" && isOtRow(r) && onDay(r)).forEach((r) => names.add(r.name));
+    // (2026-12-07) 휴일·연장은 근무일 요일로 가른다 (월~토 연장, 일·공휴일 휴일)
+    const kind = (r: ReportRow) => workKindOn(r, day ?? splitReportTypes(r.types).find(isDateStr) ?? "", hs);
+    if (label === "휴일") rows.filter((r) => r.section === "휴일근무" && onDay(r) && kind(r) === "휴일").forEach((r) => names.add(r.name));
+    if (label === "연장") rows.filter((r) => r.section === "휴일근무" && onDay(r) && kind(r) === "연장").forEach((r) => names.add(r.name));
     out[label] = names;
   }
   return out;

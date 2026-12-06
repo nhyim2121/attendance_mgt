@@ -75,14 +75,14 @@ export async function sendReportMail(day: string, toText: string, ccText: string
   if (!to.length) return { error: "받는 사람을 입력해 주세요." };
   if (!(await store.reportInfo(day))) return { error: "저장된 보고서만 보낼 수 있습니다. 먼저 저장해 주세요." };
 
-  const saved = await store.loadReportRows(day);
+  const [saved, holidays] = await Promise.all([store.loadReportRows(day), getHolidays()]);
   let home;
   try { home = await reportHome(day); } catch (e) { console.error("[report] 집계", e); return { error: "출근·연차 사용률을 집계하지 못해 메일을 보내지 않았습니다. 잠시 뒤 다시 해 주세요." }; }
   // 메일에서는 SVG가 안 보이는 곳이 많아 둥근 그래프는 그림으로 넣는다
   const images = home ? [{ cid: "leave-usage", filename: "연차사용률.png", content: donutPng(home.usedRate) }] : [];
   const html = greeting.split("\n").map((line) =>
     `<p style="font-family:Malgun Gothic,sans-serif;font-size:14px;margin:0 0 4px">${escapeHtml(line)}</p>`).join("")
-    + '<div style="height:12px"></div>' + renderReportHtml(day, saved, home, home ? "cid:leave-usage" : undefined);
+    + '<div style="height:12px"></div>' + renderReportHtml(day, saved, home, home ? "cid:leave-usage" : undefined, Object.keys(holidays));
   const text = `${greeting}\n\n${saved.map((r) =>
     `- ${r.name}(${r.dept}) ${r.types || r.section} ${r.title} ${r.detail}`.trimEnd()).join("\n")}`;
   try {

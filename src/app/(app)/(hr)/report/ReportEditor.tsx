@@ -163,7 +163,7 @@ export default function ReportEditor(p: Props) {
   const noType = groups.filter((g) => g.names.length && !g.types).flatMap((g) => g.names);
   const setG = (id: number, patch: Partial<Group>) => setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, ...patch } : g)));
   const setH = (id: number, patch: Partial<HGroup>) => setHGroups((gs) => gs.map((g) => (g.id === id ? { ...g, ...patch } : g)));
-  const html = useMemo(() => renderReportHtml(p.day, final, p.home), [p.day, final, p.home]);
+  const html = useMemo(() => renderReportHtml(p.day, final, p.home, undefined, p.holidays), [p.day, final, p.home, p.holidays]);
 
   const hol = useMemo(() => {
     const s = new Set(p.holidayDates);

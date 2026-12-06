@@ -2,7 +2,7 @@
  *  메일 프로그램은 grid·flex·외부 스타일·SVG를 무시하는 경우가 많아 표와 인라인 스타일만 쓴다 (둥근 그래프만 예외: 메일은 donutSrc 그림). */
 import { addDays, type DateStr, dayLabel, isDateStr, makeDate, weekday } from "@/lib/time";
 import {
-  escapeHtml as esc, groupAttendance, isOtRow, isPartialSchedule, leaveUnit, otUntil, parseAttValue, reportNames, type ReportHome, type ReportRow,
+  escapeHtml as esc, groupAttendance, isOtRow, isPartialSchedule, workKindOn, leaveUnit, otUntil, parseAttValue, reportNames, type ReportHome, type ReportRow,
   SCHEDULE_TYPES, scheduleRuns, scheduleToday, splitPlaceWork, splitReportTypes, timeLabel,
 } from "@/lib/인사노무/daily";
 import { RANK_ORDER } from "@/lib/인사노무/org";
@@ -222,32 +222,60 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
 }
 
 /** 휴일·연장 근무: 근무일마다 구분·근무지·업무내용이 같은 사람끼리 한 줄 */
-function holidayWork(rows: ReportRow[]): string {
+/** 근무지 색 [글자, 바탕, 테두리]: 1공장 남색 · 2공장 청록, 그 밖은 나온 순서대로 */
+const PLACE_FIXED: Record<string, [string, string, string]> = { "1공장": [NAVY, "#e6edfb", "#aac0ec"], "2공장": ["#0f7c73", "#dff4f1", "#93d3ca"] };
+const PLACE_MORE: [string, string, string][] = [["#6b3fc0", "#efe8fc", "#c7b3f0"], ["#b85f0b", "#fdf0e1", "#f0c48f"], ["#2a7d45", "#e3f4e8", "#9fd3b0"], ["#b8326f", "#fce8f1", "#efaecb"]];
+
+/** 휴일·연장 근무: 근무일마다 근무지·업무내용이 같은 사람끼리 한 줄.
+ *  (2026-12-07) 구분은 근무일 요일로 정한다: 월~토 연장, 일요일·공휴일 휴일 (작업수당 계산과 같게).
+ *  같은 날 여러 근무지가 섞여도 알아보게: 근무일 칸에 구분 알약 + 'N곳 · N명', 근무지는 색 알약(같은 근무지 줄은 한 칸으로 합침),
+ *  업무내용 세로줄도 근무지 색, 같은 날 안에서 근무지가 바뀌면 줄 바탕을 번갈아 */
+function holidayWork(rows: ReportRow[], holidays?: Iterable<string>): string {
+  const hs = holidays ? [...holidays] : undefined;
   const by = new Map<string, ReportRow[]>();
   for (const r of rows) {
     const ds = splitReportTypes(r.types).filter(isDateStr);
     for (const d of ds.length ? ds : [""]) {
-      const k = [d || "9999", isOtRow(r) ? 1 : 0, r.title.trim(), otUntil(r)].join("\u0000");
+      const [place, work] = splitPlaceWork(r.title);
+      const k = [d || "9999", place || "힣힣", work, otUntil(r), d ? "" : isOtRow(r) ? 1 : 0].join("\u0000");
       by.set(k, [...(by.get(k) ?? []), r]);
     }
   }
-  // (2026-12-07) 한눈에: 같은 날은 근무일 칸 하나로 합치고 날 사이 괘선을 진하게, 주말은 날짜 칸 바탕색,
-  // 구분은 색 알약(연장 파랑 · 휴일 빨강), 근무지는 진하게 · 업무내용은 세로줄 + 회색(출장 표와 같은 모양)
-  const list = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, g]) => ({ d: k.split("\u0000")[0], g }));
-  const chip = (ot: boolean) => `<span style="${TXT}display:inline-block;font-size:13px;font-weight:700;white-space:nowrap;border-radius:99px;padding:1px 10px;${ot ? `color:${BLUE};background:#e8effc;border:1.5px solid #b7cbf0` : `color:${RED};background:#fdecec;border:1.5px solid #f3b5b4`}">${ot ? "연장" : "휴일"}</span>`;
+  const list = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, g]) => {
+    const d = k.split("\u0000")[0], [place, work] = splitPlaceWork(g[0].title);
+    return { d, g, place, work, kind: workKindOn(g[0], d, hs) };
+  });
+  const colors = new Map<string, [string, string, string]>();
+  for (const x of list) if (x.place && !colors.has(x.place)) colors.set(x.place, PLACE_FIXED[x.place] ?? PLACE_MORE[[...colors.keys()].filter((p) => !PLACE_FIXED[p]).length % PLACE_MORE.length]);
+  const GRAY: [string, string, string] = [SUB, "#f1f3f7", "#d5dbe6"];
+  const chip = (k: "휴일" | "연장") => `<span style="${TXT}display:inline-block;font-size:12.5px;font-weight:700;white-space:nowrap;border-radius:99px;padding:0 9px;${k === "연장" ? `color:#ffffff;background:${BLUE}` : `color:#ffffff;background:${RED}`}">${k}</span>`;
   const dayBg = (d: string) => (d === "9999" ? "#ffffff" : weekday(d as DateStr) === 6 ? "#fdf1f1" : weekday(d as DateStr) === 5 ? "#eef3fd" : "#f8faff");
-  return grid([["근무일", "100px"], ["구분", "64px", "center"], ["근무지", "128px"], ["업무내용", ""], ["인원", "236px"], ["명", "48px", "right"]],
-    list.map(({ d, g }, i) => {
-      const first = !i || list[i - 1].d !== d, lastOfDay = i === list.length - 1 || list[i + 1].d !== d;
-      const span = first ? list.slice(i).findIndex((x) => x.d !== d) : 0;
-      const ot = isOtRow(g[0]), [place, work] = splitPlaceWork(g[0].title), until = ot ? otUntil(g[0]) : "";
-      const notes = [...new Set(g.map((x) => x.note.trim()).filter(Boolean))];
-      const dateCell: Cell = first ? { h: d === "9999" ? dash : `<b style="${HTXT}font-size:15.5px;color:${dayColor(d as DateStr)};white-space:nowrap">${dayLabel(d as DateStr)}</b>`, span: span < 0 ? list.length - i : span, bg: dayBg(d) } : null;
-      return { bd: lastOfDay ? "#b9c7e2" : undefined, cells: [dateCell, chip(ot),
-        place ? `<b style="font-weight:700;color:${INK}">${esc(place)}</b>` : dash,
-        `<div style="border-left:3px solid ${ot ? "#c9d6ef" : "#f1c4c3"};padding:1px 0 1px 10px;color:#4b5568">${esc(work) || dash}${until ? ` <span style="${TXT}display:inline-block;font-size:12.5px;font-weight:700;color:${BLUE};white-space:nowrap;margin-left:4px">${esc(until)}까지</span>` : ""}`
+  const runLen = (i: number, same: (a: (typeof list)[number], b: (typeof list)[number]) => boolean) => { let n = 1; while (i + n < list.length && same(list[i], list[i + n])) n++; return n; };
+  const sameDay = (a: (typeof list)[number], b: (typeof list)[number]) => a.d === b.d && (a.d !== "9999" || a.kind === b.kind);
+  let band = 0;
+  return grid([["근무일", "112px"], ["근무지", "150px"], ["업무내용", ""], ["인원", "236px"], ["명", "48px", "right"]],
+    list.map((x, i) => {
+      const prev = list[i - 1], firstOfDay = !prev || !sameDay(prev, x), firstOfPlace = firstOfDay || prev.place !== x.place;
+      const lastOfDay = i === list.length - 1 || !sameDay(x, list[i + 1]);
+      if (firstOfDay) band = 0; else if (firstOfPlace) band++;
+      const [fg, bg, line] = x.place ? colors.get(x.place)! : GRAY;
+      const day = list.slice(i, i + (firstOfDay ? runLen(i, sameDay) : 0));
+      const places = new Set(day.map((y) => y.place || "-")).size, heads = new Set(day.flatMap((y) => y.g.map((r) => r.name))).size;
+      const dateCell: Cell = firstOfDay ? {
+        h: (x.d === "9999" ? dash : `<div style="${HTXT}font-size:15.5px;color:${x.kind === "휴일" ? RED : dayColor(x.d as DateStr)};white-space:nowrap">${dayLabel(x.d as DateStr)}</div>`)
+          + `<div style="margin-top:3px;white-space:nowrap">${chip(x.kind)}<span style="${TXT}font-size:12px;color:${SUB};margin-left:5px">${places > 1 ? `${places}곳 · ` : ""}${heads}명</span></div>`,
+        span: day.length, bg: x.d !== "9999" && x.kind === "휴일" ? "#fdf1f1" : dayBg(x.d),
+      } : null;
+      const placeCell: Cell = firstOfPlace ? {
+        h: x.place ? `<span style="${TXT}display:inline-block;font-size:14px;font-weight:700;color:${fg};background:${bg};border:1.5px solid ${line};border-radius:8px;padding:2px 9px;word-break:keep-all"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${fg};margin-right:6px;vertical-align:1px"></span>${esc(x.place)}</span>` : dash,
+        span: runLen(i, (a, b) => sameDay(a, b) && a.place === b.place),
+      } : null;
+      const until = x.kind === "연장" ? otUntil(x.g[0]) : "";
+      const notes = [...new Set(x.g.map((r) => r.note.trim()).filter(Boolean))];
+      return { bd: lastOfDay ? "#b9c7e2" : undefined, bg: band % 2 ? "#fafbfe" : undefined, cells: [dateCell, placeCell,
+        `<div style="border-left:3px solid ${line};padding:1px 0 1px 10px;color:#4b5568">${esc(x.work) || dash}${until ? ` <span style="${TXT}display:inline-block;font-size:12.5px;font-weight:700;color:${BLUE};white-space:nowrap;margin-left:4px">${esc(until)}까지</span>` : ""}`
           + notes.map((n) => `<div style="${TXT}font-size:13px;color:${SUB}">${esc(n)}</div>`).join("") + `</div>`,
-        people(g), `${new Set(g.map((r) => r.name)).size}명`] };
+        people(x.g), `${new Set(x.g.map((r) => r.name)).size}명`] };
     }));
 }
 
@@ -263,13 +291,14 @@ const clean = (rows: ReportRow[]): ReportRow[] => rows.map((r) => ({
   types: r.types ?? "", title: r.title ?? "", detail: r.detail ?? "", value: r.value ?? "", note: r.note ?? "", day: r.day,
 }));
 
-export function renderReportHtml(day: DateStr, input: ReportRow[], home?: ReportHome | null, donutSrc?: string): string {
+export function renderReportHtml(day: DateStr, input: ReportRow[], home?: ReportHome | null, donutSrc?: string, holidays?: Iterable<string>): string {
+  const hs = holidays ? [...holidays] : undefined; // 공휴일 날짜 (휴일·연장 구분)
   const rows = scheduleToday(day, clean(input));
   const of = (s: string) => rows.filter((r) => r.section === s);
   const parts = [`<div style="${TXT}background:#ffffff;padding:24px 26px 30px;max-width:920px;min-width:860px;box-sizing:border-box;font-size:15px">`
     + `<table ${T0} style="width:100%;margin-bottom:16px;${SEP}"><tr><td style="padding:0"><div style="${TXT}font-size:13.5px;color:${SUB}">주식회사 에쓰엔 관리팀</div><div style="${HTXT}font-size:31px;line-height:1.25;color:${NAVY}">근태현황<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${RED};margin-left:6px"></span></div></td>`
       + `<td style="text-align:right;vertical-align:bottom;padding:0 0 4px"><span style="${HTXT}display:inline-block;font-size:17px;color:#ffffff;background:${NAVY};border-radius:99px;padding:8px 20px;white-space:nowrap">${dayLabel(day, true)}</span></td></tr></table>`,
-  summary(reportNames(rows, day), home, donutSrc)];
+  summary(reportNames(rows, day, hs), home, donutSrc)];
   // 작일 근무: 월요일 보고서에는 넣지 않는다 (2026-11-23, 12-01 다시 확인)
   if (home && weekday(day) !== 0) parts.push(yesterday(home));
   const att = of("근태");
@@ -279,9 +308,10 @@ export function renderReportHtml(day: DateStr, input: ReportRow[], home?: Report
   if (home?.negatives?.length) parts.push(section("초과 연차", `${home.negatives.length}명`, overUsed(home.negatives)));
   const hol = of("휴일근무");
   if (hol.length) {
-    const cnt = (ot: boolean) => new Set(hol.filter((r) => isOtRow(r) === ot).map((r) => r.name)).size;
+    // 근무일마다 요일로 가른다: 토·일을 다 나온 사람은 연장·휴일 양쪽에 센다
+    const cnt = (ot: boolean) => new Set(hol.filter((r) => { const ds = splitReportTypes(r.types).filter(isDateStr); return (ds.length ? ds : [""]).some((d) => (workKindOn(r, d, hs) === "연장") === ot); }).map((r) => r.name)).size;
     const note = [cnt(false) ? `휴일 ${cnt(false)}명` : "", cnt(true) ? `연장 ${cnt(true)}명` : ""].filter(Boolean).join(" · ");
-    parts.push(section("휴일·연장 근무", note || `${new Set(hol.map((r) => r.name)).size}명`, holidayWork(hol)));
+    parts.push(section("휴일·연장 근무", note || `${new Set(hol.map((r) => r.name)).size}명`, holidayWork(hol, hs)));
   }
   const appr = of("도제");
   if (appr.length) parts.push(section("일학습병행(도제)", `${appr.length}명`, grid([["이름", "200px"], ["출근일", "190px"], ["근무시간", "120px"], ["비고", ""]], appr.map((r) => {
