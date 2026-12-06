@@ -90,10 +90,12 @@ export function employeeRows(days: DayRow[], rule: WorkRule): SheetRow[] {
   for (const d of [...days].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))) {
     const types = splitTypes(d.leave);
     const content = d.leaveContent;
-    const place = types.some((t) => PLACE_TYPES.has(t) || t === "휴일근무") ? oneLine(content.split("\n")[0]) : "";
+    // 쉬는 날(토요일)의 연장근무는 휴일근무처럼 근무지를 적는다 (2026-12-07 토요일 = 연장)
+    const dayWork = (t: string) => t === "휴일근무" || (d.holiday && t === "연장근무");
+    const place = types.some((t) => PLACE_TYPES.has(t) || dayWork(t)) ? oneLine(content.split("\n")[0]) : "";
     const mates = d.mates.replaceAll(", ", "\n");
     const leaveTypes = types.filter((t) => LEAVE_TYPES.has(t));
-    const otherTypes = types.filter((t) => !PLACE_TYPES.has(t) && t !== "휴일근무" && !LEAVE_TYPES.has(t)); // 연장근무 등
+    const otherTypes = types.filter((t) => !PLACE_TYPES.has(t) && !dayWork(t) && !LEAVE_TYPES.has(t)); // 평일 연장근무 등
     const otherNote = otherTypes.length
       ? content ? `${otherTypes.join(", ")}: ${oneLine(content)}` : otherTypes.join(", ")
       : "";

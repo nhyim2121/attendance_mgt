@@ -65,6 +65,7 @@ export function kindsOf(d: { leave: string; in: number | null; out: number | nul
   if (redDay && !sat && d && (d.in !== null || d.out !== null)) out.push("휴일근무");
   if (sat && d && (d.in !== null || d.out !== null)) out.push("연장근무"); // 토요일 = 연장
   if (inType.startsWith("조출")) out.push("조기출근");
-  if (outType.startsWith("연장") || leave.includes("연장근무")) out.push("연장근무");
+  // 토요일은 출퇴근 기록이 있을 때만 연장근무 (보고서의 토요일 휴일·연장 근무는 2026-12-07부터 연장근무로 들어오므로, 기록 없는 날은 휴일근무와 같게 붙이지 않는다)
+  if (outType.startsWith("연장") || (leave.includes("연장근무") && !(sat && !(d && (d.in !== null || d.out !== null))))) out.push("연장근무");
   return [...new Set(out)];
 }

@@ -83,7 +83,7 @@ export const loadBase = cache(async (): Promise<Base> => {
   const appr = approvalsToLeaves(approvals, (d) => !isHoliday(d, rule, holidays));
   // 연차 현황 '내역'에서 지운 기록은 뺀다 (휴가 등록으로 넣은 것은 등록 자체를 고치므로 해당 없음)
   const hide = new Set(hidden.map(leaveKey));
-  const outside = [...appr.leaves, ...mergeLeaves(fileLeaves, reportRows, reportDays)].filter((l) => !hide.has(leaveKey(l)));
+  const outside = [...appr.leaves, ...mergeLeaves(fileLeaves, reportRows, reportDays, Object.keys(holidays))].filter((l) => !hide.has(leaveKey(l)));
   const leaves = sortLeaves(dedupeLeaves([...outside, ...registered], "last"))
     .filter((l) => !appr.cancels.has(`${l.day}|${l.name}|${l.type}`));
   return { fileRoster, employees, roster, leaves, vacations, overrides, months };

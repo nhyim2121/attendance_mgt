@@ -47,7 +47,7 @@ export const hrSnap = cache(async (): Promise<HrSnap> => {
   const { records, days } = await rosterDays(monday < yearStart ? monday : yearStart, today);
   const staff = await staffOn(today, records);
   const holiday = isHoliday(today, rule, holidays);
-  const board = dailyBoard(days, base.leaves, staff, today, rule, parseTs(nowKst()), holiday);
+  const board = dailyBoard(days, base.leaves, staff, today, rule, parseTs(nowKst()), holiday, holidays);
   const by = (g: string) => board.filter((b) => b.group === g);
   const leaveTypes: Record<string, number> = {};
   for (const l of base.leaves) if (l.day === today && isLeaveType(l.type)) leaveTypes[l.type] = (leaveTypes[l.type] ?? 0) + 1;

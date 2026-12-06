@@ -26,7 +26,7 @@ export async function dayBoard(day: DateStr) {
   const holiday = isHoliday(day, rule, holidays);
   const days = await computeDays(records.filter((r) => names.has(r.emp)), rule);
   const now = day === todayKst() ? parseTs(nowKst()) : null;
-  const board = dailyBoard(days, base.leaves, staff, day, rule, now, holiday);
+  const board = dailyBoard(days, base.leaves, staff, day, rule, now, holiday, holidays);
   const shown = board.filter((b) => b.group !== "휴무"); // 휴일, 또는 그 직원의 근무 요일이 아닌 날(도제의 월·화 등)은 빼고 보인다
   const depts = [...new Set([...base.employees.map((e) => e.dept).filter(Boolean), ...shown.map((b) => b.dept || "(부서 없음)")])]
     .filter((d) => shown.some((b) => (b.dept || "(부서 없음)") === d));

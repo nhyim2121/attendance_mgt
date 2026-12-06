@@ -35,8 +35,12 @@ describe("일일 근태현황 보고서", () => {
   it("근태 판정용 변환과 병합", () => {
     const lv = reportToLeaves(withDay(rows()));
     expect(new Set(lv.map((l) => `${l.name}|${l.type}`))).toEqual(
-      new Set(["가나다|연차", "라마바|반차", "사아자|출장", "차카타|출장", "다라마|휴일근무"]));
-    expect(new Set(lv.filter((l) => l.type === "휴일근무").map((l) => l.day))).toEqual(new Set(["2026-10-24", "2026-10-25"]));
+      new Set(["가나다|연차", "라마바|반차", "사아자|출장", "차카타|출장", "다라마|연장근무", "다라마|휴일근무"]));
+    // (2026-12-07) 휴일·연장은 근무일 요일로: 토요일 = 연장근무, 일요일 = 휴일근무
+    expect(new Set(lv.filter((l) => l.type === "휴일근무").map((l) => l.day))).toEqual(new Set(["2026-10-25"]));
+    expect(new Set(lv.filter((l) => l.type === "연장근무").map((l) => l.day))).toEqual(new Set(["2026-10-24"]));
+    // 공휴일(한글날 10/9 금)은 연장으로 적어도 휴일근무
+    expect(reportToLeaves([row({ section: "휴일근무", name: "x", types: "2026-10-09", value: "연장" })])[0].type).toBe("휴일근무");
     const fileLv = [
       leave(DAY, "가나다", "", "", "반차", "옛 내용", "", "s"), // 보고서가 있는 날 -> 보고서가 우선
       leave("2026-10-23", "가나다", "", "", "연차", "", "", "s"), // 다른 날 -> 유지
@@ -60,7 +64,7 @@ describe("일일 근태현황 보고서", () => {
   });
 
   it("요약 카드와 표", () => {
-    expect(reportCounts(rows())).toEqual({ 휴가: 2, 출장: 2, 교육: 0, 휴일: 1, 연장: 0 });
+    expect(reportCounts(rows())).toEqual({ 휴가: 2, 출장: 2, 교육: 0, 휴일: 1, 연장: 1 }); // 토(연장)·일(휴일) 이틀
     const html = renderReportHtml(DAY, rows());
     for (const text of ["2026년 10월 26일(월)", "근태현황", "근태 현황", "휴가 일정", "휴일·연장", "일학습병행(도제)",
       "10/24(토)", "김포발전소", "신품 전동기 납품", "10/30(금)"]) expect(html).toContain(text);
@@ -121,11 +125,29 @@ describe("일일 현황판", () => {
     const board = dailyBoard(days, lv, staff, sat, RULE, null, true);
     expect(Object.fromEntries(board.map((b) => [b.emp, b.group]))).toEqual({ 주말출근: "휴일근무", 쉬는사람: "휴무", 현장근무: "휴일근무" });
     const c = boardCounts(board);
-    expect([c.휴일근무, c.대상, c.출근]).toEqual([2, 2, 1]);
+    // (2026-12-07) 토요일에 나온 사람은 연장으로 센다 (일·공휴일만 휴일)
+    expect(board.every((b) => b.group !== "휴일근무" || b.overtime)).toBe(true);
+    expect([c.휴일근무, c.연장근무, c.대상, c.출근]).toEqual([0, 2, 2, 1]);
+    // 일요일은 연장 신청이어도 휴일근무
+    const sun = "2026-10-25";
+    const lv2 = reportToLeaves([row({ section: "근태", dept: "생산팀", name: "현장근무", types: "연장근무", title: "신공장", day: sun })]);
+    const b2 = dailyBoard(buildDays(recs, lv2, RULE, HOLIDAYS_2026), lv2, staff, sun, RULE, null, true);
+    expect(b2.find((b) => b.emp === "현장근무")).toMatchObject({ group: "휴일근무", overtime: false });
+    expect(boardCounts(b2).휴일근무).toBe(1);
     // 캡스 기록 없이 휴일근무를 올린 사람은 직원별 시트에 '휴일근무'와 근무지로 남는다
     const r = employeeRows(days.filter((d) => d.emp === "현장근무"), RULE).find((x) => x[1] === sat)!;
     expect(r[SHEET_COLUMNS.indexOf("발생시각")]).toBe("휴일근무");
     expect(r[SHEET_COLUMNS.indexOf("근무지")]).toBe("신공장");
+  });
+
+  it("토요일 휴일·연장 근무 탭 줄은 연장근무, 기록 없어도 근무지·휴일근무 상태는 그대로", () => {
+    const sat = "2026-10-24";
+    const lv = reportToLeaves([row({ section: "휴일근무", dept: "생산팀", name: "현장근무", types: sat, title: "2공장 / 페인트 작업", day: sat })]);
+    expect(lv[0].type).toBe("연장근무");
+    const days = buildDays(mini([["2026-10-23", "08:00:00", "현장근무", "출근"]]), lv, RULE, HOLIDAYS_2026);
+    const r = employeeRows(days.filter((d) => d.emp === "현장근무"), RULE).find((x) => x[1] === sat)!;
+    expect(r[SHEET_COLUMNS.indexOf("발생시각")]).toBe("휴일근무");
+    expect(r[SHEET_COLUMNS.indexOf("근무지")]).toBe("2공장 / 페인트 작업");
   });
 
   it("연장근무 신청이면 퇴근 근무형태에 시각", () => {

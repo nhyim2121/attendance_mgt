@@ -25,10 +25,10 @@ describe("연장근무 (휴일·연장 근무 탭)", () => {
   it("보고서 표에 구분 배지", () => {
     const html = renderReportHtml("2026-11-10", [row({ value: "연장|~20:00" }), row({ name: "라마바", types: "2026-11-08" })]);
     expect(html).toContain("휴일·연장 근무");
-    expect(html).toContain(">연장</b>");
-    expect(html).toContain(">휴일</b>");
-    expect(html).toContain("(20:00까지)");
-    expect(html).toContain(">1공장</td>"); // 근무지와 업무내용을 나눔
+    expect(html).toContain(">연장</span>"); // 11/10(화) = 연장
+    expect(html).toContain(">휴일</span>"); // 11/8(일) = 휴일
+    expect(html).toContain("20:00까지");
+    expect(html).toContain("1공장</span>"); // 근무지는 색 알약으로 업무내용과 나눔
     expect(html).toContain("모터조립");
   });
 });

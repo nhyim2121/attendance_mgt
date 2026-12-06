@@ -101,7 +101,7 @@ export async function reportHome(day: DateStr): Promise<ReportHome | null> {
   const { records, days } = await rosterDays(addDays(yday, -1), day);
   const staff = await staffOn(day, records);
   const today = todayKst();
-  const board = dailyBoard(days, base.leaves, staff, day, rule, day === today ? parseTs(nowKst()) : null, isHoliday(day, rule, holidays));
+  const board = dailyBoard(days, base.leaves, staff, day, rule, day === today ? parseTs(nowKst()) : null, isHoliday(day, rule, holidays), holidays);
   const present = board.filter((b) => b.in !== null).length;
   const hc = headcount(base.employees, day);
   const { fy, usedRate, remain, remainMonths, negatives } = await annualUsage(day, policy);

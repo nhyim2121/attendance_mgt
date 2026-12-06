@@ -80,14 +80,14 @@ export default async function AttendanceDash({ searchParams }: { searchParams: P
     if (splitTypes(d.leave).includes("외출")) lists.out.push([d.emp, d.dept, `${dl(d)}${d.leaveOut || d.leaveIn || "외출"}`]);
     if (!d.holiday && d.status === "기록 없음" && d.day <= today) lists.absent.push([d.emp, d.dept, `${dl(d)}기록 없음`]);
     const ot = overtimeHours(d, rule) + holidayHours(d, rule);
-    if (ot > 0) lists.ot.push([d.emp, d.dept, `${dl(d)}${d.holiday ? "휴일" : "연장"} ${Math.round(ot * 10) / 10}시간`]);
+    if (ot > 0) lists.ot.push([d.emp, d.dept, `${dl(d)}${weekday(d.day) === 6 || d.day in holidays ? "휴일" : "연장"} ${Math.round(ot * 10) / 10}시간`]);
   }
   if (p === "next") {
     const lv = base.leaves.filter((l) => l.day === to && keep(l.name, empOf.get(l.name)?.dept ?? ""));
     for (const l of lv) {
       const dp = empOf.get(l.name)?.dept ?? "";
       if (l.type === "외출") lists.out.push([l.name, dp, "외출 신청"]);
-      if (l.type === "휴일근무" || l.type === "연장근무") lists.ot.push([l.name, dp, `${l.type} 신청`]);
+      if (l.type === "휴일근무" || l.type === "연장근무") lists.ot.push([l.name, dp, `${weekday(to) === 6 || to in holidays ? "휴일근무" : "연장근무"} 신청`]); // 날짜로 가른다 (월~토 연장, 일·공휴일 휴일)
     }
   }
   const nextOff = p === "next" ? new Set(base.leaves.filter((l) => l.day === to && !["외출", "휴일근무", "연장근무"].includes(l.type)).map((l) => l.name)) : new Set<string>();

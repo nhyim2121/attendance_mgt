@@ -82,7 +82,8 @@ export const planNote = (plan: DayPlan): string =>
   PLAN_MARK + JSON.stringify(Object.keys(plan).sort().map((d) => [d, plan[d][0], plan[d][1]]));
 
 /** 보고서 행 -> 하이웍스 근태와 같은 형식 (근태 판정·직원별 시트에 쓰임). */
-export function reportToLeaves(rows: ReportRow[]): Leave[] {
+export function reportToLeaves(rows: ReportRow[], holidays?: Iterable<string>): Leave[] {
+  const hs = holidays ? [...holidays] : undefined;
   const out: Leave[] = [];
   for (const r of rows) {
     // 연장근무 신청 시각(value '~HH:MM')은 내용 끝에 '~20:00'으로 붙여 직원별 근태 퇴근 근무형태 '연장(20:00)'이 되게 한다
@@ -92,22 +93,25 @@ export function reportToLeaves(rows: ReportRow[]): Leave[] {
     if (r.section === "근태") {
       for (const t of splitReportTypes(r.types)) out.push({ ...base, day: r.day!, type: t });
     } else if (r.section === "휴일근무") {
-      // 휴일·연장 근무 탭: value가 '연장…'이면 연장근무 (신청 시각 '~HH:MM'을 내용 끝에 붙여 퇴근 근무형태 연장(HH:MM)이 되게)
-      const ot = isOtRow(r);
-      const until = ot ? otUntil(r) : "";
-      const c = until ? [content, `~${until}`].filter(Boolean).join("\n") : content;
-      for (const t of splitReportTypes(r.types)) if (isDateStr(t)) out.push({ ...base, content: c, day: t, type: ot ? "연장근무" : "휴일근무" });
+      // 휴일·연장 근무 탭 (2026-12-07): 근무일 요일로 가른다 — 월~토 연장근무, 일요일·공휴일 휴일근무 (작업수당 계산과 같은 기준).
+      // 연장근무는 신청 시각 '~HH:MM'을 내용 끝에 붙여 퇴근 근무형태 연장(HH:MM)이 되게
+      for (const t of splitReportTypes(r.types)) {
+        if (!isDateStr(t)) continue;
+        const ot = workKindOn(r, t, hs) === "연장", until = ot ? otUntil(r) : "";
+        out.push({ ...base, content: until ? [content, `~${until}`].filter(Boolean).join("\n") : content, day: t, type: ot ? "연장근무" : "휴일근무" });
+      }
     }
   }
   return out;
 }
 
 /** 근태현황 파일 + 사이트 보고서. 사이트에 보고서가 있는 날은 사이트 내용이 우선한다. */
-export function mergeLeaves(fileLeaves: Leave[], rows: ReportRow[], reportDays: DateStr[]): Leave[] {
-  const site = rows.length ? reportToLeaves(rows) : [];
+export function mergeLeaves(fileLeaves: Leave[], rows: ReportRow[], reportDays: DateStr[], holidays?: Iterable<string>): Leave[] {
+  const site = rows.length ? reportToLeaves(rows, holidays) : [];
   if (!fileLeaves.length) return site;
   const days = new Set(reportDays);
-  const holKeys = new Set(site.filter((l) => l.type === "휴일근무").map((l) => `${l.day}|${l.name}`));
+  // 보고서 휴일·연장 근무 탭에 적힌 날(토요일은 연장근무로 바뀜)은 파일의 휴일근무를 쓰지 않는다
+  const holKeys = new Set(rows.filter((r) => r.section === "휴일근무").flatMap((r) => splitReportTypes(r.types).filter(isDateStr).map((d) => `${d}|${r.name}`)));
   const keep = fileLeaves.filter((l) => !(days.has(l.day) && l.type !== "휴일근무"))
     .filter((l) => !(l.type === "휴일근무" && holKeys.has(`${l.day}|${l.name}`)));
   return sortLeaves(dedupeLeaves([...keep, ...site], "last"));
@@ -193,9 +197,10 @@ export function reportNames(rows: ReportRow[], day?: DateStr, holidays?: Iterabl
     // (2026-11-23) 휴일·연장 근무는 근무일(types의 날짜)이 보고일인 사람만 '오늘'로 센다. 날짜가 없으면 보고일로 본다.
     const onDay = (r: ReportRow) => { const ds = splitReportTypes(r.types).filter(isDateStr); return !ds.length || !day || ds.includes(day); };
     // (2026-12-07) 휴일·연장은 근무일 요일로 가른다 (월~토 연장, 일·공휴일 휴일)
-    const kind = (r: ReportRow) => workKindOn(r, day ?? splitReportTypes(r.types).find(isDateStr) ?? "", hs);
-    if (label === "휴일") rows.filter((r) => r.section === "휴일근무" && onDay(r) && kind(r) === "휴일").forEach((r) => names.add(r.name));
-    if (label === "연장") rows.filter((r) => r.section === "휴일근무" && onDay(r) && kind(r) === "연장").forEach((r) => names.add(r.name));
+    //  보고일이 없으면 적힌 날짜마다 따져 토·일을 다 나온 사람은 양쪽에 센다
+    const kinds = (r: ReportRow) => { const ds = splitReportTypes(r.types).filter(isDateStr); return (day ? [day] : ds.length ? ds : [""]).map((d) => workKindOn(r, d, hs)); };
+    if (label === "휴일") rows.filter((r) => r.section === "휴일근무" && onDay(r) && kinds(r).includes("휴일")).forEach((r) => names.add(r.name));
+    if (label === "연장") rows.filter((r) => r.section === "휴일근무" && onDay(r) && kinds(r).includes("연장")).forEach((r) => names.add(r.name));
     out[label] = names;
   }
   return out;

@@ -1,6 +1,6 @@
 /** 일별 근태 판정, 근무형태 자동 표기, 직원별 요약. */
 import {
-  ALARM_MODES, EXCUSED_TYPES, FULL_DAY_TYPES, type Holidays, LEAVE_DAY_VALUE, ruleFor, TRAVEL_TYPES, type WorkRule,
+  ALARM_MODES, EXCUSED_TYPES, FULL_DAY_TYPES, type Holidays, HOLIDAYS_2026, LEAVE_DAY_VALUE, ruleFor, TRAVEL_TYPES, type WorkRule,
 } from "../config";
 import type { Leave } from "./hiworks";
 import type { CapsRecord } from "./loader";
@@ -289,7 +289,8 @@ function statusOf(r: DayRow): string {
   const hasIn = r.in !== null, hasOut = r.out !== null;
   if (r.holiday) {
     if (hasIn || hasOut) return "휴일근무";
-    if (types.includes("휴일근무")) return "휴일근무"; // 캡스 기록은 없지만 휴일근무를 올림 (현장 근무 등)
+    // 캡스 기록은 없지만 휴일근무를 올림 (현장 근무 등). 토요일 근무는 2026-12-07부터 연장근무로 들어오므로 함께 본다
+    if (types.includes("휴일근무") || types.includes("연장근무")) return "휴일근무";
     const other = types.filter((t) => t !== "연장근무");
     return other.length ? other[0] : "휴일";
   }
@@ -549,9 +550,11 @@ export interface BoardRow {
  */
 export function dailyBoard(
   days: DayRow[], leaves: Leave[] | null, staff: [string, string][], day: DateStr, rule: WorkRule,
-  now: Ts | null = null, holidayAll = false,
+  now: Ts | null = null, holidayAll = false, holidays: Record<string, unknown> = HOLIDAYS_2026,
 ): BoardRow[] {
   const d = new Map(days.filter((r) => r.day === day).map((r) => [r.emp, r]));
+  // (2026-12-07) 휴일·연장은 날짜로 가른다 (작업수당 계산과 같은 기준): 일요일·공휴일 = 휴일, 월~토 = 연장
+  const redDay = weekday(day) === 6 || day in holidays;
   const lv = (leaves ?? []).filter((l) => l.day === day);
   return staff.map(([emp, dept]) => {
     const r = d.get(emp) ?? null;
@@ -573,7 +576,7 @@ export function dailyBoard(
     const has = (set: Set<string>) => types.some((t) => set.has(t));
     let group: string;
     if (holiday) {
-      if (present || types.includes("휴일근무")) group = "휴일근무";
+      if (present || types.includes("휴일근무") || (redDay && types.includes("연장근무"))) group = "휴일근무";
       else if (has(LEAVE_LIKE) || has(TRIP_LIKE)) group = has(LEAVE_LIKE) ? "휴가" : "출장·교육";
       else group = "휴무";
     } else if (has(TRIP_LIKE)) group = "출장·교육";
@@ -586,7 +589,8 @@ export function dailyBoard(
     const status = late ? "지각" : group === "퇴근" ? "정상" : group;
     return {
       emp, dept, in: tIn, out: tOut, leave: types.join(", "), leaveContent: content, group, status, late,
-      overtime: types.includes("연장근무"),
+      // 일·공휴일은 연장 신청도 휴일근무, 토요일(쉬는 날이지만 빨간날 아님)에 나온 사람은 연장
+      overtime: !redDay && (types.includes("연장근무") || group === "휴일근무"),
     };
   });
 }
@@ -599,7 +603,7 @@ export function boardCounts(board: BoardRow[]) {
     지각: board.filter((b) => b.late).length,
     휴가: board.filter((b) => splitTypes(b.leave).some((t) => LEAVE_LIKE.has(t))).length,
     "출장·교육": board.filter((b) => b.group === "출장·교육").length,
-    휴일근무: board.filter((b) => b.group === "휴일근무").length,
+    휴일근무: board.filter((b) => b.group === "휴일근무" && !b.overtime).length,
     연장근무: board.filter((b) => b.overtime).length,
     "기록 없음": board.filter((b) => b.group === "기록 없음").length,
     "근무 중": board.filter((b) => b.group === "근무 중").length,
