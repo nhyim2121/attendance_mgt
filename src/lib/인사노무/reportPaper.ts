@@ -25,15 +25,17 @@ const dayColor = (d: DateStr) => (weekday(d) === 6 ? RED : weekday(d) === 5 ? BL
 type Col = [title: string, width: string, align?: "left" | "center" | "right"];
 /** 괘선 표. rows의 칸은 [내용, 추가 td 속성·모양] 또는 내용만. null = 위 칸과 합친 칸 */
 type Cell = string | { h: string; span?: number; bg?: string } | null;
-function grid(cols: Col[], rows: { cells: Cell[]; bg?: string }[], size = 15): string {
+/** 줄 bd = 그 줄 아래 괘선 색 (묶음 사이를 진하게), bg = 줄 바탕 */
+function grid(cols: Col[], rows: { cells: Cell[]; bg?: string; bd?: string }[], size = 15): string {
   const n = cols.length;
   const th = cols.map(([t, w, a], i) => `<th style="${TXT}font-size:13.5px;font-weight:700;color:${NAVY};background:${HEAD};padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${a ?? "left"};white-space:nowrap;${w ? `width:${w};` : ""}">${t}</th>`).join("");
   const last = rows.length - 1;
   const tr = rows.map((r, ri) => `<tr>${r.cells.map((c, i) => {
     if (c === null) return "";
     const o = typeof c === "string" ? { h: c } : c;
-    const end = ri + (o.span ?? 1) - 1 >= last;
-    return `<td${o.span && o.span > 1 ? ` rowspan="${o.span}"` : ""} style="${TXT}font-size:${size}px;line-height:1.45;${end ? "" : `border-bottom:1px solid ${HAIR};`}padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${cols[i][2] ?? "left"};vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;">${o.h || "&nbsp;"}</td>`;
+    const endRow = ri + (o.span ?? 1) - 1, end = endRow >= last;
+    const bg = o.bg ?? r.bg;
+    return `<td${o.span && o.span > 1 ? ` rowspan="${o.span}"` : ""} style="${TXT}font-size:${size}px;line-height:1.45;${end ? "" : `border-bottom:1px solid ${rows[endRow].bd ?? HAIR};`}${bg ? `background:${bg};` : ""}padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${cols[i][2] ?? "left"};vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;">${o.h || "&nbsp;"}</td>`;
   }).join("")}</tr>`).join("");
   return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff"><table ${T0} style="width:100%;${SEP}"><tr>${th}</tr>${tr}</table></div>`;
 }
@@ -229,13 +231,23 @@ function holidayWork(rows: ReportRow[]): string {
       by.set(k, [...(by.get(k) ?? []), r]);
     }
   }
-  return grid([["근무일", "104px"], ["구분", "58px", "center"], ["근무지", "120px"], ["업무내용", ""], ["인원", "236px"], ["명", "42px", "right"]],
-    [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, g]) => {
-      const d = k.split("\u0000")[0], ot = isOtRow(g[0]), [place, work] = splitPlaceWork(g[0].title), until = ot ? otUntil(g[0]) : "";
+  // (2026-12-07) 한눈에: 같은 날은 근무일 칸 하나로 합치고 날 사이 괘선을 진하게, 주말은 날짜 칸 바탕색,
+  // 구분은 색 알약(연장 파랑 · 휴일 빨강), 근무지는 진하게 · 업무내용은 세로줄 + 회색(출장 표와 같은 모양)
+  const list = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, g]) => ({ d: k.split("\u0000")[0], g }));
+  const chip = (ot: boolean) => `<span style="${TXT}display:inline-block;font-size:13px;font-weight:700;white-space:nowrap;border-radius:99px;padding:1px 10px;${ot ? `color:${BLUE};background:#e8effc;border:1.5px solid #b7cbf0` : `color:${RED};background:#fdecec;border:1.5px solid #f3b5b4`}">${ot ? "연장" : "휴일"}</span>`;
+  const dayBg = (d: string) => (d === "9999" ? "#ffffff" : weekday(d as DateStr) === 6 ? "#fdf1f1" : weekday(d as DateStr) === 5 ? "#eef3fd" : "#f8faff");
+  return grid([["근무일", "100px"], ["구분", "64px", "center"], ["근무지", "128px"], ["업무내용", ""], ["인원", "236px"], ["명", "48px", "right"]],
+    list.map(({ d, g }, i) => {
+      const first = !i || list[i - 1].d !== d, lastOfDay = i === list.length - 1 || list[i + 1].d !== d;
+      const span = first ? list.slice(i).findIndex((x) => x.d !== d) : 0;
+      const ot = isOtRow(g[0]), [place, work] = splitPlaceWork(g[0].title), until = ot ? otUntil(g[0]) : "";
       const notes = [...new Set(g.map((x) => x.note.trim()).filter(Boolean))];
-      return { cells: [d === "9999" ? dash : `<b style="color:${dayColor(d)};white-space:nowrap">${dayLabel(d)}</b>`, `<b style="color:${ot ? BLUE : RED}">${ot ? "연장" : "휴일"}</b>`, esc(place) || dash,
-        (esc(work) || dash) + (until ? ` <i style="font-size:13px;color:${SUB};white-space:nowrap">(${esc(until)}까지)</i>` : "") + notes.map((n) => `<div style="${TXT}font-size:13px;color:${SUB}">${esc(n)}</div>`).join(""),
-        people(g), String(new Set(g.map((r) => r.name)).size)] };
+      const dateCell: Cell = first ? { h: d === "9999" ? dash : `<b style="${HTXT}font-size:15.5px;color:${dayColor(d as DateStr)};white-space:nowrap">${dayLabel(d as DateStr)}</b>`, span: span < 0 ? list.length - i : span, bg: dayBg(d) } : null;
+      return { bd: lastOfDay ? "#b9c7e2" : undefined, cells: [dateCell, chip(ot),
+        place ? `<b style="font-weight:700;color:${INK}">${esc(place)}</b>` : dash,
+        `<div style="border-left:3px solid ${ot ? "#c9d6ef" : "#f1c4c3"};padding:1px 0 1px 10px;color:#4b5568">${esc(work) || dash}${until ? ` <span style="${TXT}display:inline-block;font-size:12.5px;font-weight:700;color:${BLUE};white-space:nowrap;margin-left:4px">${esc(until)}까지</span>` : ""}`
+          + notes.map((n) => `<div style="${TXT}font-size:13px;color:${SUB}">${esc(n)}</div>`).join("") + `</div>`,
+        people(g), `${new Set(g.map((r) => r.name)).size}명`] };
     }));
 }
 
@@ -266,7 +278,11 @@ export function renderReportHtml(day: DateStr, input: ReportRow[], home?: Report
   if (sch.length) parts.push(section("휴가 일정", `${new Set(sch.map((r) => r.name)).size}명`, schedule(day, sch, home)));
   if (home?.negatives?.length) parts.push(section("초과 연차", `${home.negatives.length}명`, overUsed(home.negatives)));
   const hol = of("휴일근무");
-  if (hol.length) parts.push(section("휴일·연장 근무", `${new Set(hol.map((r) => r.name)).size}명`, holidayWork(hol)));
+  if (hol.length) {
+    const cnt = (ot: boolean) => new Set(hol.filter((r) => isOtRow(r) === ot).map((r) => r.name)).size;
+    const note = [cnt(false) ? `휴일 ${cnt(false)}명` : "", cnt(true) ? `연장 ${cnt(true)}명` : ""].filter(Boolean).join(" · ");
+    parts.push(section("휴일·연장 근무", note || `${new Set(hol.map((r) => r.name)).size}명`, holidayWork(hol)));
+  }
   const appr = of("도제");
   if (appr.length) parts.push(section("일학습병행(도제)", `${appr.length}명`, grid([["이름", "200px"], ["출근일", "190px"], ["근무시간", "120px"], ["비고", ""]], appr.map((r) => {
     // 출근한 날이 있으면 근무시간 08:30~16:30, 해당 없음('-')이면 비고에 '사유(기간 총 N일)'
