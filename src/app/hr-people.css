@@ -139,14 +139,14 @@ button.hp-hb:hover > span:first-child { color: var(--hp-navy); text-decoration: 
 .hp-form .hp-inp { font-weight: 400; color: #1a1b1d; }
 .hp-checks { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #585b60; font-weight: 700; }
 .hp-checks em { font-style: normal; color: var(--hp-navy); }
-.hp-chk-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.hp-chk-list > label { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px 0 9px; border: 1px solid #c6c9ce; border-radius: 99px; background: #fff; font-size: 13.5px; font-weight: 500; color: #1a1b1d; cursor: pointer; user-select: none; }
+.hp-chk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.hp-chk-list > label { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid #c6c9ce; border-radius: 10px; background: #fff; font-size: 13.5px; font-weight: 500; color: #1a1b1d; cursor: pointer; user-select: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
 .hp-chk-list > label:hover { border-color: #8aa4d6; }
 .hp-chk-list > label.on { border-color: var(--hp-navy); background: #e8eefb; color: var(--hp-navy); font-weight: 700; }
-.hp-chk-list input[type=checkbox] { margin: 0; accent-color: var(--hp-navy); }
-.hp-chk-add { display: inline-flex; gap: 4px; }
-.hp-chk-add .hp-inp { height: 34px; width: 120px; }
-.hp-chk-add .hp-btn { min-height: 34px; height: 34px; padding: 0 12px; }
+.hp-chk-list input[type=checkbox] { margin: 0; flex: none; accent-color: var(--hp-navy); }
+.hp-chk-add { display: flex; gap: 6px; margin-top: 2px; }
+.hp-chk-add .hp-inp { height: 34px; flex: 1; max-width: 240px; }
+.hp-chk-add .hp-btn { min-height: 34px; height: 34px; padding: 0 14px; }
 .hp-form h4 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; color: var(--hp-navy); }
 
 /* 타임라인 */

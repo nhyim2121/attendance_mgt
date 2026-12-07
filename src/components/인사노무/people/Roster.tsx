@@ -274,12 +274,12 @@ function JobChecks({ label, options, value, onChange }: { label: string; options
           <label key={j} className={picked.includes(j) ? "on" : ""}>
             <input type="checkbox" checked={picked.includes(j)} onChange={() => toggle(j)} />{j}
           </label>))}
-        <span className="hp-chk-add">
-          <input className="hp-inp" value={extra} placeholder="직접 입력" onChange={(e) => setExtra(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-          <button type="button" className="hp-btn" onClick={add}>추가</button>
-        </span>
       </div>
+      <span className="hp-chk-add">
+        <input className="hp-inp" value={extra} placeholder="직접 입력" onChange={(e) => setExtra(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+        <button type="button" className="hp-btn" onClick={add}>추가</button>
+      </span>
     </div>
   );
 }
