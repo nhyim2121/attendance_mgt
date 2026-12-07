@@ -77,8 +77,16 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
 
   const head = (
     <div className="noprint">
-      <PageHead href={`/leave/${page}`} title={TABS[page]} />
+      <PageHead href={`/leave/${page}`} title={TABS[page]}
+        desc={page === "status" ? "직원별 발생·사용·잔여, 월별 사용률" : page === "calendar" ? "달력으로 보는 휴가" : undefined} />
       {/* 연차 현황은 현황표만 (2026-12-03): 요약 보고서·직원별 내역서·사용 촉진 탭은 뺌 (주소로는 열림) */}
+      {/* 휴가관리 (2026-12-07): 연차 현황 ↔ 휴가 캘린더 전환 */}
+      {(page === "status" || page === "calendar") && (
+        <div className="tabs">
+          <Link href={hrefWith(sp, "/leave/status", { month: null })} className={page === "status" ? "on" : ""} scroll={false}>연차 현황</Link>
+          <Link href={hrefWith(sp, "/leave/calendar", {})} className={page === "calendar" ? "on" : ""} scroll={false}>휴가 캘린더</Link>
+        </div>
+      )}
       {page === "register" && (
         <div className="tabs">
           <Link href={hrefWith(sp, "/leave/register", { sec: null })} className={tab === "register" ? "on" : ""} scroll={false}>휴가 등록</Link>

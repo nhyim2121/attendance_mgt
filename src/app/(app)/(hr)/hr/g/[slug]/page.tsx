@@ -39,7 +39,7 @@ const COLORS = ["#0c3994", "#2a78d6", "#eb6834", "#1baf7a", "#7c3aed", "#e84340"
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const slug = (await params).slug;
   if (slug === "work") redirect("/attendance");
-  if (slug === "leave") redirect("/leave");
+  if (slug === "leave") redirect("/leave/status");
   const d = HR_DASH[slug];
   if (!d) notFound();
   const user = await requireUser();

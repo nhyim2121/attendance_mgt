@@ -9,9 +9,10 @@ import { useEffect, useRef, useState } from "react";
 import { areaOfPath, emojiOf, isOn, menuFor, type MenuArea, type MenuGroup, type MenuItem } from "@/lib/대시/menu";
 
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
-/** 묶음의 대시보드(첫 화면): '대시보드'·'홈' 이름 화면, 없으면 묶음 안내 화면(/g/영역/번호) */
+/** 묶음의 대시보드(첫 화면): home으로 정한 화면, '대시보드'·'홈' 이름 화면, 없으면 묶음 안내 화면(/g/영역/번호) */
 export function groupDash(area: MenuArea, gi: number): string {
   const g = area.groups[gi];
+  if (g.home) return g.home;
   const d = g.items.find((it) => /대시보드$|홈$/.test(it.label) && !it.href.includes("#") && !it.href.includes("?"));
   return d ? d.href : `/g/${area.key}/${gi}`;
 }

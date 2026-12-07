@@ -5,7 +5,7 @@ import { IT_DUTIES } from "../보안전산/duties";
 import { DUTY_HREF, type DutyArea, ROUTINE_BOOK } from "./duties";
 
 export interface MenuItem { href: string; label: string; desc?: string; also?: string[]; exact?: boolean; admin?: boolean }
-export interface MenuGroup { label: string; items: MenuItem[] }
+export interface MenuGroup { label: string; items: MenuItem[]; /** 대시보드가 없을 때 묶음을 누르면 바로 여는 화면 */ home?: string }
 export interface MenuArea {
   key: "hr" | "ga" | "ehs" | "it" | "cert" | "misc"; label: string; en: string; color: string; desc: string;
   dash: string; adminOnly: boolean; groups: MenuGroup[];
@@ -63,7 +63,7 @@ const gaRest = booksOf("ga", gaListed);
 export const HR_DASH: Record<string, { group: string; name: string; en: string; emoji: string }> = {
   hire: { group: "채용관리", name: "직원채용", en: "HIRING", emoji: "🧲" },
   work: { group: "근태관리", name: "복무·근태", en: "ATTENDANCE", emoji: "⏰" },
-  leave: { group: "3-2. 휴가·휴직", name: "휴가·휴직", en: "LEAVE", emoji: "🏖️" },
+  leave: { group: "3-2. 휴가관리", name: "휴가관리", en: "LEAVE", emoji: "🏖️" },
   labor: { group: "3-4. 노무관리", name: "노무", en: "LABOR", emoji: "⚖️" },
   org: { group: "인력계획", name: "조직", en: "ORGANIZATION", emoji: "🌳" },
   people: { group: "3-6. 인사관리", name: "인사현황", en: "PEOPLE", emoji: "🪪" },
@@ -106,10 +106,11 @@ export const MENU: MenuArea[] = [
         { href: "/calendar", label: "근태 캘린더", desc: "출장·외근·교육과 휴일·연장근무를 한 달력에, 날짜별 명단·신청서", also: ["/evidence"] },
         { href: "/hr/apprentice", label: "일학습병행(도제)", desc: "학습근로자 출근·근무시간·지각·결근, 보고서 도제 칸 메모, 사업 기간·다음 할 일" },
       ] },
-      { label: "3-2. 휴가·휴직", items: [ 
-        // 2026-12-03 사용자 결정: 휴가 캘린더 + 연차 현황(현황표만) 두 개만. 휴가 홈·신청서 증빙·등록·설정·연차촉진·휴직 대장은 메뉴에서만 숨김 (주소로는 열림)
-        { href: "/leave/calendar", label: "휴가 캘린더", desc: "달력으로 보는 휴가" },
-        { href: "/leave/status", label: "연차 현황", desc: "직원별 발생·사용·잔여, 월별 사용률", also: ["/leave/evidence", "/leave/register", "/hr/b/leavepromo", "/hr/b/absence"] },
+      // 2026-12-07 사용자 결정: '휴가관리'로 이름 변경, 대시보드 없이 묶음을 누르면 바로 연차 현황. 휴가 캘린더는 연차 현황 위 [연차 현황 | 휴가 캘린더] 전환으로.
+      // (휴가 홈·신청서 증빙·등록·설정·연차촉진·휴직 대장은 메뉴에서만 숨김, 주소로는 열림)
+      { label: "3-2. 휴가관리", home: "/leave/status", items: [
+        { href: "/leave/status", label: "연차 현황", desc: "직원별 발생·사용·잔여, 월별 사용률 · 휴가 캘린더 (위쪽 전환)",
+          also: ["/leave/calendar", "/leave/evidence", "/leave/register", "/hr/b/leavepromo", "/hr/b/absence"] },
       ] },
       { label: "3-4. 노무관리", items: [gdash("labor"), hrBook("compliance"), hrBook("council"), hrBook("agreements"), hrBook("labor"), hrBook("discipline"), hrBook("injuries")] },
       // 2026-12-04 재구성: 인사현황(홈 대시보드) · 직원 명부(인사기록카드·타임라인) · 재직현황표 · 월중 인원현황표 · 피벗 분석. 등록·수정은 /employees/edit
