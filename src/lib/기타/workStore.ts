@@ -70,8 +70,9 @@ export const savePlans = (uid: string, list: Plan[]) => put(`plan:${uid}`, list)
 
 // ---------------------------------------------------------------- 주간업무보고 설정 (구분 목록·구분 칸 이름·제목)
 export async function loadWkCfg(uid: string, name: string): Promise<import("./weekly").WkCfg> {
-  const { DEFAULT_SECS } = await import("./weekly");
+  const { DEFAULT_SECS, OLD_SECS } = await import("./weekly");
   const v = await get<Partial<import("./weekly").WkCfg>>(`wkcfg:${uid}`);
-  return { secs: v?.secs?.length ? v.secs : DEFAULT_SECS, who: v?.who ?? `관리\n${name}`, title: v?.title ?? "2. 주간업무보고_관리팀" };
+  const old = v?.secs?.join("|") === OLD_SECS.join("|"); // 처음 구분 그대로면 제조업 기준 새 구분으로 (2026-12-07)
+  return { secs: v?.secs?.length && !old ? v.secs : DEFAULT_SECS, who: v?.who ?? `관리\n${name}`, title: v?.title ?? "2. 주간업무보고_관리팀" };
 }
 export const saveWkCfg = (uid: string, cfg: import("./weekly").WkCfg) => put(`wkcfg:${uid}`, cfg);
