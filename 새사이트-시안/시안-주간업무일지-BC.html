@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주간업무일지 시안 B+C (카드 보드 + 한 줄 기록) · 인쇄 양식</title>
+<style>
+  :root { --n: #0c3994; --n2: #e8eefb; --bd: #d6dae2; --mu: #6b7280; --g: #15803d; --o: #c2410c; --r: #c8211f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: #f3f5f9; color: #1a1b1d; font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid var(--bd); padding: 16px 28px 0; position: sticky; top: 0; z-index: 9; }
+  header.top h1 { margin: 0 0 4px; font-size: 20px; color: var(--n); }
+  header.top p { margin: 0 0 10px; color: var(--mu); font-size: 13px; }
+  .sw { display: flex; gap: 4px; }
+  .sw button { border: 0; background: none; padding: 9px 18px; font: inherit; font-weight: 700; color: var(--mu); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  main { max-width: 1320px; margin: 0 auto; padding: 18px 28px 60px; }
+  .pane { display: none; } .pane.on { display: block; }
+  .row { display: flex; gap: 10px; align-items: center; } .sp { flex: 1; }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn.pri { background: var(--n); border-color: var(--n); color: #fff; font-weight: 700; }
+  .muted { color: var(--mu); font-size: 12.5px; }
+  .tag { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; }
+  .t-grant { background: #efe7fd; color: #6d28d9; } .t-it { background: #dff3f7; color: #0e7490; } .t-ga { background: #e3f4e8; color: var(--g); } .t-buy { background: #fdebdc; color: var(--o); }
+  .bar { height: 6px; background: #eceff4; border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--n); } .bar i.full { background: var(--g); }
+  .pin { font-size: 11px; font-weight: 800; color: var(--n); background: var(--n2); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
+  .pin.etc { color: #475569; background: #eef0f4; }
+
+  /* 상단: 주 정보 + 한 줄 기록 (C) */
+  .head { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+  .head h2 { margin: 0; font-size: 18px; } .head h2 small { font-size: 13px; color: var(--mu); font-weight: 400; margin-left: 6px; }
+  .quick { display: flex; gap: 6px; }
+  .quick select { height: 40px; border: 1px solid #c3c8d2; border-radius: 10px; padding: 0 8px; font: inherit; max-width: 230px; }
+  .quick input { flex: 1; height: 40px; border: 1.5px solid var(--n); border-radius: 10px; padding: 0 12px; font: inherit; }
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .dy { background: #fff; border: 1px solid var(--bd); border-radius: 11px; padding: 7px 9px; min-height: 74px; font-size: 12px; }
+  .dy.today { border: 2px solid var(--n); }
+  .dy h5 { margin: 0 0 5px; font-size: 12.5px; display: flex; justify-content: space-between; } .dy h5 small { color: var(--mu); font-weight: 400; }
+  .dy div { border-left: 3px solid var(--n); padding: 2px 6px; margin-bottom: 3px; background: #f6f8fc; border-radius: 0 6px 6px 0; line-height: 1.35; }
+  .dy div.auto { border-left-style: dashed; background: #fff; color: #4b5563; }
+  .dy div.new { animation: pop .6s; } @keyframes pop { from { background: #fff3bf; } }
+  .fold { font-size: 12px; color: var(--mu); margin: -4px 0 10px; cursor: pointer; }
+
+  /* 보드 (B, 중심) */
+  .board { display: grid; grid-template-columns: 1fr 1.25fr 1.15fr .8fr; gap: 12px; align-items: start; }
+  .col { background: #eef1f6; border-radius: 14px; padding: 10px; min-height: 480px; }
+  .col h4 { margin: 2px 4px 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; } .col h4 span { margin-left: auto; background: #fff; border-radius: 99px; padding: 0 8px; font-size: 12px; color: var(--mu); }
+  .col .hint { margin: 0 4px 9px; font-size: 11.5px; color: var(--mu); }
+  .kc { background: #fff; border: 1px solid var(--bd); border-radius: 11px; padding: 10px 11px; margin-bottom: 8px; cursor: grab; }
+  .kc:hover { border-color: #8aa4d6; }
+  .kc.sel { border: 2px solid var(--n); box-shadow: 0 6px 18px rgba(12,57,148,.15); }
+  .kc b { display: block; margin: 5px 0 5px; font-size: 13.5px; line-height: 1.35; }
+  .kc ul { margin: 0 0 7px; padding: 0; list-style: none; font-size: 12.5px; color: #374151; line-height: 1.55; }
+  .kc li::before { content: "ㄴ "; color: #9aa3b2; }
+  .kc li.done { color: #6b7280; } .kc li.done::after { content: " 完"; color: var(--g); font-weight: 800; }
+  .kc li.newl { background: #fff3bf; border-radius: 4px; }
+  .kc .ft { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mu); }
+  .kc.late { border-color: #f3b4b4; }
+  .add { border: 1.5px dashed #b9c0cc; border-radius: 11px; padding: 8px; text-align: center; color: var(--mu); font-size: 13px; cursor: pointer; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .box { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 12px 14px; }
+  .box h3 { margin: 0 0 8px; font-size: 14px; color: var(--n); }
+  .rule { background: #fffbea; border: 1px solid #f4e3a1; border-radius: 12px; padding: 10px 14px; color: #5f4b00; font-size: 13px; line-height: 1.7; margin-top: 12px; }
+  .rule b { color: #3b2f00; }
+
+  /* 카드 상세 (오른쪽 창) */
+  .det { position: fixed; right: 18px; top: 150px; width: 340px; background: #fff; border: 1px solid var(--bd); border-radius: 14px; box-shadow: 0 12px 34px rgba(12,57,148,.18); padding: 14px 16px; z-index: 8; display: none; }
+  .det.on { display: block; }
+  .det label { display: block; font-size: 12px; font-weight: 700; color: #585b60; margin-top: 9px; }
+  .det input, .det select, .det textarea { width: 100%; margin-top: 3px; border: 1px solid #c6c9ce; border-radius: 8px; padding: 6px 9px; font: inherit; font-size: 13px; }
+  .det .seg { display: flex; gap: 4px; margin-top: 3px; } .det .seg span { flex: 1; text-align: center; border: 1px solid #c6c9ce; border-radius: 8px; padding: 5px 0; font-size: 12.5px; cursor: pointer; } .det .seg span.on { background: var(--n); color: #fff; border-color: var(--n); }
+
+  /* ================= 인쇄 양식 (A4 가로) ================= */
+  .pages { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .pg { width: 1123px; height: 794px; background: #fff; box-shadow: 0 4px 22px rgba(0,0,0,.12); position: relative; overflow: hidden; font-family: "Malgun Gothic", sans-serif; }
+  .pg .logo { position: absolute; display: flex; align-items: center; gap: 8px; font-weight: 800; color: #222; }
+  .pg .logo img { height: 34px; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; }
+  .foot::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #e8262d 0%, #f7a1a4 30%, #e9eef3 55%, #8ec7ea 75%, #1f6fc4 100%); }
+  .mog { position: absolute; left: 26px; bottom: 16px; display: flex; align-items: center; gap: 8px; color: #3f4650; font-weight: 800; font-size: 22px; letter-spacing: -.3px; }
+  .mog i { width: 34px; height: 34px; border-radius: 6px; background: #3f4650; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 18px; }
+  .mog small { position: absolute; top: -14px; left: 120px; font-size: 10px; letter-spacing: 3px; font-weight: 700; }
+  .tsp { position: absolute; right: 26px; bottom: 18px; color: #2b2f84; font-weight: 800; font-size: 25px; }
+  /* 표지 */
+  .cv h1 { position: absolute; top: 160px; left: 0; right: 0; text-align: center; font-size: 60px; margin: 0; letter-spacing: 4px; }
+  .cv .dept { position: absolute; top: 455px; left: 0; right: 0; text-align: center; font-size: 23px; font-weight: 800; color: #222a3d; }
+  .cv .date { position: absolute; top: 500px; left: 0; right: 0; text-align: center; font-size: 23px; font-weight: 800; color: #222a3d; }
+  .apv { position: absolute; right: 36px; top: 572px; border-collapse: collapse; }
+  .apv th, .apv td { border: 1px solid #111; width: 118px; text-align: center; font-weight: 400; font-size: 19px; }
+  .apv th { height: 60px; border-bottom-width: 2px; } .apv td { height: 74px; }
+  .stamp { display: inline-flex; flex-direction: column; justify-content: center; width: 36px; height: 50px; border: 2px solid #e11; border-radius: 50%; color: #e11; font-size: 13px; line-height: 1.05; font-weight: 700; }
+  /* 본문 */
+  .band { position: absolute; left: 30px; right: 30px; top: 36px; height: 72px; display: flex; align-items: center; background: linear-gradient(90deg, #0c3994 0%, #3e64b4 45%, #b9c8e6 75%, #e8edf6 100%); }
+  .band h2 { margin: 0 0 0 16px; color: #fff; font-size: 32px; letter-spacing: -.5px; }
+  .band .logo { right: 8px; top: 7px; background: #fff; height: 58px; padding: 0 14px; border-radius: 0 0 0 0; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); font-size: 26px; }
+  .rep { position: absolute; left: 40px; right: 40px; top: 118px; border-collapse: collapse; font-size: 12.6px; }
+  .rep th, .rep td { border: 1px solid #555; }
+  .rep th { background: #b8cce4; font-size: 17px; padding: 4px; }
+  .rep td { vertical-align: top; padding: 6px 8px; line-height: 1.5; }
+  .rep td.who { vertical-align: middle; text-align: center; width: 72px; }
+  .rep td.mid { vertical-align: middle; }
+  .rep .sub { padding-left: 10px; } .rep .sub::before { content: "ㄴ "; }
+  .rep .etc { margin-top: 10px; }
+  .callout { position: absolute; background: #fff3bf; border: 1.5px solid #e0b100; border-radius: 9px; padding: 5px 9px; font-size: 12px; color: #5f4b00; font-family: "Pretendard", "Malgun Gothic", sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.1); }
+  .ptool { display: flex; gap: 8px; justify-content: center; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📝 주간업무일지 시안 B+C <span style="font-weight:400;font-size:14px;color:#6b7280">· 카드 보드(중심) + 한 줄 기록 · 인쇄는 '주간 업무 보고' 양식</span></h1>
+  <p>예시는 첨부하신 12/4 구매팀 보고 내용으로 채웠습니다. 카드를 누르면 오른쪽에 상세가 열리고, 위 한 줄 기록에 써서 Enter를 누르면 고른 카드에 ㄴ 줄로 붙습니다 (저장은 안 됨).</p>
+  <nav class="sw"><button class="on" data-p="w">① 작성 화면</button><button data-p="p">② 인쇄·PDF 양식 (A4 가로 2장)</button></nav>
+</header>
+<main>
+<section class="pane on" id="w">
+  <div class="head">
+    <h2>12월 1주차 <small>11/30(월) ~ 12/4(금) · 구매팀 이병욱</small></h2>
+    <form class="quick" id="qf">
+      <select id="qs"></select>
+      <input id="qi" placeholder="오늘 한 일 한 줄 → 고른 카드에 ㄴ 줄로 붙고 오늘 칸에도 남습니다" value="우수사례 초안 송부">
+      <button class="btn pri">＋ 기록</button>
+    </form>
+    <div class="row"><button class="btn">📥 지난주 이어받기</button><button class="btn">🖨 인쇄·PDF</button><button class="btn pri">💾 저장</button></div>
+  </div>
+  <div class="fold">▾ 요일별 기록 (한 줄 기록·일정·업무협조) — 접을 수 있음</div>
+  <div class="strip" id="strip">
+    <div class="dy"><h5>월 <small>11/30</small></h5><div>동서발전 성과공유회 참석</div><div class="auto">📅 주간 회의 09:00</div></div>
+    <div class="dy"><h5>화 <small>12/1</small></h5><div>남동발전 ChangE-UP 업무 협의 (백상철 위원)</div></div>
+    <div class="dy"><h5>수 <small>12/2</small></h5><div>서산시 고도화 결과보고서 송부</div><div>스폐셜티 비용 신청 추가 자료 송부</div></div>
+    <div class="dy"><h5>목 <small>12/3</small></h5><div>글로벌 마케팅 킥오프</div><div>스마트 CCTV 2차 지원금 신청</div></div>
+    <div class="dy today" id="today"><h5>금 <small>12/4 · 오늘</small></h5><div class="auto">🤝 2공장 전산 장비 검토 (김도아)</div></div>
+  </div>
+
+  <div class="board">
+    <div class="col" data-c="next"><h4>🗓 다음 주 할 일 <span>2</span></h4><p class="hint">→ 보고서 '금주 주요 업무'</p>
+      <div class="kc"><span class="tag t-grant">지원사업</span><span class="pin">주요</span><b>한국서부발전 스마트공장 구축</b><ul><li>업무 대응, 협약서(2공장 공장등록증 발행 후 협약 변경)</li><li>교육(12/7)</li></ul><div class="ft">📅 12/7~</div></div>
+      <div class="kc"><span class="tag t-grant">지원사업</span><span class="pin etc">기타 ▷</span><b>2026년 한국남동발전 중소기업 글로벌 마케팅 지원사업</b><ul><li>베트남 발전사 내방(12/16)</li></ul><div class="ft">📅 12/16</div></div>
+      <div class="add">＋ 카드 추가</div>
+    </div>
+    <div class="col" data-c="ing"><h4>🔵 진행 중 <span>4</span></h4><p class="hint">→ '전주'에 이번 주 한 일, '금주'에 다음 할 일 둘 다</p>
+      <div class="kc" data-k="1"><span class="tag t-grant">지원사업</span><span class="pin">주요</span><b>2026년 충남 서산시 지역산업위기대응 맞춤형 지원사업 수혜기업</b><ul><li class="done">제조공정 고도화 : 연구소 결과보고서 송부</li><li class="done">업종전환 및 스페셜티 전환지원 : 비용 신청 추가 자료 송부</li></ul><div class="bar"><i style="width:80%"></i></div><div class="ft" style="margin-top:5px">다음 ▸ 우수 사례 발표(12/10)<span class="sp"></span>80%</div></div>
+      <div class="kc" data-k="2"><span class="tag t-grant">지원사업</span><span class="pin">주요</span><b>2026년 한국남동발전 중소기업 「ChangE-UP(業전환)」 지원사업</b><ul><li>업무 협의(백상철 위원, 12/1) 및 자료 제출</li></ul><div class="bar"><i style="width:50%"></i></div><div class="ft" style="margin-top:5px">다음 ▸ 요청 자료 및 구조혁신과제 대응<span class="sp"></span>50%</div></div>
+      <div class="kc" data-k="3"><span class="tag t-grant">지원사업</span><span class="pin etc">기타 ▷</span><b>2026년 한국남동발전 중소기업 스마트 CCTV 지원사업</b><ul><li>2차 지원금 신청 및 최종보고서 제출</li></ul><div class="bar"><i style="width:70%"></i></div><div class="ft" style="margin-top:5px">다음 ▸ 2공장 CCTV설치 및 네트워크 연결('27년 초)<span class="sp"></span>70%</div></div>
+      <div class="kc" data-k="4"><span class="tag t-grant">지원사업</span><span class="pin">주요</span><b>2026년도 한국중부발전㈜ 대·중소기업 혁신 파트너십 지원사업</b><ul><li>업무 대응</li></ul><div class="bar"><i style="width:40%"></i></div><div class="ft" style="margin-top:5px">40%</div></div>
+    </div>
+    <div class="col" data-c="done"><h4>✅ 이번 주 끝냄 <span>4</span></h4><p class="hint">→ '전주 주요 업무'에만</p>
+      <div class="kc"><span class="tag t-grant">지원사업</span><span class="pin">주요</span><b>2026년 한국동서발전 중소기업 업의전환 지원사업</b><ul><li>성과공유회(11/30)</li></ul><div class="bar"><i class="full" style="width:100%"></i></div></div>
+      <div class="kc"><span class="tag t-grant">지원사업</span><span class="pin">주요</span><b>한국남동발전 글로벌 마케팅</b><ul><li>킥 오프(12/3)</li></ul><div class="bar"><i class="full" style="width:100%"></i></div></div>
+      <div class="kc"><span class="tag t-ga">시설</span><span class="pin etc">기타 ▷</span><b>한국남동발전 협력중소기업 에너지효율화 지원사업</b><ul><li>건조로 개선 점검(김동수, 변진수 부장 진행)</li></ul><div class="bar"><i class="full" style="width:100%"></i></div></div>
+      <div class="kc"><span class="tag t-it">전산</span><span class="pin etc">기타 ▷</span><b>2공장 이전 관련 전산 장비 및 네트워크 검토(김도아 사원)</b><ul></ul><div class="bar"><i class="full" style="width:100%"></i></div></div>
+    </div>
+    <div class="col" data-c="hold"><h4>⏸ 보류 <span>1</span></h4><p class="hint">→ '비고' 칸</p>
+      <div class="kc"><span class="tag t-buy">구매</span><b>사무용품 단가 재계약</b><ul><li>내년 예산 확정 후</li></ul></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="box"><h3>📝 비고 (보고서 비고 칸)</h3><div contenteditable class="muted" style="min-height:40px">사무용품 단가 재계약 보류 (내년 예산 확정 후)</div></div>
+    <div class="box"><h3>🔁 다음 주로 넘길 때</h3><div class="muted" style="line-height:1.7">금요일 저장 후 다음 주를 열면: <b>끝냄</b> 카드는 빠지고, <b>진행 중</b> 카드의 '다음 ▸'이 새 ㄴ 줄로, <b>다음 주 할 일</b>은 진행 중으로 옮겨집니다.</div></div>
+  </div>
+  <div class="rule">📄 <b>인쇄할 때 칸이 이렇게 채워집니다</b> — <b>전주 주요 업무</b> = 진행 중 + 끝냄 카드의 이번 주 ㄴ 줄 (끝낸 줄 뒤에 完) · <b>금주 주요 업무</b> = 다음 주 할 일 카드 + 진행 중 카드의 '다음 ▸' · <b>비고</b> = 보류 카드·비고 메모. '주요' 카드는 1. 2. 3. 번호로, '기타' 카드는 그 아래 ▷ 로 나갑니다. 같은 팀 여러 사람이면 사람마다 한 줄(구분 칸에 '구매 이병욱')씩 쌓입니다.</div>
+
+  <div class="det" id="det">
+    <div class="row"><b style="color:var(--n)">카드 상세</b><span class="sp"></span><span style="cursor:pointer" onclick="det.classList.remove('on');document.querySelectorAll('.kc').forEach(k=>k.classList.remove('sel'))">✕</span></div>
+    <label>업무 (사업명)<input id="d-t"></label>
+    <label>구분<select><option>지원사업</option><option>구매</option><option>전산</option><option>시설</option><option>총무</option></select></label>
+    <label>보고서에서<div class="seg"><span class="on">주요 (1. 2. 3.)</span><span>기타 (▷)</span></div></label>
+    <label>상태<div class="seg"><span>다음 주</span><span class="on">진행 중</span><span>끝냄</span><span>보류</span></div></label>
+    <label>이번 주 한 일 (ㄴ 줄, 한 줄에 하나 · 끝낸 줄은 앞에 ✔)<textarea id="d-l" rows="4"></textarea></label>
+    <label>다음 ▸ (다음 주에 할 일)<input id="d-n"></label>
+    <label>기한 · 진행률<div class="row"><input type="date" value="2026-12-10" style="flex:1"><input type="number" value="80" style="width:70px">%</div></label>
+  </div>
+</section>
+
+<section class="pane" id="p">
+  <div class="ptool"><span class="muted" style="align-self:center">인쇄 창에서 <b>PDF로 저장</b>을 고르면 PDF가 됩니다 · 노란 쪽지는 설명용(인쇄 안 됨)</span></div>
+  <div class="pages">
+    <!-- 1장: 표지 -->
+    <div class="pg cv">
+      <div class="logo" style="right:36px;top:34px;font-size:27px"><img src="../public/logo.png" alt="SN"></div>
+      <h1>주간 업무 보고</h1>
+      <div class="dept">구매/관리</div>
+      <div class="date">2026.12.04</div>
+      <table class="apv"><tr><th>관리팀</th><th>승인</th></tr><tr><td><span class="stamp">윤<br>정<br>아</span></td><td></td></tr></table>
+      <div class="foot"><div class="mog"><small>모젠트릭</small><i>G</i>Mogentric</div><div class="tsp">Total Smart Solution Partner</div></div>
+      <div class="callout" style="left:330px;top:440px">부서 = 팀 설정 · 날짜 = 그 주 금요일 (고칠 수 있음)</div>
+      <div class="callout" style="left:620px;top:660px">결재란 도장: 담당자 이름 도장 자동 (승인 칸은 빈칸)</div>
+    </div>
+    <!-- 2장: 팀 표 -->
+    <div class="pg">
+      <div class="band"><h2>1. 주간업무보고_구매팀</h2><div class="logo"><img src="../public/logo.png" alt="SN"></div></div>
+      <table class="rep">
+        <colgroup><col style="width:72px"><col><col><col style="width:84px"></colgroup>
+        <tr><th rowspan="2">구분</th><th>전주 주요 업무</th><th>금주 주요 업무</th><th rowspan="2">비고</th></tr>
+        <tr><th>2026.11.30~2026.12.04</th><th>2026.12.07~2026.12.11</th></tr>
+        <tr>
+          <td class="who">구매<br>이병욱</td>
+          <td>
+            1. 2026년 충남 서산시 지역산업위기대응 맞춤형 지원사업 수혜기업<div class="sub">제조공정 고도화 : 연구소 결과보고서 송부 完</div><div class="sub">업종전환 및 스페셜티 전환지원 : 비용 신청 추가 자료 송부 完</div><div class="sub" style="background:#fff3bf">우수사례 초안 송부</div>
+            2. 2026년 한국동서발전 중소기업 업의전환 지원사업<div class="sub">성과공유회(11/30)</div>
+            3. 2026년도 한국중부발전㈜ 대·중소기업 혁신 파트너십 지원사업<div class="sub">업무 대응</div>
+            4. 2026년 한국남동발전 중소기업 「ChangE-UP(業전환)」 지원사업<div class="sub">업무 협의(백상철 위원, 12/1) 및 자료 제출</div>
+            5. 한국남동발전 글로벌 마케팅<div class="sub">킥 오프(12/3)</div>
+            <div class="etc">▷ 한국남동발전 협력중소기업 에너지효율화 지원사업<div class="sub">건조로 개선 점검(김동수, 변진수 부장 진행)</div>
+            ▷ 2026년 한국남동발전 중소기업 스마트 CCTV 지원사업<div class="sub">2차 지원금 신청 및 최종보고서 제출</div>
+            ▷ 2공장 이전 관련 전산 장비 및 네트워크 검토(김도아 사원)</div>
+          </td>
+          <td class="mid">
+            1. 한국서부발전 스마트공장 구축<div class="sub">업무 대응, 협약서(2공장 공장등록증 발행 후 협약 변경)</div><div class="sub">교육(12/7)</div>
+            2. 2026년 충남 서산시 지역산업위기대응 맞춤형 지원사업 수혜기업<div class="sub">우수 사례 발표(12/10)</div>
+            3. 2026년 한국남동발전 중소기업 「ChangE-UP(業전환)」 지원사업<div class="sub">요청 자료 및 구조혁신과제 대응</div>
+            <div class="etc">▷ 2026년 한국남동발전 중소기업 글로벌 마케팅 지원사업<div class="sub">베트남 발전사 내방(12/16)</div>
+            ▷ 2026년 한국남동발전 중소기업 스마트 CCTV 지원사업<div class="sub">2공장 CCTV설치 및 네트워크 연결('27년 초)</div></div>
+          </td>
+          <td class="mid" style="font-size:12px">사무용품 단가 재계약 보류</td>
+        </tr>
+      </table>
+      <div class="foot"><div class="mog"><small>모젠트릭</small><i>G</i>Mogentric</div><div class="tsp">Total Smart Solution Partner</div></div>
+      <div class="callout" style="left:150px;top:690px">글이 넘치면 글자 크기를 줄여 한 장에 맞춤 (그래도 넘치면 다음 장으로)</div>
+      <div class="callout" style="left:560px;top:150px;">팀이 여러 개면 '2. 주간업무보고_관리팀' 장이 이어서 붙음</div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  $$(".sw button").forEach((b) => b.onclick = () => { $$(".sw button").forEach((x) => x.classList.toggle("on", x === b)); $$(".pane").forEach((p) => p.classList.toggle("on", p.id === b.dataset.p)); scrollTo(0, 0); });
+  const det = $("#det");
+  const cards = $$(".kc");
+  // 한 줄 기록: 카드 고르기 목록
+  $("#qs").innerHTML = cards.map((k, i) => `<option value="${i}">${$("b", k).textContent.replace(/^2026년(도)? /, "").slice(0, 26)}</option>`).join("");
+  $("#qs").value = String(cards.findIndex((k) => k.dataset.k === "1"));
+  $("#qf").onsubmit = (e) => {
+    e.preventDefault();
+    const t = $("#qi").value.trim(); if (!t) return;
+    const k = cards[+$("#qs").value];
+    const li = document.createElement("li"); li.textContent = t; li.className = "newl"; $("ul", k).appendChild(li);
+    const d = document.createElement("div"); d.textContent = `${t}`; d.className = "new"; $("#today").appendChild(d);
+    k.scrollIntoView({ block: "center", behavior: "smooth" }); $("#qi").value = "";
+  };
+  cards.forEach((k) => k.onclick = () => {
+    cards.forEach((x) => x.classList.toggle("sel", x === k));
+    $("#d-t").value = $("b", k).textContent;
+    $("#d-l").value = $$("li", k).map((l) => (l.classList.contains("done") ? "✔ " : "") + l.textContent).join("\n");
+    const n = $(".ft", k)?.textContent.match(/다음 ▸ (.*?)(\d+%)?$/); $("#d-n").value = n ? n[1].trim() : "";
+    det.classList.add("on");
+  });
+  $$(".det .seg").forEach((g) => $$("span", g).forEach((s) => s.onclick = () => { $$("span", g).forEach((x) => x.classList.toggle("on", x === s)); }));
+</script>
+</body>
+</html>
