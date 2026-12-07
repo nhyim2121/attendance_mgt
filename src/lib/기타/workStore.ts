@@ -67,3 +67,11 @@ export const deleteCoop = (id: string) => del(`coop:${id}`);
 export const loadPlans = cache(async (uid: string): Promise<Plan[]> =>
   ((await get<Partial<Plan>[]>(`plan:${uid}`)) ?? []).map((p) => ({ end: "", from: "", to: "", place: "", memo: "", repeat: "안 함", until: "", done: [], kind: "기타", ...p }) as Plan));
 export const savePlans = (uid: string, list: Plan[]) => put(`plan:${uid}`, list);
+
+// ---------------------------------------------------------------- 주간업무보고 설정 (구분 목록·구분 칸 이름·제목)
+export async function loadWkCfg(uid: string, name: string): Promise<import("./weekly").WkCfg> {
+  const { DEFAULT_SECS } = await import("./weekly");
+  const v = await get<Partial<import("./weekly").WkCfg>>(`wkcfg:${uid}`);
+  return { secs: v?.secs?.length ? v.secs : DEFAULT_SECS, who: v?.who ?? `관리\n${name}`, title: v?.title ?? "2. 주간업무보고_관리팀" };
+}
+export const saveWkCfg = (uid: string, cfg: import("./weekly").WkCfg) => put(`wkcfg:${uid}`, cfg);

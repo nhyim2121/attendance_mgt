@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { type KpiProps, Kpis, Win } from "@/components/대시/parts";
 import { canBid, requireUser } from "@/lib/auth";
-import { allRows } from "@/lib/대시/data";
-import { DONE_STAGES } from "@/lib/총무/bid";
+import { allRows, todos } from "@/lib/대시/data";
+import { DATE_KEYS, DONE_STAGES, STAGES } from "@/lib/총무/bid";
+import { currentStage, GRANT_DONE, stageOf, stagePercent } from "@/lib/총무/grants";
+import { cardsOfWeek, type ProcHit } from "@/lib/기타/weekly";
+import Board from "./Board";
 import { loadBids } from "@/lib/총무/bidStore";
 import { addDays, todayKst } from "@/lib/time";
-import { carryOver, emptyLog, logAvg, mondayOf, occurrences, weekRange, weekTitle, type WRow } from "@/lib/기타/work";
-import { allLogs, loadCoops, loadLog, loadPlans, logsOf, people } from "@/lib/기타/workStore";
-import { PrintButton, type Suggest, WeekEditor, WeekPrint } from "../forms";
+import { logAvg, mondayOf, occurrences, weekRange, weekTitle, type WRow } from "@/lib/기타/work";
+import { allLogs, loadCoops, loadLog, loadPlans, loadWkCfg, logsOf, people } from "@/lib/기타/workStore";
+import { PrintButton, WeekPrint } from "../forms";
 
 export const metadata = { title: "주간업무일지 · 통합관리시스템" };
 const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
@@ -43,9 +46,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <header className="u-hello ar noprint" style={{ ["--c" as string]: "#6d28d9" }}>
         <span className="u-date"><Link href="/misc">기타</Link> › 주간업무일지</span>
         <h1>주간업무일지 <mark>{title}</mark></h1>
-        <p>{range} · 지난주에 적은 &lsquo;차주 계획&rsquo;이 이번 주 일지에 자동으로 들어옵니다. 실적만 채우면 끝.</p>
+        <p>{range} · 업무를 카드로 등록하고 한 일은 한 줄씩 기록하세요. 편하게 적어도 정리되고, 인쇄하면 주간업무보고 양식으로 나옵니다.</p>
         <span className="u-cover" aria-hidden>📓</span>
-        <div className="u-note"><b>작성 요령</b>업무마다 한 줄 · 실적은 숫자·결과 위주 · 차주 계획은 다음 주 일지로 넘어감</div>
+        <div className="u-note"><b>작성 요령</b>업무마다 카드 한 장 · 한 일은 위 한 줄 기록으로 · 진행중 카드는 다음 주로 이어짐</div>
       </header>
       <div className="noprint"><Kpis items={kpis} /></div>
 
@@ -105,57 +108,55 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 type Me = Awaited<ReturnType<typeof requireUser>>;
 type Log = Awaited<ReturnType<typeof loadLog>>;
 
-/** 내 일지: 이번 주 일지가 없으면 지난 일지에서 이어 받는다 */
+/** 내 일지 (2026-12-07 카드 보드): 이번 주 일지가 없으면 지난주 진행중 카드를 이어 받는다. 오른쪽 캘린더는 개인일정. */
 async function MyWeek({ me, monday, title, range, log, last }: { me: Me; monday: string; title: string; range: string; log: Log; last: Log }) {
-  const initial: WRow[] = log ? log.rows : carryOver(last, sid);
-  const suggest = await suggestions(me, monday, initial);
-  const base = log ?? emptyLog(me.name);
+  const today = todayKst();
+  const [cfg, plans, hits] = await Promise.all([loadWkCfg(me.id, me.name), loadPlans(me.id), procHits(me, today)]);
+  const { cards, carried } = cardsOfWeek(log, last, cfg.secs, sid);
   return (
-    <div className="u-grid">
-      <Win en="WEEKLY REPORT" ko={`${me.name} · ${title} (${range})`} className="s12">
-        <div className="fd-btns noprint" style={{ justifyContent: "flex-start", marginBottom: 10 }}>
-          <PrintButton label="🖨️ 인쇄 (결재용 한 장)" />
-          <a className="fd-btn" href={`/api/misc/weekly?w=${monday}&who=me`}>📊 엑셀로 내려받기</a>
-        </div>
-        <WeekEditor key={monday} monday={monday} title={title} range={range} name={me.name} initial={initial}
-          issue0={base.issue} request0={base.request} carried={log ? 0 : initial.length} saved={log?.updatedAt ?? ""} suggest={suggest} />
-      </Win>
-    </div>
+    <Board monday={monday} title={title} range={range} name={me.name} today={today} cards0={cards} carried={carried}
+      daily0={log?.daily ?? []} issue0={log?.issue ?? ""} request0={log?.request ?? ""} remark0={log?.remark ?? ""} saved={log?.updatedAt ?? ""}
+      cfg0={cfg} hits={hits} plans={plans} key={monday} />
   );
 }
 
-/** 이번 주 기록에서 일지 줄 후보: 내가 맡은 업무협조 · 개인일정 · 진행 건·할 일(관리자) · 입찰(공유 계정) */
-async function suggestions(me: Me, monday: string, rows: WRow[]): Promise<Suggest[]> {
-  const sun = addDays(monday, 6);
-  const inWeek = (d?: string) => !!d && d.slice(0, 10) >= monday && d.slice(0, 10) <= sun;
+/** 기한·진행률 후보: 사이트에서 기한이 있는 행정절차·일정을 모은다 (지난 30일 ~ 앞으로 120일).
+ *  입찰(단계 → 진행률) · 지원사업(단계 → 진행률) · 업무협조(상태 → 진행률) · 개인일정 · 그 밖의 대장 기한·만기(할 일 모음) */
+async function procHits(me: Me, today: string): Promise<ProcHit[]> {
+  const from = addDays(today, -30), to = addDays(today, 120);
+  const inRange = (d?: string) => !!d && d.slice(0, 10) >= from && d.slice(0, 10) <= to;
   const admin = me.role === "관리자";
-  const [coops, plans, ledger, bids] = await Promise.all([loadCoops(), loadPlans(me.id), admin ? allRows() : Promise.resolve([]), canBid(me) ? loadBids() : Promise.resolve([])]);
-  const out: Suggest[] = [];
-  for (const c of coops) {
-    if (c.owner !== me.name && c.by !== me.name) continue;
-    const notes = c.log.filter((l) => inWeek(l.at) && !l.text.startsWith("상태:") && !l.text.endsWith("등록"));
-    if (inWeek(c.doneAt)) out.push({ cat: "업무협조", task: `[${c.dept}] ${c.title}`, done: `완료${c.result ? ` — ${c.result}` : ""}`, from: "업무협조" });
-    else if (notes.length || inWeek(c.asked) || inWeek(c.due)) out.push({ cat: "업무협조", task: `[${c.dept}] ${c.title}`, done: notes.map((l) => `${md(l.at)} ${l.text}`).join(" / ") || `${c.status}${c.due ? ` (기한 ${md(c.due)})` : ""}`, from: "업무협조" });
-  }
-  for (const p of plans) {
-    if (p.kind === "개인") continue;
-    for (const h of occurrences(p, monday, sun)) {
-      if (h.multi && h.day !== h.start && h.day !== monday) continue;
-      out.push({ cat: p.kind === "교육" ? "인사·노무" : "기타", task: p.title, done: `${md(h.day)} ${p.kind}${p.place ? ` · ${p.place}` : ""}${h.done ? " 완료" : ""}`, from: "개인일정" });
+  const [coops, plans, rows, bids, tds] = await Promise.all([loadCoops(), loadPlans(me.id), admin ? allRows() : Promise.resolve([]),
+    canBid(me) ? loadBids() : Promise.resolve([]), todos(admin).catch(() => [])]);
+  const out: ProcHit[] = [];
+  const BID_PCT: Record<string, number> = { "검토 중": 10, "참여 결정": 20, "서류 준비": 30, "투찰 완료": 50, 개찰: 65, 낙찰: 80, 계약: 100 };
+  for (const b of bids) {
+    if (b.stage === "새 공고" || b.stage === "불참") continue;
+    for (const [k, label] of DATE_KEYS) {
+      const d = b.dates[k];
+      if (inRange(d)) out.push({ title: `${b.name} · ${label.split(" (")[0]}`, from: "입찰관리", due: d!.slice(0, 10), pct: BID_PCT[b.stage] ?? (DONE_STAGES.includes(b.stage) ? 100 : STAGES.indexOf(b.stage) * 8), step: b.stage, href: `/bid/item?id=${b.id}` });
     }
   }
-  for (const r of ledger) {
-    if (r.book !== "tasks") continue;
+  for (const r of rows) {
+    if (r.book !== "grants") continue;
     const d = r.data as Record<string, string>;
-    if (inWeek(d.due) || inWeek(r.day ?? "")) out.push({ cat: "기타", task: d.title ?? "할 일", done: `${d.status || "진행 중"}${d.due ? ` (기한 ${md(d.due)})` : ""}`, from: "할 일" });
+    if (GRANT_DONE.includes(d.folder ?? "")) continue;
+    const stg = currentStage(d), pct = stagePercent(stg), step = stageOf(stg)?.label ?? "";
+    if (inRange(d.nextAt)) out.push({ title: `${d.name} · ${d.next || "다음 할 일"}`, from: "지원사업", due: d.nextAt, pct, step, href: `/ga/grants/item?id=${r.id}` });
+    if (inRange(d.to)) out.push({ title: `${d.name} · 사업 종료`, from: "지원사업", due: d.to, pct, step, href: `/ga/grants/item?id=${r.id}` });
   }
-  for (const b of bids) {
-    if (b.stage === "새 공고") continue;
-    const hit = Object.entries(b.dates).filter(([, v]) => inWeek(v));
-    if (hit.length || (inWeek(b.bidAt) && !DONE_STAGES.includes(b.stage))) out.push({ cat: "입찰", task: b.name, done: `${b.stage}${b.dates.bidClose ? ` · 투찰 마감 ${md(b.dates.bidClose)}` : ""}`, from: "입찰" });
+  const COOP_PCT: Record<string, number> = { 접수: 10, "진행 중": 50, "회신 대기": 70, 완료: 100, 보류: 0 };
+  for (const c of coops) if (inRange(c.due) && c.status !== "보류") out.push({ title: `[${c.dept}] ${c.title}`, from: "업무협조", due: c.due, pct: COOP_PCT[c.status] ?? null, step: c.status, href: `/misc/coop?id=${c.id}` });
+  for (const p of plans) for (const h of occurrences(p, today, addDays(today, 60)).filter((x) => x.day === x.start).slice(0, 4)) {
+    if (p.kind !== "개인") out.push({ title: p.title, from: `개인일정 · ${p.kind}`, due: h.day, pct: null, step: "", href: `/misc/plan?d=${h.day}` });
   }
-  const have = rows.map((r) => r.task);
-  return out.filter((s, i) => !have.some((t) => t && (t.includes(s.task) || s.task.includes(t))) && out.findIndex((x) => x.task === s.task && x.from === s.from) === i).slice(0, 30);
+  for (const t of tds) {
+    if (t.left === null || ["/bid", "/misc/coop", "/misc/plan"].includes(t.icon) || t.href.includes("grants")) continue;
+    const due = addDays(today, t.left);
+    if (inRange(due)) out.push({ title: t.title, from: t.sub.split(" · ")[0], due, pct: null, step: "", href: t.href });
+  }
+  const seen = new Set<string>();
+  return out.filter((h) => { const k = `${h.title}|${h.due}`; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 400);
 }
 
 function TeamGrid({ team, logs, weeks }: { team: { id: string; name: string }[]; logs: { uid: string; monday: string; log: { rows: WRow[] } }[]; weeks: string[] }) {

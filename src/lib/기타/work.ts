@@ -5,7 +5,11 @@ import { addDays, daysBetween, weekday } from "../time";
 // ---------------------------------------------------------------- 주간업무일지
 /** 일지 한 줄: 구분 · 업무 · (지난주에 세운) 계획 · 금주 실적 · 진행률 · 차주 계획 · 비고 */
 export interface WRow { id: string; cat: string; task: string; prev: string; done: string; pct: number; next: string; note: string }
-export interface WeekLog { name: string; rows: WRow[]; issue: string; request: string; updatedAt: string }
+export interface WeekLog {
+  name: string; rows: WRow[]; issue: string; request: string; updatedAt: string;
+  /** 카드 보드 (2026-12-07~, lib/기타/weekly.ts). 있으면 rows는 여기서 만든 사본 */
+  cards?: import("./weekly").WCard[]; daily?: import("./weekly").DayNote[]; remark?: string;
+}
 export const WCATS = ["총무", "인사·노무", "입찰", "업무협조", "인증", "환경안전", "회계", "기타"] as const;
 
 export const mondayOf = (day: string) => addDays(day, -weekday(day));
