@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import CsvButton from "@/components/CsvButton";
 import PrintButton from "@/components/PrintButton";
 import { Badge, Fab, useSnack } from "@/components/ux/Kit";
-import { daysBetween, DEPT_ORDER, type EmpProfile, type HrPerson, milText, PROFILE_FIELDS, sortDepts, untilOf } from "@/lib/인사노무/hrPeople";
+import { daysBetween, DEPT_ORDER, type EmpProfile, type HrPerson, JOB_SEP, milText, PROFILE_FIELDS, sortDepts, splitJobs, untilOf } from "@/lib/인사노무/hrPeople";
 import { saveHrProfile, showRrn } from "@/app/(app)/(hr)/employees/actions";
 
 type Col = { k: string; label: string; g: string; v: (p: HrPerson) => string; num?: boolean; c?: boolean };
@@ -258,6 +258,32 @@ export function Timeline({ p, today }: { p: HrPerson; today: string }) {
   );
 }
 
+/** 직무 체크박스: 목록에서 여러 개 + 목록에 없는 직무는 직접 입력 */
+function JobChecks({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
+  const picked = splitJobs(value);
+  const [extra, setExtra] = useState("");
+  const all = [...options, ...picked.filter((j) => !options.includes(j))];
+  const set = (xs: string[]) => onChange(all.filter((j) => xs.includes(j)).concat(xs.filter((j) => !all.includes(j))).join(JOB_SEP));
+  const toggle = (j: string) => set(picked.includes(j) ? picked.filter((x) => x !== j) : [...picked, j]);
+  const add = () => { const v = extra.trim().replaceAll(JOB_SEP, " "); if (v && !picked.includes(v)) set([...picked, v]); setExtra(""); };
+  return (
+    <div className="hp-checks">
+      <span>{label}{picked.length > 0 && <em> · {picked.length}개 선택</em>}</span>
+      <div className="hp-chk-list">
+        {all.map((j) => (
+          <label key={j} className={picked.includes(j) ? "on" : ""}>
+            <input type="checkbox" checked={picked.includes(j)} onChange={() => toggle(j)} />{j}
+          </label>))}
+        <span className="hp-chk-add">
+          <input className="hp-inp" value={extra} placeholder="직접 입력" onChange={(e) => setExtra(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+          <button type="button" className="hp-btn" onClick={add}>추가</button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function EditProfile({ p, onDone }: { p: HrPerson; onDone: () => void }) {
   const [f, setF] = useState<EmpProfile>(p.profile);
   const [pending, start] = useTransition();
@@ -270,7 +296,9 @@ function EditProfile({ p, onDone }: { p: HrPerson; onDone: () => void }) {
       <div className="hp-form">
         {groups.map((g) => [
           <h4 key={g}>{g}</h4>,
-          ...PROFILE_FIELDS.filter((x) => x.group === g).map((x) => (
+          ...PROFILE_FIELDS.filter((x) => x.group === g).map((x) => x.type === "checks"
+            ? <JobChecks key={x.k} label={x.label} options={x.options!} value={f[x.k] ?? ""} onChange={(v) => setF({ ...f, [x.k]: v })} />
+            : (
             <label key={x.k}>{x.label}
               {x.type === "select"
                 ? <select className="hp-inp" value={f[x.k] ?? ""} onChange={(e) => setF({ ...f, [x.k]: e.target.value })}>

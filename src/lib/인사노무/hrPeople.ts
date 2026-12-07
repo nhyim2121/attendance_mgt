@@ -19,10 +19,24 @@ export const EDUS = ["박사", "석사", "학사", "전문학사", "고졸", "�
 export const MILITARY = ["군필", "미필", "면제", "해당 없음", "산업기능요원(현역)", "산업기능요원(보충역)", "전문연구요원"];
 export const INS = ["4대보험", "건강·고용·산재 (국민연금 제외)", "고용·산재만", "국민·건강 (임원)"];
 export const REASONS = ["개인사유", "이직", "계약만료", "정년퇴직", "권고사직", "기타"];
+/** 직무 체크박스 (여러 개 고르면 "권선·조립"처럼 가운뎃점으로 이어 저장) */
+export const JOBS = ["경영", "연구개발", "설계", "영업", "구매", "생산관리", "권선", "조립", "가공", "용접", "도장", "시험·검사", "품질관리", "출하·물류", "A/S", "총무·인사", "회계·재무", "전산"];
+export const JOB_SEP = "·";
+/** 저장된 직무 문자열 → 고른 항목들 ("시험·검사"처럼 가운뎃점이 든 항목은 통째로 먼저 찾는다) */
+export function splitJobs(s: string): string[] {
+  let rest = s ?? "";
+  const out: string[] = [];
+  for (const j of [...JOBS].sort((a, b) => b.length - a.length)) {
+    const re = new RegExp(`(^|[·,/\\s])${j.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}(?=$|[·,/\\s])`);
+    if (re.test(rest)) { out.push(j); rest = rest.replace(re, "$1"); }
+  }
+  const extra = rest.split(/[·,/]/).map((x) => x.trim()).filter(Boolean);
+  return [...JOBS.filter((j) => out.includes(j)), ...extra];
+}
 
-type F = { k: keyof EmpProfile; label: string; group: string; type: "text" | "select" | "date" | "tel"; options?: string[]; ph?: string };
+type F = { k: keyof EmpProfile; label: string; group: string; type: "text" | "select" | "date" | "tel" | "checks"; options?: string[]; ph?: string };
 export const PROFILE_FIELDS: F[] = [
-  { k: "job", label: "직무", group: "근무", type: "text", ph: "권선·조립·설계…" },
+  { k: "job", label: "직무 (여러 개 고를 수 있음)", group: "근무", type: "checks", options: JOBS },
   { k: "site", label: "근무지", group: "근무", type: "select", options: SITES },
   { k: "empType", label: "고용형태", group: "근무", type: "select", options: EMP_TYPES },
   { k: "grp", label: "직군 (월보)", group: "근무", type: "select", options: GRPS },

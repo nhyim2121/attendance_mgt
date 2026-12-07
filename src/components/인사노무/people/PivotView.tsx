@@ -3,13 +3,14 @@
 import { useState } from "react";
 import CsvButton from "@/components/CsvButton";
 import PrintButton from "@/components/PrintButton";
-import { AGE_BANDS, EDUS, EMP_TYPES, GRPS, type HrPerson, JOBCATS, MILITARY, SITES, sortDepts, sortRanks, TENURE_BANDS } from "@/lib/인사노무/hrPeople";
+import { AGE_BANDS, EDUS, EMP_TYPES, GRPS, type HrPerson, JOBCATS, JOBS, MILITARY, SITES, sortDepts, sortRanks, splitJobs, TENURE_BANDS } from "@/lib/인사노무/hrPeople";
 import { PeopleModal } from "./common";
 
 type Dim = { label: string; get: (p: HrPerson) => string; order?: string[] };
 const DIMS: Record<string, Dim> = {
   dept: { label: "부서", get: (p) => p.dept }, rank: { label: "직급", get: (p) => p.rank },
   grp: { label: "직군(월보)", get: (p) => p.grp, order: GRPS }, field: { label: "현장·사무", get: (p) => p.field, order: ["현장", "사무"] },
+  job: { label: "직무 (주 직무)", get: (p) => splitJobs(p.job)[0] || "미입력", order: [...JOBS, "미입력"] },
   jobcat: { label: "직무 구분", get: (p) => p.jobcat, order: JOBCATS }, site: { label: "근무지", get: (p) => p.site || "미입력", order: [...SITES, "미입력"] },
   empType: { label: "고용형태", get: (p) => p.empType, order: EMP_TYPES }, edu: { label: "최종학력", get: (p) => p.edu || "미입력", order: [...EDUS, "미입력"] },
   age: { label: "연령대", get: (p) => p.ageBand, order: [...AGE_BANDS, "모름"] }, tenure: { label: "근속구간", get: (p) => p.tenureBand, order: TENURE_BANDS },
