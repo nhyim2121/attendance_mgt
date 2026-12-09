@@ -296,7 +296,7 @@ export default function LeaveWindow({ r, env, tab, setTab, onClose, onMove }: {
         <header className="lw-h">
           <div className="lw-who"><button type="button" className="lw-b" aria-label="앞 직원" onClick={() => guard(() => onMove(-1))}>‹</button><button type="button" className="lw-b" aria-label="다음 직원" onClick={() => guard(() => onMove(1))}>›</button>
             <div><b>{r.name}</b><span>{[r.dept, r.rank, r.joinDate && `입사 ${r.joinDate}`, r.isNew && "1년 미만"].filter(Boolean).join(" · ")}</span></div></div>
-          <dl><div><dt>총 부여</dt><dd>{n4(r.total)}</dd></div><div><dt>사용</dt><dd>{n4(r.used)}</dd></div><div className={r.remain < 0 ? "neg" : ""}><dt>잔여</dt><dd>{n4(r.remain)}</dd></div><div><dt>사용률</dt><dd>{rate}%</dd></div></dl>
+          <dl><div><dt>총 부여</dt><dd>{n4(r.total)}</dd></div><div><dt>사용</dt><dd>{n4(r.used)}</dd></div><div><dt>잔여</dt><dd>{n4(r.remain)}</dd></div><div><dt>사용률</dt><dd>{rate}%</dd></div></dl>
           <button type="button" className="lw-b x" aria-label="닫기" onClick={() => close.current()}>×</button>
         </header>
         <nav className="lw-tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { if (k !== tab) guard(() => setTab(k)); }}>{l}</button>)}<span title={r.note}>{r.note}</span></nav>
