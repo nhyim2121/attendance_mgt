@@ -2,6 +2,7 @@
  *
  * - 이미 8501 포트에서 사이트가 돌고 있으면 아무것도 하지 않고 끝낸다 (중복 실행 방지).
  * - Supabase(Docker)를 켜고, 저장소를 백업하고 PC 보안점검(security-check.mjs)을 한 뒤 사이트를 켠다. 사이트가 멈추면 몇 초 뒤 다시 켠다.
+ * - 1분마다 건강 점검: DB(Docker)가 꺼지면 다시 켜고, 사이트가 3분째 응답이 없으면 강제로 다시 켠다.
  * - 10분마다 DB 백업(바뀌었을 때만), 1시간마다 업무 자료 폴더 백업.
  * - 08~20시 2시간마다 입찰 공고 자동 불러오기 (/api/bid/fetch, .env.local BID_CRON_KEY).
  * - 서버 출력: 데이터/logs/server-YYYYMMDD.log, 재시작 기록: 데이터/logs/watchdog.log
@@ -75,6 +76,55 @@ function scheduleBackups() {
   }, 10 * 60e3);
 }
 
+/** 지금 돌고 있는 사이트 프로세스 (건강 점검이 멈춘 사이트를 끄는 데 씀) */
+let current = null;
+
+/** 건강 점검 (2026-12-10): 1분마다
+ * - 데이터베이스(Supabase 컨테이너)가 꺼져 있으면 Docker Desktop·Supabase를 다시 켠다 (절전 복귀·Docker 오류 대비)
+ * - 사이트 프로세스는 살아 있는데 3번 연속 응답이 없으면 (멈춤) 강제로 끈다 → 아래 반복문이 다시 켠다 */
+function scheduleHealthCheck() {
+  let fails = 0, dbBusy = false;
+  const dbUp = () => {
+    const r = spawnSync('docker ps --filter "name=supabase_db_caps-attendance-app" --format "{{.Status}}"',
+      { cwd: ROOT, windowsHide: true, shell: true, encoding: "utf8", timeout: 20_000 });
+    return r.status === 0 && /^Up/m.test(r.stdout || "");
+  };
+  const reviveDb = () => {
+    dbBusy = true;
+    log("데이터베이스가 꺼져 있어 다시 켭니다.");
+    if (spawnSync("docker info", { windowsHide: true, shell: true, timeout: 20_000 }).status !== 0) {
+      const exe = "C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe";
+      if (existsSync(exe)) spawn(exe, [], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+    }
+    let tries = 0;
+    const attempt = () => {
+      const p = spawn("npx supabase start", { cwd: ROOT, windowsHide: true, shell: true, stdio: "ignore" });
+      p.on("exit", (code) => {
+        if (code === 0) { log("데이터베이스를 다시 켰습니다."); dbBusy = false; }
+        else if (++tries < 30) setTimeout(attempt, 10_000);
+        else { log("데이터베이스를 다시 켜지 못했습니다 (5분 시도). 다음 점검 때 다시 시도합니다."); dbBusy = false; }
+      });
+      p.on("error", () => { dbBusy = false; });
+    };
+    attempt();
+  };
+  setInterval(async () => {
+    if (!dbBusy && !dbUp()) reviveDb();
+    const c = current;
+    if (!c || c.proc.exitCode !== null || Date.now() - c.started < 120_000) { fails = 0; return; }
+    try {
+      await fetch(`http://127.0.0.1:${PORT}/`, { redirect: "manual", signal: AbortSignal.timeout(20_000) });
+      fails = 0;
+    } catch {
+      if (++fails >= 3) {
+        log("사이트가 3분째 응답이 없어 강제로 끄고 다시 켭니다.");
+        fails = 0;
+        spawnSync(`taskkill /T /F /PID ${c.proc.pid}`, { windowsHide: true, shell: true });
+      }
+    }
+  }, 60_000);
+}
+
 // shell: true에는 명령을 문자열 하나로 넘긴다 (인자 배열을 같이 넘기면 Node가 DEP0190 경고를 띄움)
 const run = (cmd) => spawnSync(cmd, { cwd: ROOT, windowsHide: true, shell: true, encoding: "utf8" });
 
@@ -109,6 +159,7 @@ async function main() {
 
   scheduleBidFetch();
   scheduleBackups();
+  scheduleHealthCheck();
   let quickFails = 0;
   for (;;) {
     const started = Date.now();
@@ -118,6 +169,7 @@ async function main() {
       cwd: ROOT, windowsHide: true, shell: true, stdio: ["ignore", out, out],
       env: { ...process.env, NODE_ENV: "production" },
     });
+    current = { proc, started };
     log(`사이트 시작 (PID ${proc.pid})`);
     const code = await new Promise((res) => proc.on("exit", res));
     log(`사이트가 멈춤 (종료 코드 ${code})`);
