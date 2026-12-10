@@ -86,30 +86,77 @@ function yesterday(h: ReportHome): string {
   return section("작일 근무", dayLabel(h.yday), `<table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${tds}</tr></table>`);
 }
 
+/** 시간 휴가(반차·반반차·외출)를 이어 쓴 것은 한 건으로 (2026-12-11)
+ *  예: 외출 13:00~13:30 + 반차 13:30~17:30 → '반차+외출 13:00~17:30 (4시간 30분)', 밑에 나눈 시간을 작게 */
+const PARTIAL = ["반차", "반반차", "외출"];
+const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function spanOf(s: string): [number, number] | null {
+  const m = /^\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/.exec(s ?? "");
+  if (!m) return null;
+  const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4];
+  return b > a ? [a, b] : null;
+}
+/** 이어지거나 겹치는 조각끼리 묶는다 (사이 10분까지는 이어진 것으로) */
+function joinSpans<T>(xs: { x: T; s: [number, number] }[]): { xs: { x: T; s: [number, number] }[]; s: [number, number] }[] {
+  const out: { xs: { x: T; s: [number, number] }[]; s: [number, number] }[] = [];
+  for (const it of [...xs].sort((a, b) => a.s[0] - b.s[0])) {
+    const last = out[out.length - 1];
+    if (last && it.s[0] <= last.s[1] + 10) { last.xs.push(it); last.s = [last.s[0], Math.max(last.s[1], it.s[1])]; }
+    else out.push({ xs: [it], s: [...it.s] });
+  }
+  return out;
+}
+const kindSort = (ts: string[]) => [...new Set(ts)].sort((a, b) => SCHEDULE_TYPES.indexOf(a) - SCHEDULE_TYPES.indexOf(b));
+const partsHtml = (ps: [kind: string, s: [number, number]][]) =>
+  ps.map(([k, s]) => `<div style="${TXT}font-size:12.5px;line-height:1.35;color:${SUB};white-space:nowrap">${esc(k)} ${hm(s[0])}~${hm(s[1])}</div>`).join("");
+
+/** 같은 사람의 시간 휴가 줄들을 이어진 것끼리 한 줄로 합친다. parts = 합친 줄의 나눈 시간 */
+function mergePartialRows(rows: ReportRow[]): { rows: ReportRow[]; parts: Map<ReportRow, [string, [number, number]][]> } {
+  const parts = new Map<ReportRow, [string, [number, number]][]>();
+  const isPart = (r: ReportRow) => { const ts = splitReportTypes(r.types); return ts.length > 0 && ts.every((t) => PARTIAL.includes(t)) && !!spanOf(r.detail); };
+  const byName = new Map<string, ReportRow[]>();
+  for (const r of rows.filter(isPart)) byName.set(r.name.trim(), [...(byName.get(r.name.trim()) ?? []), r]);
+  const replaced = new Map<ReportRow, ReportRow | null>(); // 원래 줄 → 합친 줄 (null = 앞 줄에 합쳐져 빠짐)
+  for (const rs of byName.values()) {
+    if (rs.length < 2) continue;
+    for (const g of joinSpans(rs.map((x) => ({ x, s: spanOf(x.detail)! })))) {
+      if (g.xs.length < 2) continue;
+      const titles = [...new Set(g.xs.map(({ x }) => x.title.trim()).filter((t) => t && !LEAVE.has(t)).map((t) => (t === "개인사유" ? "개인사정" : t)))];
+      const first = g.xs[0].x;
+      const merged: ReportRow = { ...first, types: kindSort(g.xs.flatMap(({ x }) => splitReportTypes(x.types))).join(","), detail: `${hm(g.s[0])}~${hm(g.s[1])}`, title: titles.join(" · "), note: [...new Set(g.xs.map(({ x }) => x.note.trim()).filter(Boolean))].join(" / ") };
+      parts.set(merged, g.xs.map(({ x, s }) => [splitReportTypes(x.types).join("·"), s]));
+      g.xs.forEach(({ x }, i) => replaced.set(x, i ? null : merged));
+    }
+  }
+  return { rows: rows.flatMap((r) => (replaced.has(r) ? (replaced.get(r) ? [replaced.get(r)!] : []) : [r])), parts };
+}
+
 /** 근태 현황: 휴가 표 + 출장·교육·외근 표 */
-function attendance(att: ReportRow[]): string {
+function attendance(att0: ReportRow[]): string {
   const isField = (r: ReportRow) => splitReportTypes(r.types).some((t) => FIELD.includes(t) || t === "연장근무");
+  const { rows: att, parts } = mergePartialRows(att0);
   const out: string[] = [];
   // 휴가: 종류 → (시간, 사유)가 같은 사람끼리 한 줄
   const byType = new Map<string, Map<string, ReportRow[]>>();
   for (const r of att.filter((x) => !isField(x))) {
     const ts = splitReportTypes(r.types).sort((a, b) => SCHEDULE_TYPES.indexOf(a) - SCHEDULE_TYPES.indexOf(b));
-    const k = ts.join("·") || "기타";
+    const k = (parts.has(r) ? ts.join("+") : ts.join("·")) || "기타";
     const special = ts.some((t) => ["경조휴가", "공가", "병가"].includes(t));
     const why = [r.title.trim(), special && !timeLabel(r.detail) ? r.detail.trim() : ""].filter((t) => t && !LEAVE.has(t)).map((t) => (t === "개인사유" ? "개인사정" : t)).join(" · ") // 사유에 종류 이름만 적힌 것은 뺀다, 개인사유 → 개인사정
       || (special ? "" : "개인사정"); // 공가·경조휴가·병가를 뺀 휴가는 사유가 없으면 개인사정 (2026-12-03)
     const time = leaveUnit(r.types) === "day" ? "종일" : timeLabel(r.detail) || (special ? "종일" : r.detail.trim());
     const m = byType.get(k) ?? new Map<string, ReportRow[]>();
-    const key = `${time}\u0000${why}`;
+    const split = partsHtml(parts.get(r) ?? []); // 합친 줄은 나눈 시간도 같아야 한 줄
+    const key = `${time}\u0000${why}\u0000${split}`;
     m.set(key, [...(m.get(key) ?? []), r]);
     byType.set(k, m);
   }
-  const order = [...byType.keys()].sort((a, b) => SCHEDULE_TYPES.indexOf(a.split("·")[0]) - SCHEDULE_TYPES.indexOf(b.split("·")[0]));
+  const order = [...byType.keys()].sort((a, b) => SCHEDULE_TYPES.indexOf(a.split(/[·+]/)[0]) - SCHEDULE_TYPES.indexOf(b.split(/[·+]/)[0]) || a.length - b.length);
   const lrows = order.flatMap((k) => [...byType.get(k)!.entries()].map(([key, g], i, all) => {
-    const [time, why] = key.split("\u0000");
+    const [time, why, split] = key.split("\u0000");
     const t = /^(.*?)\s*(\(.*\))$/.exec(time);
     return { cells: [i ? null : { h: `<b style="color:${NAVY}">${esc(k)}</b>`, span: all.length }, people(g),
-      t ? `<span style="white-space:nowrap">${esc(t[1])} <i style="font-size:13px;color:${SUB}">${esc(t[2])}</i></span>` : esc(time), esc(why), `${new Set(g.map((r) => r.name)).size}명`] as Cell[] };
+      (t ? `<span style="white-space:nowrap">${esc(t[1])} <i style="font-size:13px;color:${SUB}">${esc(t[2])}</i></span>` : esc(time)) + split, esc(why), `${new Set(g.map((r) => r.name)).size}명`] as Cell[] };
   }));
   if (lrows.length) out.push(grid([["구분", "84px"], ["인원", ""], ["시간", "178px"], ["사유", "116px"], ["명", "50px", "right"]], lrows));
   // 출장·교육·외근 (같은 종류·근무지·내용끼리 한 줄)
@@ -132,7 +179,7 @@ function attendance(att: ReportRow[]): string {
 const KIND_CHIP: [RegExp, string, string][] = [[/반반차/, "#dcf0ff", "#8ccbf2"], [/반차/, "#e4f5d3", "#a5d86e"], [/연차|월차/, "#fff3bf", "#ffd43b"], [/외출/, "#ffe6ee", "#f5a9c0"], [/./, "#ece6fb", "#c3b1ee"]];
 /** 휴가 일정 (2026-12-01 A안): 달마다 왼쪽 달력(날짜에 이름) + 오른쪽 표. 휴가 한 건이 한 줄이고 날짜를 크게, 종류는 색 알약, 사람마다 진한 줄, 잔여는 이름 밑 */
 function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): string {
-  type Item = { kind: string; date: string; time?: string; len?: string; first: string; back: string };
+  type Item = { kind: string; date: string; time?: string; len?: string; first: string; back: string; parts?: [string, [number, number]][] };
   type P = { r: ReportRow; items: Item[]; notes: string[] };
   /** 12/3(목) ~ 4(금), 달이 바뀌면 12/31(목) ~ 1/4(월) */
   const span = (a: DateStr, b: DateStr) => (a === b ? dayLabel(a) : `${dayLabel(a)} ~ ${a.slice(0, 7) === b.slice(0, 7) ? dayLabel(b).replace(/^.*\//, "") : dayLabel(b)}`);
@@ -161,7 +208,21 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
     if (ds.length && r.note.trim()) p.notes.push(r.note.trim());
     ppl.set(r.name, p);
   }
-  const list = [...ppl.values()].filter((p) => p.items.length);
+  // 같은 날 이어 쓴 시간 휴가(외출 13:00~13:30 + 반차 13:30~17:30)는 한 줄로 (2026-12-11)
+  for (const p of ppl.values()) {
+    const keep: Item[] = [], byDate = new Map<string, { x: Item; s: [number, number] }[]>();
+    for (const x of p.items) {
+      const s = x.back === "당일 근무" && isPartialSchedule(x.kind) ? spanOf(x.time ?? "") : null;
+      if (s) byDate.set(x.date, [...(byDate.get(x.date) ?? []), { x, s }]); else keep.push(x);
+    }
+    for (const xs of byDate.values()) for (const g of joinSpans(xs)) {
+      if (g.xs.length < 2) { keep.push(g.xs[0].x); continue; }
+      const lab = timeLabel(`${hm(g.s[0])}~${hm(g.s[1])}`), m = /^(.*?)\s*\((.*)\)$/.exec(lab);
+      keep.push({ ...g.xs[0].x, kind: kindSort(g.xs.map(({ x }) => x.kind)).join("+"), time: m ? m[1] : lab, len: m?.[2], parts: g.xs.map(({ x, s }) => [x.kind, s]) });
+    }
+    p.items = keep;
+  }
+  const list =[...ppl.values()].filter((p) => p.items.length);
   const ym = (d: string) => (d || day).slice(0, 7);
   const firsts = list.flatMap((p) => p.items.map((x) => ym(x.first)));
   const months: string[] = [];
@@ -209,7 +270,7 @@ function schedule(day: DateStr, rows: ReportRow[], h?: ReportHome | null): strin
       const [, bg, line] = KIND_CHIP.find(([re]) => re.test(x.kind)) ?? KIND_CHIP[KIND_CHIP.length - 1];
       const info = [p.r.rank ? esc(p.r.rank) : "", remain(p.r.name.trim(), key)].filter(Boolean).join(" · ");
       return `<tr>${i ? "" : td(`${own}background:#f8faff;padding-left:12px;white-space:nowrap;`, `<div style="${TXT}font-size:17px;font-weight:700;color:${NAVY}">${esc(p.r.name.trim())}</div>${info ? `<div style="${TXT}font-size:13px;color:${SUB}">${info}</div>` : ""}`, xs.length)}`
-        + td(`${bd}word-break:keep-all;`, `<span style="${TXT}font-size:16px;font-weight:700;${x.date.includes(",") ? "" : "white-space:nowrap"}">${esc(x.date)}</span>${x.time ? `<div style="${TXT}font-size:14px;font-weight:700;color:${NAVY};white-space:nowrap">${esc(x.time)}</div>` : ""}${note}`)
+        + td(`${bd}word-break:keep-all;`, `<span style="${TXT}font-size:16px;font-weight:700;${x.date.includes(",") ? "" : "white-space:nowrap"}">${esc(x.date)}</span>${x.time ? `<div style="${TXT}font-size:14px;font-weight:700;color:${NAVY};white-space:nowrap">${esc(x.time)}</div>` : ""}${x.parts ? partsHtml(x.parts) : ""}${note}`)
         + td(`${bd}text-align:center;white-space:nowrap;`, `<span style="${TXT}display:inline-block;background:${bg};border:1.5px solid ${line};border-radius:99px;font-size:13px;font-weight:700;padding:1px 8px">${esc(x.kind)}</span>${x.len ? `<div style="${TXT}font-size:13px;color:${SUB};margin-top:1px">${esc(x.len)}</div>` : ""}`)
         + td(`${bd}text-align:center;padding-right:8px;font-size:14px;white-space:nowrap;`, esc(x.back) || "–") + "</tr>";
     }));
@@ -302,7 +363,7 @@ export function renderReportHtml(day: DateStr, input: ReportRow[], home?: Report
   // 작일 근무: 월요일 보고서에는 넣지 않는다 (2026-11-23, 12-01 다시 확인)
   if (home && weekday(day) !== 0) parts.push(yesterday(home));
   const att = of("근태");
-  parts.push(section("근태 현황", `${att.length}명`, attendance(att)));
+  parts.push(section("근태 현황", `${new Set(att.map((r) => r.name.trim())).size}명`, attendance(att))); // 외출+반차처럼 두 줄인 사람도 한 명
   const sch = of("휴가일정");
   if (sch.length) parts.push(section("휴가 일정", `${new Set(sch.map((r) => r.name)).size}명`, schedule(day, sch, home)));
   if (home?.negatives?.length) parts.push(section("초과 연차", `${home.negatives.length}명`, overUsed(home.negatives)));
