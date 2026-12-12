@@ -233,3 +233,60 @@ button.hp-hb:hover > span:first-child { color: var(--hp-navy); text-decoration: 
 .measuring .hp-scroll { max-height: none !important; overflow: visible !important; }
 .measuring .hp-tbl thead th { position: static; }
 .measuring .hp-card { animation: none; }
+
+/* 기술자·자격증 관리 (2026-12-12, /hr/tech): hp 카드 위에 탭·표·칩. 남색 = 고른 것, 빨강 = 미달·빈 자리, 주황 = 임박 */
+.tk-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #cfd7e4; font-size: 14px; }
+.tk-tabs a { padding: 9px 12px; color: #56627a; text-decoration: none; margin-bottom: -1px; }
+.tk-tabs a:hover { color: #0c3994; }
+.tk-tabs a.on { color: #0c3994; font-weight: 700; box-shadow: inset 0 -2px 0 #0c3994; }
+.tk-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #cfd7e4; border-radius: 10px; overflow: hidden; background: #fff; align-self: flex-start; }
+.tk-seg a { padding: 0 16px; min-height: 40px; display: inline-flex; align-items: center; color: #17213a; text-decoration: none; font-size: 14px; border-left: 1px solid #cfd7e4; }
+.tk-seg a:first-child { border-left: 0; }
+.tk-seg a.on { background: #0c3994; color: #fff; font-weight: 700; }
+.tk-lab { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #56627a; }
+.tk .tk-big { font-size: 30px; font-weight: 900; color: #0a2b70; line-height: 1.15; }
+.tk .tk-big small { font-size: 14px; font-weight: 500; color: #56627a; }
+.tk-link { text-decoration: none; color: inherit; } .tk-link:hover { border-color: #0c3994; text-decoration: none; }
+.tk .tk-ng { border-color: #e84340; }
+.tk-red, .tk .tk-red, .tk .tk-red a { color: #c62f2c; }
+.tk-cols { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.tk-cols > .hp-card { flex: 1 1 440px; }
+.tk-cols.wide > .hp-card { flex: 999 1 620px; }
+.tk-side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.tk-t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.tk-t th, .tk-t td { border-bottom: 1px solid #e4eaf4; padding: 9px 10px; text-align: left; vertical-align: top; }
+.tk-t thead th { background: #f1f4f9; color: #56627a; font-weight: 500; font-size: 13px; border-bottom: 1px solid #cfd7e4; }
+.tk-t tbody th { font-weight: 600; }
+.tk-t tbody tr:last-child > * { border-bottom: 0; }
+.tk-t .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tk-sub { display: block; color: #56627a; font-size: 12.5px; font-weight: 400; }
+.tk-cap { margin: 4px 0 0; font-size: 12.5px; color: #56627a; line-height: 1.6; }
+.tk-s { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 12.5px; color: #0c3994; background: #e4eaf4; white-space: nowrap; }
+.tk-s.warn { color: #a3480a; background: #fff4e5; }
+.tk-s.bad { color: #fff; background: #e84340; }
+.tk .tk-warn { color: #a3480a; } .tk .tk-bad { color: #c62f2c; font-weight: 700; }
+.tk-due { list-style: none; margin: 0; padding: 0; }
+.tk-due li { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #e4eaf4; font-size: 14px; }
+.tk-due li:last-child { border-bottom: 0; }
+.tk-due b { width: 72px; flex: none; color: #56627a; } .tk-due b.warn { color: #a3480a; } .tk-due b.bad { color: #c62f2c; }
+.tk-due small { display: block; color: #56627a; font-size: 12.5px; }
+.tk-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tk-chip { display: inline-flex; gap: 4px; align-items: baseline; border: 1px solid #cfd7e4; border-radius: 4px; padding: 1px 7px; font-size: 12.5px; color: #17213a; text-decoration: none; white-space: nowrap; }
+.tk-chip i { font-style: normal; color: #56627a; }
+.tk-chip.rel { border-color: #0c3994; color: #0c3994; }
+.tk-chip.miss { border-color: #e84340; color: #c62f2c; } .tk-chip.miss i { color: #c62f2c; }
+.tk-chip:hover { background: #f1f4f9; text-decoration: none; }
+.tk-gr span { display: block; font-size: 13px; } .tk-gr b { color: #0a2b70; }
+.tk-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tk-mini small { display: block; color: #56627a; font-size: 12.5px; } .tk-mini b { font-size: 20px; }
+.tk-fix { border-color: #e84340; }
+.tk-fix ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8; }
+.tk-g { display: inline-block; min-width: 40px; text-align: center; border-radius: 4px; padding: 2px 6px; font-size: 13px; }
+.tk-g.g0 { background: #0a2b70; color: #fff; } .tk-g.g1 { background: #3d64b8; color: #fff; } .tk-g.g2 { background: #c9d6f0; color: #0a2b70; } .tk-g.g3 { background: #e4eaf4; color: #0a2b70; }
+.tk-form td, .tk-form th { vertical-align: middle; }
+.tk-form .hp-inp.sm { height: 34px; font-size: 13px; padding: 0 8px; border-radius: 8px; }
+.tk-ck { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: #17213a; margin-top: 4px; white-space: nowrap; }
+.tk-works { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tk-rule td { font-size: 13px; line-height: 1.6; }
+details.hp-card > summary { cursor: pointer; list-style: revert; }
+@media print { .tk .hp-card { animation: none; break-inside: avoid; } .tk-tabs, .tk-seg { display: none; } }
