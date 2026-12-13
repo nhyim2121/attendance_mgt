@@ -364,6 +364,9 @@
 .ux-seg { display: inline-flex; background: #e3e8f3; border-radius: 12px; padding: 4px; flex-wrap: wrap; }
 .ux-seg button { border: 0; cursor: pointer; min-height: 40px; padding: 0 16px; border-radius: 9px; font: inherit; font-size: 14px; background: transparent; color: #4b5563; }
 .ux-seg button.on { background: #fff; color: #0c3994; font-weight: 800; box-shadow: 0 2px 6px -2px rgba(12,57,148,.35); }
+/* 링크로 된 탭 (직원별 근태 | 잔업·수당 계산) */
+.ux-seg a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 9px; font-size: 14px; color: #4b5563; text-decoration: none; }
+.ux-seg a.on { background: #fff; color: #0c3994; font-weight: 800; box-shadow: 0 2px 6px -2px rgba(12,57,148,.35); }
 .ux-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 40px; cursor: pointer; }
 .ux-check input { width: 18px; height: 18px; }
 .ux-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }

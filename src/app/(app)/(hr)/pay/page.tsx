@@ -2,7 +2,8 @@
  *  - 보이는 직원은 직원별 근태와 같다 (생산팀·품질팀·영업팀 임택권 + 돋보기로 넣은 사람)
  *  - 확인부와 어긋나는 것은 위에 알리고, 직원별 근태로 가서 고친다
  *  - 한 달 전체 보고서(A4 세로)로 PDF 저장·인쇄, 결재란 담당 · 팀장 · 대표이사
- *  시급은 직원 민감 정보라 관리자만 본다. */
+ *  시급은 직원 민감 정보라 관리자만 본다.
+ *  2026-12-13: 메뉴에서는 빠지고 직원별 근태의 탭 [직원별 근태 | 잔업·수당 계산]으로 연다. */
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -19,6 +20,7 @@ import { loadHourly } from "@/lib/인사노무/private";
 import * as store from "@/lib/store";
 import { daysInMonth, todayKst } from "@/lib/time";
 import PdfButtons from "../edit/PdfButtons";
+import PersonTabs from "../person/PersonTabs";
 import ScopeSearch from "../edit/ScopeSearch";
 import PaySigns from "./PaySigns";
 import WageForm from "./WageForm";
@@ -214,7 +216,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="ux-page">
-      <UxHead crumb="인사노무 › 근태관리" title="잔업·수당 계산" menu={ATT_MENU} />
+      <UxHead crumb="인사노무 › 근태관리 › 직원별 근태" title="잔업·수당 계산" menu={ATT_MENU} right={<PersonTabs on="pay" month={month} emp={emp} admin />} />
 
       {/* 인쇄·PDF: 한 달 전체 보고서 (A4 세로 한 장) */}
       {/* 보고서는 인정된 근무가 있는 날만 (2026-12-02 B안). 배율별 금액 표는 화면에만 */}
