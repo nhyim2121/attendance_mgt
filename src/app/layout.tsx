@@ -7,6 +7,7 @@ import "./u-bid.css";
 import "./u-work.css";
 import "./u-page.css";
 import "./u-checks.css";
+import "./u-home.css";
 import "./sb.css";
 import "./type.css";
 import "./brand.css";
