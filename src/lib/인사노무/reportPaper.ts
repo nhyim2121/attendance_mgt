@@ -3,7 +3,7 @@
 import { addDays, type DateStr, dayLabel, isDateStr, makeDate, weekday } from "@/lib/time";
 import {
   escapeHtml as esc, groupAttendance, isOtRow, isPartialSchedule, workKindOn, leaveUnit, otUntil, parseAttValue, reportNames, type ReportHome, type ReportRow,
-  SCHEDULE_TYPES, scheduleRuns, scheduleToday, splitPlaceWork, splitReportTypes, timeLabel,
+  noteMemo, SCHEDULE_TYPES, scheduleRuns, scheduleToday, splitPlaceWork, splitReportTypes, timeLabel,
 } from "@/lib/인사노무/daily";
 import { RANK_ORDER } from "@/lib/인사노무/org";
 
@@ -171,13 +171,16 @@ function attendance(att0: ReportRow[]): string {
     const at = (g: ReportRow[]) => FIELD.findIndex((t) => splitReportTypes(g[0].types).includes(t));
     return at(a) - at(b);
   });
-  if (fgroups.length) out.push(grid([["구분", "84px"], ["근무지", "190px"], ["업무내용", ""], ["인원", "230px"], ["기간", "104px", "center"]], fgroups.map((g) => {
-    const r = g[0], v = parseAttValue(r.value), ts = splitReportTypes(r.types);
+  const fmemo = (g: ReportRow[]) => [...new Set(g.map((r) => noteMemo(r.note)).filter(Boolean))].join(" / ");
+  const fHasMemo = fgroups.some((g) => fmemo(g));
+  if (fgroups.length) out.push(grid([["구분", "84px"], ["근무지", "170px"], ["업무내용", ""], ["인원", fHasMemo ? "200px" : "230px"], ["기간", "96px", "center"], ...(fHasMemo ? [["비고", "140px"] as Col] : [])], fgroups.map((g) => {
+    const r = g[0], v = parseAttValue(r.value), ts = splitReportTypes(r.types), memo = fmemo(g);
     // 근무지와 업무내용이 섞여 보이지 않게 (2026-12-03): 근무지는 진하게, 업무내용은 왼쪽 세로줄 + 회색 글씨
     const place = r.title.trim(), work = r.detail.trim();
     return { cells: [`<b style="color:${ts.includes("출장") ? NAVY : BLUE}">${esc(ts.join("·"))}</b>`,
       place ? `<b style="font-weight:700;color:${INK}">${esc(place)}</b>` : dash,
-      work ? `<div style="border-left:3px solid #c9d6ef;padding:1px 0 1px 10px;font-size:13px;line-height:1.45;color:#4b5568">${esc(work).split("\n").join("<br>")}</div>` : dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일"] };
+      work ? `<div style="border-left:3px solid #c9d6ef;padding:1px 0 1px 10px;font-size:13px;line-height:1.45;color:#4b5568">${esc(work).split("\n").join("<br>")}</div>` : dash, people(g), v.from && v.to ? `<span style="white-space:nowrap">${md(v.from)}~${md(v.to)}</span>` : "당일",
+      ...(fHasMemo ? [memo ? `<span style="${TXT}font-size:12.5px;line-height:1.4;color:${MEMO}">${esc(memo)}</span>` : ""] : [])] };
   })));
   return out.length ? out.join(`<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1px solid ${LINE};border-radius:${RAD};background:#ffffff;padding:12px 16px">오늘 근태 특이사항이 없습니다.</div>`;
 }

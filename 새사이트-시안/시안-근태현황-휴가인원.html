@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>근태현황 보고서 · 휴가 인원 시안 A·B·C·D</title>
+<style>
+  :root { --n: #0c3994; --r: #d8322f; --b: #2f62c4; --ink: #17213a; --sub: #5c677d; --hair: #e6ebf4; --line: #d5deee; --head: #eef3fc; --memo: #c2570c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Paperlogy','Malgun Gothic','맑은 고딕',sans-serif; background: #f3f5f9; color: var(--ink); font-size: 15px; }
+  header.top { background: #fff; border-bottom: 1px solid #d6dae2; padding: 18px 28px 0; position: sticky; top: 0; z-index: 5; }
+  header.top h1 { margin: 0 0 4px; font-size: 21px; color: var(--n); }
+  header.top p { margin: 0 0 12px; color: var(--sub); font-size: 13.5px; }
+  .sw { display: flex; gap: 4px; flex-wrap: wrap; }
+  .sw button { border: 0; background: none; padding: 10px 16px; font: inherit; font-weight: 700; color: var(--sub); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  .sw small { display: block; font-weight: 400; font-size: 11.5px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 22px 28px 60px; }
+  .pane { display: none; } .pane.on { display: block; }
+  .why { background: #fff; border: 1px solid #d6dae2; border-radius: 14px; padding: 12px 18px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.65; }
+  .why b { color: var(--n); }
+  .why .good { color: #15803d; } .why .bad { color: var(--r); }
+  .paper { background: #fff; width: 920px; padding: 24px 26px 30px; border-radius: 6px; box-shadow: 0 4px 18px rgba(12,57,148,.08); }
+  .sec { margin: 0 0 9px; }
+  .sec i { display: inline-block; width: 5px; height: 18px; border-radius: 3px; background: var(--r); vertical-align: -2px; margin-right: 9px; }
+  .sec b { font-family: 'Jalnan2','Paperlogy',sans-serif; font-size: 19px; color: var(--n); }
+  .sec span { font-size: 14px; color: var(--n); background: #e3ebfa; border-radius: 99px; padding: 2px 10px; margin-left: 9px; }
+  .box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th { font-size: 13.5px; font-weight: 700; color: var(--n); background: var(--head); padding: 9px 10px; text-align: left; white-space: nowrap; }
+  td { font-size: 15px; line-height: 1.45; padding: 9px 10px; border-bottom: 1px solid var(--hair); vertical-align: middle; word-break: keep-all; }
+  tr:last-child td { border-bottom: 0; }
+  th:first-child, td.f { padding-left: 16px; } th:last-child, td:last-child { padding-right: 16px; }
+  .s { color: var(--sub); }
+  .k { font-weight: 700; color: var(--n); }
+  .memo { font-size: 12.5px; color: var(--memo); }
+  .r { text-align: right; } .c { text-align: center; }
+  .dchip { display: inline-block; font-size: 12.5px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+  .kchip { display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 1px 9px; border: 1.5px solid; white-space: nowrap; }
+  .gap { height: 10px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>근태현황 보고서 · 휴가 인원 시안</h1>
+  <p>같은 날 휴가가 여러 명일 때 한눈에 보이게. 예시 날짜 12/14(월), 휴가 13명 (가상 이름). 마음에 드는 시안을 말씀해 주시면 보고서에 넣겠습니다.</p>
+  <nav class="sw" id="sw"></nav>
+</header>
+<main id="main"></main>
+
+<script>
+const DC = { "생산팀": "#d23a37", "관리팀": "#1f5fbf", "영업팀": "#0f7f86", "설계팀": "#a85d08", "품질팀": "#6a4bb5" };
+const DEPTS = Object.keys(DC);
+const KIND = { "연차": ["#fff3bf", "#ffd43b"], "반차": ["#e4f5d3", "#a5d86e"], "반반차": ["#dcf0ff", "#8ccbf2"], "외출": ["#ffe6ee", "#f5a9c0"], "공가": ["#ece6fb", "#c3b1ee"], "병가": ["#ece6fb", "#c3b1ee"] };
+const KORD = Object.keys(KIND);
+// [부서, 이름, 직급, 종류, 시간(시작~끝 또는 종일), 사유, 비고]
+const P = [
+  ["생산팀", "김태호", "차장", "연차", "종일", "개인사정", ""],
+  ["생산팀", "박민수", "대리", "연차", "종일", "개인사정", ""],
+  ["생산팀", "이준영", "사원", "연차", "종일", "개인사정", ""],
+  ["생산팀", "최성진", "과장", "반차", "08:30~12:30", "병원", ""],
+  ["생산팀", "정우석", "주임", "공가", "종일", "예비군 훈련", "훈련 확인증 제출 예정"],
+  ["관리팀", "한지수", "대리", "연차", "종일", "개인사정", ""],
+  ["관리팀", "오세라", "사원", "반반차", "15:30~17:30", "개인사정", ""],
+  ["영업팀", "윤도현", "부장", "연차", "종일", "가족 행사", ""],
+  ["영업팀", "강민재", "과장", "반차", "13:30~17:30", "개인사정", ""],
+  ["영업팀", "서하늘", "대리", "외출", "10:00~11:30", "은행 업무", ""],
+  ["설계팀", "임채윤", "차장", "연차", "종일", "개인사정", ""],
+  ["품질팀", "조현우", "대리", "병가", "종일", "감기 몸살", "진단서 받기로 함"],
+  ["품질팀", "신예린", "사원", "반차", "08:30~12:30", "개인사정", ""],
+];
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const tlabel = (t) => { if (t === "종일") return "종일"; const [a, b] = t.split("~"); const m = (x) => +x.slice(0, 2) * 60 + +x.slice(3); let d = m(b) - m(a); if (a <= "12:30" && b >= "13:30") d -= 60; const h = Math.floor(d / 60), mm = d % 60; return `${t} <i class="s" style="font-size:13px">(${h ? h + "시간" : ""}${mm ? (h ? " " : "") + mm + "분" : ""})</i>`; };
+const dchip = (d) => `<span class="dchip" style="background:${DC[d]}">${d}</span>`;
+const kchip = (k) => `<span class="kchip" style="background:${KIND[k][0]};border-color:${KIND[k][1]}">${k}</span>`;
+const nm = (p) => `<b>${p[1]}</b> <span class="s">${p[2]}</span>`;
+const memoOf = (xs) => [...new Set(xs.map((p) => p[6]).filter(Boolean))].map((m) => `<div class="memo">${esc(m)}</div>`).join("");
+const sec = (n) => `<div class="sec"><i></i><b>근태 현황</b><span>${n}명</span></div>`;
+const groupBy = (xs, f) => { const m = new Map(); for (const x of xs) { const k = f(x); m.set(k, [...(m.get(k) || []), x]); } return m; };
+
+// 지금: 종류 → (시간·사유)가 같은 사람을 한 칸에 이어 씀
+function now() {
+  const rows = [];
+  for (const k of KORD) {
+    const g = groupBy(P.filter((p) => p[3] === k), (p) => p[4] + "|" + p[5] + "|" + p[6]);
+    [...g.values()].forEach((xs, i, all) => {
+      const ppl = xs.map((p, j) => `${!j || xs[j - 1][0] !== p[0] ? `<span class="s">${p[0]}</span> ` : ""}${nm(p)}`).join(", ");
+      rows.push(`<tr>${i ? "" : `<td rowspan="${all.length}" class="k f">${k}</td>`}<td>${ppl}</td><td style="white-space:nowrap">${tlabel(xs[0][4])}</td><td>${xs[0][5]}</td><td>${memoOf(xs)}</td><td class="r">${xs.length}명</td></tr>`);
+    });
+  }
+  return `<div class="box"><table><tr><th style="width:84px">구분</th><th>인원</th><th style="width:178px">시간</th><th style="width:116px">사유</th><th style="width:130px">비고</th><th class="r" style="width:50px">명</th></tr>${rows.join("")}</table></div>`;
+}
+
+// A: 종류는 그대로, 인원 칸 안에서 부서마다 한 줄 (부서 색 칩)
+function A() {
+  const rows = [];
+  for (const k of KORD) {
+    const g = groupBy(P.filter((p) => p[3] === k), (p) => p[4] + "|" + p[5] + "|" + p[6]);
+    [...g.values()].forEach((xs, i, all) => {
+      const bd = groupBy(xs, (p) => p[0]);
+      const ppl = [...bd.entries()].map(([d, ys]) => `<div style="display:flex;gap:8px;align-items:baseline;padding:2px 0">${dchip(d)}<span>${ys.map(nm).join(" · ")}</span></div>`).join("");
+      rows.push(`<tr>${i ? "" : `<td rowspan="${all.length}" class="f">${kchip(k)}</td>`}<td>${ppl}</td><td style="white-space:nowrap">${tlabel(xs[0][4])}</td><td>${xs[0][5]}</td><td>${memoOf(xs)}</td><td class="r"><b>${xs.length}</b>명</td></tr>`);
+    });
+  }
+  return `<div class="box"><table><tr><th style="width:84px">구분</th><th>인원 (부서별)</th><th style="width:178px">시간</th><th style="width:110px">사유</th><th style="width:130px">비고</th><th class="r" style="width:50px">명</th></tr>${rows.join("")}</table></div>`;
+}
+
+// B: 부서가 줄, 휴가 종류가 칸 (부서 × 종류 표)
+function B() {
+  const ks = KORD.filter((k) => P.some((p) => p[3] === k));
+  const cell = (xs) => xs.map((p) => `<div style="padding:2px 0;white-space:nowrap">${nm(p)}${p[4] !== "종일" ? `<div class="s" style="font-size:12.5px">${p[4]}</div>` : ""}${p[6] ? `<div class="memo">${esc(p[6])}</div>` : ""}</div>`).join("");
+  const rows = DEPTS.filter((d) => P.some((p) => p[0] === d)).map((d) => {
+    const mine = P.filter((p) => p[0] === d);
+    return `<tr><td class="f">${dchip(d)}</td>${ks.map((k) => `<td style="vertical-align:top;border-left:1px solid var(--hair)">${cell(mine.filter((p) => p[3] === k)) || '<span class="s">–</span>'}</td>`).join("")}<td class="r"><b>${mine.length}</b>명</td></tr>`;
+  });
+  const tot = `<tr style="background:#f8faff"><td class="s f">합계</td>${ks.map((k) => `<td class="c" style="border-left:1px solid var(--hair)"><b>${P.filter((p) => p[3] === k).length}</b>명</td>`).join("")}<td class="r"><b>${P.length}</b>명</td></tr>`;
+  return `<div class="box"><table><tr><th style="width:88px">부서</th>${ks.map((k) => `<th style="border-left:1px solid var(--line)">${kchip(k)}</th>`).join("")}<th class="r" style="width:54px">명</th></tr>${rows.join("")}${tot}</table></div>
+  <div class="s" style="font-size:12.5px;margin-top:6px">사유는 개인사정이 아닌 것만 이름 옆에 작게 (표가 넓어지지 않게)</div>`;
+}
+
+// C: 부서 카드 (부서마다 상자, 안에 사람 한 줄씩: 이름 · 종류 칩 · 시간 · 사유 · 비고)
+function C() {
+  const ds = DEPTS.filter((d) => P.some((p) => p[0] === d));
+  const card = (d) => {
+    const xs = P.filter((p) => p[0] === d).sort((a, b) => KORD.indexOf(a[3]) - KORD.indexOf(b[3]));
+    return `<td style="vertical-align:top;padding:0 5px 10px;border:0;width:50%"><div style="border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:${DC[d]}"><b style="color:#fff;font-size:15px">${d}</b><span style="margin-left:auto;color:#fff;font-size:13px"><b style="font-size:17px">${xs.length}</b>명</span></div>
+      ${xs.map((p) => `<div style="display:flex;gap:8px;align-items:center;padding:7px 14px;border-top:1px solid var(--hair)"><span style="min-width:92px">${nm(p)}</span>${kchip(p[3])}<span style="font-size:13.5px;white-space:nowrap">${p[4] === "종일" ? "" : p[4]}</span><span class="s" style="font-size:13.5px;margin-left:auto;text-align:right">${p[5]}${p[6] ? `<div class="memo">${esc(p[6])}</div>` : ""}</span></div>`).join("")}
+    </div></td>`;
+  };
+  const trs = [];
+  for (let i = 0; i < ds.length; i += 2) trs.push(`<tr>${card(ds[i])}${ds[i + 1] ? card(ds[i + 1]) : '<td style="border:0"></td>'}</tr>`);
+  const sum = KORD.filter((k) => P.some((p) => p[3] === k)).map((k) => `${kchip(k)} <b>${P.filter((p) => p[3] === k).length}</b>`).join("&nbsp;&nbsp; ");
+  return `<div style="margin:0 0 10px;font-size:14px">${sum}</div><table style="margin:0 -5px;width:calc(100% + 10px)">${trs.join("")}</table>`;
+}
+
+// D: 부서별 사람 줄 + 하루 시간 막대 (08:30~17:30)
+function D() {
+  const S = 8.5 * 60, E = 17.5 * 60, m = (x) => +x.slice(0, 2) * 60 + +x.slice(3);
+  const bar = (p) => {
+    const [a, b] = p[4] === "종일" ? [S, E] : p[4].split("~").map(m);
+    const l = ((Math.max(a, S) - S) / (E - S)) * 100, w = ((Math.min(b, E) - Math.max(a, S)) / (E - S)) * 100;
+    return `<div style="position:relative;height:20px;background:#f1f4fa;border-radius:6px;overflow:hidden">
+      <div style="position:absolute;left:${((12.5 * 60 - S) / (E - S)) * 100}%;width:${(60 / (E - S)) * 100}%;top:0;bottom:0;background:repeating-linear-gradient(45deg,#e3e8f1 0 3px,transparent 3px 6px)"></div>
+      <div style="position:absolute;left:${l}%;width:${w}%;top:2px;bottom:2px;border-radius:5px;background:${KIND[p[3]][1]};"></div>
+      <span style="position:absolute;${l > 60 ? `right:${100 - l - w}%;padding-right:6px` : `left:${l}%;padding-left:6px`};font-size:12px;line-height:20px;font-weight:700;white-space:nowrap">${p[3]}${p[4] === "종일" ? "" : " " + p[4]}</span></div>`;
+  };
+  const ticks = [9, 10, 11, 12, 13, 14, 15, 16, 17].map((h) => `<span style="position:absolute;left:${((h * 60 - S) / (E - S)) * 100}%;transform:translateX(-50%)">${h}</span>`).join("");
+  const rows = [];
+  for (const d of DEPTS) {
+    const xs = P.filter((p) => p[0] === d).sort((a, b) => KORD.indexOf(a[3]) - KORD.indexOf(b[3]));
+    xs.forEach((p, i) => rows.push(`<tr>${i ? "" : `<td rowspan="${xs.length}" class="f" style="background:#f8faff;border-bottom:1px solid #b9c7e2">${dchip(d)}<div class="s" style="font-size:12.5px;margin-top:3px">${xs.length}명</div></td>`}<td style="white-space:nowrap;${i === xs.length - 1 ? "border-bottom:1px solid #b9c7e2" : ""}">${nm(p)}</td><td style="${i === xs.length - 1 ? "border-bottom:1px solid #b9c7e2" : ""}">${bar(p)}</td><td style="font-size:14px;${i === xs.length - 1 ? "border-bottom:1px solid #b9c7e2" : ""}">${p[5]}${p[6] ? `<div class="memo">${esc(p[6])}</div>` : ""}</td></tr>`));
+  }
+  return `<div class="box"><table><tr><th style="width:88px">부서</th><th style="width:130px">이름</th><th><div style="position:relative;height:16px;font-weight:400;font-size:11.5px;color:var(--sub)">${ticks}</div></th><th style="width:150px">사유 · <span style="color:var(--memo)">비고</span></th></tr>${rows.join("")}</table></div>`;
+}
+
+const PANES = [
+  ["지금", "종류별 · 이름 이어쓰기", now, `연차처럼 사람이 많으면 이름이 한 칸에 길게 이어져 부서·사람을 찾기 어렵습니다.`],
+  ["A", "종류별 + 부서 줄", A, `<b>지금 표 모양 그대로</b>, 인원 칸 안에서만 부서마다 한 줄로 나눕니다 (부서 색 칩). <span class="good">가장 작은 변화</span>, 메일·인쇄도 그대로. 종류 이름은 휴가 일정 표와 같은 색 알약.`],
+  ["B", "부서 × 종류 표", B, `<b>줄 = 부서, 칸 = 휴가 종류.</b> "어느 부서가 몇 명 비는지"와 "연차가 몇 명인지"를 동시에. 맨 아래 합계 줄. <span class="bad">종류가 많은 날은 칸이 좁아짐</span>.`],
+  ["C", "부서 카드", C, `<b>부서마다 상자</b>, 안에 한 사람씩 (이름 · 종류 알약 · 시간 · 사유 · 비고). 맨 위에 종류별 인원 요약. 부서 단위로 확인하실 때 제일 직관적. <span class="bad">세로로 조금 길어짐</span>.`],
+  ["D", "부서 + 시간 막대", D, `<b>부서별 사람 줄 + 하루(08:30~17:30) 시간 막대.</b> 반차·반반차·외출이 하루 중 언제 비는지 바로 보입니다 (빗금 = 점심). 시간 휴가가 많은 날에 특히 좋음.`],
+];
+const sw = document.getElementById("sw"), main = document.getElementById("main");
+PANES.forEach(([id, t, f, why], i) => {
+  const b = document.createElement("button"); b.innerHTML = `${id === "지금" ? "지금" : "시안 " + id}<small>${t}</small>`; b.onclick = () => show(i); sw.appendChild(b);
+  const d = document.createElement("section"); d.className = "pane"; d.innerHTML = `<div class="why">${why}</div><div class="paper">${sec(P.length)}${f()}</div>`; main.appendChild(d);
+});
+function show(i) { [...sw.children].forEach((b, j) => b.classList.toggle("on", i === j)); [...main.children].forEach((p, j) => p.classList.toggle("on", i === j)); }
+show(location.hash ? +location.hash.slice(1) : 1);
+</script>
+</body>
+</html>

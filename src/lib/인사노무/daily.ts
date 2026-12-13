@@ -63,12 +63,13 @@ export function splitPlaceWork(title: string): [place: string, work: string] {
 }
 export const joinPlaceWork = (place: string, work: string) => [place.trim(), work.trim()].filter(Boolean).join(" / ");
 
-/** 연속 출장·교육·외근에서 날짜마다 근무지가 다를 때의 일정표. 근태현황 줄의 note(비고 칸은 안 씀)에 넣어 둔다.
- *  형식: '#일정' + JSON [[날짜, 근무장소, 목적/작업내용], ...] */
+/** 연속 출장·교육·외근에서 날짜마다 근무지가 다를 때의 일정표. 근태현황 줄의 note에 넣어 둔다.
+ *  형식: '#일정' + JSON [[날짜, 근무장소, 목적/작업내용], ...]
+ *  출장·교육 비고(2026-12-14)는 note의 일정표 다음 줄에 (일정표가 없으면 note 전체가 비고) */
 const PLAN_MARK = "#일정";
 export type DayPlan = Record<string, [string, string]>;
 export function parsePlan(note: string | null | undefined): DayPlan | null {
-  const s = String(note ?? "");
+  const s = String(note ?? "").split("\n")[0];
   if (!s.startsWith(PLAN_MARK)) return null;
   try {
     const out: DayPlan = {};
@@ -80,6 +81,16 @@ export function parsePlan(note: string | null | undefined): DayPlan | null {
 }
 export const planNote = (plan: DayPlan): string =>
   PLAN_MARK + JSON.stringify(Object.keys(plan).sort().map((d) => [d, plan[d][0], plan[d][1]]));
+/** note에서 비고만 (일정표 줄은 뺌) */
+export function noteMemo(note: string | null | undefined): string {
+  const s = String(note ?? "");
+  return s.startsWith(PLAN_MARK) ? s.split("\n").slice(1).join(" ").trim() : s.trim();
+}
+const joinNote = (plan: string, memo: string) => [plan, memo.replace(/\s*\n\s*/g, " ")].filter(Boolean).join("\n");
+/** 비고는 그대로 두고 일정표만 바꾼다 (null = 일정표 없앰) */
+export const withPlan = (note: string, plan: DayPlan | null): string => joinNote(plan ? planNote(plan) : "", noteMemo(note));
+/** 일정표는 그대로 두고 비고만 바꾼다 */
+export const withMemo = (note: string, memo: string): string => joinNote(String(note ?? "").startsWith(PLAN_MARK) ? note.split("\n")[0] : "", memo);
 
 /** 보고서 행 -> 하이웍스 근태와 같은 형식 (근태 판정·직원별 시트에 쓰임). */
 export function reportToLeaves(rows: ReportRow[], holidays?: Iterable<string>): Leave[] {
@@ -89,7 +100,7 @@ export function reportToLeaves(rows: ReportRow[], holidays?: Iterable<string>): 
     // 연장근무 신청 시각(value '~HH:MM')은 내용 끝에 '~20:00'으로 붙여 직원별 근태 퇴근 근무형태 '연장(20:00)'이 되게 한다
     const until = r.section === "근태" && splitReportTypes(r.types).includes("연장근무") ? parseAttValue(r.value).until : "";
     const content = [r.title, r.detail, until ? `~${until}` : ""].filter(Boolean).join("\n");
-    const base = { name: r.name, dept: r.dept, rank: r.rank, content, note: parsePlan(r.note) ? "" : r.note ?? "", sheet: "사이트" };
+    const base = { name: r.name, dept: r.dept, rank: r.rank, content, note: noteMemo(r.note), sheet: "사이트" };
     if (r.section === "근태") {
       for (const t of splitReportTypes(r.types)) out.push({ ...base, day: r.day!, type: t });
     } else if (r.section === "휴일근무") {

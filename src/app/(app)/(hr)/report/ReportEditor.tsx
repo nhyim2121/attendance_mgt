@@ -51,9 +51,10 @@ function toGroups(rows: ReportRow[]): Group[] {
   const m = new Map<string, Group>();
   for (const r of rows.filter((x) => x.section === "근태")) {
     const types = splitReportTypes(r.types).join(",");
-    const k = [splitReportTypes(r.types).sort().join(","), r.title.trim(), r.detail.trim(), r.value].join("\u0000"); // 비고 칸은 없앰 (2026-11-11)
+    const note = isField(types) ? r.note ?? "" : ""; // 출장·교육은 일정표·비고 (2026-12-14), 휴가 비고는 detail
+    const k = [splitReportTypes(r.types).sort().join(","), r.title.trim(), r.detail.trim(), r.value, note].join("\u0000");
     const v = parseAttValue(r.value ?? "");
-    const g = m.get(k) ?? newGroup({ types, title: isField(types) ? r.title : normalReason(types, r.title), detail: r.detail, /* 빈 휴가 사유는 개인사정 (공가·경조·병가 제외) */ note: parsePlan(r.note) ? r.note : "", from: v.from, to: v.to, until: v.until });
+    const g = m.get(k) ?? newGroup({ types, title: isField(types) ? r.title : normalReason(types, r.title), detail: r.detail, /* 빈 휴가 사유는 개인사정 (공가·경조·병가 제외) */ note, from: v.from, to: v.to, until: v.until });
     if (r.name && !g.names.includes(r.name)) g.names.push(r.name);
     m.set(k, g);
   }

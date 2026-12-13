@@ -3,7 +3,7 @@
  *  근무지는 1공장·2공장·직접 입력, 인원은 검색창 + 체크박스 창에서 고른다. */
 import { LEAVE_REASONS, PERSONAL, reasonForKind, specialKindOf } from "@/lib/인사노무/leaveReasons";
 import { type ReactNode, useEffect, useState } from "react";
-import { addWorkHours, attCat, isDateStrList, leaveUnit, parsePlan, planNote, splitReportTypes, timeLabel } from "@/lib/인사노무/daily";
+import { addWorkHours, attCat, isDateStrList, leaveUnit, noteMemo, parsePlan, splitReportTypes, timeLabel, withMemo, withPlan } from "@/lib/인사노무/daily";
 import { addDays, dayLabel } from "@/lib/time";
 
 /** 근태 한 건: 근태·근무지·내용이 같은 사람들을 한 줄(인원)로. 저장은 사람별 행 */
@@ -171,7 +171,7 @@ export function LeaveTable({ groups, day, staff, deptOf, setG, remove }: TablePr
 export function FieldTable({ groups, day, staff, deptOf, setG, remove, isWorkday }: TableProps) {
   if (!groups.length) return <p className="rw-none">적은 출장·외근·교육이 없습니다.</p>;
   return (
-    <table className="rw-t field"><thead><tr><th>구분</th><th>인원</th><th>기간</th><th>근무지</th><th>업무</th><th /></tr></thead>
+    <table className="rw-t field"><thead><tr><th>구분</th><th>인원</th><th>기간</th><th>근무지</th><th>업무</th><th>비고</th><th /></tr></thead>
       <tbody>{groups.map((g) => {
         const set = (p: Partial<Group>) => setG(g.id, p), edu = attCat(g.types) === "edu";
         const from = g.from || day, to = g.to || from, days: string[] = [];
@@ -184,21 +184,22 @@ export function FieldTable({ groups, day, staff, deptOf, setG, remove, isWorkday
             <td><People names={g.names} all={staff} deptOf={deptOf} title={[g.types.replaceAll(",", "·"), g.title].filter(Boolean).join(" · ")} onChange={(names) => set({ names })} /></td>
             <td><Period g={g} day={day} setG={set} />
               {multi && <label className="rw-chk" title="연속 출장 중 날짜마다 근무지가 다를 때"><input type="checkbox" checked={planOn} onChange={(e) => {
-                if (e.target.checked) set({ note: planNote(Object.fromEntries(days.map((d) => [d, [g.title, g.detail]]))) });
-                else { const t = first(); set({ note: "", title: t[0], detail: t[1] }); }
+                if (e.target.checked) set({ note: withPlan(g.note, Object.fromEntries(days.map((d) => [d, [g.title, g.detail]]))) });
+                else { const t = first(); set({ note: withPlan(g.note, null), title: t[0], detail: t[1] }); }
               }} />날짜마다 근무지가 다름</label>}</td>
             {planOn ? <td colSpan={2} className="rw-sub">아래에 날짜마다 적습니다</td> : <>
               <td><Place value={g.title} onChange={(v) => set({ title: v })} ph={edu ? "예: 서산상공회의소" : "예: SK나래에너지(하남)"} /></td>
               <td><input type="text" aria-label="업무" value={g.detail} placeholder={edu ? "예: 산업안전 보건교육" : "예: 고압전동기 설치"} onChange={(e) => set({ detail: e.target.value })} /></td></>}
+            <td><input type="text" aria-label="비고" value={noteMemo(g.note)} placeholder="대표님 확인사항" title="보고서에 주황 작은 글씨로 나옵니다" onChange={(e) => set({ note: withMemo(g.note, e.target.value) })} /></td>
             <td><Del on={() => remove(g.id)} /></td>
           </tr>,
           ...(planOn ? days.map((d) => {
             const v = plan![d] ?? ["", ""];
-            const put = (k: 0 | 1, x: string) => set({ note: planNote({ ...plan!, [d]: k === 0 ? [x, v[1]] : [v[0], x] }) });
+            const put = (k: 0 | 1, x: string) => set({ note: withPlan(g.note, { ...plan!, [d]: k === 0 ? [x, v[1]] : [v[0], x] }) });
             return (
               <tr key={`${g.id}-${d}`} className="sub"><td /><td /><td className="rw-d"><b>{dayLabel(d)}</b>{d === day && <small>보고일</small>}</td>
                 <td><Place value={v[0]} onChange={(x) => put(0, x)} label={`${md(d)} 근무지`} /></td>
-                <td><input type="text" aria-label={`${md(d)} 업무`} value={v[1]} placeholder="업무" onChange={(e) => put(1, e.target.value)} /></td><td /></tr>
+                <td><input type="text" aria-label={`${md(d)} 업무`} value={v[1]} placeholder="업무" onChange={(e) => put(1, e.target.value)} /></td><td /><td /></tr>
             );
           }) : []),
         ];
