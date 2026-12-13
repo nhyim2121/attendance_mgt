@@ -180,12 +180,15 @@ export const MENU: MenuArea[] = [
     ] }],
   },
   {
-    key: "misc", label: "기타", en: "MY WORK", color: "#6d28d9", desc: "주간업무일지·타부서 업무협조·개인일정·월별 캘린더", dash: "/misc", adminOnly: false,
+    key: "misc", label: "기타", en: "MY WORK", color: "#6d28d9", desc: "주간업무일지·타부서 업무협조·업무 체크리스트·연락처 카드·개인일정·월별 캘린더", dash: "/misc", adminOnly: false,
     groups: [
       { label: "업무 기록", items: [
         { href: "/misc/board", label: "데일리 체크 보드", desc: "오늘 할 일·주간 체크·반복 업무, 업무(프로젝트)·리마인더, 업무 인수인계서" },
         { href: "/misc/weekly", label: "주간업무일지", desc: "금주 실적·차주 계획, 팀 모아보기, 인쇄·엑셀" },
         { href: "/misc/coop", label: "타부서 업무협조", desc: "품질·생산·영업·구매·연구소와 주고받는 요청" },
+        // 2026-12-13: 종이 양식(직장인 상황별 체크리스트·연락처 카드 3종)을 참고해 사이트에서 채우고 인쇄
+        { href: "/misc/checks", label: "업무 체크리스트", desc: "출근 체크 → 지시 체크 → 요청 체크 → 퇴근 체크, 넘어온 일·답 기다리는 요청 자동 연결, A4 인쇄" },
+        { href: "/misc/contacts", label: "연락처 카드", desc: "내 번호 · 자주 쓰는 번호(내선) · 거래처 카드, 96×68mm 8장 인쇄" },
       ] },
       { label: "일정", items: [
         { href: "/misc/plan", label: "개인일정", desc: "회의·외근·출장·교육 일정, 반복 일정" },
@@ -217,7 +220,7 @@ const EMOJI: Record<string, string> = {
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
   "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
-  "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
+  "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/checks": "☑️", "/misc/contacts": "📇", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",
   visitors: "🚪", ppe: "🦺", dorm: "🏠", grants: "🎯", bids: "⚖️", checkup: "🩺", wastewater: "💧", inspections: "🔍", tasks: "📝",
