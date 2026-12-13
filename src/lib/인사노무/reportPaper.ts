@@ -9,6 +9,7 @@ import { RANK_ORDER } from "@/lib/인사노무/org";
 
 const FONT = "'Paperlogy','Malgun Gothic','맑은 고딕',sans-serif", HFONT = "'Jalnan2','Paperlogy','Malgun Gothic','맑은 고딕',sans-serif"; // 잘난체 = 제목·숫자
 const INK = "#17213a", SUB = "#5c677d", HAIR = "#e6ebf4", LINE = "#d5deee", HEAD = "#eef3fc", NAVY = "#0c3994", RED = "#d8322f", BLUE = "#2f62c4", TILE = "#dde7f9"; // 로고 남색·빨강 (2026-12-01)
+const MEMO = "#c2570c"; // 비고(대표님 확인사항) 글씨: 주황 (2026-12-14)
 const RAD = "14px", SEP = "border-collapse:separate;border-spacing:0;";
 const TXT = `font-family:${FONT};color:${INK};`;
 const HTXT = `font-family:${HFONT};font-weight:700;color:${INK};`;
@@ -142,23 +143,29 @@ function attendance(att0: ReportRow[]): string {
     const ts = splitReportTypes(r.types).sort((a, b) => SCHEDULE_TYPES.indexOf(a) - SCHEDULE_TYPES.indexOf(b));
     const k = (parts.has(r) ? ts.join("+") : ts.join("·")) || "기타";
     const special = ts.some((t) => ["경조휴가", "공가", "병가"].includes(t));
-    const why = [r.title.trim(), special && !timeLabel(r.detail) ? r.detail.trim() : ""].filter((t) => t && !LEAVE.has(t)).map((t) => (t === "개인사유" ? "개인사정" : t)).join(" · ") // 사유에 종류 이름만 적힌 것은 뺀다, 개인사유 → 개인사정
+    const why = [r.title.trim()].filter((t) => t && !LEAVE.has(t)).map((t) => (t === "개인사유" ? "개인사정" : t)).join(" · ") // 사유에 종류 이름만 적힌 것은 뺀다, 개인사유 → 개인사정
       || (special ? "" : "개인사정"); // 공가·경조휴가·병가를 뺀 휴가는 사유가 없으면 개인사정 (2026-12-03)
+    // 비고(공가·경조휴가·병가의 확인사항)는 사유와 따로 (2026-12-14)
+    const memo = special && !timeLabel(r.detail) && !LEAVE.has(r.detail.trim()) ? r.detail.trim() : "";
     const time = leaveUnit(r.types) === "day" ? "종일" : timeLabel(r.detail) || (special ? "종일" : r.detail.trim());
     const m = byType.get(k) ?? new Map<string, ReportRow[]>();
     const split = partsHtml(parts.get(r) ?? []); // 합친 줄은 나눈 시간도 같아야 한 줄
-    const key = `${time}\u0000${why}\u0000${split}`;
+    const key = `${time}\u0000${why}\u0000${split}\u0000${memo}`;
     m.set(key, [...(m.get(key) ?? []), r]);
     byType.set(k, m);
   }
   const order = [...byType.keys()].sort((a, b) => SCHEDULE_TYPES.indexOf(a.split(/[·+]/)[0]) - SCHEDULE_TYPES.indexOf(b.split(/[·+]/)[0]) || a.length - b.length);
+  const hasMemo = order.some((k) => [...byType.get(k)!.keys()].some((key) => key.split("\u0000")[3]));
   const lrows = order.flatMap((k) => [...byType.get(k)!.entries()].map(([key, g], i, all) => {
-    const [time, why, split] = key.split("\u0000");
+    const [time, why, split, memo] = key.split("\u0000");
     const t = /^(.*?)\s*(\(.*\))$/.exec(time);
+    // 비고 = 대표님 확인사항: 주황 글씨, 작게
+    const memoCell = memo ? `<span style="${TXT}font-size:12.5px;line-height:1.4;color:${MEMO}">${esc(memo)}</span>` : "";
     return { cells: [i ? null : { h: `<b style="color:${NAVY}">${esc(k)}</b>`, span: all.length }, people(g),
-      (t ? `<span style="white-space:nowrap">${esc(t[1])} <i style="font-size:13px;color:${SUB}">${esc(t[2])}</i></span>` : esc(time)) + split, esc(why), `${new Set(g.map((r) => r.name)).size}명`] as Cell[] };
+      (t ? `<span style="white-space:nowrap">${esc(t[1])} <i style="font-size:13px;color:${SUB}">${esc(t[2])}</i></span>` : esc(time)) + split, esc(why) || dash,
+      ...(hasMemo ? [memoCell] : []), `${new Set(g.map((r) => r.name)).size}명`] as Cell[] };
   }));
-  if (lrows.length) out.push(grid([["구분", "84px"], ["인원", ""], ["시간", "178px"], ["사유", "116px"], ["명", "50px", "right"]], lrows));
+  if (lrows.length) out.push(grid([["구분", "84px"], ["인원", ""], ["시간", "178px"], ["사유", "116px"], ...(hasMemo ? [["비고", "150px"] as Col] : []), ["명", "50px", "right"]], lrows));
   // 출장·교육·외근 (같은 종류·근무지·내용끼리 한 줄)
   const fgroups = groupAttendance(att.filter(isField)).sort((a, b) => {
     const at = (g: ReportRow[]) => FIELD.findIndex((t) => splitReportTypes(g[0].types).includes(t));
