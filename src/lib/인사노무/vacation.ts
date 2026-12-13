@@ -284,15 +284,19 @@ export interface LeaveBalance {
  *  예: 전년도에 못 준 입사월 추가 1일을 올해 '월차 생성'으로 주면, 1년 날까지 안 쓰면 같이 사라진다 (2026-12-02) */
 const CARRY_RE = /이월|초과|월차/;
 
-/** 직원별 회계연도 연차 현황 (휴가 등록·근태현황 파일·하이웍스 결재의 휴가만, 일일 보고서 휴가는 뺌). 퇴사일이 회계연도 시작 전이거나 입사일이 끝 뒤인 직원은 뺀다. */
+/** 직원별 회계연도 연차 현황 (휴가 등록·근태현황 파일·하이웍스 결재 + 그 날 다른 기록이 없는 일일 보고서 휴가). 퇴사일이 회계연도 시작 전이거나 입사일이 끝 뒤인 직원은 뺀다. */
 export function leaveBalances(emps: Employee[], leaves: Leave[], adjust: Adjust[], fy: number, asOf: DateStr,
   p: LeavePolicy): LeaveBalance[] {
   const [s, e] = fyRange(fy, p);
   const byName = new Map<string, Leave[]>();
+  // 일일 근태 보고서의 휴가도 센다 (2026-12-13 사용자 결정, 12-02 '보고서는 세지 않음'을 바꿈).
+  // 중복 없이: 같은 사람·같은 날에 휴가 등록·하이웍스 결재·근태현황 파일의 휴가가 있으면 그것을 쓰고 보고서 휴가는 뺀다
+  // (유형이 달라도 — 예: 결재 '연차(오후 반차)'와 보고서 '반차' — 두 번 세지 않도록 날 단위로 고른다). 보고서의 출장·교육·연장 등은 세지 않는다.
+  const isLeave = (l: Leave) => VACATION_TYPES.includes(l.type);
+  const other = new Set(leaves.filter((l) => l.sheet !== "사이트" && isLeave(l)).map((l) => `${l.day}|${l.name}`));
   for (const l of leaves) {
     if (l.day < s || l.day > e) continue;
-    // 연차 현황은 일일 근태 보고서의 휴가를 세지 않는다 (2026-12-02 사용자 결정: 연차 현황은 처음부터 직접 입력, 보고서는 그대로 둠)
-    if (l.sheet === "사이트") continue;
+    if (l.sheet === "사이트" && (!isLeave(l) || other.has(`${l.day}|${l.name}`))) continue;
     if (!byName.has(l.name)) byName.set(l.name, []);
     byName.get(l.name)!.push(l);
   }
