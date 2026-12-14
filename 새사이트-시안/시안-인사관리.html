@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>인사관리 · 필요한 항목과 디자인 시안 A·B·C·D</title>
+<style>
+  :root { --n: #0c3994; --n2: #e8eefb; --r: #d8322f; --b: #2f62c4; --ink: #17213a; --sub: #5c677d; --hair: #e6ebf4; --line: #d5deee; --head: #eef3fc; --g: #15803d; --o: #c2570c; --y: #a16207; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Paperlogy','Malgun Gothic','맑은 고딕',sans-serif; background: #f3f5f9; color: var(--ink); font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid #d6dae2; padding: 18px 28px 0; position: sticky; top: 0; z-index: 5; }
+  header.top h1 { margin: 0 0 4px; font-size: 21px; color: var(--n); }
+  header.top p { margin: 0 0 12px; color: var(--sub); font-size: 13.5px; }
+  .sw { display: flex; gap: 4px; flex-wrap: wrap; }
+  .sw button { border: 0; background: none; padding: 10px 16px; font: inherit; font-weight: 700; color: var(--sub); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  .sw small { display: block; font-weight: 400; font-size: 11.5px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 28px 60px; }
+  .pane { display: none; } .pane.on { display: block; }
+  .why { background: #fff; border: 1px solid #d6dae2; border-radius: 14px; padding: 12px 18px; margin-bottom: 14px; font-size: 13.5px; line-height: 1.65; }
+  .why b { color: var(--n); } .good { color: var(--g); } .bad { color: var(--r); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  h3 { margin: 0 0 10px; font-size: 15px; color: var(--n); }
+  .muted { color: var(--sub); font-size: 12.5px; }
+  .tag { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .t-must { background: #fdeaea; color: var(--r); } .t-rec { background: var(--n2); color: var(--n); } .t-opt { background: #eef0f4; color: #475569; }
+  .t-have { background: #e3f4e8; color: var(--g); } .t-part { background: #fff6dc; color: var(--y); } .t-new { background: #f1f3f7; color: var(--sub); }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn.pri { background: var(--n); border-color: var(--n); color: #fff; font-weight: 700; }
+  table.t { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .t th { font-size: 12.5px; color: var(--n); background: var(--head); padding: 8px 10px; text-align: left; white-space: nowrap; }
+  .t td { padding: 8px 10px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+  .t tr:last-child td { border-bottom: 0; }
+  .box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  .grid { display: grid; gap: 12px; }
+  .num { font-family: 'Jalnan2','Paperlogy',sans-serif; font-weight: 700; font-size: 28px; color: var(--n); line-height: 1.15; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 13px; flex: none; }
+
+  /* 0. 항목 */
+  .items .cat { margin: 18px 0 8px; font-size: 15px; font-weight: 800; color: var(--n); display: flex; align-items: center; gap: 8px; }
+  .items .cat:first-child { margin-top: 0; }
+  .items label.it { display: grid; grid-template-columns: 22px 1.1fr 1.7fr 1.3fr 92px; gap: 10px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--hair); cursor: pointer; }
+  .items label.it:first-of-type { border-top: 0; }
+  .items label.it:hover { background: #f8faff; }
+  .items .nm { font-weight: 700; }
+  .items .ds { color: #374151; font-size: 13px; line-height: 1.45; }
+  .items .law { color: var(--sub); font-size: 12.5px; line-height: 1.4; }
+  .pick { position: sticky; bottom: 14px; margin-top: 14px; background: var(--n); color: #fff; border-radius: 14px; padding: 12px 18px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 22px rgba(12,57,148,.25); }
+  .pick b { font-size: 18px; } .pick .sp { flex: 1; }
+  .pick .btn { border-color: #fff; }
+
+  /* A */
+  .a-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 12px; }
+  .a-list .row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .a-list .row.on { background: var(--n2); }
+  .a-list .row small { color: var(--sub); }
+  .a-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 12px 0; }
+  .a-tabs span { padding: 7px 12px; font-weight: 700; color: var(--sub); border-bottom: 2.5px solid transparent; font-size: 13.5px; }
+  .a-tabs span.on { color: var(--n); border-color: var(--n); }
+  .kv { display: grid; grid-template-columns: 90px 1fr 90px 1fr; gap: 7px 12px; font-size: 13.5px; }
+  .kv dt { color: var(--sub); } .kv dd { margin: 0; font-weight: 600; }
+  .tl { position: relative; padding-left: 18px; }
+  .tl:before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+  .tl div { position: relative; padding: 4px 0 10px; font-size: 13.5px; }
+  .tl div:before { content: ""; position: absolute; left: -17px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2.5px solid var(--n); }
+  .tl b { display: inline-block; min-width: 78px; color: var(--n); }
+
+  /* B */
+  .b-kpi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+  .b-kpi .card { padding: 10px 14px; }
+  .b-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .b-col h4 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .b-col h4 span:last-child { margin-left: auto; font-size: 12px; color: var(--sub); font-weight: 400; }
+  .tk { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--n); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 13px; line-height: 1.45; }
+  .tk .d { float: right; font-weight: 800; font-size: 12.5px; }
+  .tk .m { color: var(--sub); font-size: 12px; }
+
+  /* C */
+  .c-flow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .c-step { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .c-step .hd { padding: 11px 14px; color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; }
+  .c-step .hd span { margin-left: auto; font-weight: 400; font-size: 12.5px; opacity: .9; }
+  .c-step .who { padding: 10px 14px; border-bottom: 1px solid var(--hair); background: #fafbfe; }
+  .c-step .who .p { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 13.5px; }
+  .bar { height: 6px; background: #e6ebf4; border-radius: 99px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; } .bar i { display: block; height: 100%; border-radius: 99px; }
+  .c-step ul { list-style: none; margin: 0; padding: 8px 14px 12px; }
+  .c-step li { padding: 5px 0; font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; border-bottom: 1px dashed var(--hair); }
+  .c-step li:last-child { border-bottom: 0; }
+  .c-step li em { font-style: normal; color: var(--sub); font-size: 12px; margin-left: auto; white-space: nowrap; }
+  .ck { width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid #b6c0d4; flex: none; position: relative; top: 2px; }
+  .ck.on { background: var(--g); border-color: var(--g); }
+
+  /* D */
+  .d-top { display: grid; grid-template-columns: repeat(4, 1fr) 1.4fr; gap: 10px; margin-bottom: 12px; }
+  .d-mid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 12px; }
+  .hb { display: grid; grid-template-columns: 64px 1fr 34px; gap: 8px; align-items: center; font-size: 13px; padding: 3px 0; }
+  .hb .bar { width: 100%; height: 12px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>인사관리 · 필요한 항목과 디자인 시안</h1>
+  <p>메뉴는 지금 모두 숨겨 두었습니다. ① 넣을 항목을 고르고 ② 화면 모양(A~D)을 고르시면 그 조합으로 새로 만듭니다. 예시 이름·숫자는 가상입니다.</p>
+  <nav class="sw" id="sw">
+    <button data-i="0">① 필요한 항목<small>고르기 · 법적 근거</small></button>
+    <button data-i="1">시안 A<small>직원 중심 (인사기록카드)</small></button>
+    <button data-i="2">시안 B<small>할 일·기한 중심</small></button>
+    <button data-i="3">시안 C<small>입사 → 재직 → 퇴사 흐름</small></button>
+    <button data-i="4">시안 D<small>한 장 대시보드</small></button>
+  </nav>
+</header>
+<main id="main">
+
+<!-- ① 필요한 항목 -->
+<section class="pane items">
+  <div class="why"><b>체크한 항목만 새 인사관리 메뉴에 넣습니다.</b> 법으로 꼭 해야 하는 것(<span class="tag t-must">필수</span>)은 미리 체크해 두었습니다.
+    오른쪽 칸은 지금 사이트에 이미 있는지: <span class="tag t-have">있음</span> 숨겨 둔 화면·대장을 다시 씀 · <span class="tag t-part">일부</span> 고쳐서 씀 · <span class="tag t-new">새로</span> 새로 만듦.
+    법 조항은 참고용 요약이니, 확정 전에 한 번 더 확인하겠습니다.</div>
+  <div id="items"></div>
+  <div class="pick"><span>고른 항목 <b id="cnt">0</b>개</span><span id="cntd" style="opacity:.85;font-size:13px"></span><span class="sp"></span>
+    <button class="btn" id="all">전부</button><button class="btn" id="must">필수만</button><button class="btn pri" id="copy" style="background:#fff;color:var(--n)">고른 목록 복사</button></div>
+</section>
+
+<!-- 시안 A -->
+<section class="pane">
+  <div class="why"><b>직원 중심.</b> 왼쪽에서 사람을 고르면 오른쪽에 그 사람의 인사기록카드 하나에 다 모입니다 (기본·계약·발령·자격·평가·서류 탭, 아래 타임라인).
+    <span class="good">한 사람에 대한 일은 한 화면에서 끝남</span>, 종이 인사기록카드와 비슷해서 익숙함. <span class="bad">"이번 달 할 일" 같은 전체 흐름은 따로 봐야 함.</span></div>
+  <div class="a-wrap">
+    <div class="card a-list">
+      <input placeholder="이름·부서 찾기" style="width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;margin-bottom:8px">
+      <div class="muted" style="margin:2px 0 6px">재직 42명 · 수습 2 · 계약직 3</div>
+      <div id="alist"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:14px;align-items:center">
+        <span class="av" style="width:58px;height:58px;font-size:20px;background:#0c3994">김</span>
+        <div><div style="font-size:20px;font-weight:800">김태호 <span style="font-size:14px;color:var(--sub);font-weight:400">차장 · 생산팀 · 권선반장</span></div>
+          <div class="muted">입사 2014-03-03 · 근속 12년 9개월 · 정규직 · 사번 S14003</div></div>
+        <span style="margin-left:auto;display:flex;gap:6px"><span class="tag t-have">재직</span><span class="tag t-part">전기기사 갱신교육 D-23</span></span>
+      </div>
+      <div class="a-tabs"><span class="on">기본</span><span>계약</span><span>발령·이력</span><span>자격·선임</span><span>평가·포상</span><span>서류 (6/7)</span></div>
+      <dl class="kv">
+        <dt>생년월일</dt><dd>1981-05-12 (45세)</dd><dt>연락처</dt><dd>010-****-1234</dd>
+        <dt>주소</dt><dd>충남 서산시 …</dd><dt>비상연락</dt><dd>배우자 010-****-5678</dd>
+        <dt>최종학력</dt><dd>○○대 전기공학과</dd><dt>병역</dt><dd>육군 병장 만기</dd>
+        <dt>고용형태</dt><dd>정규직 · 주 40시간</dd><dt>4대보험</dt><dd>취득 2014-03-03</dd>
+      </dl>
+      <h3 style="margin-top:16px">타임라인</h3>
+      <div class="tl">
+        <div><b>2026-07-01</b> 권선반장 보직</div>
+        <div><b>2024-01-01</b> 차장 승진 <span class="muted">인사발령 2024-01호</span></div>
+        <div><b>2022-11-20</b> 전기기사 취득 → 전기공사 기술자 중급</div>
+        <div><b>2019-01-01</b> 과장 승진 · 우수사원 포상</div>
+        <div><b>2014-03-03</b> 입사 (생산팀 사원) · 근로계약서 · 개인정보 동의</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 시안 B -->
+<section class="pane">
+  <div class="why"><b>할 일·기한 중심.</b> 위에 숫자, 아래에 "기한이 다가오는 일"을 종류별 칸에. 칸의 카드를 누르면 그 사람·그 서류로 바로 갑니다.
+    <span class="good">놓치면 안 되는 기한(수습·계약 만료, 자격 만기, 체류기간, 신고 기한)을 먼저 보여 줌.</span> <span class="bad">직원 한 명 정보는 눌러서 들어가야 함.</span></div>
+  <div class="b-kpi">
+    <div class="card"><div class="muted">재직</div><div class="num">42<small style="font-size:14px;color:var(--sub)"> 명</small></div></div>
+    <div class="card"><div class="muted">이번 달 입사 · 퇴사</div><div class="num">2 <span style="color:var(--sub);font-size:18px">/</span> <span style="color:var(--r)">1</span></div></div>
+    <div class="card"><div class="muted">7일 안 기한</div><div class="num" style="color:var(--r)">4<small style="font-size:14px;color:var(--sub)"> 건</small></div></div>
+    <div class="card"><div class="muted">서류 빠진 사람</div><div class="num" style="color:var(--o)">3<small style="font-size:14px;color:var(--sub)"> 명</small></div></div>
+    <div class="card"><div class="muted">평균 근속</div><div class="num">7.4<small style="font-size:14px;color:var(--sub)"> 년</small></div></div>
+  </div>
+  <div class="b-cols">
+    <div class="b-col"><h4><span class="dot" style="background:var(--r)"></span>신고·법정 기한<span>4</span></h4>
+      <div class="tk" style="border-left-color:var(--r)"><span class="d" style="color:var(--r)">D-2</span><b>이준영</b> 4대보험 상실신고<div class="m">12/12 퇴사 · 건강·연금 14일 안</div></div>
+      <div class="tk" style="border-left-color:var(--r)"><span class="d" style="color:var(--r)">D-5</span><b>이준영</b> 퇴직금·금품 정산<div class="m">퇴사 후 14일 안</div></div>
+      <div class="tk" style="border-left-color:var(--o)"><span class="d" style="color:var(--o)">D-9</span><b>오세라</b> 4대보험 취득신고<div class="m">12/1 입사</div></div>
+      <div class="tk"><span class="d">1/15</span><b>신예린</b> 고용·산재 취득<div class="m">다음 달 15일까지</div></div></div>
+    <div class="b-col"><h4><span class="dot" style="background:var(--o)"></span>계약·수습 만료<span>3</span></h4>
+      <div class="tk" style="border-left-color:var(--o)"><span class="d" style="color:var(--o)">D-6</span><b>오세라</b> 수습 3개월 끝<div class="m">평가 후 정규 전환 여부</div></div>
+      <div class="tk"><span class="d">D-17</span><b>박민수</b> 계약직 1년 만료<div class="m">재계약 · 2년 넘으면 무기계약 간주</div></div>
+      <div class="tk"><span class="d">D-41</span><b>Nguyen V.</b> 근로계약 만료<div class="m">외국인 · 재고용 신청</div></div></div>
+    <div class="b-col"><h4><span class="dot" style="background:var(--b)"></span>자격·선임·체류<span>3</span></h4>
+      <div class="tk" style="border-left-color:var(--b)"><span class="d">D-23</span><b>김태호</b> 전기공사 기술자 교육<div class="m">3년마다 보수교육</div></div>
+      <div class="tk" style="border-left-color:var(--b)"><span class="d">D-35</span><b>Nguyen V.</b> 체류기간 만료<div class="m">외국인등록증 갱신</div></div>
+      <div class="tk" style="border-left-color:var(--r)"><span class="d" style="color:var(--r)">빈 자리</span>전기안전관리자 대리<div class="m">이준영 퇴사 → 새로 선임</div></div></div>
+    <div class="b-col"><h4><span class="dot" style="background:var(--g)"></span>서류·챙길 일<span>4</span></h4>
+      <div class="tk" style="border-left-color:var(--g)"><b>오세라</b> 입사 서류 2개 없음<div class="m">통장 사본 · 보안서약서</div></div>
+      <div class="tk" style="border-left-color:var(--g)"><b>이준영</b> 퇴사 체크 3/6<div class="m">노트북 반납 · 계정 회수 · 경력증명서</div></div>
+      <div class="tk" style="border-left-color:var(--g)"><span class="d">12/20</span><b>한지수</b> 근속 5년<div class="m">근속 포상</div></div>
+      <div class="tk" style="border-left-color:var(--g)"><span class="d">1/2</span>인사발령 2027-01호<div class="m">승진 3명 · 결재 전</div></div></div>
+  </div>
+</section>
+
+<!-- 시안 C -->
+<section class="pane">
+  <div class="why"><b>입사 → 재직 → 퇴사 흐름.</b> 세 칸에 각 단계에서 할 일 체크리스트, 위에는 지금 그 단계에 있는 사람과 진행률.
+    <span class="good">처음 맡는 사람도 순서대로 따라 하면 빠짐없이 끝남</span>, 법정 기한이 단계 안에 붙어 있음. <span class="bad">재직자 전체 목록은 가운데 칸 안에서 봐야 함.</span></div>
+  <div class="c-flow">
+    <div class="c-step"><div class="hd" style="background:#0f7c73">1. 입사<span>진행 중 2명</span></div>
+      <div class="who"><div class="p"><span><b>오세라</b> 관리팀 · 12/1</span><span><span class="bar"><i style="width:70%;background:#0f7c73"></i></span> 7/10</span></div>
+        <div class="p"><span><b>신예린</b> 품질팀 · 12/14</span><span><span class="bar"><i style="width:30%;background:#0f7c73"></i></span> 3/10</span></div></div>
+      <ul><li><span class="ck on"></span>근로계약서 작성·교부<em>입사 당일</em></li>
+        <li><span class="ck on"></span>개인정보 수집·이용 동의</li>
+        <li><span class="ck on"></span>직원 명부(근로자명부) 등록</li>
+        <li><span class="ck"></span>입사 서류 (등본·통장·자격증 사본·보안서약)</li>
+        <li><span class="ck"></span>건강·연금 취득신고<em>14일 안</em></li>
+        <li><span class="ck"></span>고용·산재 취득신고<em>다음 달 15일</em></li>
+        <li><span class="ck"></span>인사발령 (입사)</li>
+        <li><span class="ck"></span>자격증 등록 · 기술자 신고<em>해당 시</em></li>
+        <li><span class="ck"></span>안전보건 채용 시 교육<em>교육훈련 연결</em></li>
+        <li><span class="ck"></span>수습 종료일 알림 걸기</li></ul></div>
+    <div class="c-step"><div class="hd" style="background:#0c3994">2. 재직<span>42명</span></div>
+      <div class="who"><div class="p"><span>수습 2 · 계약직 3 · 외국인 3</span><span class="muted">평균 근속 7.4년</span></div></div>
+      <ul><li><span class="ck on"></span>인사발령 (승진·전보·보직)<em>1/2 예정 3명</em></li>
+        <li><span class="ck"></span>수습 평가 · 정규 전환<em>오세라 D-6</em></li>
+        <li><span class="ck"></span>계약 갱신<em>박민수 D-17</em></li>
+        <li><span class="ck"></span>인사평가 (연 1회)<em>12월</em></li>
+        <li><span class="ck"></span>포상·징계 기록</li>
+        <li><span class="ck"></span>자격 만기·보수교육<em>김태호 D-23</em></li>
+        <li><span class="ck"></span>법정 선임 빈 자리<em>1곳</em></li>
+        <li><span class="ck"></span>외국인 체류기간<em>D-35</em></li>
+        <li><span class="ck"></span>재직·경력증명서 발급</li>
+        <li><span class="ck"></span>월 인원현황표 (결재)<em>매월 초</em></li></ul></div>
+    <div class="c-step"><div class="hd" style="background:#b8326f">3. 퇴사<span>진행 중 1명</span></div>
+      <div class="who"><div class="p"><span><b>이준영</b> 생산팀 · 12/12 퇴사</span><span><span class="bar"><i style="width:50%;background:#b8326f"></i></span> 4/8</span></div></div>
+      <ul><li><span class="ck on"></span>사직서 접수</li>
+        <li><span class="ck on"></span>인계인수서</li>
+        <li><span class="ck on"></span>인사발령 (퇴직)</li>
+        <li><span class="ck on"></span>선임 자리 정리 → 새 담당</li>
+        <li><span class="ck"></span>4대보험 상실신고<em>D-2</em></li>
+        <li><span class="ck"></span>퇴직금·금품 정산<em>14일 안 · D-5</em></li>
+        <li><span class="ck"></span>자산 반납 · 계정 회수<em>보안전산 연결</em></li>
+        <li><span class="ck"></span>경력증명서 · 서류 3년 보관</li></ul></div>
+  </div>
+</section>
+
+<!-- 시안 D -->
+<section class="pane">
+  <div class="why"><b>한 장 대시보드.</b> 숫자 카드 + 부서별 인원 + 고용형태·근속 + 최근 변동 + 기한 목록을 한 화면에. 각 칸을 누르면 상세 화면으로.
+    <span class="good">대표님 보고용으로 바로 인쇄 가능(A4 한 장)</span>, 숨겨 둔 '인사현황'을 정리한 모양. <span class="bad">입력은 각 상세 화면에서.</span></div>
+  <div class="d-top">
+    <div class="card"><div class="muted">재직</div><div class="num">42<small style="font-size:14px;color:var(--sub)"> 명</small></div><div class="muted">전월 41 · <span style="color:var(--g)">+1</span></div></div>
+    <div class="card"><div class="muted">올해 입사 / 퇴사</div><div class="num">7 <span style="color:var(--sub);font-size:18px">/</span> <span style="color:var(--r)">5</span></div><div class="muted">이직률 11.9%</div></div>
+    <div class="card"><div class="muted">평균 근속 · 나이</div><div class="num">7.4<small style="font-size:14px;color:var(--sub)">년</small> · 43<small style="font-size:14px;color:var(--sub)">세</small></div></div>
+    <div class="card"><div class="muted">기술자 · 자격증</div><div class="num">18<small style="font-size:14px;color:var(--sub)"> 명</small></div><div class="muted">선임 빈 자리 <b style="color:var(--r)">1</b></div></div>
+    <div class="card" style="border-color:#f1b0ae;background:#fffafa"><div class="muted">7일 안 기한</div>
+      <div style="font-size:13px;line-height:1.6;margin-top:3px"><b style="color:var(--r)">D-2</b> 이준영 상실신고<br><b style="color:var(--r)">D-5</b> 이준영 퇴직 정산<br><b style="color:var(--o)">D-6</b> 오세라 수습 종료</div></div>
+  </div>
+  <div class="d-mid">
+    <div class="card"><h3>부서별 인원</h3><div id="dbar"></div></div>
+    <div class="card"><h3>고용형태 · 근속</h3>
+      <div style="display:flex;height:22px;border-radius:7px;overflow:hidden;margin:4px 0 6px"><i style="width:81%;background:#0c3994"></i><i style="width:7%;background:#2f62c4"></i><i style="width:5%;background:#8ca8e0"></i><i style="width:7%;background:#0f7c73"></i></div>
+      <div class="muted" style="line-height:1.8"><span class="dot" style="background:#0c3994"></span>정규 34 <span class="dot" style="background:#2f62c4;margin-left:8px"></span>계약 3 <span class="dot" style="background:#8ca8e0;margin-left:8px"></span>수습 2 <span class="dot" style="background:#0f7c73;margin-left:8px"></span>외국인 3</div>
+      <div style="margin-top:10px" id="dten"></div></div>
+    <div class="card"><h3>최근 변동</h3>
+      <table class="t"><tr><td class="muted">12/14</td><td><span class="tag t-have">입사</span></td><td><b>신예린</b> 품질팀</td></tr>
+        <tr><td class="muted">12/12</td><td><span class="tag t-must">퇴사</span></td><td><b>이준영</b> 생산팀</td></tr>
+        <tr><td class="muted">12/01</td><td><span class="tag t-have">입사</span></td><td><b>오세라</b> 관리팀</td></tr>
+        <tr><td class="muted">07/01</td><td><span class="tag t-rec">보직</span></td><td><b>김태호</b> 권선반장</td></tr>
+        <tr><td class="muted">06/30</td><td><span class="tag t-must">퇴사</span></td><td><b>정우석</b> 설계팀</td></tr></table></div>
+  </div>
+</section>
+</main>
+
+<script>
+// [분류, 이름, 하는 일, 근거, 필수/권장/선택, 지금 상태]
+const ITEMS = [
+  ["직원 정보", "직원 명부 (근로자명부)", "성명·생년월일·주소·이력·종사 업무·입사일·퇴사일·사유. 인사기록카드와 한 몸", "근로기준법 제41조, 퇴직 후 3년 보존(제42조)", "must", "have"],
+  ["직원 정보", "인사기록카드", "학력·경력·병역·가족·비상연락·사진, 타임라인", "", "rec", "have"],
+  ["직원 정보", "개인정보 수집·이용 동의", "입사 때 동의서 받고 보관, 동의 항목·날짜 기록", "개인정보 보호법 제15·22조", "must", "new"],
+  ["입사·퇴사", "근로계약서 관리", "계약서 작성·교부 확인, 임금·근로시간·휴일·연차 명시, 갱신 이력", "근로기준법 제17조 (서면 명시·교부), 3년 보존", "must", "part"],
+  ["입사·퇴사", "4대보험 취득·상실 신고", "입사·퇴사마다 신고 기한 알림과 신고 여부", "건강·연금 14일 안, 고용·산재 다음 달 15일까지", "must", "part"],
+  ["입사·퇴사", "입사 체크리스트", "서류(등본·통장·자격증 사본·보안서약)·계정·안전교육 연결", "", "rec", "new"],
+  ["입사·퇴사", "퇴사 체크리스트", "사직서·인계인수·자산 반납·계정 회수·서류 보관", "", "rec", "new"],
+  ["입사·퇴사", "퇴직금·금품 정산", "퇴직금 계산, 14일 안 지급 기한", "근로기준법 제36조, 퇴직급여법 제9조", "must", "new"],
+  ["입사·퇴사", "수습·계약 만료 알림", "수습 종료·계약 만료 전 알림, 2년 넘는 기간제 경고", "기간제법 제4조 (2년 초과 시 무기계약 간주)", "rec", "new"],
+  ["인사 운영", "인사발령", "입사·승진·전보·보직·퇴직 발령, 발령 번호, 명부에 자동 반영", "", "rec", "have"],
+  ["인사 운영", "인사평가", "연 1회 평가표, 수습 평가", "", "opt", "have"],
+  ["인사 운영", "포상 기록", "포상 내역 (징계는 노무관리 묶음)", "", "opt", "have"],
+  ["인사 운영", "재직·경력증명서 발급", "발급 대장, 양식 인쇄", "근로기준법 제39조 (사용증명서)", "must", "have"],
+  ["기술자·자격", "기술자·자격증 관리", "자격 보유·만기·보수교육, 업종별 등록기준(전기공사·기계설비·가스·소방)", "전기공사업법 등 업종별 등록기준", "must", "have"],
+  ["기술자·자격", "법정 선임 현황", "전기안전관리자 등 선임 자리, 퇴사로 빈 자리 경고", "전기안전관리법 등", "must", "have"],
+  ["기술자·자격", "정비적격심사 기술자 등급", "현장심사용 자격·학과·경력 등급 계산", "", "opt", "have"],
+  ["외국인", "외국인 근로자 관리", "체류기간·근로계약 만료, 고용변동 신고", "외국인고용법 (고용변동 15일 안 신고)", "must", "have"],
+  ["현황·보고", "인사현황 대시보드", "재직·입퇴사·근속·연령·고용형태 한눈에", "", "rec", "have"],
+  ["현황·보고", "재직현황표 · 월중 인원현황표", "결재용 표, 인쇄", "", "rec", "have"],
+  ["현황·보고", "피벗 분석", "명부 항목을 행·열로 놓고 인원·비율", "", "opt", "have"],
+  ["현황·보고", "근속·생일 챙기기", "근속 5·10년, 생일 알림", "", "opt", "new"],
+  ["현황·보고", "고용 지원제도", "고용장려금 등 신청·기한 (지원제도 대장)", "", "opt", "have"],
+];
+const LV = { must: ["필수", "t-must"], rec: ["권장", "t-rec"], opt: ["선택", "t-opt"] };
+const ST = { have: ["있음", "t-have"], part: ["일부", "t-part"], new: ["새로", "t-new"] };
+const box = document.getElementById("items");
+const cats = [...new Set(ITEMS.map((x) => x[0]))];
+box.innerHTML = cats.map((c) => `<div class="cat">${c}</div><div class="box">${ITEMS.map((x, i) => [x, i]).filter(([x]) => x[0] === c).map(([x, i]) =>
+  `<label class="it"><input type="checkbox" data-i="${i}" ${x[4] === "must" ? "checked" : ""}><span><span class="nm">${x[1]}</span><br><span class="tag ${LV[x[4]][1]}" style="margin-top:3px">${LV[x[4]][0]}</span></span><span class="ds">${x[2]}</span><span class="law">${x[3] || "–"}</span><span style="text-align:right"><span class="tag ${ST[x[5]][1]}">${ST[x[5]][0]}</span></span></label>`).join("")}</div>`).join("");
+const cbs = [...box.querySelectorAll("input")];
+const upd = () => { const on = cbs.filter((c) => c.checked).map((c) => ITEMS[+c.dataset.i]); document.getElementById("cnt").textContent = on.length;
+  document.getElementById("cntd").textContent = `있음 ${on.filter((x) => x[5] === "have").length} · 일부 ${on.filter((x) => x[5] === "part").length} · 새로 ${on.filter((x) => x[5] === "new").length}`; };
+cbs.forEach((c) => c.onchange = upd); upd();
+document.getElementById("all").onclick = () => { cbs.forEach((c) => (c.checked = true)); upd(); };
+document.getElementById("must").onclick = () => { cbs.forEach((c) => (c.checked = ITEMS[+c.dataset.i][4] === "must")); upd(); };
+document.getElementById("copy").onclick = (e) => { const t = cats.map((c) => { const xs = cbs.filter((x) => x.checked && ITEMS[+x.dataset.i][0] === c).map((x) => "- " + ITEMS[+x.dataset.i][1]); return xs.length ? `[${c}]\n${xs.join("\n")}` : ""; }).filter(Boolean).join("\n");
+  navigator.clipboard.writeText(t).then(() => { e.target.textContent = "복사했습니다"; setTimeout(() => (e.target.textContent = "고른 목록 복사"), 1500); }); };
+
+// A 명단
+const PPL = [["김태호", "차장", "생산팀", "#0c3994", "갱신 D-23"], ["윤도현", "부장", "영업팀", "#0f7c73", ""], ["한지수", "대리", "관리팀", "#6b3fc0", "근속 5년"], ["박민수", "대리", "생산팀", "#0c3994", "계약 D-17"], ["오세라", "사원", "관리팀", "#6b3fc0", "수습 D-6"], ["신예린", "사원", "품질팀", "#b85f0b", "서류 2"], ["Nguyen V.", "사원", "생산팀", "#0c3994", "체류 D-35"]];
+document.getElementById("alist").innerHTML = PPL.map((p, i) => `<div class="row${i ? "" : " on"}"><span class="av" style="background:${p[3]}">${p[0][0]}</span><div style="flex:1"><b>${p[0]}</b> <small>${p[1]}</small><br><small>${p[2]}</small></div>${p[4] ? `<span class="tag ${/D-|서류/.test(p[4]) ? "t-part" : "t-have"}">${p[4]}</span>` : ""}</div>`).join("");
+// D 막대
+const DB = [["생산팀", 18], ["관리팀", 6], ["영업팀", 5], ["설계팀", 6], ["품질팀", 4], ["임원", 3]];
+document.getElementById("dbar").innerHTML = DB.map(([d, n]) => `<div class="hb"><span>${d}</span><span class="bar"><i style="width:${(n / 18) * 100}%;background:#0c3994"></i></span><b style="text-align:right">${n}</b></div>`).join("");
+const TEN = [["1년 미만", 6], ["1~3년", 8], ["3~5년", 7], ["5~10년", 9], ["10년 이상", 12]];
+document.getElementById("dten").innerHTML = TEN.map(([d, n]) => `<div class="hb"><span class="muted">${d}</span><span class="bar"><i style="width:${(n / 12) * 100}%;background:#2f62c4"></i></span><b style="text-align:right">${n}</b></div>`).join("");
+
+const sw = document.getElementById("sw"), panes = [...document.querySelectorAll(".pane")];
+const show = (i) => { [...sw.children].forEach((b, j) => b.classList.toggle("on", i === j)); panes.forEach((p, j) => p.classList.toggle("on", i === j)); };
+[...sw.children].forEach((b) => (b.onclick = () => show(+b.dataset.i)));
+show(location.hash ? +location.hash.slice(1) : 0);
+</script>
+</body>
+</html>
