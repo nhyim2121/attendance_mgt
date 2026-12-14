@@ -5,7 +5,7 @@ import "server-only";
 import * as ledger from "@/lib/대장/store";
 import type { Data, Row } from "@/lib/대장/logic";
 import { addDays, type DateStr } from "@/lib/time";
-import { daysBetween, type HrPerson, sortDepts, TENURE_BANDS } from "./hrPeople";
+import { daysBetween, type HrPerson, type PersonRec, sortDepts, TENURE_BANDS } from "./hrPeople";
 import { loadHrPeople } from "./profile";
 import { loadTech } from "./techData";
 
@@ -150,4 +150,26 @@ export async function loadHub(today: DateStr): Promise<Hub> {
     { label: "증명서 발급", n: certM, sub: "이번 달", href: "/hr/b/certificates" },
   ];
   return { today, people, kpi, dues, depts, types, tenure, changes: changes.slice(0, 8), flows, ongoing };
+}
+
+/** 사람별 대장 기록 (인사기록카드 탭: 계약 · 발령 · 평가·포상 · 서류) */
+export async function loadPersonRecords(): Promise<Record<string, PersonRec[]>> {
+  const keys = ["contracts", "onoff", "appointments", "evaluations", "awards", "certificates"] as const;
+  const rows = await Promise.all(keys.map((k) => ledger.loadRows(k)));
+  const out: Record<string, PersonRec[]> = {};
+  const add = (name: string | undefined, r: Omit<PersonRec, "href">) => { const n = (name ?? "").trim(); if (n) (out[n] ??= []).push({ ...r, href: edit(r.book, r.id) }); };
+  const j = (...xs: (string | undefined)[]) => xs.map((x) => (x ?? "").trim()).filter(Boolean).join(" · ");
+  keys.forEach((k, i) => {
+    for (const r of rows[i]) {
+      const d = r.data;
+      if (k === "contracts") add(d.emp, { tab: "계약", book: k, id: r.id, day: d.signed ?? "", title: d.kind || "근로계약", sub: j(d.from || d.to ? `${d.from ?? ""} ~ ${d.to ?? ""}` : "", d.hand, d.status), open: !["만료·종료", "재계약함"].includes(d.status ?? "") });
+      if (k === "onoff") add(d.emp, { tab: "서류", book: k, id: r.id, day: d.day ?? "", title: `${d.kind ?? ""} 처리`, sub: j(d.docs ? `서류 ${d.docs}` : "", d.insDone ? `4대보험 신고 ${d.insDone}` : d.insDue ? `4대보험 ${d.insDue}까지` : "", d.card ? `사원증·계정 ${d.card}` : "", d.status), open: d.status !== "처리 완료" });
+      if (k === "appointments") add(d.emp, { tab: "발령", book: k, id: r.id, day: d.day ?? "", title: d.kind || "발령", sub: j(d.no ? `발령 ${d.no}` : "", d.before && d.after ? `${d.before} → ${d.after}` : d.after, d.posted === "아직" ? "공지·명부 반영 전" : ""), open: d.posted === "아직" });
+      if (k === "evaluations") add(d.emp, { tab: "평가", book: k, id: r.id, day: d.due ?? "", title: j(d.year, d.kind) || "인사평가", sub: j(d.grade ? `등급 ${d.grade}` : "", d.apply, d.status), open: d.status !== "반영 완료" });
+      if (k === "awards") add(d.emp, { tab: "평가", book: k, id: r.id, day: d.day ?? "", title: d.kind || "포상", sub: j(d.name, d.result), open: false });
+      if (k === "certificates") add(d.emp, { tab: "서류", book: k, id: r.id, day: d.day ?? "", title: d.kind || "증명서", sub: j(d.no ? `No. ${d.no}` : "", d.use), open: false });
+    }
+  });
+  for (const xs of Object.values(out)) xs.sort((a, b) => b.day.localeCompare(a.day));
+  return out;
 }

@@ -1,13 +1,14 @@
 "use client";
-/** 직원 명부 (/employees, 2026-12-04 재구성): 보기 7가지 · 부서·재직 거르기 · 찾기 · 항목 고르기 · 엑셀 · A4 한 장 인쇄.
- *  줄을 누르면 인사기록카드 서랍(기본 정보 / 타임라인 / 인사 정보 수정). 기본 칸(이름·부서·입사일·연락처·주민번호)은 '직원 등록·수정'에서. */
+/** 직원 명부 (/employees). 2026-12-14 시안 A(직원 중심): 기본은 카드 보기 = 왼쪽 명단 + 오른쪽 인사기록카드
+ *  (기본 · 계약 · 발령·이력 · 자격·선임 · 평가·포상 · 서류, 대장 기록을 사람별로). 표 보기(보기 7가지·항목 고르기·엑셀·A4 인쇄)는 그대로, 줄을 누르면 같은 카드가 서랍으로.
+ *  기본 칸(이름·부서·입사일·연락처·주민번호)은 '직원 등록·수정'에서. */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import CsvButton from "@/components/CsvButton";
 import PrintButton from "@/components/PrintButton";
 import { Badge, Fab, useSnack } from "@/components/ux/Kit";
-import { daysBetween, DEPT_ORDER, type EmpProfile, type HrPerson, JOB_SEP, milText, PROFILE_FIELDS, sortDepts, splitJobs, untilOf } from "@/lib/인사노무/hrPeople";
+import { daysBetween, DEPT_ORDER, type EmpProfile, type HrPerson, JOB_SEP, milText, type PersonRec, PROFILE_FIELDS, type RecTab, sortDepts, splitJobs, untilOf } from "@/lib/인사노무/hrPeople";
 import { saveHrProfile, showRrn } from "@/app/(app)/(hr)/employees/actions";
 
 type Col = { k: string; label: string; g: string; v: (p: HrPerson) => string; num?: boolean; c?: boolean };
@@ -40,9 +41,11 @@ const VIEWS: [string, string[]][] = [
 ];
 const RC = ["#c3d1ee", "#8ea8de", "#5b80cf", "#2d56b0", "#0c3994", "#0a2f7c", "#08245f"];
 
-export default function Roster({ people, today, avatars }: { people: HrPerson[]; today: string; avatars: Record<string, number> }) {
+export default function Roster({ people, today, avatars, recs = {} }: { people: HrPerson[]; today: string; avatars: Record<string, number>; recs?: Record<string, PersonRec[]> }) {
   const sp = useSearchParams();
-  const [view, setView] = useState(0);
+  const [mode, setMode] = useState<"card" | "table">(sp.get("v") === "table" ? "table" : "card");
+  const [view0, setView] = useState(0);
+  const view = mode === "card" ? 0 : view0;
   const [cols, setCols] = useState<string[] | null>(null);
   const [dept, setDept] = useState("전체");
   const [st, setSt] = useState<"재직" | "퇴사" | "전체">("재직");
@@ -63,17 +66,32 @@ export default function Roster({ people, today, avatars }: { people: HrPerson[];
   for (const c of CC) { const last = groups[groups.length - 1]; if (last && last.g === c.g) last.n++; else groups.push({ g: c.g, n: 1 }); }
   const soon = (d: string) => !!d && daysBetween(today, d) >= 0 && daysBetween(today, d) <= 90;
   const person = people.find((p) => p.name === sel) ?? null;
+  const cur = mode === "card" ? (rows.find((p) => p.name === sel) ?? person ?? rows[0] ?? null) : null;
+  /** 명단 뱃지: 퇴사 · 계약·복무 만료 · 자격 갱신 · 처리 중 · 신규 */
+  const badgeOf = (p: HrPerson): [string, string] | null => {
+    if (!p.active) return [`퇴사 ${p.leave.slice(2).replaceAll("-", ".")}`, "red"];
+    const u = untilOf(p);
+    if (soon(u)) return [`${p.contractEnd ? "계약" : "복무"} D-${daysBetween(today, u)}`, "red"];
+    const c = p.certs.find((x) => x.renew && daysBetween(today, x.renew) <= 60);
+    if (c) return [daysBetween(today, c.renew) < 0 ? "갱신 지남" : `갱신 D-${daysBetween(today, c.renew)}`, "amber"];
+    if ((recs[p.name] ?? []).some((r) => r.open)) return ["처리 중", "navy"];
+    if (p.join && daysBetween(p.join, today) <= 92) return ["신규", "green"];
+    return null;
+  };
 
   return (
     <div className="hp">
       <div className="hp-bar noprint">
-        <div className="ux-seg" role="tablist" aria-label="보기">
-          {VIEWS.map(([l], i) => <button key={l} type="button" role="tab" aria-selected={view === i} className={view === i ? "on" : ""} onClick={() => { setView(i); setCols(null); }}>{l}</button>)}
+        <div className="ux-seg" role="tablist" aria-label="보는 방식">
+          {([["card", "카드 보기"], ["table", "표 보기"]] as const).map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={mode === v} className={mode === v ? "on" : ""} onClick={() => setMode(v)}>{l}</button>)}
         </div>
+        {mode === "table" && <div className="ux-seg" role="tablist" aria-label="보기">
+          {VIEWS.map(([l], i) => <button key={l} type="button" role="tab" aria-selected={view === i} className={view === i ? "on" : ""} onClick={() => { setView(i); setCols(null); }}>{l}</button>)}
+        </div>}
         <span className="sp" />
         <Link className="hp-btn" href="/employees/edit?new=1">＋ 직원 추가</Link>
-        <CsvButton name={`직원명부_${VIEWS[view][0]}_${today}.csv`} label="엑셀" head={CC.map((c) => c.label)} rows={rows.map((p) => CC.map((c) => c.v(p)))} />
-        <PrintButton orient="land" label="인쇄 · 저장 (A4 한 장)" className="hp-btn pri" />
+        {mode === "table" && <CsvButton name={`직원명부_${VIEWS[view][0]}_${today}.csv`} label="엑셀" head={CC.map((c) => c.label)} rows={rows.map((p) => CC.map((c) => c.v(p)))} />}
+        <PrintButton orient={mode === "card" ? "port" : "land"} label={mode === "card" ? "카드 인쇄" : "인쇄 · 저장 (A4 한 장)"} className="hp-btn pri" />
       </div>
       <div className="hp-bar noprint">
         <input className="hp-inp" type="search" aria-label="찾기" placeholder="이름·사번·직무·자격증 찾기" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 230 }} />
@@ -84,9 +102,27 @@ export default function Roster({ people, today, avatars }: { people: HrPerson[];
         {view !== 6 && <div className="ux-seg" role="tablist" aria-label="재직 구분" style={{ padding: 3 }}>
           {(["재직", "퇴사", "전체"] as const).map((s) => <button key={s} type="button" role="tab" aria-selected={st === s} className={st === s ? "on" : ""} style={{ minHeight: 32, padding: "0 12px" }} onClick={() => setSt(s)}>{s}</button>)}
         </div>}
-        <button type="button" className="hp-btn" aria-expanded={pick} onClick={() => setPick(!pick)} style={{ color: "#0c3994", borderColor: "#0c3994", fontWeight: 700 }}>항목 고르기 · {CC.length}</button>
+        {mode === "table" && <button type="button" className="hp-btn" aria-expanded={pick} onClick={() => setPick(!pick)} style={{ color: "#0c3994", borderColor: "#0c3994", fontWeight: 700 }}>항목 고르기 · {CC.length}</button>}
       </div>
-      {pick && (
+      {mode === "card" && (
+        <div className="sa-wrap">
+          <aside className="hp-card sa-list noprint" aria-label="직원 명단">
+            <div className="sa-cnt">{rows.length}명{dept !== "전체" ? ` · ${dept}` : ""}</div>
+            <div className="sa-rows">
+              {rows.map((p) => { const b = badgeOf(p); const av = avatars[p.name]; return (
+                <button key={p.name} type="button" className={`sa-row${cur?.name === p.name ? " on" : ""}`} aria-current={cur?.name === p.name} onClick={() => setSel(p.name)}>
+                  <span className="sa-av">{av ? <img src={`/api/ga/file/${av}`} alt="" /> : p.name.slice(0, 1)}</span>
+                  <span className="sa-nm"><b>{p.name}</b> <small>{p.rank}</small><br /><small>{[p.dept, p.pos].filter(Boolean).join(" · ")}</small></span>
+                  {b && <span className={`hp-pill ${b[1]}`}>{b[0]}</span>}
+                </button>); })}
+              {!rows.length && <p className="hp-empty" style={{ padding: 12 }}>해당하는 직원이 없어요.</p>}
+            </div>
+          </aside>
+          {cur ? <Card key={cur.name} p={cur} today={today} avatar={avatars[cur.name]} recs={recs[cur.name] ?? []} inline onClose={() => setSel(null)} />
+            : <section className="hp-card"><p className="hp-empty">왼쪽에서 직원을 고르세요.</p></section>}
+        </div>
+      )}
+      {mode === "table" && pick && (
         <section className="hp-card hp-pick noprint" aria-label="항목 고르기">
           {[...new Set(COLS.map((c) => c.g))].map((g) => (
             <div key={g}><b>{g}</b>
@@ -96,6 +132,7 @@ export default function Roster({ people, today, avatars }: { people: HrPerson[];
             </div>))}
         </section>
       )}
+      {mode === "table" && <>
       <div className="print-only hp-ph" style={{ fontSize: 20, fontWeight: 800, color: "#0c3994" }}>직원 명부 · {VIEWS[view][0]} <span style={{ fontSize: 13, fontWeight: 500, color: "#585b60" }}>{today} 기준 · {rows.length}명{dept !== "전체" ? ` · ${dept}` : ""}</span></div>
 
       <section className="hp-card" style={{ padding: 0, overflow: "hidden" }}>
@@ -124,79 +161,111 @@ export default function Roster({ people, today, avatars }: { people: HrPerson[];
         </div>
       </section>
       <p className="noprint" style={{ margin: 0, fontSize: 12.5, color: "#6b7280" }}>주민등록번호는 뒷자리를 가려 보여 주고 인사기록카드의 [보기]로만 엽니다 · 빨간 뱃지 = 90일 안에 계약·복무 만료 · 신규 = 3개월 안 입사 · 동종업계 경력은 정비적격심사의 4대보험 이력에서</p>
+      </>}
 
       <Fab href="/employees/edit?new=1" label="직원 추가" />
-      {person && <Card p={person} today={today} avatar={avatars[person.name]} onClose={() => setSel(null)} />}
+      {mode === "table" && person && <Card p={person} today={today} avatar={avatars[person.name]} recs={recs[person.name] ?? []} onClose={() => setSel(null)} />}
     </div>
   );
 }
 
-/** 인사기록카드 서랍 */
-function Card({ p, today, avatar, onClose }: { p: HrPerson; today: string; avatar?: number; onClose: () => void }) {
-  const [tab, setTab] = useState<"info" | "time" | "edit">("info");
+type CardTab = "info" | "contract" | "history" | "cert" | "eval" | "docs" | "edit";
+const REC_BOOKS: Record<RecTab, [string, string][]> = {
+  계약: [["/hr/b/contracts", "＋ 근로계약서"]], 발령: [["/hr/b/appointments", "＋ 인사발령"]],
+  평가: [["/hr/b/evaluations", "＋ 인사평가"], ["/hr/b/awards", "＋ 포상"]], 서류: [["/hr/b/onoff", "＋ 입퇴사 처리"], ["/hr/b/certificates", "＋ 증명서 발급"]],
+};
+/** 대장 기록 목록 (누르면 그 줄 고치기) */
+function RecList({ xs, tab, empty }: { xs: PersonRec[]; tab: RecTab; empty: string }) {
+  return (
+    <section className="hp-sec">
+      <div className="sa-rec-h"><b>{empty.split(" ")[0]}</b>{REC_BOOKS[tab].map(([h, l]) => <Link key={h} className="hp-btn sm" href={h}>{l}</Link>)}</div>
+      {xs.length ? xs.map((r) => (
+        <Link key={`${r.book}${r.id}`} href={r.href} className="sa-rec"><span className="d">{r.day ? r.day.replaceAll("-", ".") : "—"}</span>
+          <span><b>{r.title}</b>{r.open && <span className="hp-pill amber" style={{ marginLeft: 6 }}>진행 중</span>}<small>{r.sub}</small></span></Link>))
+        : <p className="hp-empty" style={{ margin: "6px 0 0" }}>{empty}</p>}
+    </section>
+  );
+}
+
+/** 인사기록카드: 카드 보기에서는 오른쪽 칸(inline), 표 보기에서는 서랍 */
+function Card({ p, today, avatar, recs, inline = false, onClose }: { p: HrPerson; today: string; avatar?: number; recs: PersonRec[]; inline?: boolean; onClose: () => void }) {
+  const [tab, setTab] = useState<CardTab>("info");
   const [rrn, setRrn] = useState<string | null>(null);
   const snack = useSnack();
   useEffect(() => { setTab("info"); setRrn(null); }, [p.name]);
   useEffect(() => {
+    if (inline) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  }, [onClose, inline]);
   const kv = (k: string, v: string, hot?: boolean) => ({ k, v, hot });
   const u = untilOf(p);
+  const of = (t: RecTab) => recs.filter((r) => r.tab === t);
   const secs: { t: string; items: { k: string; v: string; hot?: boolean }[] }[] = [
     { t: "인적사항", items: [kv("주민등록번호", rrn ?? p.rrnMask), kv("생년월일", p.birth ? `${p.birth} · 만 ${p.age}세${p.sex ? ` · ${p.sex}` : ""}` : p.sex), kv("휴대전화", p.phone), kv("이메일", p.email), kv("현주소", p.address), kv("비상연락망", p.emg)] },
     { t: "근무", items: [kv("입사일", p.join), kv("근속", p.join ? `${p.tenureText} (${p.tdays.toLocaleString()}일)` : ""), kv("직무 · 근무지", [p.job, p.site].filter(Boolean).join(" · ")),
       kv("직군", `${p.grp} · ${p.field} · ${p.jobcat}`), kv("고용형태", p.empType + (p.contractEnd ? ` · ${p.contractEnd} 만료` : ""), !!p.contractEnd && daysBetween(today, p.contractEnd) <= 90), ...(p.leave ? [kv("퇴사", `${p.leave} · ${p.leaveReason || "사유 미입력"}`)] : [])] },
     { t: "4대보험", items: [kv("구분", p.ins), kv("고용보험", p.gy === "Y" ? "가입" : "미가입"), kv("장애·보훈", p.disability || "해당 없음")] },
     { t: "학력 · 경력", items: [kv("최종학력", [p.edu, p.major].filter(Boolean).join(" · ")), kv("동종업계 경력", p.prevMonths ? `${Math.floor(p.prevMonths / 12)}년 ${p.prevMonths % 12}개월 (입사 전)` : "없음"), kv("총 경력", `${p.careerY}년 (당사 + 이전)`)] },
-    { t: "자격증 · 기술자 선임", items: p.certs.length ? p.certs.map((c) => kv(c.name, `${c.got ? `${c.got} 취득` : "취득일 모름"}${c.role ? ` · 선임: ${c.role}` : ""}${c.renew ? ` · 갱신 ${c.renew}` : ""}`, !!c.renew && daysBetween(today, c.renew) <= 60)) : [kv("자격증", "없음 (자격증·선임 관리 대장에 등록)")] },
     { t: "병역", items: [kv("병역사항", milText(p), p.special && !!u && daysBetween(today, u) <= 90)] },
   ];
+  const certSec = { t: "자격증 · 기술자 선임", items: p.certs.length ? p.certs.map((c) => kv(c.name, `${c.got ? `${c.got} 취득` : "취득일 모름"}${c.role ? ` · 선임: ${c.role}` : ""}${c.renew ? ` · 갱신 ${c.renew}` : ""}`, !!c.renew && daysBetween(today, c.renew) <= 60)) : [kv("자격증", "없음 (자격증·선임 관리 대장에 등록)")] };
+  const contractSec = { t: "계약 정보", items: [kv("고용형태", p.empType), kv("입사일", p.join), kv("계약 만료일", p.contractEnd, !!p.contractEnd && daysBetween(today, p.contractEnd) <= 90), kv("수습 종료일", p.probationEnd), ...(p.special ? [kv("복무 만료일", p.milUntil, !!u && daysBetween(today, u) <= 90)] : [])] };
+  const kvSec = (s: typeof secs[number], i = 0) => (
+    <section key={s.t} className="hp-sec" style={{ animationDelay: `${i * 0.04}s` }}>
+      <b>{s.t}</b>
+      {s.items.map((it) => (
+        <div key={it.k} className="hp-kv"><span>{it.k}</span>
+          <span className={!it.v ? "miss" : ""} style={it.hot ? { color: "#b8232a", fontWeight: 700 } : undefined}>
+            {it.v || "— 비어 있음"}
+            {it.k === "주민등록번호" && p.rrnMask && rrn === null && <button type="button" className="hp-btn sm" style={{ marginLeft: 8, minHeight: 26 }}
+              onClick={async () => { const r = await showRrn(p.name); if (r.error) snack({ text: r.error }); else setRrn(r.rrn ?? ""); }}>보기</button>}
+          </span></div>))}
+    </section>);
+  const TABS: [CardTab, string, number?][] = [["info", "기본"], ["contract", "계약", of("계약").length], ["history", "발령·이력", of("발령").length], ["cert", "자격·선임", p.certs.length],
+    ["eval", "평가·포상", of("평가").length], ["docs", "서류", of("서류").length]];
+  const pills: [string, string][] = [[p.active ? `재직 · ${p.tenureText}` : `퇴사 ${p.leave}`, p.active ? "green" : "red"],
+    ...(p.contractEnd && daysBetween(today, p.contractEnd) <= 90 ? [[`계약 만료 ${p.contractEnd}`, "red"] as [string, string]] : []),
+    ...p.certs.filter((c) => c.renew && daysBetween(today, c.renew) <= 60).map((c) => [`${c.name} 갱신 ${c.renew}`, "amber"] as [string, string])];
+  const head = (
+    <div className="hp-drawer-h">
+      <b>인사기록카드</b>
+      <button type="button" className={`hp-btn sm${tab === "edit" ? " pri" : ""}`} onClick={() => setTab(tab === "edit" ? "info" : "edit")}>{tab === "edit" ? "수정 닫기" : "인사 정보 수정"}</button>
+      <Link className="hp-btn sm" href={`/employees/edit?open=${encodeURIComponent(p.name)}`}>기본 정보·사진·첨부</Link>
+      {!inline && <button type="button" className="ux-ibtn soft" aria-label="닫기" onClick={onClose}>×</button>}
+    </div>);
+  const body = (
+    <div className="hp-drawer-b">
+      <div className="hp-who">
+        <div className="hp-photo">{avatar ? <img src={`/api/ga/file/${avatar}`} alt="" /> : p.name.slice(0, 1)}</div>
+        <div>
+          <small>{[p.empId, p.empType, p.grp].filter(Boolean).join(" · ")}</small>
+          <h2>{p.name} <span>{p.rank}{p.pos ? ` · ${p.pos}` : ""}</span></h2>
+          <div style={{ fontSize: 15 }}>{[p.dept, p.job, p.site].filter(Boolean).join(" · ")}</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>{pills.map(([t, c]) => <span key={t} className={`hp-pill ${c}`}>{t}</span>)}</div>
+        </div>
+      </div>
+      {tab !== "edit" && (
+        <nav className="sa-tabs noprint" role="tablist" aria-label="카드 보기">
+          {TABS.map(([v, l, n]) => <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? "on" : ""} onClick={() => setTab(v)}>{l}{n ? <small>{n}</small> : null}</button>)}
+        </nav>
+      )}
+      {tab === "info" && <div className="hp-secs">{secs.map((s, i) => kvSec(s, i))}</div>}
+      {tab === "contract" && <div className="hp-secs">{kvSec(contractSec)}<RecList xs={of("계약")} tab="계약" empty="근로계약서 기록이 없어요." /></div>}
+      {tab === "history" && <><RecList xs={of("발령")} tab="발령" empty="인사발령 기록이 없어요." /><Timeline p={p} today={today} /></>}
+      {tab === "cert" && <div className="hp-secs">{kvSec(certSec)}
+        <section className="hp-sec"><b>바로가기</b><div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+          <Link className="hp-btn sm" href="/hr/b/licenses">＋ 자격증·선임 대장</Link><Link className="hp-btn sm" href="/hr/tech/certs">자격증 현황</Link><Link className="hp-btn sm" href="/hr/tech/roles">선임 현황</Link><Link className="hp-btn sm" href="/hr/tech/grade">기술자 등급</Link></div></section></div>}
+      {tab === "eval" && <RecList xs={of("평가")} tab="평가" empty="평가·포상 기록이 없어요." />}
+      {tab === "docs" && <RecList xs={of("서류")} tab="서류" empty="입퇴사 처리·증명서 발급 기록이 없어요." />}
+      {tab === "edit" && <EditProfile p={p} onDone={() => setTab("info")} />}
+    </div>);
+  if (inline) return <section className="hp-card sa-card" aria-label={`${p.name} 인사기록카드`}>{head}{body}</section>;
   return (
     <>
       <div className="ux-scrim noprint" onClick={onClose} />
-      <aside className="hp-drawer noprint" role="dialog" aria-modal="true" aria-label={`${p.name} 인사기록카드`}>
-        <div className="hp-drawer-h">
-          <b>인사기록카드</b>
-          <button type="button" className={`hp-btn sm${tab === "edit" ? " pri" : ""}`} onClick={() => setTab(tab === "edit" ? "info" : "edit")}>{tab === "edit" ? "수정 닫기" : "인사 정보 수정"}</button>
-          <Link className="hp-btn sm" href={`/employees/edit?open=${encodeURIComponent(p.name)}`}>기본 정보·사진·첨부</Link>
-          <button type="button" className="ux-ibtn soft" aria-label="닫기" onClick={onClose}>×</button>
-        </div>
-        <div className="hp-drawer-b">
-          <div className="hp-who">
-            <div className="hp-photo">{avatar ? <img src={`/api/ga/file/${avatar}`} alt="" /> : p.name.slice(0, 1)}</div>
-            <div>
-              <small>{[p.empId, p.empType, p.grp].filter(Boolean).join(" · ")}</small>
-              <h2>{p.name} <span>{p.rank}{p.pos ? ` · ${p.pos}` : ""}</span></h2>
-              <div style={{ fontSize: 15 }}>{[p.dept, p.job, p.site].filter(Boolean).join(" · ")}</div>
-              <span className={`hp-pill ${p.active ? "green" : "red"}`} style={{ display: "inline-block", marginTop: 4 }}>{p.active ? `재직 · ${p.tenureText}` : `퇴사 ${p.leave}`}</span>
-            </div>
-          </div>
-          {tab !== "edit" && (
-            <div className="ux-seg" role="tablist" aria-label="카드 보기" style={{ alignSelf: "flex-start" }}>
-              {([["info", "기본 정보"], ["time", "타임라인"]] as const).map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? "on" : ""} onClick={() => setTab(v)}>{l}</button>)}
-            </div>
-          )}
-          {tab === "info" && (
-            <div className="hp-secs">
-              {secs.map((s, i) => (
-                <section key={s.t} className="hp-sec" style={{ animationDelay: `${i * 0.04}s` }}>
-                  <b>{s.t}</b>
-                  {s.items.map((it) => (
-                    <div key={it.k} className="hp-kv"><span>{it.k}</span>
-                      <span className={!it.v ? "miss" : ""} style={it.hot ? { color: "#b8232a", fontWeight: 700 } : undefined}>
-                        {it.v || "— 비어 있음"}
-                        {it.k === "주민등록번호" && p.rrnMask && rrn === null && <button type="button" className="hp-btn sm" style={{ marginLeft: 8, minHeight: 26 }}
-                          onClick={async () => { const r = await showRrn(p.name); if (r.error) snack({ text: r.error }); else setRrn(r.rrn ?? ""); }}>보기</button>}
-                      </span></div>))}
-                </section>))}
-            </div>
-          )}
-          {tab === "time" && <Timeline p={p} today={today} />}
-          {tab === "edit" && <EditProfile p={p} onDone={() => setTab("info")} />}
-        </div>
-      </aside>
+      <aside className="hp-drawer noprint" role="dialog" aria-modal="true" aria-label={`${p.name} 인사기록카드`}>{head}{body}</aside>
     </>
   );
 }

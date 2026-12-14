@@ -164,3 +164,7 @@ export const pct = (n: number, t: number) => `${t ? Math.round((n / t) * 100) : 
 export const milText = (p: Pick<HrPerson, "military" | "milUntil" | "special">) => p.special && p.milUntil ? `${p.military} · ${p.milUntil}까지` : p.military;
 /** 만료(계약·복무) 날짜: 계약직은 계약 만료일, 병역특례는 복무 만료일 */
 export const untilOf = (p: Pick<HrPerson, "contractEnd" | "milUntil" | "special">) => p.contractEnd || (p.special ? p.milUntil : "");
+
+/** 인사기록카드 탭에 넣는 사람별 대장 기록 (2026-12-14 직원 명부 시안 A) */
+export type RecTab = "계약" | "발령" | "평가" | "서류";
+export interface PersonRec { tab: RecTab; book: string; id: number; day: string; title: string; sub: string; href: string; open: boolean }
