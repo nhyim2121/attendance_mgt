@@ -24,7 +24,7 @@ export interface Hub {
 
 const B = (k: string) => `/hr/b/${k}`;
 const edit = (k: string, id: number) => `${B(k)}?edit=${id}#form`;
-const staffOf = (name: string) => `/hr/people?t=staff&p=${encodeURIComponent(name)}`;
+const staffOf = (name: string) => `/employees?p=${encodeURIComponent(name)}`;
 const open = (r: Row, k: string, done: string[]) => !done.includes(r.data[k] ?? "");
 
 export async function loadHub(today: DateStr): Promise<Hub> {

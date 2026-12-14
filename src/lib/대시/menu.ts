@@ -113,13 +113,15 @@ export const MENU: MenuArea[] = [
       ] },
       { label: "3-4. 노무관리", items: [gdash("labor"), hrBook("compliance"), hrBook("council"), hrBook("agreements"), hrBook("labor"), hrBook("discipline"), hrBook("injuries")] },
       // 2026-12-04 재구성: 인사현황(홈 대시보드) · 직원 명부(인사기록카드·타임라인) · 재직현황표 · 월중 인원현황표 · 피벗 분석. 등록·수정은 /employees/edit
-      // 2026-12-14 사용자 결정: 인사관리는 통합 화면 하나 (시안 A·B·C·D 합침: 한눈에 · 직원 · 입사→재직→퇴사 · 통계).
-      // 나머지 화면·대장은 메뉴에서 숨기고 통합 화면의 바로가기·카드로 연다 (주소로도 열림)
+      // 2026-12-14 사용자 결정: 인사관리 = 홈 대시보드(한눈에 + 인사 통계) · 직원 명부 · 입퇴사 및 인사처리 (시안 A·B·C·D 통합, 화면 위 탭도 같은 셋).
+      // 나머지 화면·대장은 메뉴에서 숨기고 화면의 바로가기·카드로 연다 (주소로도 열림)
       { label: "3-6. 인사관리", items: [
-        { href: "/hr/people", label: "인사관리", desc: "한눈에(숫자·기한·부서·최근 변동) · 직원(인사기록카드) · 입사→재직→퇴사 · 통계", admin: true, exact: true,
-          also: ["/hr/g/people", "/employees", "/employees/edit", "/hr/people/status", "/hr/people/monthly", "/hr/people/pivot",
-            "/hr/tech", "/hr/tech/certs", "/hr/tech/roles", "/hr/tech/grade", "/hr/qual",
-            ...["licenses", "onoff", "contracts", "appointments", "evaluations", "awards", "certificates", "foreign", "programs"].map((k) => book(k).href)] },
+        { href: "/hr/people", label: "인사관리 홈 대시보드", desc: "숫자 · 다가오는 기한(신고·계약·자격·챙길 일) · 부서·근속 · 최근 변동 · 인사 통계", admin: true, exact: true,
+          also: ["/hr/g/people", "/hr/people/status", "/hr/people/monthly", "/hr/people/pivot",
+            "/hr/tech", "/hr/tech/certs", "/hr/tech/roles", "/hr/tech/grade", "/hr/qual", ...["licenses", "awards", "foreign", "programs"].map((k) => book(k).href)] },
+        { href: "/employees", label: "직원 명부", desc: "보기 7가지·항목 고르기, 인사기록카드(기본 정보·타임라인·인사 정보 수정), 직원 등록·수정", admin: true },
+        { href: "/hr/people/flow", label: "입퇴사 및 인사처리", desc: "입사 → 재직 → 퇴사 단계별 확인 (입퇴사·근로계약·인사발령·인사평가·제증명서 대장)", admin: true,
+          also: ["onoff", "contracts", "appointments", "evaluations", "certificates"].map((k) => book(k).href) },
       ] },
       { label: "3-7. 교육훈련 관리", items: [gdash("edu"),
         // 2026-11-12 정리: 기록 화면 = 교육 실시 대장, 계획·실적표 = 연간 교육 계획 대장 (대장은 각 화면의 버튼으로), 이수표·수강현황은 한 메뉴의 탭

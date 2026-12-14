@@ -1,18 +1,29 @@
 /** 인사관리 통합 화면 (2026-12-14, 시안 A·B·C·D 통합)
  *  한눈에 = D(숫자·부서·고용형태·근속·최근 변동) + B(기한 네 칸) · 흐름 = C(입사 → 재직 → 퇴사). 직원 = A(직원 명부·인사기록카드), 통계 = 인사현황. */
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Due, DueCat, Hub } from "@/lib/인사노무/hrHub";
 
 const md = (d: string) => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "");
 const dtext = (x: Due) => (x.d === null ? (x.what === "선임 빈 자리" ? "빈 자리" : "") : x.d < 0 ? `${-x.d}일 지남` : x.d === 0 ? "오늘" : `D-${x.d}`);
 const tone = (x: Due) => (x.d === null ? (x.what === "선임 빈 자리" ? "red" : "") : x.d < 0 || x.d <= 7 ? "red" : x.d <= 30 ? "amber" : "");
 
+/** 인사관리 탭 = 메뉴 항목 셋 (2026-12-14) */
 export const HUB_TABS: [string, string, string][] = [
-  ["home", "한눈에", "숫자 · 다가오는 기한 · 부서 · 최근 변동"],
-  ["staff", "직원", "명부 · 인사기록카드"],
-  ["flow", "입사 → 재직 → 퇴사", "단계별 확인"],
-  ["stats", "통계", "인사현황 분석"],
+  ["/hr/people", "인사관리 홈 대시보드", "숫자 · 다가오는 기한 · 부서 · 근속 · 최근 변동 · 인사 통계"],
+  ["/employees", "직원 명부", "명부 · 인사기록카드"],
+  ["/hr/people/flow", "입퇴사 및 인사처리", "입사 → 재직 → 퇴사 단계별 확인"],
 ];
+export function HubTabs({ at, children }: { at: string; children?: ReactNode }) {
+  return (
+    <div className="hb-top">
+      <nav className="tk-tabs hb-tabs noprint" aria-label="인사관리">
+        {HUB_TABS.map(([href, l, d]) => <Link key={href} href={href} title={d} className={href === at ? "on" : undefined} aria-current={href === at ? "page" : undefined}>{l}</Link>)}
+      </nav>
+      {children}
+    </div>
+  );
+}
 const COLS: [DueCat, string, string][] = [
   ["신고", "신고·법정 기한", "#d8322f"], ["계약", "계약·수습·평가", "#c2570c"], ["자격", "자격·선임·체류", "#2f62c4"], ["챙길", "서류·챙길 일", "#15803d"],
 ];
@@ -25,8 +36,6 @@ const LINKS: [string, string][] = [
 export function HubHome({ h }: { h: Hub }) {
   const k = h.kpi, diff = k.staff - k.prevStaff;
   const mx = Math.max(1, ...h.depts.map((d) => d[1])), tm = Math.max(1, ...h.tenure.map((t) => t[1]));
-  const typeColors = ["#0c3994", "#2f62c4", "#0f7c73", "#8ca8e0", "#b85f0b", "#9aa3b2"];
-  const tsum = h.types.reduce((t, x) => t + x[1], 0) || 1;
   const soon = h.dues.filter((x) => x.d !== null && x.d <= 7).slice(0, 4);
   return (
     <div className="hb">
@@ -60,14 +69,12 @@ export function HubHome({ h }: { h: Hub }) {
       <div className="hb-g3">
         <section className="hp-card"><h3>부서별 인원 <small>{h.depts.length}개 부서</small></h3>
           {h.depts.map(([d, n]) => <div key={d} className="hb-hb"><span>{d}</span><span className="bar"><i style={{ width: `${(n / mx) * 100}%` }} /></span><b>{n}</b></div>)}</section>
-        <section className="hp-card"><h3>고용형태 · 근속</h3>
-          <div className="hb-stack">{h.types.map(([t, n], i) => <i key={t} title={`${t} ${n}명`} style={{ width: `${(n / tsum) * 100}%`, background: typeColors[i % typeColors.length] }} />)}</div>
-          <div className="hb-key">{h.types.map(([t, n], i) => <span key={t}><i style={{ background: typeColors[i % typeColors.length] }} />{t} {n}</span>)}</div>
+        <section className="hp-card"><h3>근속 기간 <small>재직자</small></h3>
           {h.tenure.map(([t, n]) => <div key={t} className="hb-hb"><span className="m">{t}</span><span className="bar"><i style={{ width: `${(n / tm) * 100}%`, background: "#2f62c4" }} /></span><b>{n}</b></div>)}</section>
         <section className="hp-card"><h3>최근 변동 <small>180일</small></h3>
           {h.changes.length ? <table className="hb-ch"><tbody>{h.changes.map((c, i) => (
             <tr key={i}><td className="m">{md(c.day)}</td><td><span className={`hb-tag ${c.kind === "입사" ? "g" : c.kind === "퇴사" ? "r" : "n"}`}>{c.kind}</span></td>
-              <td><Link href={`/hr/people?t=staff&p=${encodeURIComponent(c.who)}`}><b>{c.who}</b></Link> <span className="m">{c.sub}</span></td></tr>))}</tbody></table>
+              <td><Link href={`/employees?p=${encodeURIComponent(c.who)}`}><b>{c.who}</b></Link> <span className="m">{c.sub}</span></td></tr>))}</tbody></table>
             : <p className="hb-none">최근 변동이 없어요.</p>}</section>
       </div>
 

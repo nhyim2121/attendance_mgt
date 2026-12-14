@@ -10,7 +10,8 @@ import { Donut, HBars, NAVY_SCALE, PeopleModal } from "./common";
 
 type Due = { d: number; date: string; p: HrPerson; what: string; kind: string; tone: "red" | "amber" | "navy" };
 
-export default function PeopleDash({ people, today }: { people: HrPerson[]; today: string }) {
+/** embed = 인사관리 홈 대시보드 아래에 붙일 때 (2026-12-14): 위 줄·숫자 칸·챙길 일은 홈과 겹쳐서 뺀다 */
+export default function PeopleDash({ people, today, embed = false }: { people: HrPerson[]; today: string; embed?: boolean }) {
   const [list, setList] = useState<{ title: string; rows: HrPerson[]; extra?: (p: HrPerson) => string } | null>(null);
   const [period, setPeriod] = useState<"y" | "m">("y");
   const open = (title: string, rows: HrPerson[], extra?: (p: HrPerson) => string) => setList({ title, rows, extra });
@@ -65,14 +66,14 @@ export default function PeopleDash({ people, today }: { people: HrPerson[]; toda
 
   return (
     <div className="hp">
-      <div className="hp-bar noprint">
+      {!embed && <div className="hp-bar noprint">
         <span style={{ fontSize: 14, color: "#585b60" }}>기준일 <b>{today}</b> · 재직 {A.length}명 · 퇴사자 {people.length - A.length}명은 명부에서</span>
         <span className="sp" />
         <Link className="hp-btn" href="/employees">직원 명부</Link>
         <PrintButton orient="land" label="인쇄 · 저장 (A4 한 장)" className="hp-btn pri" />
-      </div>
+      </div>}
 
-      <section className="hp-kpis" aria-label="요약">
+      {!embed && <section className="hp-kpis" aria-label="요약">
         {kpis.map((k, i) => (
           <div key={k.l} className="hp-card hp-kpi" style={{ animationDelay: `${i * 0.04}s` }}>
             <span className="l">{k.l}<Tip text={k.tip} label={`${k.l} 설명`} />{k.badge && <Badge bounce>{k.badge}</Badge>}</span>
@@ -80,7 +81,7 @@ export default function PeopleDash({ people, today }: { people: HrPerson[]; toda
             <span className="s">{k.s}</span>
           </div>
         ))}
-      </section>
+      </section>}
 
       <div className="hp-g3">
         <section className="hp-card" style={{ animationDelay: ".08s" }}>
@@ -151,7 +152,7 @@ export default function PeopleDash({ people, today }: { people: HrPerson[]; toda
           </table>
         </section>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <section className="hp-card" style={{ animationDelay: ".36s" }}>
+          {!embed && <section className="hp-card" style={{ animationDelay: ".36s" }}>
             <h3>챙길 일 <small>90일 안 · 계약·병역특례 만료, 수습 종료, 근속 주년, 자격 갱신</small></h3>
             <div>
               {due.slice(0, 8).map((x, i) => (
@@ -161,7 +162,7 @@ export default function PeopleDash({ people, today }: { people: HrPerson[]; toda
               {!due.length && <p className="hp-empty">90일 안에 챙길 일이 없어요.</p>}
               {due.length > 8 && <p className="hp-empty">그 밖에 {due.length - 8}건</p>}
             </div>
-          </section>
+          </section>}
           <section className="hp-card noprint" style={{ animationDelay: ".4s" }}>
             <h3>명부 채움 <small>비어 있는 칸 · 누르면 그 사람들 → 명부에서 채우기</small></h3>
             {miss.map(([l, f]) => { const m = A.filter(f); const v = A.length ? ((A.length - m.length) / A.length) * 100 : 100; return (

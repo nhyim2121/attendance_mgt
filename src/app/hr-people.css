@@ -351,3 +351,5 @@ details.hp-card > summary { cursor: pointer; list-style: revert; }
 .hb-on li b { text-align: right; font-size: 16px; color: #9aa3b2; } .hb-on li b.on { color: #0c3994; } .hb-on li b.red { color: #d8322f; }
 @media (max-width: 1100px) { .hb-kpis { grid-template-columns: repeat(2, 1fr); } .hb-board, .hb-g3, .hb-flow { grid-template-columns: 1fr 1fr; } }
 @media print { .hb-kpis { grid-template-columns: repeat(4, 1fr) 1.5fr; } .hb-board { grid-template-columns: repeat(4, 1fr); } .hb-g3 { grid-template-columns: 1.1fr 1fr 1fr; } .hb-tk { break-inside: avoid; } }
+.hb-h2 { margin: 26px 0 12px; font-size: 18px; color: #0c3994; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hb-h2 small { font-size: 12.5px; font-weight: 400; color: #6b7280; }
