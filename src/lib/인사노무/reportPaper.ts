@@ -36,7 +36,7 @@ function grid(cols: Col[], rows: { cells: Cell[]; bg?: string; bd?: string }[], 
     const o = typeof c === "string" ? { h: c } : c;
     const endRow = ri + (o.span ?? 1) - 1, end = endRow >= last;
     const bg = o.bg ?? r.bg;
-    return `<td${o.span && o.span > 1 ? ` rowspan="${o.span}"` : ""} style="${TXT}font-size:${size}px;line-height:1.45;${end ? "" : `border-bottom:1px solid ${rows[endRow].bd ?? HAIR};`}${bg ? `background:${bg};` : ""}padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${cols[i][2] ?? "left"};vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;">${o.h || "&nbsp;"}</td>`;
+    return `<td${o.span && o.span > 1 ? ` rowspan="${o.span}"` : ""} style="${TXT}font-size:${size}px;line-height:1.45;${end ? "" : `border-bottom:1px solid ${rows[endRow].bd ?? HAIR};`}${bg ? `background:${bg};` : ""}padding:9px ${i === n - 1 ? 16 : 10}px 9px ${i ? 10 : 16}px;text-align:${cols[i][2] ?? "left"};vertical-align:middle;word-break:keep-all;${cols[i][2] === "right" ? "white-space:nowrap;" : "overflow-wrap:anywhere;"}">${o.h || "&nbsp;"}</td>`;
   }).join("")}</tr>`).join("");
   return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff"><table ${T0} style="width:100%;${SEP}"><tr>${th}</tr>${tr}</table></div>`;
 }
@@ -137,9 +137,9 @@ function attendance(att0: ReportRow[]): string {
   const isField = (r: ReportRow) => splitReportTypes(r.types).some((t) => FIELD.includes(t) || t === "연장근무");
   const { rows: att, parts } = mergePartialRows(att0);
   const out: string[] = [];
-  // 휴가: 종류 → (시간, 사유)가 같은 사람끼리 한 줄
-  const byType = new Map<string, Map<string, ReportRow[]>>();
-  for (const r of att.filter((x) => !isField(x))) {
+  // 휴가 (2026-12-14 시안 C): 부서마다 카드, 안에 한 사람씩 이름 · 종류 알약 · 시간 · 사유(비고는 주황 작게). 위에 종류별 인원
+  type L = { r: ReportRow; k: string; time: string; why: string; memo: string; split: string };
+  const ls: L[] = att.filter((x) => !isField(x)).map((r) => {
     const ts = splitReportTypes(r.types).sort((a, b) => SCHEDULE_TYPES.indexOf(a) - SCHEDULE_TYPES.indexOf(b));
     const k = (parts.has(r) ? ts.join("+") : ts.join("·")) || "기타";
     const special = ts.some((t) => ["경조휴가", "공가", "병가"].includes(t));
@@ -148,24 +148,39 @@ function attendance(att0: ReportRow[]): string {
     // 비고(공가·경조휴가·병가의 확인사항)는 사유와 따로 (2026-12-14)
     const memo = special && !timeLabel(r.detail) && !LEAVE.has(r.detail.trim()) ? r.detail.trim() : "";
     const time = leaveUnit(r.types) === "day" ? "종일" : timeLabel(r.detail) || (special ? "종일" : r.detail.trim());
-    const m = byType.get(k) ?? new Map<string, ReportRow[]>();
-    const split = partsHtml(parts.get(r) ?? []); // 합친 줄은 나눈 시간도 같아야 한 줄
-    const key = `${time}\u0000${why}\u0000${split}\u0000${memo}`;
-    m.set(key, [...(m.get(key) ?? []), r]);
-    byType.set(k, m);
+    return { r, k, time, why, memo, split: partsHtml(parts.get(r) ?? []) };
+  });
+  if (ls.length) {
+    const kOrd = (k: string) => SCHEDULE_TYPES.indexOf(k.split(/[·+]/)[0]);
+    const kinds = [...new Set(ls.map((x) => x.k))].sort((a, b) => kOrd(a) - kOrd(b) || a.length - b.length);
+    const chip = (k: string) => { const [, bg, line] = KIND_CHIP.find(([re]) => re.test(k)) ?? KIND_CHIP[KIND_CHIP.length - 1]; return `<span style="${TXT}display:inline-block;background:${bg};border:1.5px solid ${line};border-radius:99px;font-size:12.5px;font-weight:700;padding:0 8px;white-space:nowrap">${esc(k)}</span>`; };
+    const sum = kinds.map((k) => `<span style="white-space:nowrap;margin-right:12px">${chip(k)} <b style="${HTXT}font-size:15px;color:${NAVY}">${new Set(ls.filter((x) => x.k === k).map((x) => x.r.name.trim())).size}</b><span style="${TXT}font-size:13px;color:${SUB}">명</span></span>`).join("");
+    const byDept = new Map<string, L[]>();
+    for (const x of ls) { const d = x.r.dept.trim() || "부서 미지정"; byDept.set(d, [...(byDept.get(d) ?? []), x]); }
+    const depts = [...byDept.entries()].map(([d, xs]) => ({ d, xs: xs.sort((a, b) => kOrd(a.k) - kOrd(b.k) || rk(a.r.rank) - rk(b.r.rank)), n: new Set(xs.map((x) => x.r.name.trim())).size }))
+      .sort((a, b) => b.n - a.n);
+    const card = (d: string, xs: L[], n: number) => {
+      const [fg, bg, line] = deptColor(d);
+      const rows = xs.map((x, i) => {
+        const t = /^(.*?)\s*(\(.*\))$/.exec(x.time);
+        const time = x.time === "종일" ? "" : `<div style="${TXT}font-size:13.5px;white-space:nowrap">${esc(t ? t[1] : x.time)}${t ? ` <i style="font-size:12px;color:${SUB}">${esc(t[2])}</i>` : ""}</div>${x.split}`;
+        const bd = i ? `border-top:1px solid ${HAIR};` : "";
+        return `<tr><td style="${TXT}${bd}font-size:15px;padding:8px 6px 8px 14px;white-space:nowrap;vertical-align:middle"><b>${esc(x.r.name.trim())}</b>${x.r.rank ? ` ${sub(esc(x.r.rank))}` : ""}</td>`
+          + `<td style="${bd}padding:8px 6px;vertical-align:middle;white-space:nowrap">${chip(x.k)}</td>`
+          + `<td style="${bd}padding:8px 6px;vertical-align:middle">${time || "&nbsp;"}</td>`
+          + `<td style="${TXT}${bd}font-size:13.5px;line-height:1.4;color:${SUB};padding:8px 14px 8px 6px;text-align:right;vertical-align:middle;word-break:keep-all">${esc(x.why) || "&nbsp;"}${x.memo ? `<div style="${TXT}font-size:12.5px;line-height:1.4;color:${MEMO}">${esc(x.memo)}</div>` : ""}</td></tr>`;
+      }).join("");
+      return `<div style="border:1px solid ${LINE};border-radius:${RAD};overflow:hidden;background:#ffffff;margin-bottom:10px">`
+        + `<table ${T0} style="width:100%;${SEP}"><tr><td style="background:${bg};border-bottom:1px solid ${line};padding:8px 14px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${fg};margin-right:7px;vertical-align:1px"></span><span style="${TXT}font-size:15px;font-weight:800;color:${fg}">${esc(d)}</span></td>`
+        + `<td style="background:${bg};border-bottom:1px solid ${line};padding:8px 14px;text-align:right;white-space:nowrap"><span style="${HTXT}font-size:18px;color:${fg}">${n}</span><span style="${TXT}font-size:13px;color:${fg};margin-left:2px">명</span></td></tr></table>`
+        + `<table ${T0} style="width:100%;${SEP}">${rows}</table></div>`;
+    };
+    // 두 줄로 쌓되 높이가 비슷하게 (낮은 쪽에 다음 부서)
+    const colsN = depts.length > 1 ? 2 : 1, stacks: string[][] = Array.from({ length: colsN }, () => []), h = Array(colsN).fill(0);
+    for (const x of depts) { const i = h[0] <= (h[1] ?? Infinity) ? 0 : 1; stacks[i].push(card(x.d, x.xs, x.n)); h[i] += x.xs.length + 1.5; }
+    out.push(`<div style="${TXT}margin:0 0 8px;font-size:14px">${sum}</div>`
+      + `<table ${T0} style="width:100%;table-layout:fixed;${SEP}"><tr>${stacks.map((st, i) => `${i ? `<td style="width:10px;font-size:0">&nbsp;</td>` : ""}<td style="vertical-align:top;padding:0">${st.join("")}</td>`).join("")}</tr></table>`);
   }
-  const order = [...byType.keys()].sort((a, b) => SCHEDULE_TYPES.indexOf(a.split(/[·+]/)[0]) - SCHEDULE_TYPES.indexOf(b.split(/[·+]/)[0]) || a.length - b.length);
-  const hasMemo = order.some((k) => [...byType.get(k)!.keys()].some((key) => key.split("\u0000")[3]));
-  const lrows = order.flatMap((k) => [...byType.get(k)!.entries()].map(([key, g], i, all) => {
-    const [time, why, split, memo] = key.split("\u0000");
-    const t = /^(.*?)\s*(\(.*\))$/.exec(time);
-    // 비고 = 대표님 확인사항: 주황 글씨, 작게
-    const memoCell = memo ? `<span style="${TXT}font-size:12.5px;line-height:1.4;color:${MEMO}">${esc(memo)}</span>` : "";
-    return { cells: [i ? null : { h: `<b style="color:${NAVY}">${esc(k)}</b>`, span: all.length }, people(g),
-      (t ? `<span style="white-space:nowrap">${esc(t[1])} <i style="font-size:13px;color:${SUB}">${esc(t[2])}</i></span>` : esc(time)) + split, esc(why) || dash,
-      ...(hasMemo ? [memoCell] : []), `${new Set(g.map((r) => r.name)).size}명`] as Cell[] };
-  }));
-  if (lrows.length) out.push(grid([["구분", "84px"], ["인원", ""], ["시간", "178px"], ["사유", "116px"], ...(hasMemo ? [["비고", "150px"] as Col] : []), ["명", "50px", "right"]], lrows));
   // 출장·교육·외근 (같은 종류·근무지·내용끼리 한 줄)
   const fgroups = groupAttendance(att.filter(isField)).sort((a, b) => {
     const at = (g: ReportRow[]) => FIELD.findIndex((t) => splitReportTypes(g[0].types).includes(t));
@@ -173,7 +188,7 @@ function attendance(att0: ReportRow[]): string {
   });
   const fmemo = (g: ReportRow[]) => [...new Set(g.map((r) => noteMemo(r.note)).filter(Boolean))].join(" / ");
   const fHasMemo = fgroups.some((g) => fmemo(g));
-  if (fgroups.length) out.push(grid([["구분", "84px"], ["근무지", "170px"], ["업무내용", ""], ["인원", fHasMemo ? "200px" : "230px"], ["기간", "96px", "center"], ...(fHasMemo ? [["비고", "140px"] as Col] : [])], fgroups.map((g) => {
+  if (fgroups.length) out.push(grid([["구분", "76px"], ["근무지", fHasMemo ? "150px" : "170px"], ["업무내용", ""], ["인원", fHasMemo ? "170px" : "230px"], ["기간", "96px", "center"], ...(fHasMemo ? [["비고", "120px"] as Col] : [])], fgroups.map((g) => {
     const r = g[0], v = parseAttValue(r.value), ts = splitReportTypes(r.types), memo = fmemo(g);
     // 근무지와 업무내용이 섞여 보이지 않게 (2026-12-03): 근무지는 진하게, 업무내용은 왼쪽 세로줄 + 회색 글씨
     const place = r.title.trim(), work = r.detail.trim();
@@ -185,6 +200,13 @@ function attendance(att0: ReportRow[]): string {
   return out.length ? out.join(`<div style="height:10px;font-size:0;line-height:0">&nbsp;</div>`) : `<div style="${TXT}font-size:15px;color:${SUB};border:1px solid ${LINE};border-radius:${RAD};background:#ffffff;padding:12px 16px">오늘 근태 특이사항이 없습니다.</div>`;
 }
 
+/** 부서 색 [글자, 바탕, 테두리]: 부서 이름마다 늘 같은 색 (휴가 카드) */
+const DEPT_TONES: [string, string, string][] = [[NAVY, "#e6edfb", "#aac0ec"], ["#0f7c73", "#dff4f1", "#93d3ca"], ["#6b3fc0", "#efe8fc", "#c7b3f0"], ["#b85f0b", "#fdf0e1", "#f0c48f"], ["#2a7d45", "#e3f4e8", "#9fd3b0"], ["#b8326f", "#fce8f1", "#efaecb"], [RED, "#fdecec", "#f1b0ae"], ["#475569", "#eef1f6", "#cbd3df"]];
+function deptColor(d: string): [string, string, string] {
+  let x = 0;
+  for (const c of d) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  return DEPT_TONES[x % DEPT_TONES.length];
+}
 /** 휴가 종류 알약 색 [바탕, 테두리] */
 const KIND_CHIP: [RegExp, string, string][] = [[/반반차/, "#dcf0ff", "#8ccbf2"], [/반차/, "#e4f5d3", "#a5d86e"], [/연차|월차/, "#fff3bf", "#ffd43b"], [/외출/, "#ffe6ee", "#f5a9c0"], [/./, "#ece6fb", "#c3b1ee"]];
 /** 휴가 일정 (2026-12-01 A안): 달마다 왼쪽 달력(날짜에 이름) + 오른쪽 표. 휴가 한 건이 한 줄이고 날짜를 크게, 종류는 색 알약, 사람마다 진한 줄, 잔여는 이름 밑 */
