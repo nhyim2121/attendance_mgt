@@ -113,20 +113,18 @@ export const MENU: MenuArea[] = [
       ] },
       { label: "3-4. 노무관리", items: [gdash("labor"), hrBook("compliance"), hrBook("council"), hrBook("agreements"), hrBook("labor"), hrBook("discipline"), hrBook("injuries")] },
       // 2026-12-04 재구성: 인사현황(홈 대시보드) · 직원 명부(인사기록카드·타임라인) · 재직현황표 · 월중 인원현황표 · 피벗 분석. 등록·수정은 /employees/edit
-      { label: "3-6. 인사관리", items: [{ ...gdash("people"), desc: "재직 인원·근속·연령·고용형태·직군·입퇴사·챙길 일 대시보드", admin: true },
-        { href: "/employees", label: "직원 명부", desc: "보기 7가지·항목 고르기, 인사기록카드(기본 정보·타임라인·인사 정보 수정), 직원 등록·수정", admin: true, also: ["/employees/edit"] },
-        { href: "/hr/people/status", label: "재직현황표", desc: "재직자 목록 + 연령대·성비·고용보험·학력·근속·직군·직무·부서 요약표", admin: true },
-        { href: "/hr/people/monthly", label: "월중 인원현황표", desc: "그달 입·퇴사자 + 부서 × 직군 × 성별 전월·당월 인원, 결재란", admin: true },
-        { href: "/hr/people/pivot", label: "피벗 분석", desc: "직원 명부 항목을 행·열로 놓고 인원·비율·평균 근속·연령·경력", admin: true },
+      // 2026-12-14 사용자 결정: 인사관리는 기술자·자격증 관리만 남기고 메뉴에서 숨김 (필요하면 새로 설정하며 다시 만듦).
+      // 숨긴 것(인사현황 홈·직원 명부·재직현황표·월중 인원현황표·피벗 분석·입퇴사·근로계약·인사발령·평가·포상·증명서·외국인·지원제도 대장)은 주소로는 열림
+      { label: "3-6. 인사관리", items: [
         // 2026-12-12: 기술자·자격증 관리 (홈 · 자격증 현황 · 선임 현황 · 업종별 기술자). 입력은 자격증·선임 관리 대장 그대로
-        { href: "/hr/tech", label: "기술자·자격증 관리", desc: "자격증 보유·업종별 등록기준·법정 선임 빈 자리·만기 한눈에", admin: true, exact: true },
+        { href: "/hr/tech", label: "기술자·자격증 관리", desc: "자격증 보유·업종별 등록기준·법정 선임 빈 자리·만기 한눈에", admin: true, exact: true,
+          also: ["/hr/g/people", "/employees", "/employees/edit", "/hr/people/status", "/hr/people/monthly", "/hr/people/pivot",
+            ...["onoff", "contracts", "appointments", "evaluations", "awards", "certificates", "foreign", "programs"].map((k) => book(k).href)] },
         { href: "/hr/tech/certs", label: "자격증 현황", desc: "사람별·자격증별 보유 현황, 취득일 없는 자격 찾기", admin: true },
         { href: "/hr/tech/roles", label: "선임 현황", desc: "법정 선임 자리별 담당·근거·교육 기한, 퇴사로 빈 자리 경고", admin: true },
         { href: "/hr/tech/grade", label: "업종별 기술자 등급", desc: "전기공사·기계설비·가스·소방(전문) 기술자 등급(자격·학력·경력)과 등록기준 충족", admin: true },
         { href: "/hr/qual", label: "정비적격심사 기술자 등급", desc: "현장심사 관련 자격증·학과 적용표, 경력·등급 자동 계산, 서류 첨부", admin: true },
-        hrBook("licenses"),
-        hrBook("onoff"), hrBook("contracts"), hrBook("appointments"), hrBook("evaluations"), hrBook("awards"), hrBook("certificates"),
-        hrBook("foreign"), hrBook("programs")] },
+        hrBook("licenses")] },
       { label: "3-7. 교육훈련 관리", items: [gdash("edu"),
         // 2026-11-12 정리: 기록 화면 = 교육 실시 대장, 계획·실적표 = 연간 교육 계획 대장 (대장은 각 화면의 버튼으로), 이수표·수강현황은 한 메뉴의 탭
         { href: "/hr/training/record", label: "교육 기록·결과 보고서", desc: "교육 실시 기록, 참석자·수료, 교육 평가, 결과 보고서 (전체 목록은 교육 실시 대장)", admin: true, also: ["/hr/training/sheet", "/hr/b/training"] },
