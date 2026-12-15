@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { areaOfPath, emojiOf, isOn, menuFor, type MenuArea, type MenuGroup, type MenuItem } from "@/lib/대시/menu";
+import { emojiOf, isOn, menuFor, sectionOfPath, type MenuArea, type MenuGroup, type MenuItem } from "@/lib/대시/menu";
 
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 /** 묶음의 대시보드(첫 화면): home으로 정한 화면, '대시보드'·'홈' 이름 화면, 없으면 묶음 안내 화면(/g/영역/번호) */
@@ -14,7 +14,8 @@ export function groupDash(area: MenuArea, gi: number): string {
   const g = area.groups[gi];
   if (g.home) return g.home;
   const d = g.items.find((it) => /대시보드$|홈$/.test(it.label) && !it.href.includes("#") && !it.href.includes("?"));
-  return d ? d.href : `/g/${area.key}/${gi}`;
+  if (d) return d.href;
+  return g.items.length === 1 ? g.items[0].href : `/g/${area.key}/${gi}`;
 }
 /** 지금 주소가 속한 묶음 번호 (없으면 -1) */
 function groupOf(area: MenuArea, path: string): number {
@@ -37,7 +38,7 @@ export default function SiteNav({ admin, bid, areas, who, logout }: {
     return () => ro.disconnect();
   }, []);
   const menu = menuFor(admin, areas).filter((a) => a.groups.length);
-  const curKey = path.startsWith("/g/") ? path.split("/")[2] : areaOfPath(path);
+  const curKey = sectionOfPath(path);
   const cur = menu.find((a) => a.key === curKey);
   const gi = cur ? groupOf(cur, path) : -1;
   const items = menu.flatMap((a) => a.groups.flatMap((g) => g.items.map((it) => ({ ...it, area: a.label }))));
@@ -55,7 +56,11 @@ export default function SiteNav({ admin, bid, areas, who, logout }: {
         <nav className="tn-areas" aria-label="업무 영역">
           {admin && <Link href="/" className={path === "/" ? "on" : ""}>홈</Link>}
           {!admin && bid && <Link href="/bid" className={path.startsWith("/bid") ? "on" : ""}>입찰관리</Link>}
-          {menu.map((a) => <Link key={a.key} href={a.dash} className={a.key === curKey ? "on" : ""}>{a.label}</Link>)}
+          {menu.map((a) => (
+            <Link key={a.key} href={a.dash} className={`${a.key === curKey ? "on" : ""}${a.no ? "" : " tn-my"}`}>
+              {a.no && <b className="tn-no">{a.no}</b>}{a.label}
+            </Link>
+          ))}
         </nav>
         <form className="tn-srch" onSubmit={(e) => { e.preventDefault(); go(q); }}>
           <input value={q} list="tn-menu-list" placeholder="메뉴 찾기 (예: 연차, 공문)" aria-label="메뉴 찾기"
@@ -93,7 +98,7 @@ export default function SiteNav({ admin, bid, areas, who, logout }: {
 export function GroupBar({ admin, areas }: { admin: boolean; areas: string[] | null }) {
   const path = usePathname();
   const menu = menuFor(admin, areas).filter((a) => a.groups.length);
-  const curKey = path.startsWith("/g/") ? path.split("/")[2] : areaOfPath(path);
+  const curKey = sectionOfPath(path);
   const cur = menu.find((a) => a.key === curKey);
   if (!cur) return null;
   const gi = groupOf(cur, path);

@@ -63,13 +63,7 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
   };
   const sumBooks = async (a: "ga" | "ehs") => (await bookStats(a)).reduce((s, b) => ({ open: s.open + b.open, alerts: s.alerts + b.alerts }), { open: 0, alerts: 0 });
   const glance: GlanceArea[] = [];
-  const meta = (k: string) => { const a = menu.find((x) => x.key === k)!; return { key: k, label: a.label, en: a.en, color: a.color, href: a.dash }; };
-  if (can("hr")) glance.push({ ...meta("hr"), stats: [
-    { label: "오늘 출근", n: hr.present, unit: `/${hr.staff}`, href: `/daily?day=${today}` },
-    { label: "지각·미출근", n: `${hr.late}·${hr.absent}`, warn: hr.late + hr.absent > 0, href: `/daily?day=${today}` },
-    { label: "오늘 휴가", n: hr.leave, unit: "명", href: "/leave/status" },
-    { label: `주 ${WEEK_WARN}h↑`, n: hr.near.length, unit: "명", warn: hr.near.length > 0, href: "/attendance?p=week" },
-  ], note: { text: `연차 사용률 ${hr.usedRate}% · 잔여 ${hr.remain}일`, href: "/leave/status" } });
+  const meta = (k: string) => { const a = menu.find((x) => x.key === k)!; return { key: k, label: a.no ? `${a.no} ${a.label}` : a.label, en: a.en, color: a.color, href: a.dash }; };
   if (can("ga")) {
     const b = await sumBooks("ga");
     const docs = list.filter((t) => t.area === "ga" && t.cat === "문서");
@@ -80,6 +74,12 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
       { label: "대장 알림", n: b.alerts, unit: "건", warn: b.alerts > 0 },
     ], note: nearNote("ga") });
   }
+  if (can("hr")) glance.push({ ...meta("hr"), stats: [
+    { label: "오늘 출근", n: hr.present, unit: `/${hr.staff}`, href: `/daily?day=${today}` },
+    { label: "지각·미출근", n: `${hr.late}·${hr.absent}`, warn: hr.late + hr.absent > 0, href: `/daily?day=${today}` },
+    { label: "오늘 휴가", n: hr.leave, unit: "명", href: "/leave/status" },
+    { label: `주 ${WEEK_WARN}h↑`, n: hr.near.length, unit: "명", warn: hr.near.length > 0, href: "/attendance?p=week" },
+  ], note: { text: `연차 사용률 ${hr.usedRate}% · 잔여 ${hr.remain}일`, href: "/leave/status" } });
   if (can("ehs")) {
     const [b, inj] = await Promise.all([sumBooks("ehs"), loadBooks(["injuries"])]);
     const last = inj.map((r) => r.day).filter((d): d is string => !!d && d <= today).sort().at(-1);
@@ -90,11 +90,11 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
       { label: "대장 알림", n: b.alerts, unit: "건", warn: b.alerts > 0 },
     ], note: nearNote("ehs") });
   }
-  if (can("cert")) {
+  if (can("plan")) { // 06 경영기획·지원 › 인증
     const items = await loadItems();
     const al = items.flatMap((c) => alertsOf(c, today).map((a) => ({ c, a }))).sort((x, y) => x.a.left - y.a.left);
     const exp = al.filter(({ a }) => a.kind === "만료" && a.left <= 30);
-    glance.push({ ...meta("cert"), stats: [
+    glance.push({ ...meta("plan"), stats: [
       { label: "유효한 인증", n: items.filter((c) => c.status === "유효").length, unit: "개", href: "/cert" },
       { label: "90일 안 일정", n: al.length, unit: "건", warn: al.length > 0, href: "/cert" },
       { label: "만료 임박", n: exp.length, unit: "개", warn: exp.length > 0, href: "/cert" },

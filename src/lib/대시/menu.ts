@@ -7,7 +7,7 @@ import { DUTY_HREF, type DutyArea, ROUTINE_BOOK } from "./duties";
 export interface MenuItem { href: string; label: string; desc?: string; also?: string[]; exact?: boolean; admin?: boolean }
 export interface MenuGroup { label: string; items: MenuItem[]; /** 대시보드가 없을 때 묶음을 누르면 바로 여는 화면 */ home?: string }
 export interface MenuArea {
-  key: "hr" | "ga" | "ehs" | "it" | "cert" | "misc"; label: string; en: string; color: string; desc: string;
+  key: string; /** 6대분류 번호 (01~06, 내 업무는 없음) */ no?: string; label: string; en: string; color: string; desc: string;
   dash: string; adminOnly: boolean; groups: MenuGroup[];
 }
 
@@ -193,22 +193,126 @@ export const MENU: MenuArea[] = [
     ],
   },
 ];
-/** 총무는 업무를 하나씩 다시 만드는 중 (2026-11-20): 관리자 메뉴·총무 홈에는 여기 적은 화면만 보인다.
- *  주소·권한(areaOfPath)은 전체 MENU 기준 그대로 — 입찰(/bid)을 같이 쓰는 담당자 계정 메뉴도 그대로 둔다. */
-export const GA_SHOW = ["/ga/ppe"];
-const gaShown = (a: MenuArea): MenuArea => (a.key !== "ga" ? a
-  : { ...a, groups: a.groups.map((g) => ({ ...g, items: g.items.filter((i) => GA_SHOW.includes(i.href)) })).filter((g) => g.items.length) });
-export const menuOf = (key: string) => gaShown(MENU.find((a) => a.key === key)!);
-/** 이 계정에 보이는 메뉴: 관리자 전용 영역·화면을 뺀다 */
-/** 보이는 메뉴. areas = 계정별 권한으로 '읽기'가 있는 영역 (권한을 직접 정한 계정만, 아니면 null = 역할 규칙) */
-export const menuFor = (admin: boolean, areas: string[] | null = null): MenuArea[] => MENU
-  .filter((a) => (areas ? areas.includes(a.key) : admin || !a.adminOnly))
-  .map((a) => (admin ? gaShown(a) : a))
-  .map((a) => ({ ...a, groups: a.groups.map((g) => ({ ...g, items: g.items.filter((i) => admin || !!areas || !i.admin) })).filter((g) => g.items.length) }));
+/** 화면 열기 권한·영역 대시보드(menuOf)는 위 MENU(권한 영역 hr·ga·ehs·it·cert·misc) 기준 그대로. */
+export const menuOf = (key: string) => MENU.find((a) => a.key === key)!;
+
+/* ───────── 6대분류 메뉴 (2026-12-15 사용자 결정: 추천안) ─────────
+ * 위쪽 1줄 = 업무분장 대분류 01~06 + 오른쪽 끝 '내 업무'. 화면 주소·권한은 그대로, 메뉴 자리만 옮긴다.
+ * 보안전산 → 01 총무 안 '보안·전산' 묶음, 인증·지원사업 → 06, 환경안전보건 → 04(안전·보건)·05(폐수),
+ * 02 회계·재무처럼 화면이 없는 것은 '첫 사용' 빈 화면(/soon/아이디)으로. */
+export interface Soon { section: string; title: string; plan: string[] }
+export const SOON: Record<string, Soon> = {
+  "ga-docs": { section: "ga", title: "규정·직인·명함", plan: ["문서 보존·폐기, 직인 날인 대장", "각종 규정 (제정·개정 이력, 최신본)", "명함 신청·발주, 인장 관리"] },
+  "ga-welfare": { section: "ga", title: "경조사·선물·휴게실", plan: ["경조사 (대상·지원금·화환)", "임직원 선물 (명절·기념일, 수령 확인)", "휴게실·복지공간 (비치품·점검)"] },
+  "ga-assets": { section: "ga", title: "구매·수리·폐기 신청", plan: ["구매 요청", "수리 신청", "전환(담당자 변경) 신청", "폐기"] },
+  "ga-car": { section: "ga", title: "주유·정비·과태료", plan: ["주유·정비·하이패스 비용", "사고·과태료"] },
+  "ga-trip": { section: "ga", title: "출장·연수", plan: ["출장 신청 → 일정 → 결과보고 → 비용 정산", "연수·외부교육 참가"] },
+  "ga-project": { section: "ga", title: "프로젝트(수주·출하)", plan: ["수주 등록 (고객·품목·납기)", "출하지시 → 배차 → 입출고 기록 → 납품 완료", "거래명세서 출력 연결"] },
+  "fin-cash": { section: "fin", title: "자금", plan: ["자금 일보 (입금·출금·잔액)", "계좌·카드 목록", "자금 계획 (월별 지출 예정)"] },
+  "fin-acct": { section: "fin", title: "회계", plan: ["전표·증빙 보관", "법인카드 사용 내역 확인", "거래처 미수·미지급"] },
+  "fin-close": { section: "fin", title: "결산", plan: ["월 결산 일정·체크리스트", "연 결산·감사 준비 자료"] },
+  "fin-tax": { section: "fin", title: "세무", plan: ["부가세·원천세 신고 일정", "세금계산서 발행·수취 확인", "법인세·지방세 납부"] },
+  "ehs-edu": { section: "ehs", title: "법정 안전보건교육", plan: ["정기·채용 시·작업내용 변경 시 교육 계획", "관리감독자 교육 이수", "교육 기록은 인사·노무 › 교육훈련과 같이 씀"] },
+  "ehs-risk": { section: "ehs", title: "위험성평가", plan: ["정기·수시 위험성평가 일정", "유해·위험요인 목록과 개선 조치", "근로자 참여·공유 기록"] },
+  "env-air": { section: "env", title: "대기", plan: ["배출시설 자가측정 일정·결과", "방지시설 운영일지"] },
+  "env-waste": { section: "env", title: "폐기물", plan: ["폐기물 처리 실적 (올바로)", "위탁 업체 계약·허가 만기"] },
+  "env-permit": { section: "env", title: "인허가", plan: ["배출시설 설치 허가·신고 사항", "변경 신고·만기 일정"] },
+  "plan-budget": { section: "plan", title: "예산·성과", plan: ["연간 예산·집행 현황", "성과 지표(KPI) 목표·실적"] },
+  "plan-report": { section: "plan", title: "보고", plan: ["월간 경영 보고 자료", "이사회·주주총회 일정"] },
+};
+const soonItem = (id: string): MenuItem => ({ href: `/soon/${id}`, label: SOON[id].title, desc: `준비 중 · ${SOON[id].plan.join(" · ")}`, admin: true });
+const soonGroup = (id: string): MenuGroup => ({ label: SOON[id].title, items: [soonItem(id)], home: `/soon/${id}` });
+const flat = (key: string) => MENU.find((a) => a.key === key)!.groups.flatMap((g) => g.items);
+const gaBook = (key: string): MenuItem => book(key);
+
+export const SECTIONS: MenuArea[] = [
+  {
+    key: "ga", no: "01", label: "총무관리", en: "ADMIN", color: "#0e7490", desc: "자산·시설·계약·문서·구매, 보안·전산", dash: "/ga", adminOnly: true,
+    groups: [
+      dutyGroup("ga"),
+      { label: "문서·자료", items: [
+        { href: "/ga/mail", label: "문서 수발 대장", desc: "대내외 공문서·우편·팩스, 회신 기한" },
+        { href: "/ga/issue", label: "증빙·법인서류 발급", desc: "등기부·납세증명 등 발급 기록" },
+        { href: "/ga/certs", label: "공동인증서 관리", desc: "인증서 보관·만료 알림" },
+        gaBook("meetings"), soonItem("ga-docs"),
+      ] },
+      { label: "복리후생", items: [
+        { href: "/ga/ppe", label: "보호구·피복 관리", desc: "지급 현황·직원 현황표, 지급·구매·교체·반납·폐기, 피복 관리 규정·양식", also: ["/ga/b/ppe", "/ga/b/ppepeople", "/ga/b/ppestock"] },
+        gaBook("dorm"), soonItem("ga-welfare"),
+      ] },
+      { label: "자산·비품", items: [gaBook("fixtures"), soonItem("ga-assets")] },
+      { label: "차량", items: [gaBook("vehicles"), gaBook("drivelog"), soonItem("ga-car")] },
+      { label: "계약·구매", items: [
+        { href: "/bid", label: "입찰관리", desc: "입찰 사이트 바로가기, 공고·투찰·개찰·제출 마감" },
+        soonItem("ga-trip"), soonItem("ga-project"),
+      ] },
+      { label: "보안·전산", home: "/it", items: [
+        { href: "/it", label: "보안전산 홈", desc: "전산장비·계정·정보보안·개인정보·백업·물리보안 한눈에", exact: true },
+        ...flat("it"),
+      ] },
+      ...(gaRest.length ? [{ label: "그 밖", items: gaRest }] : []),
+    ],
+  },
+  {
+    key: "fin", no: "02", label: "회계·재무", en: "FINANCE", color: "#a16207", desc: "자금·회계·결산·세무", dash: "/soon/fin-cash", adminOnly: true,
+    groups: ["fin-cash", "fin-acct", "fin-close", "fin-tax"].map(soonGroup),
+  },
+  { ...MENU[0], no: "03", label: "인사·노무" },
+  {
+    key: "ehs", no: "04", label: "산업안전보건", en: "SAFETY", color: "#c2410c", desc: "안전교육·점검·건강관리", dash: "/ehs", adminOnly: true,
+    groups: [
+      dutyGroup("ehs"),
+      { label: "안전교육", items: [soonItem("ehs-edu"), { href: "/hr/training/record", label: "교육 기록·결과 보고서", desc: "인사·노무 › 교육훈련 화면 (교육 실시 대장)" }], home: "/soon/ehs-edu" },
+      { label: "점검", items: [book("inspections"), soonItem("ehs-risk")] },
+      { label: "건강관리", items: [book("checkup")] },
+      { label: "사고", items: [book("injuries")] },
+    ],
+  },
+  {
+    key: "env", no: "05", label: "환경관리", en: "ENVIRONMENT", color: "#15803d", desc: "대기·수질·폐기물·인허가", dash: book("wastewater").href, adminOnly: true,
+    groups: [{ label: "수질", items: [book("wastewater")] }, ...["env-air", "env-waste", "env-permit"].map(soonGroup)],
+  },
+  {
+    key: "plan", no: "06", label: "경영기획·지원", en: "PLANNING", color: "#be123c", desc: "예산·성과·보고·정부지원·인증", dash: "/ga/grants", adminOnly: true,
+    groups: [
+      { label: "정부지원", items: [{ href: "/ga/grants", label: "지원사업 관리", desc: "신청중·선정·완료 폴더별 정리, 사업 기간·다음 할 일, 지원사업 사이트 바로가기", also: ["/ga/b/grants"] }] },
+      { label: "인증", home: "/cert/home", items: [
+        { href: "/cert/home", label: "인증 홈", desc: "인증·지정 만기와 사후심사·갱신 일정 한눈에", exact: true },
+        ...flat("cert"),
+      ] },
+      soonGroup("plan-budget"), soonGroup("plan-report"),
+    ],
+  },
+  { ...MENU[MENU.length - 1], label: "내 업무" },
+];
+
+const pathOf = (href: string) => href.split(/[?#]/)[0];
+/** 이 계정이 메뉴에서 볼 수 있는 화면: 화면 주소가 속한 권한 영역(MENU) 기준 */
+function canSee(i: MenuItem, admin: boolean, areas: string[] | null): boolean {
+  if (admin) return true;
+  const sc = areaOfPath(pathOf(i.href));
+  if (!sc) return false; // 준비 중 화면 등 영역 없는 곳은 관리자만
+  if (areas) return areas.includes(sc);
+  const s = MENU.find((a) => a.key === sc);
+  return !!s && !s.adminOnly && !i.admin;
+}
+/** 보이는 메뉴(6대분류). areas = 계정별 권한으로 '읽기'가 있는 영역 (권한을 직접 정한 계정만, 아니면 null = 역할 규칙) */
+export const menuFor = (admin: boolean, areas: string[] | null = null): MenuArea[] => SECTIONS
+  .map((a) => ({ ...a, groups: a.groups.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, admin, areas)) })).filter((g) => g.items.length) }))
+  .filter((a) => a.groups.length);
+/** 지금 주소가 속한 대분류(SECTIONS의 key). 묶음 화면이 맞는 곳 → 대분류 첫 화면 → 권한 영역으로 짐작 */
+const SCOPE_SECTION: Record<string, string> = { hr: "hr", ga: "ga", it: "ga", cert: "plan", ehs: "ehs", misc: "misc" };
+export function sectionOfPath(path: string): string {
+  if (path.startsWith("/g/")) return path.split("/")[2] ?? "";
+  if (path.startsWith("/soon/")) return SOON[path.split("/")[2]]?.section ?? "";
+  for (const s of SECTIONS) if (s.groups.some((g) => g.home === path || g.items.some((it) => isOn(it, path)))) return s.key;
+  for (const s of SECTIONS) if (s.dash === path) return s.key;
+  return SCOPE_SECTION[areaOfPath(path)] ?? "";
+}
 
 /** 메뉴 이모지 (사이드바·전체 메뉴). 영역은 키, 화면은 주소, 대장은 끝 이름으로 찾는다. */
 const EMOJI: Record<string, string> = {
-  hr: "👥", ga: "🗂️", ehs: "🛡️", it: "💻", cert: "🏅", misc: "📌",
+  hr: "👥", ga: "🗂️", ehs: "🦺", fin: "💰", env: "🌿", plan: "🎯", it: "💻", cert: "🏅", misc: "📌",
   "/it/duties": "🧩", "/hr/duties": "🧩", "/ga/duties": "🧩", "/ehs/duties": "🧩", "/cert/duties": "🧩",
   hrroutine: "🔁", garoutine: "🔁", ehsroutine: "🔁", certroutine: "🔁", "/it?from=ga": "💻",
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
@@ -229,7 +333,7 @@ export const emojiOf = (k: string) => (k.startsWith("/ga/soon") ? "🚧" : k.sta
 const under = (path: string, p: string) => path === p || path.startsWith(`${p}/`);
 /** 이 주소가 속한 영역. 통합 대시보드(/)·사용자 관리는 영역 없음, 나머지 근태 화면은 인사노무. */
 export function areaOfPath(path: string): string {
-  if (path === "/" || under(path, "/users") || under(path, "/company")) return "";
+  if (path === "/" || under(path, "/users") || under(path, "/company") || under(path, "/soon")) return "";
   if (path.startsWith("/g/")) return path.split("/")[2] ?? "hr"; // 묶음 안내 화면 (SiteNav)
   for (const a of MENU) if (a.key !== "hr" && (under(path, a.dash) || a.groups.some((g) => g.items.some((i) => under(path, i.href.split("#")[0]))))) return a.key;
   return "hr";

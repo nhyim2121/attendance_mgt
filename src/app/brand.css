@@ -135,3 +135,23 @@
 }
 
 /* ================================================================ 근태 기입 카드 보기 (edit/Cards.tsx) */
+
+/* ---------- 6대분류 메뉴 (2026-12-15): 1줄 번호, 오른쪽 끝 '내 업무' */
+.tn-areas .tn-no { font-weight: 700; font-size: 12px; color: #9aa4b8; margin-right: 5px; font-variant-numeric: tabular-nums; }
+.tn-areas a.on .tn-no { color: var(--br, #e84340); }
+.tn-areas a.tn-my { margin-left: auto; }
+
+/* ---------- 첫 사용 빈 화면 (/soon/아이디): 옅은 회색 바탕 위 흰 카드, 가운데 그림·문구·파란 버튼 */
+.fu-wrap { max-width: 720px; margin: 0 auto; }
+.fu { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+  background: #fff; border-radius: 18px; padding: 48px 24px 40px; margin-top: 16px;
+  box-shadow: 0 0 0 10px #eef0f3; }
+.fu-ic { color: #8b95a1; }
+.fu strong { font-size: 18px; color: #191f28; font-weight: 700; }
+.fu-plan { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 520px; }
+.fu-plan li { background: #f2f4f6; color: #4e5968; font-size: 13.5px; border-radius: 8px; padding: 4px 10px; }
+.fu-note { margin: 2px 0 0; color: #8b95a1; font-size: 13.5px; }
+.fu-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 10px;
+  background: #3182f6; color: #fff !important; font-weight: 700; font-size: 15px; text-decoration: none; margin-top: 4px; }
+.fu-btn:hover { background: #1b64da; }
+.fu-btn:focus-visible { outline: 3px solid #a9c8fb; outline-offset: 2px; }
