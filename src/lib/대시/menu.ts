@@ -225,7 +225,7 @@ const soonGroup = (id: string): MenuGroup => ({ label: SOON[id].title, items: [s
 const flat = (key: string) => MENU.find((a) => a.key === key)!.groups.flatMap((g) => g.items);
 const gaBook = (key: string): MenuItem => book(key);
 
-export const SECTIONS: MenuArea[] = [
+const FULL: MenuArea[] = [
   {
     key: "ga", no: "01", label: "총무관리", en: "ADMIN", color: "#0e7490", desc: "자산·시설·계약·문서·구매, 보안·전산", dash: "/ga", adminOnly: true,
     groups: [
@@ -285,6 +285,23 @@ export const SECTIONS: MenuArea[] = [
   },
   { ...MENU[MENU.length - 1], label: "내 업무" },
 ];
+
+/** 2026-12-15 사용자 결정: 근태·휴가(잔업·수당 계산 포함)만 남기고 모든 메뉴를 '첫 사용' 화면으로 되돌림.
+ *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
+ *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
+const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"] };
+const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
+function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {
+  const id = `${s.key}-${gi}`;
+  const plan = g.items.flatMap((i) => (i.href.startsWith("/soon/") ? SOON[i.href.slice(6)]?.plan ?? [i.label] : [i.label]));
+  SOON[id] = { section: s.key, title: clean(g.label) || s.label, plan: [...new Set(plan)] };
+  return soonGroup(id);
+}
+export const SECTIONS: MenuArea[] = FULL.map((s) => {
+  const groups = s.groups.map((g, gi) => (KEEP[s.key]?.includes(g.label) ? g : reset(s, g, gi)));
+  const kept = groups.find((g) => !g.items[0]?.href.startsWith("/soon/"));
+  return { ...s, groups, dash: s.key === "hr" ? "/attendance" : kept ? s.dash : `/soon/${s.key}-0` };
+});
 
 const pathOf = (href: string) => href.split(/[?#]/)[0];
 /** 이 계정이 메뉴에서 볼 수 있는 화면: 화면 주소가 속한 권한 영역(MENU) 기준 */
