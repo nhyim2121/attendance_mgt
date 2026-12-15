@@ -107,3 +107,50 @@
   .gg-a3 * { animation: none !important; } .gg-a3 .prog, .gg-a3 .sweep { display: none; }
   .gg-plate, .gg-a3, .gg-a3 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- 접견실 전시품 명판 (/ga/showcase, 2026-12-15): 사진 + 명칭·영문·기능, 200×80mm / 100×60mm */
+.gs .lnk { font: inherit; font-size: 12px; border: 0; background: none; color: var(--blue); cursor: pointer; padding: 0; }
+.gs-list { display: flex; flex-direction: column; gap: 4px; max-height: 62vh; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+.gs-it { display: flex !important; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; cursor: pointer; margin: 0 !important; color: var(--ink) !important; font-size: 14px !important; }
+.gs-it:hover { background: #f4f6f9; } .gs-it.on { background: #eef3fd; }
+.gs-it input { width: auto !important; flex: none; }
+.gs-it img, .gs-it .np { width: 44px; height: 34px; object-fit: cover; border-radius: 6px; background: #eef1f5; flex: none; }
+.gs-it .t { flex: 1; min-width: 0; } .gs-it .t b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-it .t small { display: block; color: var(--mut); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-it .chk { font-size: 11px; font-weight: 700; background: #fff4e0; color: #c26a00; border-radius: 999px; padding: 1px 7px; flex: none; }
+.gs-it .ed { font-size: 12px; color: var(--blue); flex: none; }
+.gs-sheet { display: grid; gap: 14px; }
+.gs-sheet.big { grid-template-columns: repeat(auto-fill, minmax(calc(200mm * var(--z, .5)), 1fr)); }
+.gs-sheet.small { grid-template-columns: repeat(auto-fill, minmax(calc(100mm * var(--z, .5)), 1fr)); }
+.gs-sheet .pw { position: relative; }
+.gs-sheet.big .pw { width: calc(200mm * var(--z, .5)); height: calc(80mm * var(--z, .5)); }
+.gs-sheet.small .pw { width: calc(100mm * var(--z, .5)); height: calc(60mm * var(--z, .5)); }
+.gs-sheet .pw .gs-plate { transform: scale(var(--z, .5)); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+.gs-plate { background: #fff; border: .3mm dashed #b8c2d3; position: relative; display: flex; overflow: hidden; border-top: 2.5mm solid var(--navy); }
+.gs-plate.big { width: 200mm; height: 80mm; padding: 5mm 8mm 5mm 5mm; gap: 6mm; }
+.gs-plate.small { width: 100mm; height: 60mm; padding: 3mm; gap: 3mm; flex-direction: column; }
+.gs-plate .ph { background: #f4f6f9; border-radius: 3mm; display: grid; place-items: center; overflow: hidden; flex: none; }
+.gs-plate.big .ph { width: 68mm; height: 100%; }
+.gs-plate.small .ph { width: 100%; height: 30mm; }
+.gs-plate .ph img { width: 100%; height: 100%; object-fit: contain; }
+.gs-plate .ph span { color: var(--mut); font-size: 4mm; }
+.gs-plate .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.gs-plate .no { font: 700 3.6mm var(--font); color: var(--red); display: flex; gap: 3mm; align-items: baseline; }
+.gs-plate .no em { font-style: normal; color: var(--mut); font-weight: 600; }
+.gs-plate .nm { font: 400 10mm/1.15 var(--font-head); color: var(--ink); white-space: nowrap; overflow: hidden; margin-top: 1mm; }
+.gs-plate .nm.en { font-family: var(--font); font-weight: 800; }
+.gs-plate .ne { font: 800 4.6mm var(--font); color: var(--navy); white-space: nowrap; overflow: hidden; margin-top: .8mm; }
+.gs-plate .fn { font: 500 4mm/1.4 var(--font); color: #4e5968; margin-top: 2.5mm; max-height: 17mm; overflow: hidden; word-break: keep-all; }
+.gs-plate .lg { position: absolute; right: 5mm; bottom: 4mm; height: 4.5mm; opacity: .85; }
+.gs-plate.small .tx { justify-content: flex-start; }
+.gs-plate.small .no { font-size: 2.6mm; } .gs-plate.small .nm { font-size: 5.6mm; margin-top: .4mm; } .gs-plate.small .ne { font-size: 3mm; }
+.gs-plate.small .fn { font-size: 2.6mm; margin-top: 1mm; max-height: 7.6mm; padding-right: 14mm; }
+.gs-plate.small .lg { height: 3mm; right: 3mm; bottom: 2.5mm; }
+@media print {
+  .gs-sheet.big { display: block; } .gs-sheet.big .pw { width: 200mm; height: 80mm; margin: 0 auto 8mm; break-inside: avoid; }
+  .gs-sheet.big .pw:nth-child(3n) { break-after: page; }
+  .gs-sheet.small { display: grid; grid-template-columns: 100mm 100mm; gap: 6mm 2mm; justify-content: center; }
+  .gs-sheet.small .pw { width: 100mm; height: 60mm; break-inside: avoid; }
+  .gs-sheet .pw .gs-plate { transform: none; border-left: .2mm dashed #999; border-right: .2mm dashed #999; border-bottom: .2mm dashed #999; }
+  .gs-plate { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
