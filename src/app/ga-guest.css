@@ -137,12 +137,53 @@
 .gs-plate .ne { font: 800 2.9mm var(--font); color: var(--navy); white-space: nowrap; overflow: hidden; margin-top: .4mm; }
 .gs-plate .fn { font: 500 2.6mm/1.4 var(--font); color: #4e5968; margin-top: 1.4mm; max-height: 22mm; overflow: hidden; word-break: keep-all; }
 .gs-plate .lg { position: absolute; right: 3mm; bottom: 2.4mm; height: 2.8mm; opacity: .85; }
+/* ---------- 시안 A+B 합침 (2026-12-15): 왼쪽 등록·고치기 + 오른쪽 명판 갤러리, 인쇄는 명판마다 4mm 틈 */
+.gs-lay { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .gs-lay { grid-template-columns: 1fr; } }
+.gs-ed { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.gs-ed h3 { justify-content: space-between; } .gs-ed h3 > span:first-child { font-size: 15px; color: var(--ink); font-weight: 700; }
+.gs-badge { background: #eef3fd; color: var(--navy); border-radius: 999px; padding: 1px 9px; font-size: 13px; margin-left: 4px; }
+.gs-drop { border: 2px dashed #b8c2d3; border-radius: 14px; background: #fafbfc; height: 150px; display: grid; place-items: center; text-align: center; color: var(--mut); font-size: 13px; cursor: pointer; position: relative; overflow: hidden; outline: none; }
+.gs-drop:hover, .gs-drop:focus { border-color: var(--blue); background: #f3f7ff; }
+.gs-drop img { max-width: 100%; max-height: 146px; object-fit: contain; }
+.gs-drop .chg { position: absolute; right: 8px; bottom: 8px; background: #fff; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; color: var(--ink); box-shadow: 0 1px 4px #0002; }
+.gs-ed textarea { font: inherit; font-size: 15px; width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; resize: vertical; }
+.gs-ed .cnt { float: right; font-size: 11.5px; } .gs-ed .cnt.over { color: var(--red); font-weight: 700; }
+.gs-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.gs-pills button { font: inherit; font-size: 12.5px; font-weight: 700; border: 0; border-radius: 999px; padding: 4px 11px; background: #f4f6f9; color: var(--mut); cursor: pointer; }
+.gs-pills button.on { background: #e8f0fe; color: var(--navy); }
+.gs-pills input { width: 110px !important; font-size: 13px !important; padding: 4px 9px !important; border-radius: 999px !important; }
+.gs-acts { display: flex; gap: 8px; margin-top: 14px; } .gs-acts .gg-btn:first-child { flex: 1; }
+.gs-msg { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--navy); }
+.gs-live { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gs-live small { color: var(--mut); font-size: 12px; }
+.gs-one { margin-top: 8px; background: repeating-conic-gradient(#f4f6f9 0 25%, #fff 0 50%) 0 0 / 14px 14px; border-radius: 12px; padding: 4px; overflow: hidden; }
+.gs-one .gs-plate { margin: 0 auto; }
+.gs-gal .gg-bar label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink); font-size: 13px; }
+.gs-gal select { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+.gs-q { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; width: 180px; }
+.gs-grid { display: grid; grid-template-columns: repeat(auto-fill, calc(100mm * var(--z, .62) + 20px)); gap: 12px; justify-content: start; }
+.gs-card { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; transition: .15s; }
+.gs-card.sel { border-color: #b9cdf6; } .gs-card.cur { border-color: var(--blue); box-shadow: 0 0 0 3px #3182f633; }
+.gs-card:hover { box-shadow: 0 6px 18px #0c399418; }
+.gs-card .hd, .gs-card .ft { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--mut); }
+.gs-card .hd label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; margin: 0; font-size: 12px; color: var(--ink); }
+.gs-card .hd input { width: auto; margin: 0; }
+.gs-card .st { font: inherit; font-size: 11px; font-weight: 800; border: 0; border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+.gs-card .st.chk { background: #fff4e0; color: #c26a00; } .gs-card .st.ok { background: #e6f6ec; color: #12a150; }
+.gs-card .pv { border: 0; padding: 0; background: none; cursor: pointer; width: calc(100mm * var(--z, .62)); height: calc(60mm * var(--z, .62)); position: relative; overflow: hidden; display: block; }
+.gs-card .pv .sc { position: absolute; left: 0; top: 0; transform: scale(var(--z, .62)); transform-origin: 0 0; text-align: left; }
+.gs-card.add { border-style: dashed; background: #fafbfc; color: var(--navy); font: inherit; font-weight: 800; cursor: pointer; min-height: calc(60mm * var(--z, .62) + 56px); align-items: center; justify-content: center; }
+.gs-dock { position: sticky; bottom: 12px; margin-top: 16px; background: var(--ink); color: #fff; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; z-index: 3; }
+.gs-dock .pg { display: flex; gap: 3px; } .gs-dock .pg i { width: 12px; height: 17px; border-radius: 3px; background: #fff3; display: block; } .gs-dock .pg i.f { background: #fff; }
+.gs-dock .t { opacity: .75; font-size: 13px; }
+.gs-print { display: none; }
 @media print {
-  /* A4 세로, 위아래 2.7cm·좌우 0.5cm 안에 2열×4줄 = 20×24cm를 빈틈없이 */
-  .gs-sheet { grid-template-columns: 100mm 100mm; grid-auto-rows: 60mm; justify-content: center; }
-  .gs-sheet .pw { width: 100mm; height: 60mm; break-inside: avoid; }
-  .gs-sheet .pw:nth-child(8n) { break-after: page; }
-  .gs-sheet .pw .gs-plate { transform: none; }
+  /* A4 세로 2열×4줄 = 8장, 명판마다 4mm 틈 (자르는 선은 명판마다 점선) */
+  .gs-print { display: block; }
+  .gs-page { display: grid; grid-template-columns: 100mm 100mm; grid-auto-rows: 60mm; gap: 4mm; justify-content: center; break-inside: avoid; }
+  .gs-page + .gs-page { break-before: page; } /* 한 장 = 8장 묶음 하나 (그리드 안에서 쪽 나눔은 빈 장이 생겨서) */
+  .gs-print .pw { width: 100mm; height: 60mm; }
   .gs-plate { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
