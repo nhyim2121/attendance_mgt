@@ -24,6 +24,7 @@ export default function PrintFit() {
     const before = () => {
       reset();
       if (main.querySelector(".org-sheet")) return; // 조직도는 자체 맞춤
+      if (main.querySelector("[data-print-own]")) return; // 실제 크기(mm)로 찍는 화면(자리표·명판·환영 화면)은 줄이지 않는다
       if (main.querySelectorAll(".doc-page.person").length > 1 || main.querySelector(".doc-fig")) return; // 여러 장 문서
       document.documentElement.classList.add("measuring");
       // 인쇄 버튼에서 고른 방향 (없으면 문서형은 세로, 그 밖은 가로)

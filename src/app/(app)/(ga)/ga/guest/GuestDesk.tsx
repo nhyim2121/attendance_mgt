@@ -167,7 +167,7 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
   const people = plates.length / 2;
 
   return (
-    <div className="gg">
+    <div className="gg" data-print-own="">
       <div className="gg-top noprint">
         <div><small>총무관리 › 일반행정</small><h1>손님맞이</h1></div>
         <div className="gg-seg" role="tablist">
