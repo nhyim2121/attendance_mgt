@@ -2,10 +2,12 @@
 /** 손님맞이 화면 (2026-12-15 시안-손님맞이.html 2차 적용).
  *  왼쪽 입력(기업 여러 곳·외국 기업은 영문만) → 오른쪽 [자리표 | 환영 화면].
  *  자리표: 1인당 한글·영문 2장, 200×80mm 실제 크기, 긴 글씨 자동 축소, A4 한 장에 3장 인쇄.
- *  환영 화면: A3 가로 비율, WELCOME → 기업마다 한 장면 → 마무리를 반복(영상처럼), 전체 화면, A3 인쇄. */
+ *  환영 화면: WELCOME → 기업마다 한 장면 → 마무리를 반복(영상처럼), 전체 화면.
+ *  크기(2026-12-15) = A3 가로 · 16:9(TV) · 이 모니터에 맞춤 → 화면·인쇄(그 비율 한 장)·이미지 저장·영상 내려받기(mp4, 안 되면 webm)에 같이. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { blankPerson, type GuestCo, type GuestForm, type GuestPerson } from "@/lib/총무/guest";
 import { saveGuestAction } from "./actions";
+import { recordWelcome, welcomePng } from "./welcomeCanvas";
 
 type View = "plates" | "welcome";
 const WD = "일월화수목금토";
@@ -118,11 +120,40 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
     return () => cancelAnimationFrame(id);
   }, [view, playing, sec, cur, n, show]);
 
+  // ---- 크기: 가로:세로
+  const [scr, setScr] = useState<[number, number]>([16, 9]);
+  useEffect(() => { setScr([window.screen.width, window.screen.height]); }, []);
+  const [rw, rh] = f.ratio === "a3" ? [420, 297] : f.ratio === "wide" ? [16, 9] : scr;
+  const shrink = Math.min(1, (rh / rw) / 0.707); // 세로가 낮으면 장면 글씨를 줄임
+  const ratioName = f.ratio === "a3" ? "A3 가로" : f.ratio === "wide" ? "16:9" : `이 모니터 ${scr[0]}×${scr[1]}`;
+  const fileBase = `환영화면_${(cos[0]?.ko || cos[0]?.en || "손님").replace(/[\\/:*?"<>|]/g, "")}_${f.d}`;
+  const save = (b: Blob, name: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const [rec, setRec] = useState<{ s: number; total: number } | null>(null);
+  const [err, setErr] = useState("");
+  const stopRec = useRef({ cancel: false });
+  const video = async () => {
+    setErr(""); stopRec.current = { cancel: false }; setRec({ s: 0, total: n * sec });
+    try {
+      const W = 1920, H = Math.round((W * rh) / rw / 2) * 2;
+      const r = await recordWelcome(f, W, H, sec * 1000, (s2, total) => setRec({ s: s2, total }), stopRec.current);
+      if (!stopRec.current.cancel) save(r.blob, `${fileBase}.${r.ext}`);
+    } catch (e) { setErr(e instanceof Error ? e.message : "영상을 만들지 못했어요"); }
+    setRec(null);
+  };
+  const png = async () => {
+    setErr("");
+    try {
+      const W = f.ratio === "a3" ? 3508 : 3840, H = Math.round((W * rh) / rw);
+      save(await welcomePng(f, W, H, cur, sec * 1000), `${fileBase}_${cur + 1}.png`);
+    } catch (e) { setErr(e instanceof Error ? e.message : "이미지를 만들지 못했어요"); }
+  };
+
   const a3 = useRef<HTMLDivElement>(null);
   const pageStyle = useRef<HTMLStyleElement | null>(null);
   const print = () => {
     if (!pageStyle.current) { pageStyle.current = document.createElement("style"); document.head.appendChild(pageStyle.current); }
-    pageStyle.current.textContent = view === "plates" ? "@page{size:A4 portrait;margin:8mm 5mm}" : "@page{size:A3 landscape;margin:0}";
+    pageStyle.current.textContent = view === "plates" ? "@page{size:A4 portrait;margin:8mm 5mm}"
+      : f.ratio === "a3" ? "@page{size:A3 landscape;margin:0}" : `@page{size:297mm ${Math.round((297 * rh) / rw)}mm;margin:0}`;
     if (view === "welcome") { setPlaying(false); show(Math.min(1, n - 1)); setTimeout(() => window.print(), 1600); }
     else { fit(); window.print(); }
   };
@@ -180,6 +211,10 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
           <h3>환영 화면</h3>
           <div className="two"><div><label htmlFor="gm">환영 문구</label><input id="gm" value={f.msg} onChange={(e) => set("msg", e.target.value)} /></div>
             <div><label htmlFor="gme">환영 문구 (영문)</label><input id="gme" value={f.msgEn} onChange={(e) => set("msgEn", e.target.value)} /></div></div>
+          <label htmlFor="gra">크기 (화면·인쇄·이미지·영상)</label>
+          <select id="gra" value={f.ratio} onChange={(e) => set("ratio", e.target.value as GuestForm["ratio"])}>
+            <option value="a3">A3 가로 (420×297mm)</option><option value="wide">16:9 · TV·모니터</option><option value="screen">이 모니터에 맞춤 ({scr[0]}×{scr[1]})</option>
+          </select>
           <div className="two"><div><label htmlFor="gth">배경</label><select id="gth" value={f.th} onChange={(e) => set("th", e.target.value as GuestForm["th"])}><option value="t1">남색 · 빛 번짐</option><option value="t2">흰색 · 깔끔하게</option><option value="t3">밤 · 별빛</option></select></div>
             <div><label htmlFor="gps">자리표 모양</label><select id="gps" value={f.ps} onChange={(e) => set("ps", e.target.value as GuestForm["ps"])}><option value="s1">왼쪽 색 띠</option><option value="s2">가운데 · 위 띠</option></select></div></div>
           <button type="button" className="gg-add" style={{ marginTop: 14 }} onClick={() => { if (window.confirm("입력한 방문 정보를 모두 지우고 새로 시작할까요?")) setF({ ...f, cos: [{ ko: "", en: "", ppl: [blankPerson()] }], ours: [blankPerson()] }); }}>새 방문으로 비우기</button>
@@ -202,9 +237,22 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
                 <button type="button" className="gg-btn g" onClick={() => { setPlaying(!playing); t0.current = performance.now(); }}>{playing ? "⏸ 멈춤" : "▶ 재생"}</button>
                 <button type="button" className="gg-btn g" onClick={() => { show(0); setPlaying(true); }}>⟲ 처음부터</button>
                 <label className="rng">장면 길이 <input type="range" min={3} max={10} value={sec} onChange={(e) => setSec(+e.target.value)} /> <b>{sec}초</b></label>
-                <span>A3 가로 비율 · 환영 → 기업별 인사 → 마무리, 계속 반복</span>
+                <span>{ratioName} · 환영 → 기업별 인사 → 마무리, 계속 반복</span>
+                <span style={{ marginLeft: "auto" }} />
+                <button type="button" className="gg-btn g" onClick={png}>이미지 저장</button>
+                <button type="button" className="gg-btn" onClick={video} disabled={!!rec}>영상 내려받기</button>
               </div>
-              <div className={`gg-a3 ${f.th}`} ref={a3}>
+              {err && <p className="gg-err">{err}</p>}
+              {rec && (
+                <div className="gg-rec" role="dialog" aria-label="영상 만드는 중">
+                  <div><b>영상 만드는 중 · {Math.floor(rec.s)} / {rec.total}초</b>
+                    <div className="bar2"><i style={{ width: `${(rec.s / rec.total) * 100}%` }} /></div>
+                    <small>한 바퀴({n}장면 × {sec}초)를 실제 시간으로 녹화해요. 이 창을 앞에 띄워 두세요.</small>
+                    <button type="button" className="gg-btn g" onClick={() => { stopRec.current.cancel = true; }}>그만두기</button></div>
+                </div>
+              )}
+              <div className={`gg-a3 ${f.th}`} ref={a3} style={{ aspectRatio: `${rw} / ${rh}`, ["--ar" as string]: rw / rh, ["--sk" as string]: shrink,
+                ["--ph" as string]: f.ratio === "a3" ? "297mm" : `${Math.round((297 * rh) / rw)}mm`, ["--pw" as string]: f.ratio === "a3" ? "420mm" : "297mm" }}>
                 <div className="sky" /><div className="orb o1" /><div className="orb o2" />
                 <div className="stars">{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 70}%`, animationDelay: `${(i % 7) * 0.4}s` }} />)}</div>
                 <div className="sweep" />
@@ -214,7 +262,7 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
                 <div className="ft"><span>{[f.place, f.placeEn].filter(Boolean).join(" · ")}</span><span>주식회사 에쓰엔 임직원 일동 · SN Co., Ltd.</span></div>
                 <div className="line" /><div className="prog" ref={prog} />
               </div>
-              <p className="tips noprint">회의실 PC에서 이 화면을 열고 [모니터에 전체 화면] → 손님이 오는 동안 계속 반복 재생, Esc로 나가기. 입력은 자동 저장되어 어느 PC에서 열어도 같아요.</p>
+              <p className="tips noprint">회의실 PC에서 이 화면을 열고 [모니터에 전체 화면] → 손님이 오는 동안 계속 반복 재생, Esc로 나가기. 입력은 자동 저장되어 어느 PC에서 열어도 같아요. [영상 내려받기] = 한 바퀴 mp4(1920px 너비, TV·USB·PPT에 넣어 반복 재생), [이미지 저장] = 지금 장면 PNG, [인쇄] = 고른 크기 그대로 한 장 (PDF로 저장도).</p>
             </>
           )}
         </div>

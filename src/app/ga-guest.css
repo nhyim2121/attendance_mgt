@@ -50,7 +50,7 @@
 .gg-plate.s2 .band { display: none; } .gg-plate.s2 .in { text-align: center; padding: 0 10mm; } .gg-plate.s2 { border-top: 3mm solid var(--navy); } .gg-plate.s2.ours { border-top-color: #9aa4b8; }
 /* 환영 화면 A3 가로, 영상처럼 */
 .gg-a3 { width: 100%; aspect-ratio: 420 / 297; container-type: inline-size; position: relative; overflow: hidden; border-radius: 10px; background: #0c3994; color: #fff; box-shadow: 0 10px 30px #0c399433; }
-.gg-a3:fullscreen { width: min(100vw, calc(100vh * 420 / 297)); height: auto; margin: auto; border-radius: 0; }
+.gg-a3:fullscreen { width: min(100vw, calc(100vh * var(--ar, 1.414))); height: auto; margin: auto; border-radius: 0; }
 .gg-a3::backdrop { background: #000; }
 .gg-a3 .sky { position: absolute; inset: -10%; background: radial-gradient(60% 50% at 30% 30%, #2f63d6 0, transparent 70%), radial-gradient(50% 50% at 80% 70%, #1d4fbf 0, transparent 70%), #0a2f7c; animation: gg-drift 18s ease-in-out infinite alternate; }
 .gg-a3.t2 { color: var(--ink); }
@@ -72,7 +72,7 @@
 .gg-a3 .prog { position: absolute; left: 0; bottom: 1.2cqw; height: .35cqw; background: #ffffffaa; z-index: 3; width: 0; }
 .gg-a3 .sw { position: absolute; inset: 0; opacity: 0; visibility: hidden; z-index: 1; }
 .gg-a3 .sw.on { opacity: 1; visibility: visible; animation: gg-in .6s both; }
-.gg-a3 .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 7cqw; }
+.gg-a3 .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 7cqw; transform: scale(var(--sk, 1)); }
 .gg-a3 .scene.intro, .gg-a3 .scene.end { align-items: center; text-align: center; }
 .gg-a3 .intro .wl { font: 400 13cqw/1 var(--font-head); letter-spacing: .2cqw; }
 .gg-a3 .intro .ko { font: 600 3.2cqw var(--font); margin-top: 1.6cqw; opacity: .9; }
@@ -103,7 +103,7 @@
   .gg-sheet { display: block; } .gg-sheet .pw { width: 200mm; height: 80mm; margin: 0 auto 8mm; break-inside: avoid; }
   .gg-sheet .pw .gg-plate { transform: none; border: .2mm dashed #999; }
   .gg-sheet .pw:nth-child(3n) { break-after: page; }
-  .gg-a3 { width: 420mm; height: 297mm; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .gg-a3 { width: var(--pw, 420mm); height: var(--ph, 297mm); aspect-ratio: auto !important; border-radius: 0; box-shadow: none; }
   .gg-a3 * { animation: none !important; } .gg-a3 .prog, .gg-a3 .sweep { display: none; }
   .gg-plate, .gg-a3, .gg-a3 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -145,3 +145,11 @@
   .gs-sheet .pw .gs-plate { transform: none; }
   .gs-plate { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* 환영 화면 영상 내려받기·이미지 저장 (2026-12-15) */
+.gg-err { color: var(--red); font-weight: 700; margin: 0 0 10px; }
+.gg-rec { position: fixed; inset: 0; background: #17213a88; display: grid; place-items: center; z-index: 50; }
+.gg-rec > div { background: #fff; border-radius: 18px; padding: 22px 24px; width: min(420px, 90vw); display: flex; flex-direction: column; gap: 10px; }
+.gg-rec small { color: var(--mut); }
+.gg-rec .bar2 { height: 10px; background: #eef1f5; border-radius: 999px; overflow: hidden; } .gg-rec .bar2 i { display: block; height: 100%; background: var(--blue); }
+.gg-rec .gg-btn { align-self: flex-end; }
