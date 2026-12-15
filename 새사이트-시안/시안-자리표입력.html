@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>손님맞이 · 자리표 입력 화면 시안</title>
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--ink:#17213a;--mut:#667085;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--red:#e84340;--ok:#12a150}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Paperlogy","Noto Sans KR",system-ui,sans-serif}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.top small{color:var(--mut)}.top h1{font:400 20px "Jalnan2";margin:0;color:var(--navy)}
+.seg{display:inline-flex;background:#f4f6f9;border-radius:999px;padding:4px;flex-wrap:wrap}
+.seg button{font:inherit;border:0;background:none;padding:7px 16px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:600}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #0002}
+.note{max-width:1560px;margin:14px auto 0;padding:0 24px;color:var(--mut);font-size:13.5px}.note b{color:var(--ink)}
+.view{display:none;max-width:1560px;margin:0 auto;padding:14px 24px 40px}.view.on{display:block}
+.card{background:#fff;border-radius:18px;padding:16px}
+h2{font:400 16px "Jalnan2";color:var(--navy);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font:800 13px Paperlogy;display:inline-grid;place-items:center}
+h2 small{font:600 12.5px Paperlogy;color:var(--mut);margin-left:auto}
+label.l{display:block;font-size:12px;color:var(--mut);margin:6px 0 3px}
+input,textarea{font:inherit;font-size:14.5px;width:100%;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--blue);color:#fff;white-space:nowrap}
+.btn.g{background:#f4f6f9;color:var(--ink)}.btn.s{padding:5px 10px;font-size:12.5px}
+.hint{color:var(--mut);font-size:12px;margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 로고 넣기 */
+.logo-in{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:stretch}
+.drop{border:2px dashed #b8c2d3;border-radius:12px;background:#fafbfc;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:11.5px;cursor:pointer;min-height:92px;padding:6px;position:relative;outline:none}
+.drop:focus{border-color:var(--blue);background:#f3f7ff}
+.drop img{max-width:100%;max-height:78px}
+.sw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.sw button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.sw small{font-size:11.5px;color:var(--mut)}
+.co{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;border-left:6px solid var(--c,#0c3994)}
+.guest{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;margin-top:6px}
+.guest input{font-size:13.5px;padding:5px 8px}
+.x{border:0;background:#f4f6f9;border-radius:7px;cursor:pointer;color:var(--mut)}
+.paste{background:#f6f8fb;border-radius:10px;padding:8px;margin-top:8px}
+.paste textarea{min-height:44px;font-size:13px}
+
+/* 우리 직원 체크 */
+.emps{display:flex;flex-direction:column;gap:2px;max-height:430px;overflow:auto}
+.grp{font-size:11.5px;font-weight:800;color:var(--mut);margin:8px 0 2px;padding-left:4px}
+.emp{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer}
+.emp:hover{background:#f4f6f9}.emp.on{background:#eef3fd}
+.emp input{width:18px;height:18px;margin:0}
+.emp b{font-size:14px}.emp b em{font-style:normal;font-weight:600;color:var(--mut);font-size:12.5px;margin-left:4px}
+.emp .en{display:block;font-size:12px;color:var(--navy)}
+.emp .ed{font-size:11.5px;color:var(--blue);background:none;border:0;cursor:pointer}
+.emp.ceo{background:linear-gradient(90deg,#fff8e6,#fff)}.emp.ceo.on{background:linear-gradient(90deg,#ffefc2,#eef3fd)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef3fd;color:var(--navy);display:inline-flex;gap:4px;align-items:center}
+.chip button{border:0;background:none;cursor:pointer;color:var(--mut);padding:0}
+.srch{margin-bottom:6px}
+
+/* 자리표 미리보기 (200×80mm 축소) */
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pl{aspect-ratio:200/80;background:#fff;border:1px dashed #c4cad4;border-radius:4px;position:relative;overflow:hidden;display:flex;align-items:center;container-type:inline-size}
+.pl .bd{position:absolute;left:0;top:0;bottom:0;width:4.5cqw;background:var(--c)}
+.pl .lg{position:absolute;right:3cqw;top:4cqw;height:8cqw;max-width:22cqw;object-fit:contain}
+.pl .tx{padding-left:10cqw}
+.pl .co2{font:700 3.6cqw Paperlogy;color:var(--c)}
+.pl .nm{font:400 9.5cqw/1.15 "Jalnan2";white-space:nowrap}
+.pl .tt{font:600 4cqw Paperlogy;color:var(--mut)}
+.pl .tag{position:absolute;right:2cqw;bottom:2cqw;font:800 2.8cqw Paperlogy;background:#17213a;color:#fff;border-radius:99px;padding:.3cqw 1.6cqw}
+.pl.us{--c:#0c3994}
+
+/* 환영 화면 미니 */
+.wel{aspect-ratio:420/297;border-radius:12px;background:linear-gradient(135deg,var(--c,#0c3994),#0a1f4f);color:#fff;position:relative;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;justify-content:center;padding:0 7cqw}
+.wel::after{content:"";position:absolute;right:-15cqw;top:-20cqw;width:60cqw;height:60cqw;border-radius:50%;background:radial-gradient(#ffffff2a,transparent 65%)}
+.wel .lgw{position:absolute;left:6cqw;top:5cqw;background:#fff;border-radius:1.4cqw;padding:1cqw 1.8cqw;display:flex;gap:1.6cqw;align-items:center}
+.wel .lgw img{height:3.4cqw}
+.wel .k{font:800 2.4cqw Paperlogy;letter-spacing:.4cqw;opacity:.8}
+.wel .h{font:400 6.4cqw/1.2 "Jalnan2";margin:1cqw 0}
+.wel .e{font:600 2.6cqw Paperlogy;opacity:.85}
+.wel .pp{display:flex;gap:1cqw;flex-wrap:wrap;margin-top:2.4cqw}.wel .pp span{background:#ffffff22;border-radius:99px;padding:.6cqw 1.8cqw;font:700 2.2cqw Paperlogy}
+
+/* A */
+.a-lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+/* B */
+.b-lay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{font-size:11.5px;color:var(--mut);text-align:left;padding:6px;border-bottom:1px solid var(--line);font-weight:600}
+.tbl td{padding:4px 6px;border-bottom:1px solid #f0f2f5}
+.tbl td input{border-color:transparent;padding:4px 6px;font-size:13.5px}.tbl td input:hover{border-color:var(--line)}
+.side{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.side.g{background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c)}.side.u{background:#eef3fd;color:var(--navy)}
+/* C */
+.wiz{max-width:980px;margin:0 auto}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps button{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px;background:#fff;color:var(--mut);cursor:pointer;text-align:left}
+.steps button i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e3e8ef;color:#fff;font-size:12px;margin-right:6px}
+.steps button.on{color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}.steps button.on i,.steps button.done i{background:var(--navy)}
+.wbody{min-height:420px}
+.wnav{display:flex;justify-content:space-between;margin-top:12px}
+@media(max-width:1200px){.a-lay,.b-lay{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><small>총무관리 › 일반행정 › 손님맞이</small><h1>자리표 입력 · 시안</h1></div>
+  <div class="seg" id="seg">
+    <button class="on" data-v="a">A 세 칸 한 화면</button>
+    <button data-v="b">B 명단 표 + 미리보기</button>
+    <button data-v="c">C 차례로 (4단계)</button>
+  </div>
+</div>
+<p class="note" id="note"></p>
+
+<section class="view on" id="v-a"><div class="a-lay">
+  <div class="card"><h2><span class="n">1</span>오시는 기업 <small>로고를 Ctrl+V 또는 끌어 놓기</small></h2><div class="cos"></div><button class="btn g" style="width:100%" data-addco>＋ 기업 더하기</button></div>
+  <div class="card"><h2><span class="n">2</span>(주)에쓰엔 참석자 <small><b class="cnt"></b>명 체크</small></h2><div class="ourbox"></div></div>
+  <div class="card"><h2><span class="n">3</span>미리보기 <small>자리표 <b class="pc"></b>장 · 한글·영문</small></h2><div class="welbox" style="margin-bottom:10px"></div><div class="plates"></div></div>
+</div></section>
+
+<section class="view" id="v-b"><div class="b-lay">
+  <div>
+    <div class="card" style="margin-bottom:14px"><h2>오시는 기업 <small>로고 → 색 자동</small></h2><div class="cos"></div><button class="btn g" data-addco>＋ 기업 더하기</button></div>
+    <div class="card"><h2>참석자 전체 <small>손님·우리 한 표에서 고치기 · 순서 = 자리표 순서</small></h2>
+      <table class="tbl"><thead><tr><th>구분</th><th>이름</th><th>직함</th><th>영문 이름</th><th>영문 직함</th></tr></thead><tbody class="all"></tbody></table>
+      <p class="hint">우리 직원은 오른쪽에서 체크만 하면 이 표에 들어와요 (영문 자동). 영문을 한 번 고치면 다음에도 그대로.</p></div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:14px"><h2>(주)에쓰엔 참석자 <small><b class="cnt"></b>명</small></h2><div class="ourbox"></div></div>
+    <div class="card"><h2>미리보기</h2><div class="welbox" style="margin-bottom:10px"></div><div class="plates"></div></div>
+  </div>
+</div></section>
+
+<section class="view" id="v-c"><div class="wiz">
+  <div class="steps" id="steps"><button class="on" data-s="0"><i>1</i>기업·로고</button><button data-s="1"><i>2</i>오시는 분</button><button data-s="2"><i>3</i>우리 참석자</button><button data-s="3"><i>4</i>확인·인쇄</button></div>
+  <div class="card wbody">
+    <div data-p="0"><h2>어느 기업에서 오시나요? <small>로고를 넣으면 자리표·환영 화면 색이 그 기업 색으로</small></h2><div class="cos"></div><button class="btn g" data-addco>＋ 기업 더하기</button></div>
+    <div data-p="1" hidden><h2>오시는 분 <small>한 줄에 한 분: "이름 직함" 또는 붙여넣기</small></h2><div class="cos" data-guests-only></div></div>
+    <div data-p="2" hidden><h2>(주)에쓰엔에서 누가 들어가나요? <small><b class="cnt"></b>명 체크</small></h2><div class="ourbox"></div></div>
+    <div data-p="3" hidden><h2>이렇게 나와요 <small>자리표 <b class="pc"></b>장 · A4 <b class="pa"></b>장</small></h2><div class="two" style="gap:14px"><div class="welbox"></div><div class="plates" style="grid-template-columns:1fr"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end"><button class="btn g">🎬 영상 내려받기</button><button class="btn g">📄 A3 PDF</button><button class="btn">🖨 자리표 인쇄</button></div></div>
+  </div>
+  <div class="wnav"><button class="btn g" id="prev">◀ 이전</button><button class="btn" id="next">다음 ▶</button></div>
+</div></section>
+
+<script>
+/* ---------- 한글 이름 → 영문 (성은 흔히 쓰는 표기, 이름은 로마자 표기법) ---------- */
+const SUR={김:"Kim",이:"Lee",박:"Park",최:"Choi",정:"Jung",강:"Kang",조:"Cho",윤:"Yoon",장:"Jang",임:"Lim",한:"Han",오:"Oh",서:"Seo",신:"Shin",권:"Kwon",황:"Hwang",안:"Ahn",송:"Song",류:"Ryu",유:"Yoo",전:"Jeon",홍:"Hong",고:"Ko",문:"Moon",양:"Yang",손:"Son",배:"Bae",백:"Baek",허:"Heo",남:"Nam",심:"Shim",노:"Noh",하:"Ha",곽:"Kwak",성:"Sung",차:"Cha",주:"Joo",우:"Woo",구:"Koo",민:"Min",진:"Jin",나:"Na",지:"Ji",엄:"Eom",채:"Chae",원:"Won",천:"Cheon",방:"Bang",공:"Kong",현:"Hyun",함:"Ham",변:"Byun",염:"Yeom",여:"Yeo",추:"Choo",도:"Do",소:"So",석:"Seok",선:"Sun",설:"Seol",마:"Ma",길:"Gil",연:"Yeon",표:"Pyo",명:"Myung",기:"Ki",반:"Ban",왕:"Wang",금:"Keum",옥:"Ok",육:"Yook",인:"In",제:"Je",모:"Mo",탁:"Tak",국:"Kook",은:"Eun",용:"Yong",경:"Kyung",봉:"Bong",태:"Tae",두:"Doo",동:"Dong"};
+const I=["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"],V=["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"],F=["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+const rom=s=>[...s].map(ch=>{const c=ch.charCodeAt(0)-0xac00;if(c<0||c>11171)return ch;return I[Math.floor(c/588)]+V[Math.floor(c%588/28)]+F[c%28]}).join("");
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const enName=n=>{n=n.trim();if(!n)return"";const s=n.length>=3&&["남궁","황보","제갈","선우","독고","사공"].includes(n.slice(0,2))?2:1;const sur=n.slice(0,s),giv=n.slice(s);return `${cap(rom(giv))} ${SUR[sur]||cap(rom(sur))}`.trim()};
+const TITLE={대표이사:"CEO",대표:"CEO",회장:"Chairman",사장:"President",부사장:"Executive Vice President",전무:"Senior Managing Director",상무:"Managing Director",이사:"Director",실장:"General Manager",본부장:"Head of Division",공장장:"Plant Manager",부장:"General Manager",팀장:"Team Leader",차장:"Deputy General Manager",과장:"Manager",대리:"Assistant Manager",주임:"Senior Staff",사원:"Staff",연구원:"Researcher",책임:"Principal Engineer",선임:"Senior Engineer"};
+const enTitle=t=>t.split(/[\s/·]+/).map(w=>TITLE[w]||"").filter(Boolean).join(" / ");
+
+/* ---------- 예시 직원 명부 (실제는 인사노무 직원 명부에서, 재직자만) ---------- */
+const EMP=[["대표이사","경영","홍길동","대표이사",""],["경영지원부","부장","김민수","부장","팀장"],["경영지원부","과장","이서연","과장",""],["경영지원부","대리","박지훈","대리",""],
+["영업부","이사","최영호","이사",""],["영업부","차장","정하늘","차장","팀장"],["영업부","과장","강도윤","과장",""],["생산부","공장장","윤태준","공장장",""],["생산부","부장","장미래","부장",""],["품질부","차장","임채원","차장","팀장"]]
+ .map(([dept,_r,name,rank,pos],i)=>({id:i,dept,name,rank,pos,en:enName(name),ten:enTitle([pos||rank].join(" ")),on:i<2||i===5}));
+EMP[0].on=true;
+
+/* ---------- 오시는 기업 ---------- */
+const COS=[{ko:"대한중공업 주식회사",en:"Daehan Heavy Industries Co., Ltd.",logo:"",c:"#d0312d",sw:[],ppl:[["김철수","상무"],["이영희","부장"]]},{ko:"",en:"Global Tech GmbH",logo:"",c:"#0a7f6f",sw:[],ppl:[["Michael Schneider","Managing Director"]]}];
+// 예시 로고 (그려서 만든 가짜 로고 — 실제는 붙여넣은 이미지)
+const fakeLogo=(txt,c1,c2)=>{const cv=document.createElement("canvas");cv.width=240;cv.height=80;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,240,80);x.fillStyle=c1;x.beginPath();x.arc(40,40,26,0,7);x.fill();x.fillStyle=c2;x.fillRect(28,30,24,20);x.fillStyle=c1;x.font="800 30px Paperlogy, sans-serif";x.fillText(txt,78,52);return cv.toDataURL()};
+
+/* 로고에서 대표 색 뽑기: 흰색·검정·회색은 빼고, 채도 높은 색을 많이 쓴 순서로 */
+const colorsOf=url=>new Promise(ok=>{const im=new Image();im.onload=()=>{const N=72,cv=document.createElement("canvas");cv.width=N;cv.height=Math.max(1,Math.round(N*im.height/im.width));const x=cv.getContext("2d");x.drawImage(im,0,0,cv.width,cv.height);const d=x.getImageData(0,0,cv.width,cv.height).data,b={};let dark=0;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const r=d[i],g=d[i+1],bb=d[i+2],mx=Math.max(r,g,bb),mn=Math.min(r,g,bb),l=(mx+mn)/510,s=mx===mn?0:(mx-mn)/(255-Math.abs(mx+mn-255));if(l>.92)continue;if(s<.18){if(l<.35)dark++;continue}const k=`${r>>5},${g>>5},${bb>>5}`;const o=b[k]||(b[k]={w:0,c:0,r:0,g:0,b:0});o.w+=1+s;o.c++;o.r+=r;o.g+=g;o.b+=bb}
+ const hex=(r,g,bb)=>"#"+[r,g,bb].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+ const res=Object.values(b).sort((p,q)=>q.w-p.w).slice(0,4).map(o=>hex(o.r/o.c,o.g/o.c,o.b/o.c));
+ if(!res.length)res.push(dark?"#222a38":"#0c3994");ok(res)};im.src=url});
+
+/* ---------- 그리기 ---------- */
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function coHTML(c,i,guestsOnly){const head=guestsOnly?`<b style="color:${c.c}">${esc(c.ko||c.en)}</b>`:`<div class="logo-in"><div class="drop" tabindex="0" data-drop="${i}">${c.logo?`<img src="${c.logo}">`:"로고<br>Ctrl+V · 끌어 놓기<br>· 눌러서 파일"}</div>
+ <div><label class="l">기업명 (한글) <small>외국 기업은 비워 두기</small></label><input data-f="ko" data-i="${i}" value="${esc(c.ko)}"><label class="l">기업명 (영문)</label><input data-f="en" data-i="${i}" value="${esc(c.en)}">
+ <div class="sw">${c.sw.map(s=>`<button style="background:${s}" class="${s===c.c?"on":""}" data-sw="${i}" data-c="${s}" title="${s}"></button>`).join("")}<small>${c.logo?"로고에서 뽑은 색 · 눌러서 바꾸기":"로고를 넣으면 색이 저절로"}</small><input type="color" value="${c.c}" data-cc="${i}" style="width:30px;height:26px;padding:0;border:0"></div></div></div>`;
+ return `<div class="co" style="--c:${c.c}">${head}
+ ${c.ppl.map((p,k)=>`<div class="guest"><input placeholder="이름" value="${esc(p[0])}" data-g="${i}" data-k="${k}" data-j="0"><input placeholder="직함" value="${esc(p[1])}" data-g="${i}" data-k="${k}" data-j="1"><button class="x" data-del="${i}" data-k="${k}">✕</button></div>`).join("")}
+ <div class="paste"><textarea placeholder="여러 분을 한 번에: 한 줄에 '이름 직함' (명함·메일에서 복사해 붙여넣기)" data-paste="${i}"></textarea><div style="display:flex;justify-content:space-between;margin-top:4px"><small class="hint" style="margin:0">예) 김철수 상무 / Michael Schneider, Managing Director</small><button class="btn s" data-pp="${i}">넣기</button></div></div></div>`}
+function ourHTML(){const ch=EMP.filter(e=>e.on);let h=`<input class="srch" placeholder="🔍 이름·부서 찾기" data-q>`+`<div class="chips">${ch.map(e=>`<span class="chip">${esc(e.name)} ${esc(e.pos||e.rank)}<button data-un="${e.id}">✕</button></span>`).join("")||'<small class="hint">아직 아무도 고르지 않았어요</small>'}</div><div class="emps">`;
+ let last="";for(const e of EMP){if(e.dept!==last){h+=`<div class="grp">${esc(e.dept)}</div>`;last=e.dept}
+ h+=`<label class="emp${e.on?" on":""}${e.rank==="대표이사"?" ceo":""}" data-name="${esc(e.name+e.dept)}"><input type="checkbox" data-emp="${e.id}" ${e.on?"checked":""}><span><b>${esc(e.name)}<em>${esc([e.rank,e.pos].filter(Boolean).join(" · "))}</em></b><span class="en">${esc(e.en)} · ${esc(e.ten)}</span></span><button class="ed" data-ed="${e.id}" type="button">영문 고치기</button></label>`}
+ return h+`</div><p class="hint">체크하면 영문 이름·직함이 저절로 붙어요 (명부의 직급·직책으로). 한 번 고친 영문은 기억해요.</p>`}
+const guestEn=(n,t)=>/[가-힣]/.test(n)?[enName(n),enTitle(t)||t]:[n,t];
+function people(){const L=[];COS.forEach(c=>c.ppl.forEach(p=>{if(!p[0])return;const[en,ten]=guestEn(p[0],p[1]);L.push({side:"g",c,ko:/[가-힣]/.test(p[0])?p[0]:"",kt:/[가-힣]/.test(p[0])?p[1]:"",en,ten,co:c})}));
+ EMP.filter(e=>e.on).forEach(e=>L.push({side:"u",ko:e.name,kt:e.pos||e.rank,en:e.en,ten:e.ten}));return L}
+function plateHTML(p,lang){const c=p.side==="g"?p.co.c:"#0c3994",logo=p.side==="g"?p.co.logo:"../public/logo.png",co=p.side==="g"?(lang==="ko"?(p.co.ko||p.co.en):p.co.en||p.co.ko):(lang==="ko"?"(주)에쓰엔":"SN Co., Ltd.");
+ const nm=lang==="ko"?p.ko:p.en,tt=lang==="ko"?p.kt:p.ten;return `<div class="pl" style="--c:${c}"><div class="bd"></div>${logo?`<img class="lg" src="${logo}">`:""}<div class="tx"><div class="co2">${esc(co)}</div><div class="nm">${esc(nm)}</div><div class="tt">${esc(tt)}</div></div><span class="tag">${lang==="ko"?"한글":"EN"}</span></div>`}
+function welHTML(){const c=COS[0];const names=COS.map(x=>x.ko||x.en);return `<div class="wel" style="--c:${c.c}"><div class="lgw"><img src="../public/logo.png">${c.logo?`<span style="font:800 2cqw Paperlogy;color:#999">×</span><img src="${c.logo}">`:""}</div><div class="k">WELCOME</div><div class="h">${esc(names[0])}<br>방문을 진심으로 환영합니다</div><div class="e">We warmly welcome ${esc(c.en)}</div><div class="pp">${c.ppl.filter(p=>p[0]).map(p=>`<span>${esc(p[0])} ${esc(p[1])}</span>`).join("")}</div></div>`}
+function draw(){const P=people();
+ $$(".cos").forEach(el=>el.innerHTML=COS.map((c,i)=>coHTML(c,i,el.hasAttribute("data-guests-only"))).join(""));
+ $$(".ourbox").forEach(el=>{const q=el.querySelector("[data-q]")?.value||"";el.innerHTML=ourHTML();const s=el.querySelector("[data-q]");s.value=q;filt(el,q)});
+ $$(".cnt").forEach(e=>e.textContent=EMP.filter(x=>x.on).length);$$(".pc").forEach(e=>e.textContent=P.length*2);$$(".pa").forEach(e=>e.textContent=Math.ceil(P.length*2/3));
+ $$(".plates").forEach(el=>el.innerHTML=P.slice(0,6).flatMap(p=>[plateHTML(p,"ko"),plateHTML(p,"en")]).filter((h,k,a)=>!(P[Math.floor(k/2)]?.ko===""&&k%2===0)).join("")+(P.length>6?`<p class="hint">… 모두 ${P.length*2}장</p>`:""));
+ $$(".welbox").forEach(el=>el.innerHTML=welHTML());
+ $$(".all").forEach(el=>el.innerHTML=P.map(p=>`<tr style="--c:${p.side==="g"?p.co.c:"#0c3994"}"><td><span class="side ${p.side}">${p.side==="g"?esc((p.co.ko||p.co.en).slice(0,8)):"에쓰엔"}</span></td><td><input value="${esc(p.ko)}"></td><td><input value="${esc(p.kt)}"></td><td><input value="${esc(p.en)}"></td><td><input value="${esc(p.ten)}"></td></tr>`).join(""))}
+const filt=(el,q)=>$$(".emp",el).forEach(e=>e.style.display=!q||e.dataset.name.includes(q)?"":"none");
+
+/* ---------- 입력 ---------- */
+async function setLogo(i,url){COS[i].logo=url;COS[i].sw=await colorsOf(url);COS[i].c=COS[i].sw[0];draw()}
+const fileToUrl=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.f){COS[t.dataset.i][t.dataset.f]=t.value;$$(".welbox").forEach(el=>el.innerHTML=welHTML())}
+ if(t.dataset.g){COS[t.dataset.g].ppl[t.dataset.k][t.dataset.j]=t.value}if(t.dataset.cc){COS[t.dataset.cc].c=t.value;draw()}
+ if(t.hasAttribute("data-q"))filt(t.closest(".ourbox"),t.value)});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.emp){EMP[t.dataset.emp].on=t.checked;draw()}if(t.dataset.g)draw()});
+document.addEventListener("click",async e=>{const t=e.target.closest("button,[data-drop]");if(!t)return;
+ if(t.dataset.sw){COS[t.dataset.sw].c=t.dataset.c;draw()}
+ if(t.hasAttribute("data-addco")){COS.push({ko:"",en:"",logo:"",c:"#0c3994",sw:[],ppl:[["",""]]});draw()}
+ if(t.dataset.del){COS[t.dataset.del].ppl.splice(t.dataset.k,1);draw()}
+ if(t.dataset.pp){const ta=document.querySelector(`[data-paste="${t.dataset.pp}"]`);for(const line of ta.value.split(/\n+/)){const s=line.trim();if(!s)continue;const m=s.split(/\s*,\s*|\s+(?=[^\s]+$)/);COS[t.dataset.pp].ppl.push(/[가-힣]/.test(s)?[s.split(/\s+/)[0],s.split(/\s+/).slice(1).join(" ")]:[m[0],m.slice(1).join(" ")])}COS[t.dataset.pp].ppl=COS[t.dataset.pp].ppl.filter(p=>p[0]);draw()}
+ if(t.dataset.un){EMP[t.dataset.un].on=false;draw()}
+ if(t.dataset.ed){e.preventDefault();const p=EMP[t.dataset.ed];const v=prompt(`${p.name}의 영문 이름 · 직함`,`${p.en} / ${p.ten}`);if(v){const[a,b]=v.split("/");p.en=a.trim();p.ten=(b||"").trim();draw()}}
+ if(t.dataset.drop){const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.onchange=async()=>inp.files[0]&&setLogo(+t.dataset.drop,await fileToUrl(inp.files[0]));inp.click()}});
+// 붙여넣기: 로고 칸을 누른(포커스) 뒤 Ctrl+V, 아무 데서나 붙여넣으면 첫 기업에
+document.addEventListener("paste",async e=>{const it=[...e.clipboardData.items].find(x=>x.type.startsWith("image/"));if(!it)return;e.preventDefault();const d=document.activeElement?.dataset?.drop;setLogo(d!==undefined?+d:0,await fileToUrl(it.getAsFile()))});
+document.addEventListener("dragover",e=>{if(e.target.closest("[data-drop]"))e.preventDefault()});
+document.addEventListener("drop",async e=>{const d=e.target.closest("[data-drop]");if(!d)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)setLogo(+d.dataset.drop,await fileToUrl(f))});
+
+/* ---------- 탭·단계 ---------- */
+const NOTES={a:"<b>A 세 칸 한 화면</b> — ① 기업(로고·이름·오시는 분) ② 우리 직원 체크 ③ 미리보기가 한 화면에 나란히. 고치면 바로 보임. 넓은 모니터에 좋음.",
+ b:"<b>B 명단 표 + 미리보기</b> — 손님·우리 참석자를 한 표에 모아 엑셀처럼 고치고, 오른쪽에서 직원 체크·미리보기. 인원이 많을 때 좋음.",
+ c:"<b>C 차례로 (4단계)</b> — 기업·로고 → 오시는 분 → 우리 참석자 → 확인·인쇄를 한 단계씩. 처음 쓰는 사람도 헷갈리지 않음."};
+const note=document.getElementById("note");note.innerHTML=NOTES.a+" <br>· 로고 넣기 해 보기: 아무 로고 이미지를 복사(우클릭 → 이미지 복사)한 뒤 로고 칸을 누르고 <b>Ctrl+V</b> → 색이 그 로고 색으로 바뀜.";
+$$("#seg button").forEach(b=>b.onclick=()=>{$$("#seg button").forEach(x=>x.classList.toggle("on",x===b));$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));note.innerHTML=NOTES[b.dataset.v]+" <br>· 로고 넣기 해 보기: 로고 이미지를 복사한 뒤 로고 칸을 누르고 <b>Ctrl+V</b> → 색이 그 로고 색으로."});
+let step=0;const go=s=>{step=Math.max(0,Math.min(3,s));$$("#steps button").forEach((b,k)=>{b.classList.toggle("on",k===step);b.classList.toggle("done",k<step)});$$("[data-p]").forEach(p=>p.hidden=+p.dataset.p!==step);document.getElementById("next").style.visibility=step===3?"hidden":"";document.getElementById("prev").style.visibility=step===0?"hidden":""};
+$$("#steps button").forEach(b=>b.onclick=()=>go(+b.dataset.s));document.getElementById("next").onclick=()=>go(step+1);document.getElementById("prev").onclick=()=>go(step-1);go(0);
+
+(async()=>{await (document.fonts?.ready||0);await setLogo(0,fakeLogo("DAEHAN","#d0312d","#f2a33a"));await setLogo(1,fakeLogo("GTech","#0a7f6f","#14b8a6"));})();
+</script>
+</body>
+</html>

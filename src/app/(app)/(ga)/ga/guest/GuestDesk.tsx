@@ -220,7 +220,7 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
         <div className="gg-prev">
           {view === "plates" ? (
             <>
-              <div className="bar noprint"><b>{people}명 · {plates.length}장 · A4 {Math.ceil(plates.length / 3)}장</b><span>실제 크기 200×80mm · A4 한 장에 3장씩, 점선을 따라 자르세요 · 이름이 길면 글씨가 저절로 줄어요</span>
+              <div className="gg-bar noprint"><b>{people}명 · {plates.length}장 · A4 {Math.ceil(plates.length / 3)}장</b><span>실제 크기 200×80mm · A4 한 장에 3장씩, 점선을 따라 자르세요 · 이름이 길면 글씨가 저절로 줄어요</span>
                 <span style={{ marginLeft: "auto" }}>화면 배율</span><input type="range" min={35} max={100} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="화면 배율" style={{ width: 130 }} /></div>
               {plates.length ? (
                 <div className="gg-sheet" ref={sheet} style={{ ["--z" as string]: zoom / 100 }}>
@@ -230,7 +230,7 @@ export default function GuestDesk({ initial }: { initial: GuestForm }) {
             </>
           ) : (
             <>
-              <div className="bar noprint">
+              <div className="gg-bar noprint">
                 <button type="button" className="gg-btn g" onClick={() => { setPlaying(!playing); t0.current = performance.now(); }}>{playing ? "⏸ 멈춤" : "▶ 재생"}</button>
                 <button type="button" className="gg-btn g" onClick={() => { show(0); setPlaying(true); }}>⟲ 처음부터</button>
                 <label className="rng">장면 길이 <input type="range" min={3} max={10} value={sec} onChange={(e) => setSec(+e.target.value)} /> <b>{sec}초</b></label>

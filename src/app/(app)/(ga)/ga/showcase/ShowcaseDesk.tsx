@@ -99,7 +99,7 @@ export default function ShowcaseDesk({ items, ledger }: { items: ShowItem[]; led
         </div>
 
         <div className="gg-prev">
-          <div className="bar noprint"><b>{chosen.length}장 · A4 {Math.ceil(chosen.length / per)}장</b><span>10×6cm 실제 크기 · A4 세로 2열×4줄로 붙여 인쇄, 점선을 따라 자르세요 · 긴 글씨는 저절로 줄어요</span>
+          <div className="gg-bar noprint"><b>{chosen.length}장 · A4 {Math.ceil(chosen.length / per)}장</b><span>10×6cm 실제 크기 · A4 세로 2열×4줄로 붙여 인쇄, 점선을 따라 자르세요 · 긴 글씨는 저절로 줄어요</span>
             <span style={{ marginLeft: "auto" }}>화면 배율</span><input type="range" min={30} max={100} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="화면 배율" style={{ width: 130 }} /></div>
           {chosen.length ? (
             <div className="gs-sheet" ref={sheet} style={{ ["--z" as string]: zoom / 100 }}>
