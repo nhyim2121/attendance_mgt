@@ -227,7 +227,7 @@ const gaBook = (key: string): MenuItem => book(key);
 
 /** 01 총무관리 업무 구분 11개: [아이디, 이름, 세부 업무, 만들 화면] (2026-12-15 사용자 표) */
 const GA11: [string, string, string, string[]][] = [
-  ["ga-admin", "일반행정", "사내 공지, 공문 수발, 회의 운영, 방문객 응대, 의전", ["사내 공지", "회의록", "방문객 응대", "손님맞이: 자리표·환영 화면", "의전·행사 일정"]],
+  ["ga-admin", "일반행정", "사내 공지, 공문 수발, 회의 운영, 방문객 응대, 의전", ["사내 공지", "회의록", "방문객 응대", "의전·행사 일정"]],
   ["ga-doc", "문서관리", "공문서 등록, 문서번호 부여, 문서 보존·폐기, 문서중앙화", ["공문서 수발대장", "문서번호 발번", "보존·폐기 대장", "문서중앙화(폴더 규칙)"]],
   ["ga-asset", "자산관리", "고정자산대장, 비품 지급·반납, 자산 실사, 불용자산 처리", ["자산관리대장", "지급·반납", "자산 실사", "불용 처리"]],
   ["ga-fac", "시설관리", "공장·사무동 유지보수, 전기·수도·통신, 시설점검", ["시설점검표", "유지보수 요청", "전기·수도·통신 요금"]],
@@ -247,7 +247,12 @@ const FULL: MenuArea[] = [
     // 2026-12-15 사용자 표: 일반행정·문서관리·자산관리·시설관리·차량관리·계약관리·구매지원·전산지원·복리후생·보안관리·대외행정
     groups: [
       { label: "총무 홈", items: [{ href: "/ga", label: "총무 홈", desc: "기한·이번 주 일정·차량·자산·방문객·점검 한눈에", exact: true }] },
-      ...GA11.map(([id]) => soonGroup(id)),
+      // 일반행정: 손님맞이(자리표·환영 화면, 2026-12-15 적용) + 나머지는 준비 중
+      { label: "일반행정", home: "/ga/guest", items: [
+        { href: "/ga/guest", label: "손님맞이", desc: "거래처·중요 손님 방문: 자리표(200×80mm, 1인당 한글·영문) · 모니터 환영 화면(A3 가로, 영상처럼 반복)" },
+        soonItem("ga-admin"),
+      ] },
+      ...GA11.slice(1).map(([id]) => soonGroup(id)),
     ],
   },
   {
@@ -286,7 +291,7 @@ const FULL: MenuArea[] = [
 /** 2026-12-15 사용자 결정: 근태·휴가(잔업·수당 계산 포함)만 남기고 모든 메뉴를 '첫 사용' 화면으로 되돌림.
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
-const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈"] };
+const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정"] };
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {
   const id = `${s.key}-${gi}`;
@@ -332,7 +337,7 @@ const EMOJI: Record<string, string> = {
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
-  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
+  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",

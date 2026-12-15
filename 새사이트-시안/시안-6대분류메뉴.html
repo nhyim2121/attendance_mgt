@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6대분류 메뉴 시안</title>
+<meta name="claude:search" content="회사 관리팀 업무 사이트의 메뉴를 여섯 개 대분류로 다시 짠 시안. 위쪽 두 줄 메뉴를 눌러 분류와 묶음별 화면을 보고, 지금 메뉴에서 어디로 옮겨지는지와 정할 일을 확인한다. 흰 바탕에 남색 띠, 평면 디자인의 사이트 메뉴 목업.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0f1420);--pan:light-dark(#fff,#171e2d);--ink:light-dark(#141a26,#e8ecf4);--mut:light-dark(#5b6476,#9aa4b8);--line:light-dark(#dfe4ec,#283247);--navy:#0c3994;--red:#d7263d;--blue:#2f6fde}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;font-weight:900}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 6px;font-weight:900}
+p.lead{font-size:17px;max-width:70ch;margin:0;color:var(--mut)}
+.top{background:var(--navy);color:#fff}.top p.lead{color:#c9d6f2}
+/* 사이트 메뉴 목업 */
+.site{background:var(--pan);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:24px;box-shadow:0 12px 40px #0c399422}
+.r1{display:flex;align-items:center;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:900;color:var(--navy);font-size:18px;margin-right:12px}
+:root[data-theme=dark] .logo{color:#9db8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{color:#9db8ff}}
+.r1 button,.r2 button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;min-height:44px;padding:6px 12px;border-radius:8px}
+.r1 button{font-weight:700;font-size:15px}
+.r1 button b{font-weight:900;margin-right:4px;opacity:.55}
+.r1 button.on{background:var(--c);color:#fff}.r1 button.on b{opacity:.8}
+.r1 .my{margin-left:auto;border:1px solid var(--line)}
+.r2{display:flex;gap:2px;padding:0 12px;background:var(--c);color:#fff;flex-wrap:wrap}
+.r2 button{font-size:14.5px;opacity:.85;border-radius:0;border-bottom:3px solid transparent}
+.r2 button.on{opacity:1;font-weight:700;border-bottom-color:#fff}
+.r2 button:focus-visible,.r1 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:20px;padding:20px}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}}
+.ghd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ghd h3{margin:0;font-size:22px;font-weight:900}
+.ghd span{color:var(--mut);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.card strong{display:block;font-size:15.5px}
+.card small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:5px;margin-top:8px}
+.t-ok{background:light-dark(#e6edf9,#1f2c48);color:light-dark(#0c3994,#9db8ff)}
+.t-mv{background:light-dark(#fde8eb,#3a1a20);color:light-dark(#b0172b,#ff9aa8)}
+.t-new{background:light-dark(#eef0f3,#232a38);color:var(--mut)}
+.side{border-left:1px solid var(--line);padding-left:20px}
+@media(max-width:760px){.side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:16px}}
+.side h4{margin:0 0 8px;font-size:15px}
+.side ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-top:14px}
+/* 대응표 */
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.2fr);align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;gap:6px}
+.row .a{font-weight:700}.row .a small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.row .arr{color:var(--red);font-weight:900;text-align:center}
+.row .b{font-weight:700;color:var(--c)}
+.row .b small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+/* 정할 일 */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
+.q{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.q h3{margin:0 0 10px;font-size:18px}
+.opt{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.opt i{font-style:normal;font-weight:900;color:var(--mut);flex:none;width:1.4em}
+.opt.rec i{color:var(--red)}
+.opt.rec b::after{content:" 추천";font-size:12px;color:#fff;background:var(--red);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.opt span{display:block;color:var(--mut);font-size:14px}
+.note{font-size:13.5px;color:var(--mut);margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="in">
+<h1>메뉴를 6대분류로 통합 — 시안</h1>
+<p class="lead">위쪽 1줄은 업무분장 대분류 01~06과 오른쪽 끝 ‘내 업무’, 2줄은 그 분류의 묶음입니다. 화면 주소는 지금 그대로 두고 메뉴 자리만 옮깁니다. 분류와 묶음을 눌러 보세요.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<div class="site" id="site">
+  <div class="r1" id="r1"></div>
+  <div class="r2" id="r2"></div>
+  <div class="body"><div id="grp"></div><aside class="side" id="side"></aside></div>
+</div>
+<div class="legend"><span class="tag t-ok">그대로</span> 지금 그 분류에 있던 화면 <span class="tag t-mv">옮김</span> 다른 영역에서 옮겨 온 화면 <span class="tag t-new">준비 중</span> 아직 화면 없음(누르면 할 일 목록)</div>
+</div></section>
+
+<section class="band" style="background:var(--pan)"><div class="in">
+<h2>지금 영역 6개가 이렇게 바뀝니다</h2>
+<p class="lead">인사노무는 그대로 03, 나머지는 쪼개거나 다른 분류 안의 묶음으로 들어갑니다.</p>
+<div class="map" id="map"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>정해 주셔야 할 것 3가지</h2>
+<p class="lead">시안은 추천안 기준으로 그렸어요. 다르게 하고 싶은 것만 말씀해 주세요.</p>
+<div class="qs" id="qs"></div>
+</div></section>
+
+<script>
+{
+const A=[
+ {no:"01",name:"총무관리",c:"#0e7490",d:"자산·시설·계약·문서·구매",g:[
+  {n:"업무분장",i:[["업무분장·업무 목록","ok"],["총무 정기 업무","ok"]]},
+  {n:"문서·자료",i:[["문서 수발 대장","ok"],["증빙·법인서류 발급","ok"],["공동인증서 관리","ok"],["회의록","ok"],["규정·직인·명함","new"]]},
+  {n:"복리후생",i:[["보호구·피복 관리","ok"],["기숙사·사택 운영대장","ok"],["경조사·선물·휴게실","new"]]},
+  {n:"자산·비품",i:[["비품관리대장","ok"],["구매·수리·폐기 신청","new"]]},
+  {n:"차량",i:[["법인차량 관리","ok"],["차량 운행일지","ok"],["주유·정비·과태료","new"]]},
+  {n:"계약·구매",i:[["입찰관리","ok","담당자 계정과 같이 씀"],["출장·연수","new"],["프로젝트(수주·출하)","new"]]},
+  {n:"보안·전산",i:[["보안전산 홈","mv","지금 ‘보안전산’ 영역"],["전산장비·계정·네트워크","mv","IT-1~IT-3 대장 8개"],["정보보안·개인정보","mv","IT-4~IT-5 대장 7개"],["백업·물리보안","mv","IT-6~IT-7 · 방문자·CCTV·사원증"]]}]},
+ {no:"02",name:"회계·재무",c:"#a16207",d:"자금·회계·결산·세무",g:[
+  {n:"자금",i:[["자금 일보·계좌","new"]]},
+  {n:"회계",i:[["전표·증빙","new"]]},
+  {n:"결산",i:[["월·연 결산 일정","new"]]},
+  {n:"세무",i:[["부가세·원천세 신고 일정","new"]]}]},
+ {no:"03",name:"인사·노무",c:"#0c3994",d:"인사·근태·급여·노무",g:[
+  {n:"인력계획",i:[["인력계획 대시보드","ok"],["조직도","ok"],["직무기술서","ok"],["업무분장·규정 개정 이력","ok"]]},
+  {n:"채용관리",i:[["채용관리 대시보드","ok"],["채용 진행 대장","ok"],["지원자 관리","ok"]]},
+  {n:"근태관리",i:[["대시보드","ok"],["일일 현황","ok"],["직원별 근태 · 잔업·수당","ok"],["일학습병행(도제)","ok"]]},
+  {n:"휴가관리",i:[["연차 현황 · 휴가 캘린더","ok"]]},
+  {n:"인사관리",i:[["인사관리 홈","ok"],["직원 명부","ok"],["입퇴사 및 인사처리","ok"],["기술자·자격증","ok"]]},
+  {n:"노무관리",i:[["노무 홈","ok"],["법정 의무 점검","ok"],["노사협의회·서면합의","ok"],["고충·징계","ok"]]},
+  {n:"교육훈련",i:[["교육 기록·결과 보고서","ok"],["연간 교육 계획","ok"],["이수·수강 현황","ok"],["개인별 교육이력카드","ok"]]},
+  {n:"관리",i:[["데이터 관리","ok"],["근무 기준·공휴일","ok"]]}]},
+ {no:"04",name:"산업안전보건",c:"#c2410c",d:"안전교육·점검·건강관리",g:[
+  {n:"업무분장",i:[["업무분장·업무 목록","mv","지금 ‘환경안전보건’"],["안전보건 정기 업무","mv","지금 ‘환경안전보건’"]]},
+  {n:"안전교육",i:[["법정 안전보건교육","mv","교육 실시 대장에서 안전 과목만"],["교육 계획","new"]]},
+  {n:"점검",i:[["안전·시설 점검","mv","지금 ‘환경안전보건’"],["위험성평가","new"]]},
+  {n:"건강관리",i:[["건강검진 관리","mv","지금 ‘환경안전보건’"]]},
+  {n:"사고",i:[["산재 처리","mv","인사노무 노무관리와 같은 대장"]]}]},
+ {no:"05",name:"환경관리",c:"#15803d",d:"대기·수질·폐기물·인허가",g:[
+  {n:"수질",i:[["폐수 배출·위탁 일지","mv","지금 ‘환경안전보건’"]]},
+  {n:"대기",i:[["배출시설 측정·운영일지","new"]]},
+  {n:"폐기물",i:[["폐기물 처리 실적·올바로","new"]]},
+  {n:"인허가",i:[["인허가·신고 만기","new"]]}]},
+ {no:"06",name:"경영기획·지원",c:"#be123c",d:"예산·성과·보고·정부지원·인증",g:[
+  {n:"정부지원",i:[["지원사업 관리","mv","지금 총무 12번"],["인력 제도(산업기능요원 등)","mv","지금 인사노무 대장"]]},
+  {n:"인증",i:[["인증 홈 · 인증 현황","mv","지금 ‘인증’ 영역"],["ISO 27001 업무실적문서","mv","지금 ‘인증’ 영역"],["연간 작성 현황 · 매뉴얼","mv","지금 ‘인증’ 영역"]]},
+  {n:"예산·성과",i:[["연간 예산·집행","new"],["성과 지표(KPI)","new"]]},
+  {n:"보고",i:[["월간 경영 보고","new"]]}]},
+ {no:"",name:"내 업무",c:"#6d28d9",d:"지금 ‘기타’",g:[
+  {n:"업무 기록",i:[["데일리 체크 보드","ok"],["주간업무일지","ok"],["타부서 업무협조","ok"],["업무 체크리스트","ok"]]},
+  {n:"일정",i:[["개인일정","ok"],["월별 캘린더","ok"]]}]}
+];
+const TAG={ok:["t-ok","그대로"],mv:["t-mv","옮김"],new:["t-new","준비 중"]};
+let ai=2,gi=0;
+const $=id=>document.getElementById(id);
+const draw=()=>{
+ const a=A[ai],g=a.g[gi];
+ $("site").style.setProperty("--c",a.c);
+ $("r1").innerHTML='<span class="logo">에쓰엔</span>'+A.map((x,k)=>`<button data-a="${k}" class="${k===ai?"on":""} ${x.no?"":"my"}">${x.no?`<b>${x.no}</b>`:""}${x.name}</button>`).join("");
+ $("r2").innerHTML=a.g.map((x,k)=>`<button data-g="${k}" class="${k===gi?"on":""}">${x.n}</button>`).join("");
+ $("grp").innerHTML=`<div class="ghd"><h3>${g.n}</h3><span>${a.name} › ${g.n} · 묶음 대시보드의 바로가기 카드</span></div><div class="cards">`+g.i.map(([l,s,f])=>`<div class="card"><strong>${l}</strong>${f?`<small>${f}</small>`:""}<span class="tag ${TAG[s][0]}">${TAG[s][1]}</span></div>`).join("")+"</div>";
+ const all=a.g.flatMap(x=>x.i),cnt=s=>all.filter(x=>x[1]===s).length;
+ $("side").innerHTML=`<h4>${a.no?a.no+" ":""}${a.name}</h4><ul><li>${a.d}</li><li>묶음 ${a.g.length}개 · 화면 ${all.length}개</li><li>그대로 ${cnt("ok")} · 옮김 ${cnt("mv")} · 준비 중 ${cnt("new")}</li></ul>`;
+};
+$("site").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.a){ai=+b.dataset.a;gi=0}else gi=+b.dataset.g;draw()});
+draw();
+const M=[
+ ["인사노무","근태·휴가·인사·노무·교육","03 인사·노무","메뉴 그대로, 묶음 번호(3-2. 등)만 뗌","#0c3994"],
+ ["총무","지금은 보호구만 보임","01 총무관리","숨겨 둔 총무 화면도 묶음별로 다시 보이게","#0e7490"],
+ ["보안전산","IT-1~IT-7 대장 17개","01 총무관리 › 보안·전산","묶음 하나로, 대시보드 안에서 7갈래","#0e7490"],
+ ["환경안전보건 (안전·보건)","안전·시설 점검, 건강검진","04 산업안전보건","산재 처리는 노무관리와 같은 대장을 같이 씀","#c2410c"],
+ ["환경안전보건 (환경)","폐수 배출·위탁 일지","05 환경관리","대기·폐기물·인허가는 준비 중","#15803d"],
+ ["인증","인증 현황·ISO 27001","06 경영기획·지원 › 인증","총무의 지원사업도 06으로","#be123c"],
+ ["기타","주간업무일지·체크리스트·일정","내 업무 (오른쪽 끝)","번호 없는 개인 메뉴","#6d28d9"],
+ ["(없음)","새 분야","02 회계·재무","화면은 앞으로 하나씩","#a16207"]];
+$("map").innerHTML=M.map(([a,as,b,bs,c])=>`<div class="row" style="--c:${c}"><div class="a">${a}<small>${as}</small></div><div class="arr">→</div><div class="b">${b}<small>${bs}</small></div></div>`).join("");
+const Q=[
+ ["① 전산·정보보안은 어디에?",[["01 총무관리 안 묶음",1,"총무 폴더 ‘3. 보안·전산’과 같은 자리. 메뉴가 한 칸 줄어요."],["06 경영기획·지원",0,"ISO 27001 인증과 가까이 둘 때"],["따로 영역 하나 유지",0,"지금처럼 1줄에 보안전산"]]],
+ ["② 인증은 어디에?",[["06 경영기획·지원 › 인증",1,"AEO·연구소·ISO를 지원사업과 같이 관리"],["1줄 오른쪽 공통 메뉴",0,"모든 분류가 같이 쓰는 메뉴로"]]],
+ ["③ 화면이 없는 02 회계·재무는?",[["메뉴엔 보이고 누르면 준비 중 홈",1,"할 일 목록과 기한만 먼저 적어 둠, 화면은 하나씩"],["화면이 생길 때까지 숨김",0,"메뉴가 깔끔하지만 전체 구조가 안 보여요"]]]];
+$("qs").innerHTML=Q.map(([h,o])=>`<div class="q"><h3>${h}</h3>`+o.map(([t,r,s],k)=>`<div class="opt ${r?"rec":""}"><i>${"가나다"[k]}</i><div><b>${t}</b><span>${s}</span></div></div>`).join("")+"</div>").join("")+`<p class="note">함께 바뀌는 것: 첫 홈의 ‘영역별 한눈에’ 칸도 01~06 순서로, 계정별 권한(영역 읽기)은 새 분류 기준으로 다시 매김 — 입찰 담당자 계정은 /bid만 그대로.</p>`;
+}
+</script>
+</body>
+</html>

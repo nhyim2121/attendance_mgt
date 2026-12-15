@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>총무 홈 시안</title>
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--pan:#fff;--sub:#f4f6f9;--ink:#17213a;--mut:#667085;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--sky:#e8f1fe;--red:#e84340;--rbg:#fdecec;--org:#f08c00;--obg:#fff4e0;--grn:#12a150;--gbg:#e6f6ec;--pur:#7048e8;--pbg:#f0ebff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Paperlogy","Noto Sans KR",system-ui,sans-serif}
+.head{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.head h1{font:400 20px "Jalnan2",sans-serif;margin:0;color:var(--navy)}
+.seg{display:inline-flex;background:var(--sub);border-radius:999px;padding:4px;gap:2px}
+.seg button{font:inherit;border:0;background:none;padding:7px 16px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:600}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #0002}
+.note{color:var(--mut);font-size:13px;margin-left:auto}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 24px 40px}
+.title{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.title small{color:var(--mut)}.title h2{font:400 30px/1.15 "Jalnan2",sans-serif;margin:2px 0 0}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.c{background:var(--pan);border-radius:18px;padding:18px;box-shadow:0 1px 2px #0c39940d,0 6px 20px #0c39940a;position:relative}
+.c h3{margin:0 0 12px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.c h3 .more{margin-left:auto;font-size:12.5px;color:var(--mut);font-weight:600}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:1000px){.s3,.s4,.s5{grid-column:span 6}.s6,.s7,.s8{grid-column:span 12}}
+@media(max-width:640px){.grid>*{grid-column:span 12!important}}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.p-r{background:var(--rbg);color:var(--red)}.p-o{background:var(--obg);color:#c26a00}.p-g{background:var(--gbg);color:var(--grn)}.p-b{background:var(--sky);color:var(--blue)}.p-p{background:var(--pbg);color:var(--pur)}.p-n{background:var(--sub);color:var(--mut)}
+.kpi .lab{color:var(--mut);font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.kpi .num{font:400 34px/1.1 "Jalnan2",sans-serif;margin:8px 0 6px}
+.kpi .num small{font:600 14px "Paperlogy";color:var(--mut);margin-left:3px}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.ic svg{width:20px;height:20px}
+.spark{width:100%;height:36px;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12.5px;color:var(--mut);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--sub)}
+.dday{font:400 15px "Jalnan2";}
+.bars{display:flex;align-items:end;gap:10px;height:170px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end;font-size:12px;color:var(--mut)}
+.bars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(#5b8ff9,#3182f6)}
+.bars i.cur{background:linear-gradient(#ff7a6b,#e84340)}
+.stack{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:6px 0 10px}
+.donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut div{width:100px;height:100px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mut)}
+.donut b{display:block;font:400 22px "Jalnan2";color:var(--ink)}
+.leg{display:grid;gap:8px;font-size:13.5px}
+.leg span{display:flex;align-items:center;gap:8px}.leg i{width:10px;height:10px;border-radius:3px}
+.leg em{margin-left:auto;font-style:normal;font-weight:700}
+.prog{height:8px;background:var(--sub);border-radius:999px;overflow:hidden}.prog i{display:block;height:100%;border-radius:999px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border-bottom:0}
+.row .t{flex:1}.row small{display:block;color:var(--mut);font-size:12.5px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:none}
+.cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.cars{grid-template-columns:1fr}}
+.car{border-radius:14px;background:var(--sub);padding:12px;text-align:center}
+.car svg{width:100%;height:70px}.car b{display:block;font-size:14px}.car small{color:var(--mut);font-size:12px}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ph figure{margin:0;border-radius:14px;overflow:hidden;background:var(--sub)}
+.ph svg{display:block;width:100%;height:90px}
+.ph figcaption{padding:8px 10px;font-size:12.5px}.ph figcaption b{display:block;font-size:13.5px}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl div{position:relative;padding:0 0 16px}
+.tl div:before{content:"";position:absolute;left:-20px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--c,var(--blue))}
+.tl small{color:var(--mut);display:block;font-size:12.5px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week .d{background:var(--sub);border-radius:14px;padding:10px;min-height:150px}
+.week .d.today{background:var(--sky);outline:2px solid var(--blue)}
+.week .d b{font-size:13px;display:block;margin-bottom:6px}
+.week .ev{font-size:12px;border-radius:8px;padding:4px 7px;margin-bottom:5px;font-weight:600}
+@media(max-width:800px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gauge{width:180px;height:90px;border-radius:180px 180px 0 0;position:relative;overflow:hidden;margin:6px auto 0}
+.gauge:after{content:"";position:absolute;left:25px;right:25px;bottom:0;height:65px;border-radius:130px 130px 0 0;background:#fff}
+.gnum{text-align:center;font:400 28px "Jalnan2";margin-top:-34px;position:relative}
+.hero{border-radius:22px;overflow:hidden;position:relative;color:#fff;min-height:240px;display:flex;align-items:end}
+.hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:26px;display:flex;gap:28px;flex-wrap:wrap;align-items:end;width:100%}
+.hero h2{font:400 34px/1.15 "Jalnan2";margin:0}.hero p{margin:6px 0 0;opacity:.85}
+.hero .st{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+.hero .st div{background:#ffffff26;backdrop-filter:blur(6px);border-radius:16px;padding:12px 16px;min-width:120px}
+.hero .st b{display:block;font:400 26px "Jalnan2"}
+.heat{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;margin:0 6px 6px 0;background:#fff}
+.tog{width:38px;height:22px;border-radius:999px;background:var(--blue);position:relative;flex:none}.tog:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tog.off{background:#cfd5de}.tog.off:after{right:auto;left:3px}
+.fab{position:fixed;right:24px;bottom:24px;background:var(--navy);color:#fff;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 8px 24px #0c399455}
+.tip{position:relative;cursor:help;border-bottom:1px dashed var(--mut)}
+.tip:hover:after{content:attr(data-t);position:absolute;bottom:130%;left:0;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap;z-index:3}
+.samp{font-size:12.5px;color:var(--mut);margin-top:16px}
+.view{display:none}.view.on{display:block}
+@media(prefers-reduced-motion:no-preference){.c{animation:up .35s both}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>01 총무관리 · 총무 홈</h1>
+  <div class="seg" id="seg"><button data-v="A" class="on">A 벤토 카드</button><button data-v="B">B 일정·흐름</button><button data-v="C">C 한 장 보고</button></div>
+  <span class="note">예시 자료입니다 · 2026년 12월 15일(화) 기준</span>
+</div>
+
+<!-- ================= A 벤토 ================= -->
+<div class="wrap view on" id="A">
+  <div class="title"><div><small>총무관리 › 총무 홈</small><h2>오늘 챙길 총무 일 7건</h2></div>
+    <div><span class="pill p-r">기한 지남 1</span> <span class="pill p-o">7일 안 3</span> <span class="pill p-b">진행 중 12</span></div></div>
+  <div class="grid">
+    <div class="c s3 kpi"><div class="lab">처리 중 공문 <span class="ic" style="background:var(--sky);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span></div><div class="num">3<small>건</small></div><span class="pill p-r">회신 D-3</span> <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,22 15,18 30,20 45,10 60,14 75,8 100,12" fill="none" stroke="#3182f6" stroke-width="2"/></svg></div>
+    <div class="c s3 kpi"><div class="lab">계약 만료 90일 <span class="ic" style="background:var(--rbg);color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span></div><div class="num">4<small>건</small></div><span class="pill p-r">화재보험 D-5</span> <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,25 20,25 40,20 60,18 80,10 100,6" fill="none" stroke="#e84340" stroke-width="2"/></svg></div>
+    <div class="c s3 kpi"><div class="lab">구매 요청 대기 <span class="ic" style="background:var(--obg);color:var(--org)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg></span></div><div class="num">5<small>건</small></div><span class="pill p-o">승인 대기 2</span> <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,15 20,20 40,12 60,16 80,9 100,14" fill="none" stroke="#f08c00" stroke-width="2"/></svg></div>
+    <div class="c s3 kpi"><div class="lab">IT 장애 접수 <span class="ic" style="background:var(--pbg);color:var(--pur)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span></div><div class="num">2<small>건</small></div><span class="pill p-g">평균 처리 0.6일</span> <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,10 20,14 40,8 60,20 80,18 100,24" fill="none" stroke="#7048e8" stroke-width="2"/></svg></div>
+
+    <div class="c s8"><h3>다가오는 기한 <span class="pill p-n">계약·차량·시설·대외</span><span class="more">전체 23건 ›</span></h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>업무 구분</th><th>내용</th><th>담당</th><th>기한</th><th>상태</th></tr></thead><tbody id="dueA"></tbody></table></div></div>
+    <div class="c s4"><h3>이번 달 총무 비용 <span class="more">12월</span></h3>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="donut" style="background:conic-gradient(#3182f6 0 42%,#12a150 0 63%,#f08c00 0 78%,#7048e8 0 90%,#cfd5de 0)"><div><span>합계<b>1,184</b>만원</span></div></div>
+      <div class="leg" style="flex:1"><span><i style="background:#3182f6"></i>전기·수도·통신<em>498</em></span><span><i style="background:#12a150"></i>임대·유지보수<em>249</em></span><span><i style="background:#f08c00"></i>차량<em>178</em></span><span><i style="background:#7048e8"></i>소모품<em>142</em></span><span><i style="background:#cfd5de"></i>기타<em>117</em></span></div></div></div>
+
+    <div class="c s5"><h3>월별 공과금 <span class="seg" style="margin-left:auto;font-size:12px"><button class="on">전기</button><button>수도</button><button>통신</button></span></h3>
+      <div class="bars" id="barsA"></div></div>
+    <div class="c s7"><h3>법인차량 <span class="pill p-o">검사 D-12</span><span class="more">운행일지 ›</span></h3><div class="cars" id="carsA"></div></div>
+
+    <div class="c s8"><h3>자산 · 최근 등록 <span class="pill p-b">실사 68%</span><span class="more">자산관리대장 ›</span></h3><div class="ph" id="phA"></div></div>
+    <div class="c s4"><h3>오늘 방문객</h3>
+      <div class="row"><span class="av" style="background:#3182f6">○산</span><div class="t">○○산업 3명 <small>14:00 · 대회의실 · 대표 응대</small></div><span class="pill p-b">자리표 출력</span></div>
+      <div class="row"><span class="av" style="background:#12a150">구청</span><div class="t">○○구청 환경과 <small>16:00 · 1공장 폐수 점검</small></div><span class="pill p-o">환영 화면</span></div>
+      <h3 style="margin-top:14px">사내 공지</h3>
+      <div class="row"><div class="t">연말 대청소 안내 <small>12/14 · 읽음 41/62</small></div><span class="pill p-r">고정</span></div>
+      <div class="row"><div class="t">12월 소방훈련 일정 <small>12/10</small></div><span class="pill p-n">읽음 58/62</span></div></div>
+  </div>
+  <p class="samp">예시 자료입니다. 실제 화면은 대장 자료로 채웁니다.</p>
+</div>
+
+<!-- ================= B 일정·흐름 ================= -->
+<div class="wrap view" id="B">
+  <div class="title"><div><small>총무관리 › 총무 홈</small><h2>이번 주 총무 일정</h2></div>
+    <div class="seg"><button>지난주</button><button class="on">이번 주</button><button>다음 주</button></div></div>
+  <div class="grid">
+    <div class="c s12"><div class="week" id="weekB"></div>
+      <div style="margin-top:12px"><span class="pill p-b">● 일반행정</span> <span class="pill p-r">● 계약·대외</span> <span class="pill p-g">● 시설·차량</span> <span class="pill p-p">● 복리후생</span> <span class="pill p-o">● 구매·전산</span></div></div>
+    <div class="c s4"><h3>요청 흐름 <span class="more">이번 달</span></h3>
+      <div id="flowB"></div></div>
+    <div class="c s4"><h3>시설점검 이행률</h3><div class="gauge" style="background:conic-gradient(from 270deg,#12a150 0 140deg,#e3e8ef 140deg 180deg,transparent 180deg)"></div><div class="gnum">78%</div>
+      <p style="text-align:center;color:var(--mut);font-size:13px;margin:4px 0 12px">12월 9개 중 7개 완료</p>
+      <div class="row"><div class="t">소방시설 <small>11월 이상 · 감지기 교체</small></div><span class="pill p-r">조치 중</span></div>
+      <div class="row"><div class="t">공조·냉난방 <small>12월 점검 전</small></div><span class="pill p-o">D-6</span></div></div>
+    <div class="c s4"><h3>최근 변경 <span class="more">타임라인</span></h3><div class="tl">
+      <div style="--c:var(--red)"><b>화재보험 갱신 견적 3건 받음</b><small>계약관리 · 오늘 10:12</small></div>
+      <div style="--c:var(--blue)"><b>공문 SN-2026-184 수신</b><small>문서관리 · 오늘 09:30</small></div>
+      <div style="--c:var(--grn)"><b>3호차 엔진오일 교환</b><small>차량관리 · 어제</small></div>
+      <div style="--c:var(--pur)"><b>○○○ 결혼 화환 발송</b><small>복리후생 · 12/13</small></div>
+      <div style="--c:var(--org)"><b>토너 3개 지급</b><small>구매지원 · 12/12</small></div></div></div>
+    <div class="c s6"><h3>올해 문서 수발 <span class="more">주별 건수</span></h3><div class="heat" id="heatB"></div>
+      <div style="display:flex;gap:6px;align-items:center;justify-content:end;font-size:12px;color:var(--mut);margin-top:8px">적음 <i style="width:12px;height:12px;border-radius:3px;background:#e8f1fe"></i><i style="width:12px;height:12px;border-radius:3px;background:#a5c8fb"></i><i style="width:12px;height:12px;border-radius:3px;background:#5b8ff9"></i><i style="width:12px;height:12px;border-radius:3px;background:#0c3994"></i> 많음</div></div>
+    <div class="c s6"><h3>알림 받기</h3>
+      <div class="row"><div class="t">계약 만료 30일 전 <small>메일 · 대표 참조</small></div><span class="tog"></span></div>
+      <div class="row"><div class="t">자동차검사·보험 14일 전 <small>메일</small></div><span class="tog"></span></div>
+      <div class="row"><div class="t">공문 회신 기한 3일 전</div><span class="tog"></span></div>
+      <div class="row"><div class="t">구매 요청 들어오면 바로</div><span class="tog off"></span></div></div>
+  </div>
+  <p class="samp">예시 자료입니다.</p>
+</div>
+
+<!-- ================= C 한 장 보고 ================= -->
+<div class="wrap view" id="C">
+  <div class="hero">
+    <svg class="bg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c3994"/><stop offset="1" stop-color="#3b6fd8"/></linearGradient></defs>
+      <rect width="1200" height="300" fill="url(#sky)"/>
+      <circle cx="1040" cy="70" r="38" fill="#ffd66b" opacity=".9"/>
+      <path d="M0 250 Q300 210 600 240 T1200 230 V300 H0z" fill="#2f5fc4"/>
+      <g fill="#dfe8fb"><rect x="620" y="120" width="260" height="130" rx="6"/><rect x="890" y="160" width="200" height="90" rx="6"/></g>
+      <g fill="#a9bfe9"><path d="M620 120 l130-40 130 40z"/><rect x="890" y="150" width="200" height="12"/></g>
+      <g fill="#6f93dd"><rect x="645" y="145" width="34" height="26" rx="3"/><rect x="695" y="145" width="34" height="26" rx="3"/><rect x="745" y="145" width="34" height="26" rx="3"/><rect x="795" y="145" width="34" height="26" rx="3"/><rect x="645" y="190" width="34" height="26" rx="3"/><rect x="695" y="190" width="34" height="26" rx="3"/><rect x="795" y="190" width="34" height="26" rx="3"/><rect x="745" y="200" width="34" height="50" rx="3" fill="#0c3994"/><rect x="910" y="180" width="160" height="50" rx="3"/></g>
+      <text x="935" y="212" fill="#fff" font-size="16" font-weight="800">2공장</text><text x="725" y="112" fill="#0c3994" font-size="15" font-weight="800">사무동 · 1공장</text>
+    </svg>
+    <div class="in"><div><span class="pill" style="background:#ffffff33;color:#fff">12월 셋째 주 총무 보고</span><h2>시설 이상 1건, 계약 갱신 2건이<br>이번 주 결정 사항입니다</h2><p>화재보험 갱신(D-5) · 복합기 임대 연장(D-27) · 소방 감지기 교체</p></div>
+      <div class="st"><div>공문<b>3</b></div><div>계약 만료<b>4</b></div><div>구매 대기<b>5</b></div><div>장애<b>2</b></div></div></div>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="c s6"><h3>업무 구분별 이번 달 처리 <span class="more">완료 / 전체</span></h3><div id="progC"></div></div>
+    <div class="c s6"><h3>공과금 1년 추이 <span class="pill p-r">전기 +12% 전년比</span></h3>
+      <svg viewBox="0 0 560 200" style="width:100%;height:200px" id="lineC"></svg></div>
+    <div class="c s4"><h3>소모품 재고</h3><div id="stockC"></div></div>
+    <div class="c s4"><h3>복리후생 · 설 선물 <span class="pill p-p">D-30</span></h3>
+      <div class="stack"><i style="width:35%;background:#7048e8"></i><i style="width:25%;background:#a78bfa"></i><i style="width:40%;background:#e3e8ef"></i></div>
+      <div class="leg"><span><i style="background:#7048e8"></i>정육 세트<em>22명</em></span><span><i style="background:#a78bfa"></i>과일 세트<em>16명</em></span><span><i style="background:#e3e8ef"></i>미선택<em>24명</em></span></div>
+      <div style="margin-top:12px"><span class="chip">🎁 수령 확인 0/62</span><span class="chip">마감 1/14</span></div></div>
+    <div class="c s4"><h3>결정이 필요한 것</h3>
+      <div class="row"><div class="t">화재보험 갱신 <small>견적 3건 · 최저 ○○화재</small></div><span class="pill p-r">대표 결재</span></div>
+      <div class="row"><div class="t">복합기 임대 <small>연장 vs 구매 비교표</small></div><span class="pill p-o">검토</span></div>
+      <div class="row"><div class="t"><span class="tip" data-t="11월 점검에서 2층 감지기 3개 불량">소방 감지기 교체</span><small>견적 42만원</small></div><span class="pill p-o">검토</span></div></div>
+  </div>
+  <p class="samp">예시 자료입니다. A4 한 장으로 인쇄할 수 있게 만들 예정입니다.</p>
+</div>
+<div class="fab">＋ 빠른 등록</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  for(const x of document.querySelectorAll("#seg button"))x.classList.toggle("on",x===b);
+  for(const v of document.querySelectorAll(".view"))v.classList.toggle("on",v.id===b.dataset.v);window.scrollTo(0,0)});
+const P={r:"p-r",o:"p-o",g:"p-g",b:"p-b",p:"p-p",n:"p-n"};
+$("dueA").innerHTML=[["계약관리","화재보험 갱신","김도아","D-5","결재 대기","r"],["문서관리","○○시청 공문 회신","김도아","D-3","작성 중","o"],["차량관리","1호차 자동차검사","박○○","D-12","예약 전","o"],["계약관리","복합기 임대 만료","김도아","D-27","견적 비교","b"],["대외행정","공동인증서 갱신","김도아","D-62","예정","n"],["일반행정","사무동 3층 누수 보수","외주","D+2","기한 지남","r"]].map(([a,b,c,d,s,k])=>`<tr><td><span class="pill p-n">${a}</span></td><td>${b}</td><td>${c}</td><td class="dday" style="color:${k==="r"?"var(--red)":k==="o"?"#c26a00":"inherit"}">${d}</td><td><span class="pill ${P[k]}">${s}</span></td></tr>`).join("");
+const m=[["7월",62],["8월",78],["9월",70],["10월",58],["11월",66],["12월",84]];
+$("barsA").innerHTML=m.map(([n,v],i)=>`<div title="${n} ${v*5}만원"><b style="color:var(--ink);font-size:12px">${v*5}</b><i class="${i===5?"cur":""}" style="height:${v}%"></i>${n}</div>`).join("");
+const car=(c)=>`<svg viewBox="0 0 160 70"><ellipse cx="80" cy="62" rx="64" ry="5" fill="#0002"/><path d="M18 48 Q20 30 40 28 L58 14 Q64 10 74 10 H106 Q116 10 122 18 L134 30 Q146 32 146 46 V50 H18z" fill="${c}"/><path d="M62 18 H84 V30 H50z M90 18 H108 L120 30 H90z" fill="#e8f1fe"/><circle cx="46" cy="52" r="10" fill="#222"/><circle cx="46" cy="52" r="4" fill="#bbb"/><circle cx="118" cy="52" r="10" fill="#222"/><circle cx="118" cy="52" r="4" fill="#bbb"/><rect x="138" y="38" width="8" height="5" rx="2" fill="#ffd66b"/></svg>`;
+$("carsA").innerHTML=[["#3182f6","12가 3456","스타리아 · 1,240km","검사 D-12","o"],["#12a150","34나 7890","K5 · 860km","정상","g"],["#e84340","56다 1234","포터 · 2,110km","보험 D-8","r"]].map(([c,p,s,t,k])=>`<div class="car">${car(c)}<b>${p}</b><small>${s}</small><div style="margin-top:6px"><span class="pill ${P[k]}">${t}</span></div></div>`).join("");
+const pic={
+ laptop:`<rect width="200" height="90" fill="#dfe8fb"/><rect x="60" y="18" width="80" height="50" rx="4" fill="#17213a"/><rect x="65" y="23" width="70" height="40" fill="#5b8ff9"/><path d="M48 70 H152 L146 78 H54z" fill="#9aa4b8"/>`,
+ printer:`<rect width="200" height="90" fill="#fff4e0"/><rect x="62" y="30" width="76" height="38" rx="6" fill="#667085"/><rect x="74" y="14" width="52" height="20" fill="#fff" stroke="#cfd5de"/><rect x="74" y="58" width="52" height="22" fill="#fff" stroke="#cfd5de"/><circle cx="126" cy="42" r="3" fill="#12a150"/>`,
+ chair:`<rect width="200" height="90" fill="#e6f6ec"/><rect x="80" y="12" width="40" height="36" rx="8" fill="#17213a"/><rect x="74" y="50" width="52" height="10" rx="4" fill="#344054"/><path d="M100 60 V74 M84 80 L100 74 L116 80" stroke="#344054" stroke-width="4" fill="none"/>`,
+ ac:`<rect width="200" height="90" fill="#f0ebff"/><rect x="82" y="8" width="36" height="76" rx="6" fill="#fff" stroke="#cfd5de"/><rect x="88" y="16" width="24" height="10" rx="2" fill="#7048e8"/><path d="M88 40 H112 M88 46 H112 M88 52 H112 M88 58 H112" stroke="#cfd5de" stroke-width="2"/>`};
+$("phA").innerHTML=[["laptop","노트북 LG gram","IT-0213 · 관리팀","지급 중","g"],["printer","복합기 신도리코","OA-0021 · 2층","임대","b"],["chair","사무용 의자","FU-0150 · 품질팀","실사 확인","g"],["ac","에어컨 스탠드","EQ-0044 · 회의실","점검 D-8","o"]].map(([k,n,s,t,c])=>`<figure><svg viewBox="0 0 200 90" preserveAspectRatio="xMidYMid slice">${pic[k]}</svg><figcaption><b>${n}</b>${s}<div style="margin-top:4px"><span class="pill ${P[c]}">${t}</span></div></figcaption></figure>`).join("");
+// B
+const days=["14 일","15 월","16 화","17 수","18 목","19 금","20 토"];
+const ev={1:[["09:00 주간 회의","b"],["화재보험 견적","r"]],2:[["14:00 ○○산업 방문","b"],["○○○ 결혼","p"],["토너 발주","o"]],3:[["공조 점검","g"],["공문 회신 마감","r"]],4:[["10:00 노사협의회","b"],["1호차 검사 예약","g"]],5:[["15:00 구청 방문","b"],["동절기 작업복 지급","p"]]};
+const col={b:["var(--sky)","var(--blue)"],r:["var(--rbg)","var(--red)"],g:["var(--gbg)","var(--grn)"],p:["var(--pbg)","var(--pur)"],o:["var(--obg)","#c26a00"]};
+$("weekB").innerHTML=days.map((d,i)=>`<div class="d ${i===1?"today":""}"><b>${d}${i===1?" · 오늘":""}</b>${(ev[i]||[]).map(([t,k])=>`<div class="ev" style="background:${col[k][0]};color:${col[k][1]}">${t}</div>`).join("")}</div>`).join("");
+$("flowB").innerHTML=[["구매 요청",14,9,"var(--org)"],["IT 장애",11,9,"var(--pur)"],["유지보수",6,4,"var(--grn)"],["증명서 발급",19,19,"var(--blue)"]].map(([n,a,d,c])=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${n}</b><span>${d} / ${a}건</span></div><div class="prog"><i style="width:${d/a*100}%;background:${c}"></i></div></div>`).join("");
+const hc=["#e8f1fe","#a5c8fb","#5b8ff9","#0c3994"];let s=7;
+$("heatB").innerHTML=[...Array(52)].map(()=>{s=(s*9301+49297)%233280;return `<i style="background:${hc[Math.floor(s/233280*4)]}"></i>`}).join("");
+// C
+$("progC").innerHTML=[["일반행정",8,10],["문서관리",21,24],["자산관리",31,46],["시설관리",7,9],["차량관리",12,12],["계약관리",2,4],["구매지원",9,14],["전산지원",9,11],["복리후생",3,6],["보안관리",4,4],["대외행정",19,19]].map(([n,d,a])=>`<div class="row" style="padding:6px 0;border:0"><span style="width:72px;font-size:13.5px">${n}</span><div class="prog" style="flex:1"><i style="width:${d/a*100}%;background:${d===a?"var(--grn)":"var(--blue)"}"></i></div><span style="width:52px;text-align:right;font-size:13px;color:var(--mut)">${d}/${a}</span></div>`).join("");
+const L=[[390,402,385,360,340,372,410,445,398,372,420,498],[350,362,350,330,322,340,370,402,360,350,388,445]];
+const W=560,H=200,x=i=>30+i*(W-50)/11,y=v=>H-25-(v-300)/(520-300)*(H-45);
+$("lineC").innerHTML=[0,1,2,3].map(k=>`<line x1="30" x2="${W-20}" y1="${y(300+k*70)}" y2="${y(300+k*70)}" stroke="#e3e8ef"/>`).join("")+
+ `<path d="M${L[0].map((v,i)=>`${x(i)},${y(v)}`).join(" L")} L${x(11)},${H-25} L30,${H-25}Z" fill="#3182f61a"/>`+
+ L.map((a,k)=>`<polyline points="${a.map((v,i)=>`${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="${k?"#cfd5de":"#3182f6"}" stroke-width="${k?2:3}" ${k?'stroke-dasharray="5 4"':""}/>`).join("")+
+ `<circle cx="${x(11)}" cy="${y(498)}" r="5" fill="#e84340"/><text x="${x(11)-8}" y="${y(498)-10}" font-size="12" text-anchor="end" fill="#e84340" font-weight="700">12월 498만원</text>`+
+ L[0].map((_,i)=>`<text x="${x(i)}" y="${H-6}" font-size="11" text-anchor="middle" fill="#667085">${i+1}</text>`).join("")+`<text x="${W-20}" y="14" font-size="11" text-anchor="end" fill="#667085">— 올해  - - 작년</text>`;
+$("stockC").innerHTML=[["A4 용지","박스",8,20],["토너 HP 26A","개",1,4],["작업용 장갑","켤레",120,200],["건전지 AA","개",12,40]].map(([n,u,v,mx])=>{const r=v/mx;return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${n}</span><span>${v}${u} ${r<.3?'<span class="pill p-r">주문</span>':""}</span></div><div class="prog"><i style="width:${r*100}%;background:${r<.3?"var(--red)":"var(--grn)"}"></i></div></div>`}).join("");
+}
+</script>
+</body>
+</html>
