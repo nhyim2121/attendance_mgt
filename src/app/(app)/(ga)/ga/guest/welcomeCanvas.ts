@@ -220,3 +220,68 @@ export async function welcomePng(f: GuestForm, W: number, H: number, scene: numb
   drawWelcome(cv.getContext("2d")!, W, H, f, scene * dur + Math.min(dur - 1, 4000), dur, logo);
   return new Promise<Blob>((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("이미지를 만들지 못했어요"))), "image/png"));
 }
+
+/** 빠른 영상 만들기 (2026-12-15): WebCodecs로 프레임을 시간 순서대로 바로 인코딩해 mp4를 만든다.
+ *  실제 시간을 기다리지 않아 한 바퀴가 몇 초 만에 끝나고, 창이 뒤로 가도 된다. 지원 안 하는 브라우저면 null → recordWelcome(실시간 녹화)로. */
+export async function encodeWelcome(f: GuestForm, W: number, H: number, dur: number, onTick: (s: number, total: number) => void, stop: { cancel: boolean }) {
+  if (typeof VideoEncoder === "undefined") return null;
+  const FPS = 30;
+  let config: VideoEncoderConfig | null = null;
+  for (const codec of ["avc1.640028", "avc1.4d0028", "avc1.42002a"]) {
+    const c: VideoEncoderConfig = { codec, width: W, height: H, bitrate: 10_000_000, framerate: FPS, avc: { format: "avc" } };
+    if ((await VideoEncoder.isConfigSupported(c).catch(() => null))?.supported) { config = c; break; }
+  }
+  if (!config) return null;
+  const { Muxer, ArrayBufferTarget } = await import("mp4-muxer");
+  await loadFonts();
+  const logo = await loadLogo();
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d")!;
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H, frameRate: FPS }, fastStart: "in-memory" });
+  let fail: unknown = null;
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { fail = e; } });
+  enc.configure(config);
+  const total = sceneCount(f) * dur, frames = Math.round((total / 1000) * FPS);
+  for (let i = 0; i < frames; i++) {
+    if (stop.cancel || fail) break;
+    drawWelcome(ctx, W, H, f, (i * 1000) / FPS, dur, logo);
+    const frame = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
+    frame.close();
+    if (i % 10 === 0) { onTick(i / FPS, total / 1000); await new Promise((r) => setTimeout(r, 0)); }
+    while (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 5));
+  }
+  await enc.flush().catch((e) => { fail = fail ?? e; });
+  enc.close();
+  if (fail) throw fail instanceof Error ? fail : new Error("영상을 만들지 못했어요");
+  if (stop.cancel) return { blob: new Blob([]), ext: "mp4" };
+  muxer.finalize();
+  return { blob: new Blob([target.buffer], { type: "video/mp4" }), ext: "mp4" };
+}
+
+/** 지금 장면을 A3 가로 한 장 PDF로 (인쇄 창 없이 바로 파일 저장). 그림은 300dpi JPEG 한 장을 종이 전체에 */
+export async function welcomePdf(f: GuestForm, scene: number, dur: number) {
+  const W = 4961, H = 3508; // A3 420×297mm @300dpi
+  await loadFonts();
+  const logo = await loadLogo();
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  drawWelcome(cv.getContext("2d")!, W, H, f, scene * dur + Math.min(dur - 1, 4000), dur, logo);
+  const jpg = await new Promise<Blob>((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("PDF를 만들지 못했어요"))), "image/jpeg", 0.92));
+  const img = new Uint8Array(await jpg.arrayBuffer());
+  const PW = 1190.55, PH = 841.89; // A3 가로 (pt)
+  const enc = new TextEncoder();
+  const parts: Uint8Array[] = []; const offs: number[] = []; let len = 0;
+  const put = (x: string | Uint8Array) => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n: number, body: string | (string | Uint8Array)[]) => { offs[n] = len; put(`${n} 0 obj\n`); for (const p of Array.isArray(body) ? body : [body]) put(p); put("\nendobj\n"); };
+  const draw = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`, img, "\nendstream"]);
+  obj(5, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+  const xref = len;
+  put(`xref\n0 6\n0000000000 65535 f \n${offs.slice(1).map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts as BlobPart[], { type: "application/pdf" });
+}
