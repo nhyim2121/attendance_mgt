@@ -225,32 +225,29 @@ const soonGroup = (id: string): MenuGroup => ({ label: SOON[id].title, items: [s
 const flat = (key: string) => MENU.find((a) => a.key === key)!.groups.flatMap((g) => g.items);
 const gaBook = (key: string): MenuItem => book(key);
 
+/** 01 총무관리 업무 구분 11개: [아이디, 이름, 세부 업무, 만들 화면] (2026-12-15 사용자 표) */
+const GA11: [string, string, string, string[]][] = [
+  ["ga-admin", "일반행정", "사내 공지, 공문 수발, 회의 운영, 방문객 응대, 의전", ["사내 공지", "회의록", "방문객 응대", "손님맞이: 자리표·환영 화면", "의전·행사 일정"]],
+  ["ga-doc", "문서관리", "공문서 등록, 문서번호 부여, 문서 보존·폐기, 문서중앙화", ["공문서 수발대장", "문서번호 발번", "보존·폐기 대장", "문서중앙화(폴더 규칙)"]],
+  ["ga-asset", "자산관리", "고정자산대장, 비품 지급·반납, 자산 실사, 불용자산 처리", ["자산관리대장", "지급·반납", "자산 실사", "불용 처리"]],
+  ["ga-fac", "시설관리", "공장·사무동 유지보수, 전기·수도·통신, 시설점검", ["시설점검표", "유지보수 요청", "전기·수도·통신 요금"]],
+  ["ga-car", "차량관리", "법인차량 운행일지, 보험, 정비, 자동차검사", ["차량운행일지", "차량 카드(보험·검사)", "정비 기록"]],
+  ["ga-con", "계약관리", "임대차, 유지보수, 용역, 보험, 계약 만료 및 갱신, 입찰", ["계약관리대장", "만기·갱신 일정", "IT 계약", "입찰관리"]],
+  ["ga-buy", "구매지원", "사무용품, 소모품, 비품 구매요청 및 지급관리", ["구매요청·승인", "소모품 재고·지급"]],
+  ["ga-it", "전산지원", "PC·프린터·네트워크·계정·라이선스·IT업체 관리", ["IT 장애접수", "전산장비", "계정·권한", "라이선스"]],
+  ["ga-wel", "복리후생", "경조사, 명절선물, 피복, 사내 행사, 복지제도", ["경조사", "명절선물", "피복·보호구", "사내 행사", "복지제도·기숙사"]],
+  ["ga-sec", "보안관리", "출입통제, 출입카드, CCTV 운영, 보안업체 관리", ["출입카드 발급", "CCTV 운영", "보안업체"]],
+  ["ga-ext", "대외행정", "관공서 대응, 증명서 발급, 각종 인허가 서류 지원", ["증명서 발급", "공동인증서", "관공서 대응 기록", "인허가 서류 지원"]],
+];
+for (const [id, title, , plan] of GA11) SOON[id] = { section: "ga", title, plan };
+
 const FULL: MenuArea[] = [
   {
-    key: "ga", no: "01", label: "총무관리", en: "ADMIN", color: "#0e7490", desc: "자산·시설·계약·문서·구매, 보안·전산", dash: "/ga", adminOnly: true,
+    key: "ga", no: "01", label: "총무관리", en: "ADMIN", color: "#0e7490", desc: "시설·자산·계약·문서·사내 행정 (업무 구분 11개)", dash: "/ga", adminOnly: true,
+    // 2026-12-15 사용자 표: 일반행정·문서관리·자산관리·시설관리·차량관리·계약관리·구매지원·전산지원·복리후생·보안관리·대외행정
     groups: [
-      dutyGroup("ga"),
-      { label: "문서·자료", items: [
-        { href: "/ga/mail", label: "문서 수발 대장", desc: "대내외 공문서·우편·팩스, 회신 기한" },
-        { href: "/ga/issue", label: "증빙·법인서류 발급", desc: "등기부·납세증명 등 발급 기록" },
-        { href: "/ga/certs", label: "공동인증서 관리", desc: "인증서 보관·만료 알림" },
-        gaBook("meetings"), soonItem("ga-docs"),
-      ] },
-      { label: "복리후생", items: [
-        { href: "/ga/ppe", label: "보호구·피복 관리", desc: "지급 현황·직원 현황표, 지급·구매·교체·반납·폐기, 피복 관리 규정·양식", also: ["/ga/b/ppe", "/ga/b/ppepeople", "/ga/b/ppestock"] },
-        gaBook("dorm"), soonItem("ga-welfare"),
-      ] },
-      { label: "자산·비품", items: [gaBook("fixtures"), soonItem("ga-assets")] },
-      { label: "차량", items: [gaBook("vehicles"), gaBook("drivelog"), soonItem("ga-car")] },
-      { label: "계약·구매", items: [
-        { href: "/bid", label: "입찰관리", desc: "입찰 사이트 바로가기, 공고·투찰·개찰·제출 마감" },
-        soonItem("ga-trip"), soonItem("ga-project"),
-      ] },
-      { label: "보안·전산", home: "/it", items: [
-        { href: "/it", label: "보안전산 홈", desc: "전산장비·계정·정보보안·개인정보·백업·물리보안 한눈에", exact: true },
-        ...flat("it"),
-      ] },
-      ...(gaRest.length ? [{ label: "그 밖", items: gaRest }] : []),
+      { label: "총무 홈", items: [{ href: "/ga", label: "총무 홈", desc: "기한·이번 주 일정·차량·자산·방문객·점검 한눈에", exact: true }] },
+      ...GA11.map(([id]) => soonGroup(id)),
     ],
   },
   {
@@ -289,7 +286,7 @@ const FULL: MenuArea[] = [
 /** 2026-12-15 사용자 결정: 근태·휴가(잔업·수당 계산 포함)만 남기고 모든 메뉴를 '첫 사용' 화면으로 되돌림.
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
-const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"] };
+const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈"] };
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {
   const id = `${s.key}-${gi}`;
