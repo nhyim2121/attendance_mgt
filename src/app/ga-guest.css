@@ -153,3 +153,60 @@
 .gg-rec small { color: var(--mut); }
 .gg-rec .bar2 { height: 10px; background: #eef1f5; border-radius: 999px; overflow: hidden; } .gg-rec .bar2 i { display: block; height: 100%; background: var(--blue); }
 .gg-rec .gg-btn { align-self: flex-end; }
+
+/* ---------- 자리표 입력 시안 A 적용 (2026-12-15): 세 칸 ① 오시는 기업 ② (주)에쓰엔 참석자 ③ 미리보기 */
+.gg { max-width: 1840px; }
+.gg-lay3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+@media (max-width: 1450px) { .gg-lay3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .gg-lay3 > .gg-prev { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .gg-lay3 { grid-template-columns: 1fr; } }
+.gg-form h3 .no, .gg-prev .no { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; display: inline-grid; place-items: center; margin-right: 8px; flex: none; }
+.gg-form h3 { justify-content: flex-start; } .gg-form h3 > span:last-child { margin-left: auto; }
+.gg .lnk { font: inherit; font-size: 12px; border: 0; background: none; color: var(--blue); cursor: pointer; padding: 0; white-space: nowrap; }
+.gg-btn.s { padding: 6px 11px; font-size: 12.5px; }
+.gg-btn:disabled { opacity: .5; cursor: default; }
+.gg-visit { display: grid; grid-template-columns: 1.2fr .8fr; gap: 6px; margin-bottom: 12px; }
+.gg-visit input { font-size: 14px !important; padding: 6px 8px !important; }
+.gg-co { border-left: 6px solid var(--c, #cfd7e4); background: #fff; }
+.gg-logo-in { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; margin-bottom: 4px; }
+.gg-logo-in .drop { border: 2px dashed #b8c2d3; border-radius: 12px; background: #fafbfc; display: grid; place-items: center; text-align: center; color: var(--mut); font-size: 11px; line-height: 1.4; cursor: pointer; min-height: 96px; padding: 6px; outline: none; overflow: hidden; }
+.gg-logo-in .drop:hover, .gg-logo-in .drop:focus { border-color: var(--blue); background: #f3f7ff; }
+.gg-logo-in .drop img { max-width: 100%; max-height: 80px; object-fit: contain; }
+.gg-co .hd2 { display: grid; grid-template-columns: 1fr 30px; gap: 6px; } .gg-co .hd2 input, .gg-logo-in input { font-weight: 700; }
+.gg-co .sw { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.gg-co .sw button:not(.lnk) { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.gg-co .sw button.on { box-shadow: 0 0 0 2px var(--ink); }
+.gg-co .sw input[type=color] { width: 28px !important; height: 24px; padding: 0 !important; border: 0 !important; background: none !important; }
+.gg-co .sw small { font-size: 11px; color: var(--mut); }
+.gg-paste { background: #f6f8fb; border-radius: 10px; padding: 8px; margin-top: 8px; }
+.gg-paste textarea { font: inherit; font-size: 13px; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.gg-paste > div { display: flex; gap: 6px; margin-top: 6px; } .gg-paste .gg-add { flex: 1; }
+.gg-more { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.gg-more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--navy); }
+.gg-ours .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.gg-ours .chip { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: #eef3fd; color: var(--navy); display: inline-flex; gap: 4px; align-items: center; }
+.gg-ours .chip button { border: 0; background: none; cursor: pointer; color: var(--mut); padding: 0; }
+.gg-ours .emps { display: flex; flex-direction: column; gap: 2px; max-height: 58vh; overflow: auto; margin: 0 -6px; padding: 0 6px; }
+.gg-ours .grp { font-size: 11.5px; font-weight: 800; color: var(--mut); margin: 8px 0 2px 4px; }
+.gg-ours .emp { display: grid !important; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; cursor: pointer; margin: 0 !important; color: var(--ink) !important; font-size: 14px !important; }
+.gg-ours .emp:hover { background: #f4f6f9; } .gg-ours .emp.on { background: #eef3fd; }
+.gg-ours .emp.ceo { background: linear-gradient(90deg, #fff8e6, #fff); } .gg-ours .emp.ceo.on { background: linear-gradient(90deg, #ffefc2, #eef3fd); }
+.gg-ours .emp input[type=checkbox] { width: 18px !important; height: 18px; margin: 0; }
+.gg-ours .emp .t b { font-size: 14px; } .gg-ours .emp .t em { font-style: normal; font-weight: 600; color: var(--mut); font-size: 12px; margin-left: 5px; }
+.gg-ours .emp .en { display: block; font-size: 12px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gg-ours .emp.ed-on { display: block !important; background: #f3f7ff; cursor: default; }
+.gg-ours .ed3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 6px 0; } .gg-ours .ed3 input { font-size: 13px !important; padding: 5px 7px !important; }
+.gg-ours .ed4 { display: flex; gap: 10px; align-items: center; }
+.gg-prev .pvh { margin: 0; font-size: 15px; display: flex; align-items: center; }
+.gg-prev .gg-seg { background: #f4f6f9; box-shadow: none; }
+/* 손님 자리표 = 그 기업 색 */
+.gg-plate .band { background: var(--c, var(--navy)); }
+.gg-plate.has-c .band::after { background: color-mix(in srgb, var(--c) 55%, #000); }
+.gg-plate.has-c .cn { color: var(--c); }
+.gg-plate.s2.has-c { border-top-color: var(--c); }
+.gg-plate .lg.co { height: 9mm; max-width: 46mm; object-fit: contain; object-position: right bottom; bottom: 5mm; }
+.gg-plate.has-c, .gg-plate.has-c * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* 환영 화면 기업 장면 = 그 기업 색으로 물들이고 로고 */
+.gg-a3 .tint { position: absolute; inset: 0; background: linear-gradient(135deg, var(--c) 0%, transparent 68%); opacity: .75; }
+.gg-a3.t2 .tint { opacity: .3; }
+.gg-a3 .clg { align-self: flex-start; background: #fff; border-radius: 1.2cqw; padding: .8cqw 1.2cqw; margin-bottom: 1.6cqw; display: flex; }
+.gg-a3 .clg img { height: 5cqw; max-width: 40cqw; object-fit: contain; display: block; }

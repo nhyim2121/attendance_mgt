@@ -14,13 +14,15 @@ const ping = (t: number, period: number) => { const p = (t / period) % 2; const 
 export const loadFonts = () => Promise.all([
   document.fonts.load(`40px ${HEAD}`), document.fonts.load(`600 40px ${BODY}`), document.fonts.load(`800 40px ${BODY}`),
 ]).catch(() => []);
-export const loadLogo = () => new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "/logo.png"; });
+export const loadLogo = (src = "/logo.png") => new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+/** 기업 로고들 (장면 순서 = 이름 있는 기업 순서) */
+export const loadCoLogos = (f: GuestForm) => Promise.all(f.cos.filter((c) => c.ko || c.en).map((c) => (c.logo ? loadLogo(c.logo) : Promise.resolve(null))));
 
 export function sceneCount(f: GuestForm) { return f.cos.filter((c) => c.ko || c.en).length + 2; }
 
-type Line = { text: string; font: string; size: number; color: string; gap: number; anim: "rise" | "zoom"; delay: number; pills?: string[] };
+type Line = { text: string; font: string; size: number; color: string; gap: number; anim: "rise" | "zoom"; delay: number; pills?: string[]; img?: HTMLImageElement };
 
-export function drawWelcome(ctx: CanvasRenderingContext2D, W: number, H: number, f: GuestForm, t: number, dur: number, logo: HTMLImageElement | null) {
+export function drawWelcome(ctx: CanvasRenderingContext2D, W: number, H: number, f: GuestForm, t: number, dur: number, logo: HTMLImageElement | null, coLogos: (HTMLImageElement | null)[] = []) {
   const u = W / 100;
   const th = f.th;
   const ink = th === "t2" ? "#17213a" : "#ffffff";
@@ -56,6 +58,16 @@ export function drawWelcome(ctx: CanvasRenderingContext2D, W: number, H: number,
     ctx.save(); ctx.transform(1, 0, -0.36, 1, 0, 0);
     const g = ctx.createLinearGradient(x, 0, x + 30 * u, 0); g.addColorStop(0, "#ffffff00"); g.addColorStop(0.5, "#ffffff22"); g.addColorStop(1, "#ffffff00");
     ctx.fillStyle = g; ctx.fillRect(x, 0, 30 * u + H * 0.36, H); ctx.restore();
+  }
+  // 기업 장면은 그 기업 색으로 물들인다 (화면의 .tint와 같게, 장면 처음·끝에 서서히)
+  {
+    const cs = f.cos.filter((c) => c.ko || c.en), k = Math.floor(t / dur) % (cs.length + 2), lt0 = t % dur;
+    const col = k > 0 && k <= cs.length ? cs[k - 1].c : "";
+    if (col) {
+      ctx.save(); ctx.globalAlpha = (th === "t2" ? 0.3 : 0.75) * Math.min(clamp(lt0 / 600), clamp((dur - lt0) / 400));
+      const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, col); g.addColorStop(0.68, `${col}00`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
   }
   // 아래 띠
   const lh = 1.2 * u;
@@ -98,9 +110,11 @@ export function drawWelcome(ctx: CanvasRenderingContext2D, W: number, H: number,
     lines = [{ text: many ? cos.map((c) => c.ko || c.en).join(" · ") : "함께 만들어 갈 내일을 기대합니다", font: HEAD, size: 6, color: ink, gap: 0, anim: "rise", delay: 0 },
       { text: many ? "함께해 주셔서 감사합니다 · Thank you for joining us" : "Looking forward to our future together", font: `600 ${BODY}`, size: 2.6, color: ink, gap: 1.4, anim: "rise", delay: 500 }];
   } else {
-    const c = cos[si - 1];
-    lines = [{ text: many ? "Welcome · 환영합니다" : "Welcome to SN Co., Ltd.", font: `600 ${BODY}`, size: 2.4, color: ink, gap: 0, anim: "rise", delay: 0 },
-      { text: c.ko || c.en, font: HEAD, size: 7, color: ink, gap: 1.2, anim: "rise", delay: 250 }];
+    const c = cos[si - 1], im = coLogos[si - 1];
+    lines = [];
+    if (im) lines.push({ text: "", font: BODY, size: 5, color: ink, gap: 0, anim: "rise", delay: 0, img: im });
+    lines.push({ text: many ? "Welcome · 환영합니다" : "Welcome to SN Co., Ltd.", font: `600 ${BODY}`, size: 2.4, color: ink, gap: im ? 1.6 : 0, anim: "rise", delay: 0 },
+      { text: c.ko || c.en, font: HEAD, size: 7, color: ink, gap: 1.2, anim: "rise", delay: 250 });
     if (c.ko && c.en) lines.push({ text: c.en, font: `800 ${BODY}`, size: 3.2, color: ink, gap: 0.4, anim: "rise", delay: 250 });
     lines.push({ text: c.ko ? f.msg : f.msgEn, font: HEAD, size: 4.2, color: gold, gap: 2.2, anim: "rise", delay: 500 });
     lines.push({ text: c.ko ? f.msgEn : f.msg, font: `600 ${BODY}`, size: 2.2, color: ink, gap: 0, anim: "rise", delay: 800 });
@@ -117,7 +131,7 @@ export function drawWelcome(ctx: CanvasRenderingContext2D, W: number, H: number,
   const fontOf = (l: Line, size: number) => (l.font === HEAD ? `${size}px ${HEAD}` : `${l.font.split(" ")[0]} ${size}px ${BODY}`);
   const sized = lines.map((l) => {
     let size = l.size * u;
-    if (!l.pills) { ctx.font = fontOf(l, size); const w = ctx.measureText(l.text).width; if (w > maxW) size *= maxW / w; }
+    if (!l.pills && !l.img) { ctx.font = fontOf(l, size); const w = ctx.measureText(l.text).width; if (w > maxW) size *= maxW / w; }
     return { ...l, px: size };
   });
   const pillRows = (l: (typeof sized)[number]) => {
@@ -130,14 +144,23 @@ export function drawWelcome(ctx: CanvasRenderingContext2D, W: number, H: number,
     }
     return rows;
   };
-  const hOf = (l: (typeof sized)[number]) => (l.pills ? pillRows(l).length * (l.px + 1.4 * u) + (pillRows(l).length - 1) * 1.1 * u : l.px * (l.font === HEAD ? 1.2 : 1.35));
+  const hOf = (l: (typeof sized)[number]) => (l.img ? l.px + 1.6 * u : l.pills ? pillRows(l).length * (l.px + 1.4 * u) + (pillRows(l).length - 1) * 1.1 * u : l.px * (l.font === HEAD ? 1.2 : 1.35));
   const total = sized.reduce((a, l) => a + l.gap * u + hOf(l), 0);
   let yy = (H - total) / 2;
   const xL = 7 * u;
   for (const l of sized) {
     yy += l.gap * u;
     const p = clamp((lt - l.delay) / (l.anim === "zoom" ? 1400 : 900));
-    if (l.pills) {
+    if (l.img) {
+      // 기업 로고: 흰 상자 (화면의 .clg와 같게, 높이 5u + 위아래 0.8u)
+      const ih = l.px, iw = Math.min(40 * u, (l.img.width / l.img.height) * ih), x = center ? (W - iw - 2.4 * u) / 2 : xL;
+      ctx.save(); ctx.globalAlpha = clamp(lt / 600) * p;
+      const dy = 3 * u * (1 - easeOut(p));
+      ctx.fillStyle = "#fff"; round(ctx, x, yy + dy, iw + 2.4 * u, ih + 1.6 * u, 1.2 * u); ctx.fill();
+      const k = Math.min(iw / l.img.width, ih / l.img.height), dw = l.img.width * k, dh = l.img.height * k;
+      ctx.drawImage(l.img, x + 1.2 * u + (iw - dw) / 2, yy + dy + 0.8 * u + (ih - dh) / 2, dw, dh);
+      ctx.restore();
+    } else if (l.pills) {
       let ry = yy;
       let k = 0;
       for (const row of pillRows(l)) {
@@ -182,13 +205,13 @@ function round(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 /** 한 바퀴(모든 장면)를 실시간으로 그리며 녹화 → Blob. onTick(지난 초, 전체 초) */
 export async function recordWelcome(f: GuestForm, W: number, H: number, dur: number, onTick: (s: number, total: number) => void, stop: { cancel: boolean }) {
   await loadFonts();
-  const logo = await loadLogo();
+  const logo = await loadLogo(), co = await loadCoLogos(f);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d")!;
   const types = ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
   const type = types.find((x) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(x));
   if (!type) throw new Error("이 브라우저는 영상 만들기를 지원하지 않아요 (크롬·엣지 최신판에서 해 주세요)");
-  drawWelcome(ctx, W, H, f, 0, dur, logo);
+  drawWelcome(ctx, W, H, f, 0, dur, logo, co);
   const stream = cv.captureStream(30);
   const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 10_000_000 });
   const parts: Blob[] = [];
@@ -201,7 +224,7 @@ export async function recordWelcome(f: GuestForm, W: number, H: number, dur: num
     const step = () => {
       const t = performance.now() - t0;
       if (stop.cancel || t >= total) { ok(); return; }
-      drawWelcome(ctx, W, H, f, t, dur, logo);
+      drawWelcome(ctx, W, H, f, t, dur, logo, co);
       onTick(t / 1000, total / 1000);
       setTimeout(step, 1000 / 30); // 창이 뒤로 가도 멈추지 않게 rAF 대신
     };
@@ -215,9 +238,9 @@ export async function recordWelcome(f: GuestForm, W: number, H: number, dur: num
 /** 지금 장면 한 장을 이미지로 (움직임이 끝난 모습) */
 export async function welcomePng(f: GuestForm, W: number, H: number, scene: number, dur: number) {
   await loadFonts();
-  const logo = await loadLogo();
+  const logo = await loadLogo(), co = await loadCoLogos(f);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  drawWelcome(cv.getContext("2d")!, W, H, f, scene * dur + Math.min(dur - 1, 4000), dur, logo);
+  drawWelcome(cv.getContext("2d")!, W, H, f, scene * dur + Math.min(dur * 0.8, 4000), dur, logo, co);
   return new Promise<Blob>((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("이미지를 만들지 못했어요"))), "image/png"));
 }
 
@@ -234,7 +257,7 @@ export async function encodeWelcome(f: GuestForm, W: number, H: number, dur: num
   if (!config) return null;
   const { Muxer, ArrayBufferTarget } = await import("mp4-muxer");
   await loadFonts();
-  const logo = await loadLogo();
+  const logo = await loadLogo(), co = await loadCoLogos(f);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d")!;
   const target = new ArrayBufferTarget();
@@ -245,7 +268,7 @@ export async function encodeWelcome(f: GuestForm, W: number, H: number, dur: num
   const total = sceneCount(f) * dur, frames = Math.round((total / 1000) * FPS);
   for (let i = 0; i < frames; i++) {
     if (stop.cancel || fail) break;
-    drawWelcome(ctx, W, H, f, (i * 1000) / FPS, dur, logo);
+    drawWelcome(ctx, W, H, f, (i * 1000) / FPS, dur, logo, co);
     const frame = new VideoFrame(cv, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
     enc.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
     frame.close();
@@ -264,9 +287,9 @@ export async function encodeWelcome(f: GuestForm, W: number, H: number, dur: num
 export async function welcomePdf(f: GuestForm, scene: number, dur: number) {
   const W = 4961, H = 3508; // A3 420×297mm @300dpi
   await loadFonts();
-  const logo = await loadLogo();
+  const logo = await loadLogo(), co = await loadCoLogos(f);
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  drawWelcome(cv.getContext("2d")!, W, H, f, scene * dur + Math.min(dur - 1, 4000), dur, logo);
+  drawWelcome(cv.getContext("2d")!, W, H, f, scene * dur + Math.min(dur * 0.8, 4000), dur, logo, co);
   const jpg = await new Promise<Blob>((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("PDF를 만들지 못했어요"))), "image/jpeg", 0.92));
   const img = new Uint8Array(await jpg.arrayBuffer());
   const PW = 1190.55, PH = 841.89; // A3 가로 (pt)
