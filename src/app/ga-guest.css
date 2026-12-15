@@ -196,7 +196,9 @@
 .gg-rec .gg-btn { align-self: flex-end; }
 
 /* ---------- 자리표 입력 시안 A 적용 (2026-12-15): 세 칸 ① 오시는 기업 ② (주)에쓰엔 참석자 ③ 미리보기 */
-.gg { max-width: 1840px; }
+.gg { max-width: none; }
+/* 사이트 화면 너비에 맞춤 (2026-12-16): 본문 기본 1320px → 근태 화면처럼 1760px까지 펼침 */
+@media screen { .shell.top > .main:has(.gg) { max-width: 1760px; } }
 .gg-lay3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
 @media (max-width: 1450px) { .gg-lay3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .gg-lay3 > .gg-prev { grid-column: 1 / -1; } }
 @media (max-width: 900px) { .gg-lay3 { grid-template-columns: 1fr; } }
