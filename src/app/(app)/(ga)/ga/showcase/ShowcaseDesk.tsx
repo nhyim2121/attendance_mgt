@@ -1,17 +1,16 @@
 "use client";
 /** 접견실 전시품 명판: 왼쪽 목록(고르기·거르기) → 오른쪽 명판 미리보기 → 인쇄.
- *  큰 명판 200×80mm(자리표와 같은 크기, A4에 3장) · 작은 명판 100×60mm(A4에 8장). 사진 + 번호·명칭·영문 명칭·기능.
+ *  명판 크기 10×5.5cm 고정 (2026-12-15 사용자 결정), 인쇄·PDF 저장은 A4 세로 2열×5줄 = 10장을 여백 없이 붙여서. 사진 + 번호·명칭·영문 명칭·기능.
  *  명칭·기능 고치기는 대장(접견실 전시품)에서, 사진도 대장 줄의 첨부로 바꾼다. */
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export interface ShowItem { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; place: string; status: string; photo: string; edit: string }
-type Size = "big" | "small";
 type Lang = "both" | "ko" | "en";
 
-function Plate({ it, size, lang, showFunc }: { it: ShowItem; size: Size; lang: Lang; showFunc: boolean }) {
+function Plate({ it, lang, showFunc }: { it: ShowItem; lang: Lang; showFunc: boolean }) {
   return (
-    <div className={`gs-plate ${size}`}>
+    <div className="gs-plate">
       <div className="ph">{it.photo ? <img src={it.photo} alt="" /> : <span>사진 없음</span>}</div>
       <div className="tx">
         <div className="no">{it.no}{it.spec && <em>{it.spec}</em>}</div>
@@ -29,15 +28,14 @@ export default function ShowcaseDesk({ items, ledger }: { items: ShowItem[]; led
   const [place, setPlace] = useState(places[0] ?? "");
   const [q, setQ] = useState("");
   const [pick, setPick] = useState<Set<number>>(() => new Set(items.map((i) => i.id)));
-  const [size, setSize] = useState<Size>("big");
   const [lang, setLang] = useState<Lang>("both");
   const [showFunc, setShowFunc] = useState(true);
-  const [zoom, setZoom] = useState(50);
+  const [zoom, setZoom] = useState(70);
 
   const list = items.filter((i) => (!place || i.place === place) && (!q || `${i.no} ${i.name} ${i.nameEn} ${i.cat}`.toLowerCase().includes(q.toLowerCase())));
   const chosen = list.filter((i) => pick.has(i.id));
   const todo = items.filter((i) => i.status === "확인 필요").length;
-  const per = size === "big" ? 3 : 8;
+  const per = 10;
   const toggle = (id: number) => setPick((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const sheet = useRef<HTMLDivElement>(null);
@@ -59,7 +57,7 @@ export default function ShowcaseDesk({ items, ledger }: { items: ShowItem[]; led
   const pageStyle = useRef<HTMLStyleElement | null>(null);
   const print = () => {
     if (!pageStyle.current) { pageStyle.current = document.createElement("style"); document.head.appendChild(pageStyle.current); }
-    pageStyle.current.textContent = size === "big" ? "@page{size:A4 portrait;margin:8mm 5mm}" : "@page{size:A4 portrait;margin:6mm 4mm}";
+    pageStyle.current.textContent = "@page{size:A4 portrait;margin:10mm 5mm}";
     fit();
     window.print();
   };
@@ -68,10 +66,7 @@ export default function ShowcaseDesk({ items, ledger }: { items: ShowItem[]; led
     <div className="gg gs">
       <div className="gg-top noprint">
         <div><small>총무관리 › 자산관리</small><h1>접견실 전시품 명판</h1></div>
-        <div className="gg-seg">
-          <button type="button" className={size === "big" ? "on" : ""} onClick={() => setSize("big")}>큰 명판 200×80mm</button>
-          <button type="button" className={size === "small" ? "on" : ""} onClick={() => setSize("small")}>작은 명판 100×60mm</button>
-        </div>
+        <span className="gs-size">10 × 5.5cm · A4에 10장</span>
         <span className="gg-saved">{todo ? `명칭 확인 필요 ${todo}개` : ""}</span>
         <Link href={`${ledger}#form`} className="gg-btn g">＋ 전시품 등록</Link>
         <button type="button" className="gg-btn" onClick={print} disabled={!chosen.length}>인쇄 ({chosen.length}장)</button>
@@ -104,11 +99,11 @@ export default function ShowcaseDesk({ items, ledger }: { items: ShowItem[]; led
         </div>
 
         <div className="gg-prev">
-          <div className="bar noprint"><b>{chosen.length}장 · A4 {Math.ceil(chosen.length / per)}장</b><span>실제 크기 · A4 한 장에 {per}장, 점선을 따라 자르세요 · 긴 글씨는 저절로 줄어요</span>
+          <div className="bar noprint"><b>{chosen.length}장 · A4 {Math.ceil(chosen.length / per)}장</b><span>10×5.5cm 실제 크기 · A4 세로 2열×5줄로 붙여 인쇄, 점선을 따라 자르세요 · 긴 글씨는 저절로 줄어요</span>
             <span style={{ marginLeft: "auto" }}>화면 배율</span><input type="range" min={30} max={100} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="화면 배율" style={{ width: 130 }} /></div>
           {chosen.length ? (
-            <div className={`gs-sheet ${size}`} ref={sheet} style={{ ["--z" as string]: zoom / 100 }}>
-              {chosen.map((i) => <div key={i.id} className="pw"><Plate it={i} size={size} lang={lang} showFunc={showFunc} /></div>)}
+            <div className="gs-sheet" ref={sheet} style={{ ["--z" as string]: zoom / 100 }}>
+              {chosen.map((i) => <div key={i.id} className="pw"><Plate it={i} lang={lang} showFunc={showFunc} /></div>)}
             </div>
           ) : <div className="gg-empty">왼쪽에서 인쇄할 전시품을 골라 주세요</div>}
         </div>

@@ -119,38 +119,29 @@
 .gs-it .t small { display: block; color: var(--mut); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gs-it .chk { font-size: 11px; font-weight: 700; background: #fff4e0; color: #c26a00; border-radius: 999px; padding: 1px 7px; flex: none; }
 .gs-it .ed { font-size: 12px; color: var(--blue); flex: none; }
-.gs-sheet { display: grid; gap: 14px; }
-.gs-sheet.big { grid-template-columns: repeat(auto-fill, minmax(calc(200mm * var(--z, .5)), 1fr)); }
-.gs-sheet.small { grid-template-columns: repeat(auto-fill, minmax(calc(100mm * var(--z, .5)), 1fr)); }
-.gs-sheet .pw { position: relative; }
-.gs-sheet.big .pw { width: calc(200mm * var(--z, .5)); height: calc(80mm * var(--z, .5)); }
-.gs-sheet.small .pw { width: calc(100mm * var(--z, .5)); height: calc(60mm * var(--z, .5)); }
-.gs-sheet .pw .gs-plate { transform: scale(var(--z, .5)); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
-.gs-plate { background: #fff; border: .3mm dashed #b8c2d3; position: relative; display: flex; overflow: hidden; border-top: 2.5mm solid var(--navy); }
-.gs-plate.big { width: 200mm; height: 80mm; padding: 5mm 8mm 5mm 5mm; gap: 6mm; }
-.gs-plate.small { width: 100mm; height: 60mm; padding: 3mm; gap: 3mm; flex-direction: column; }
-.gs-plate .ph { background: #f4f6f9; border-radius: 3mm; display: grid; place-items: center; overflow: hidden; flex: none; }
-.gs-plate.big .ph { width: 68mm; height: 100%; }
-.gs-plate.small .ph { width: 100%; height: 30mm; }
+.gs-size { font-size: 13px; font-weight: 700; color: var(--navy); background: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: 0 1px 3px #0c399414; }
+/* 명판 10×5.5cm 고정 (2026-12-15), 화면은 배율만 바꿔 보기 */
+.gs-sheet { display: grid; grid-template-columns: repeat(2, calc(100mm * var(--z, .7))); grid-auto-rows: calc(55mm * var(--z, .7)); gap: 0; justify-content: start; }
+.gs-sheet .pw { position: relative; width: calc(100mm * var(--z, .7)); height: calc(55mm * var(--z, .7)); }
+.gs-sheet .pw .gs-plate { transform: scale(var(--z, .7)); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+.gs-plate { box-sizing: border-box; width: 100mm; height: 55mm; background: #fff; border: .2mm dashed #9aa4b8; position: relative; display: flex; gap: 3mm; padding: 3.5mm 3mm 3mm; overflow: hidden; }
+.gs-plate::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.6mm; background: var(--navy); }
+.gs-plate .ph { width: 38mm; height: 100%; background: #f4f6f9; border-radius: 2mm; display: grid; place-items: center; overflow: hidden; flex: none; }
 .gs-plate .ph img { width: 100%; height: 100%; object-fit: contain; }
-.gs-plate .ph span { color: var(--mut); font-size: 4mm; }
-.gs-plate .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.gs-plate .no { font: 700 3.6mm var(--font); color: var(--red); display: flex; gap: 3mm; align-items: baseline; }
+.gs-plate .ph span { color: var(--mut); font-size: 3mm; }
+.gs-plate .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding-bottom: 3mm; }
+.gs-plate .no { font: 700 2.6mm var(--font); color: var(--red); display: flex; gap: 2mm; align-items: baseline; white-space: nowrap; overflow: hidden; }
 .gs-plate .no em { font-style: normal; color: var(--mut); font-weight: 600; }
-.gs-plate .nm { font: 400 10mm/1.15 var(--font-head); color: var(--ink); white-space: nowrap; overflow: hidden; margin-top: 1mm; }
+.gs-plate .nm { font: 400 5.4mm/1.2 var(--font-head); color: var(--ink); white-space: nowrap; overflow: hidden; margin-top: .6mm; }
 .gs-plate .nm.en { font-family: var(--font); font-weight: 800; }
-.gs-plate .ne { font: 800 4.6mm var(--font); color: var(--navy); white-space: nowrap; overflow: hidden; margin-top: .8mm; }
-.gs-plate .fn { font: 500 4mm/1.4 var(--font); color: #4e5968; margin-top: 2.5mm; max-height: 17mm; overflow: hidden; word-break: keep-all; }
-.gs-plate .lg { position: absolute; right: 5mm; bottom: 4mm; height: 4.5mm; opacity: .85; }
-.gs-plate.small .tx { justify-content: flex-start; }
-.gs-plate.small .no { font-size: 2.6mm; } .gs-plate.small .nm { font-size: 5.6mm; margin-top: .4mm; } .gs-plate.small .ne { font-size: 3mm; }
-.gs-plate.small .fn { font-size: 2.6mm; margin-top: 1mm; max-height: 7.6mm; padding-right: 14mm; }
-.gs-plate.small .lg { height: 3mm; right: 3mm; bottom: 2.5mm; }
+.gs-plate .ne { font: 800 2.9mm var(--font); color: var(--navy); white-space: nowrap; overflow: hidden; margin-top: .4mm; }
+.gs-plate .fn { font: 500 2.6mm/1.4 var(--font); color: #4e5968; margin-top: 1.4mm; max-height: 18.5mm; overflow: hidden; word-break: keep-all; }
+.gs-plate .lg { position: absolute; right: 3mm; bottom: 2.4mm; height: 2.8mm; opacity: .85; }
 @media print {
-  .gs-sheet.big { display: block; } .gs-sheet.big .pw { width: 200mm; height: 80mm; margin: 0 auto 8mm; break-inside: avoid; }
-  .gs-sheet.big .pw:nth-child(3n) { break-after: page; }
-  .gs-sheet.small { display: grid; grid-template-columns: 100mm 100mm; gap: 6mm 2mm; justify-content: center; }
-  .gs-sheet.small .pw { width: 100mm; height: 60mm; break-inside: avoid; }
-  .gs-sheet .pw .gs-plate { transform: none; border-left: .2mm dashed #999; border-right: .2mm dashed #999; border-bottom: .2mm dashed #999; }
+  /* A4 세로, 위아래 1cm·좌우 0.5cm 안에 2열×5줄 = 20×27.5cm를 빈틈없이 */
+  .gs-sheet { grid-template-columns: 100mm 100mm; grid-auto-rows: 55mm; justify-content: center; }
+  .gs-sheet .pw { width: 100mm; height: 55mm; break-inside: avoid; }
+  .gs-sheet .pw:nth-child(10n) { break-after: page; }
+  .gs-sheet .pw .gs-plate { transform: none; }
   .gs-plate { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
