@@ -13,17 +13,19 @@ type Draft = { id: number; no: string; name: string; nameEn: string; func: strin
 type PlateData = { no: string; name: string; nameEn: string; func: string; spec: string; photo: string };
 const PER = 8;
 
+/** 명판 = 글자만 (2026-12-16: 사진은 등록할 때만, 명판·인쇄에는 안 나옴) */
 function Plate({ it, lang, showFunc }: { it: PlateData; lang: Lang; showFunc: boolean }) {
   return (
     <div className="gs-plate">
-      <div className="ph">{it.photo ? <img src={it.photo} alt="" /> : <span>사진 없음</span>}</div>
-      <div className="tx">
+      <div className="top">
         <div className="pno">{it.no}{it.spec && <em>{it.spec}</em>}</div>
+        <img className="lg" src="/logo.png" alt="" />
+      </div>
+      <div className="tx"><div className="in">
         {lang !== "en" && <div className="nm">{it.name || "명칭"}</div>}
         {lang !== "ko" && it.nameEn && <div className={lang === "en" ? "nm en" : "ne"}>{it.nameEn}</div>}
         {showFunc && it.func && <div className="fn">{it.func}</div>}
-      </div>
-      <img className="lg" src="/logo.png" alt="" />
+      </div></div>
     </div>
   );
 }
@@ -108,18 +110,23 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     return () => document.removeEventListener("paste", h);
   }, []);
 
-  // ---- 긴 글씨 줄이기 (미리보기·카드·인쇄 모두)
+  // ---- 글자 크기 맞추기 (2026-12-16): 명칭·영문·기능 각각 모든 명판이 같은 크기.
+  //      한 장이라도 넘치면 모두 함께 줄임 — 기능 설명 먼저(70%까지), 그래도 넘치면 명칭·영문.
   const root = useRef<HTMLDivElement>(null);
   const fit = useCallback(() => {
-    for (const el of root.current?.querySelectorAll<HTMLElement>(".gs-plate .nm, .gs-plate .ne") ?? []) {
-      el.style.fontSize = "";
-      let s = parseFloat(getComputedStyle(el).fontSize), n = 0;
-      while (el.scrollWidth > el.clientWidth + 1 && n++ < 40) { s *= 0.94; el.style.fontSize = `${s}px`; }
-    }
-    for (const el of root.current?.querySelectorAll<HTMLElement>(".gs-plate .fn") ?? []) {
-      el.style.fontSize = "";
-      let s = parseFloat(getComputedStyle(el).fontSize), n = 0;
-      while (el.scrollHeight > el.clientHeight + 1 && n++ < 30) { s *= 0.94; el.style.fontSize = `${s}px`; }
+    const r = root.current;
+    if (!r) return;
+    const plates = [...r.querySelectorAll<HTMLElement>(".gs-plate")];
+    const over = () => plates.some((p) => {
+      const tx = p.querySelector<HTMLElement>(".tx"), inn = p.querySelector<HTMLElement>(".tx > .in");
+      if (tx && inn && inn.offsetHeight > tx.clientHeight + 0.5) return true;
+      return [...p.querySelectorAll<HTMLElement>(".nm, .ne, .fn")].some((e) => e.scrollWidth > e.clientWidth + 1);
+    });
+    let kn = 1, kf = 1, n = 0;
+    r.style.setProperty("--k-nm", "1"); r.style.setProperty("--k-fn", "1");
+    while (over() && n++ < 60) {
+      if (kf > 0.7) { kf *= 0.95; r.style.setProperty("--k-fn", kf.toFixed(3)); }
+      else { kn *= 0.95; kf = Math.max(0.55, kf * 0.97); r.style.setProperty("--k-nm", kn.toFixed(3)); r.style.setProperty("--k-fn", kf.toFixed(3)); }
     }
   }, []);
   useLayoutEffect(() => { fit(); });
@@ -178,7 +185,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
           </div>
           {msg && <p className="gs-msg">{msg}</p>}
           <div className="gs-live">
-            <div><b>실제 크기 미리보기</b> <small>쓰는 대로 바로 바뀌어요 · 10×6cm</small></div>
+            <div><b>실제 크기 미리보기</b> <small>쓰는 대로 바로 바뀌어요 · 10×6cm · 사진은 명판에 안 나와요</small></div>
             <div className="gs-one"><Plate it={{ ...dr, photo: shownPhoto }} lang={lang} showFunc={showFunc} /></div>
           </div>
         </div>
@@ -203,7 +210,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
                   <button type="button" className={`st ${i.status === "확정" ? "ok" : "chk"}`} onClick={() => flip(i)} title="눌러서 확인 필요 ↔ 확정">{i.status || "확인 필요"}</button>
                 </div>
                 <button type="button" className="pv" onClick={() => open(i)} aria-label={`${i.no} ${i.name} 고치기`}><div className="sc"><Plate it={i} lang={lang} showFunc={showFunc} /></div></button>
-                <div className="ft"><span>{i.no} · {i.cat || "분류 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
+                <div className="ft"><span className="who">{i.photo ? <img src={i.photo} alt="" /> : null}{i.no} · {i.cat || "분류 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
               </div>
             ))}
             <button type="button" className="gs-card add" onClick={fresh}>＋ 새 전시품</button>
