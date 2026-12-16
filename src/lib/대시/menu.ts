@@ -28,7 +28,7 @@ const GA_GROUPS: [string, string[]][] = [
   ["2. 복리 및 후생", ["dorm"]],
   ["3. 보안·전산", []],
   ["4. 비품관리", ["fixtures"]],
-  ["5. 차량관리", ["vehicles", "drivelog"]],
+  ["5. 차량관리", ["vehicles", "drivelog", "vehpay", "vehfix"]],
   ["6. 출장 및 연수관리", []],
   ["9. 프로젝트 관리", []],
   ["10. 입찰관리", []],
@@ -259,7 +259,11 @@ const FULL: MenuArea[] = [
         { ...book("showcase"), label: "접견실 전시품 대장" },
         soonItem("ga-asset"),
       ] },
-      ...GA11.slice(3).map(([id]) => soonGroup(id)),
+      // 차량관리: 차량관리 홈(2026-12-16 시안 A+C 합침) + 법인차량 대장·운행일지·보험료·정비
+      ...GA11.slice(3).map(([id]) => (id !== "ga-car" ? soonGroup(id) : { label: "차량관리", home: "/ga/car", items: [
+        { href: "/ga/car", label: "차량관리 홈", desc: "차량 × 월 일정판(보험 만기·납부·운행일지·정비·사고) + 보험 만기·올해 보험료·챙길 일", exact: true },
+        { ...book("vehicles"), label: "법인차량 대장" }, book("drivelog"), book("vehpay"), book("vehfix"),
+      ] })),
     ],
   },
   {
@@ -298,7 +302,7 @@ const FULL: MenuArea[] = [
 /** 2026-12-15 사용자 결정: 근태·휴가(잔업·수당 계산 포함)만 남기고 모든 메뉴를 '첫 사용' 화면으로 되돌림.
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
-const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "자산관리"] };
+const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "자산관리", "차량관리"] };
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {
   const id = `${s.key}-${gi}`;
@@ -344,7 +348,7 @@ const EMOJI: Record<string, string> = {
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
-  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/showcase": "🏷️", showcase: "🏷️", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
+  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",
