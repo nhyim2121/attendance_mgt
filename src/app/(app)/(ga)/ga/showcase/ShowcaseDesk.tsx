@@ -14,19 +14,20 @@ type Draft = { id: number; no: string; name: string; nameEn: string; func: strin
 type PlateData = { no: string; name: string; nameEn: string; func: string; spec: string; photo: string };
 const PER = 8;
 
-/** 명판 = 글자만 (2026-12-16: 사진은 등록할 때만, 명판·인쇄에는 안 나옴) */
+/** 명판 = D안 '전시관 명판' (2026-12-16 대표님 검토용 시안에서 고름): 왼쪽 세로 막대(로고 빨강·파랑) · No. 번호 · 큰 명칭 ·
+ *  기울인 영문 · 가는 구분선 · 기능 · 오른쪽 아래 로고. 사진은 등록할 때만, 명판·인쇄에는 안 나옴 */
 function Plate({ it, lang, showFunc }: { it: PlateData; lang: Lang; showFunc: boolean }) {
+  const fn = showFunc && it.func;
   return (
     <div className="gs-plate">
-      <div className="top">
-        <div className="pno">{it.no}{it.spec && <em>{it.spec}</em>}</div>
-        <img className="lg" src="/logo.png" alt="" />
-      </div>
+      <div className="pno">No. {it.no}{it.spec && <em>{it.spec}</em>}</div>
       <div className="tx"><div className="in">
         {lang !== "en" && <div className="nm">{it.name || "명칭"}</div>}
         {lang !== "ko" && it.nameEn && <div className={lang === "en" ? "nm en" : "ne"}>{it.nameEn}</div>}
-        {showFunc && it.func && <div className="fn">{it.func}</div>}
+        {fn && <div className="ln" />}
+        {fn && <div className="fn">{it.func}</div>}
       </div></div>
+      <div className="ft"><img className="lg" src="/logo.png" alt="" /></div>
     </div>
   );
 }
