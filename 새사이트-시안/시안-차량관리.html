@@ -143,12 +143,34 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .mk.ins{background:#0c3994;color:#fff}.mk.pay{background:#eef3fd;color:#0c3994}.mk.log{background:#e6f6ec;color:#12a150}.mk.no{background:#fdecec;color:#d92d20}.mk.acc{background:#fff4e0;color:#c26a00}
 .yr .cell.now{background:#f7faff}
 .src{font-size:12px;color:var(--mut);margin-top:10px}
+/* ===== A+C 합침: 일정판 줄마다 왼쪽에 차량 카드 ===== */
+.ac{display:grid;grid-template-columns:330px repeat(15,minmax(0,1fr));background:#fff;border-radius:18px;overflow:hidden;font-size:12.5px}
+.ac>div{border-right:1px solid #eef1f5;border-bottom:1px solid #eef1f5;padding:6px 4px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
+.ac .h{background:#f7f8fa;font-weight:800;color:var(--sub);padding:9px 4px}
+.ac .cell.miss{background:#fff4f4}.ac .cell.miss.now{background:#fdeaea}
+.ac .h.nx{background:#fff7e8;color:#c26a00}.ac .h.now{background:#eef3fd;color:var(--navy)}
+.ac .h.first{align-items:flex-start;padding-left:14px}
+.ac .g{grid-column:1/-1;align-items:flex-start;background:#fbfcfe;padding:9px 14px;flex-direction:row;gap:8px;justify-content:flex-start}
+.ac .g b{font:400 15px var(--head);color:var(--navy)}.ac .g small{color:var(--mut);font-weight:600}
+.ac .cc{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:8px 10px;cursor:pointer;transition:.15s}
+.ac .cc:hover{background:#f7faff}
+.ac .cc .ic{width:84px;height:54px;border-radius:10px;background:linear-gradient(#f5f8fd,#e9eef7);display:grid;place-items:center;flex:none}
+.ac .cc .ic svg{width:78px;height:auto}
+.ac .cc .tx{flex:1;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--sub)}
+.ac .cc .tx .l1{display:flex;align-items:center;gap:6px}
+.ac .cc .tx b.m{font:400 15px var(--head);color:var(--ink)}
+.ac .cc .tx .l3{display:flex;gap:4px;flex-wrap:wrap}
+.ac .cell.now{background:#f7faff}
+.ac .row-on{background:#fffbea!important}
+.ac-top{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.ac-top .chip{background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;display:inline-flex;gap:6px;align-items:center;box-shadow:0 1px 3px #0c399414;cursor:pointer}
+.ac-top .chip b{color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="pick">
   <b>차량관리 홈 시안</b>
-  <div class="seg" id="seg"><button data-v="A" class="on">A 차고 카드형</button><button data-v="B">B 대시보드형</button><button data-v="C">C 연간 일정판</button></div>
+  <div class="seg" id="seg"><button data-v="AC" class="on">A+C 합침</button><button data-v="A">A 차고 카드형</button><button data-v="B">B 대시보드형</button><button data-v="C">C 연간 일정판</button></div>
   <small>실제 자료: 총무/5. 차량관리 (차량관리 프로그램.xlsm · 보험 가입 및 만기일 · 보험내역 · 운행일지 스캔 · 사고 서류) · 2026-12-16 기준</small>
 </div>
 <div class="nav1"><span class="logo">SN 통합관리</span><a class="on">01 총무관리</a><a>02 회계·재무</a><a>03 인사·노무</a><a>04 산업안전보건</a><a>05 환경관리</a><a>06 경영기획·지원</a></div>
@@ -163,8 +185,29 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
     <button class="btn">＋ 운행 기록 쓰기</button>
   </div>
 
+  <!-- A+C 합침 -->
+  <section class="v on" id="vAC">
+    <div class="ac-top" id="acTop"></div>
+    <div class="wkbar">
+      <button class="btn g">‹</button><b style="font-size:16px">2026년 + 2027년 1~3월</b><button class="btn g">›</button>
+      <div class="seg" style="margin-left:10px"><button class="on">차량별</button><button>부서별</button></div>
+      <span class="tip" style="margin-left:auto">차량 카드를 누르면 그 차 상세 · 칸을 누르면 그달 서류</span>
+    </div>
+    <div class="ac" id="acYr"></div>
+    <div class="leg" style="margin:10px 0 14px"><span><i style="background:#0c3994"></i>보험 만기·갱신</span><span><i style="background:#eef3fd"></i>보험료 납부</span><span><i style="background:#e6f6ec"></i>운행일지 있음</span><span><i style="background:#fdecec"></i>운행일지 없음</span><span><i style="background:#fff4e0"></i>사고·점검</span></div>
+    <div class="a-row">
+      <div class="card"><h3>⏰ 보험 만기 <span class="more">보험·사고 ›</span></h3><ul class="due" id="acDue"></ul></div>
+      <div class="card"><h3>💳 2026년 보험료 <span class="pill n">9대</span></h3>
+        <div class="cost4"><div><small>합계</small><b class="num" style="font-size:20px">7,574,310<small>원</small></b></div><div><small>한 대 평균</small><b class="num" style="font-size:20px">841,590<small>원</small></b></div>
+        <div><small>가장 많이</small><b style="font-size:15px">BMW 740i</b><br><small class="mut">1,586,670원</small></div><div><small>지난해보다</small><b class="num" style="font-size:20px;color:var(--ok)">−10%</b><br><small class="mut">같은 8대 비교</small></div></div>
+        <div class="tip">2025년 같은 8대 7,665,420원 → 2026년 6,883,010원 (소나타 제외)</div>
+      </div>
+      <div class="card"><h3>⚠ 챙길 일</h3><ul class="due chk" id="acChk"></ul></div>
+    </div>
+  </section>
+
   <!-- A -->
-  <section class="v on" id="vA">
+  <section class="v" id="vA">
     <div id="aGroups"></div>
     <div class="a-row" style="margin-top:4px">
       <div class="card"><h3>⏰ 보험 만기 <span class="more">보험·사고 ›</span></h3><ul class="due" id="aDue"></ul></div>
@@ -294,6 +337,38 @@ CARS.forEach((c) => {
   });
 });
 document.getElementById("cYr").innerHTML = h;
+// A+C 합침: 같은 일정 칸 + 왼쪽 차량 카드, 부서 묶음 줄
+const cellsOf = (c) => MS.map((x) => {
+  const t = [];
+  if (PAY[c.plate] === x.k) t.push(`<span class="mk pay">납부 ${Math.round(c.p[2] / 1e4)}만</span>`);
+  if (c.ins.slice(0, 7) === x.k) t.push(`<span class="mk ins">만기 ${+c.ins.slice(8)}일</span>`);
+  (ACC[c.plate] || []).forEach(([k, l]) => k === x.k && t.push(`<span class="mk acc">${l}</span>`));
+  const miss = TRUCK.has(c.plate) && x.y === 2026; // 운행일지 없는 달: 옅은 빨강 띠, 글씨는 1월에만
+  if (miss && x.m === 1) t.push(`<span class="mk no">운행일지 없음 →</span>`);
+  return `<div class="cell${x.k === "2026-12" ? " now" : ""}${miss ? " miss" : ""}" data-p="${c.plate}">${t.join("")}</div>`;
+}).join("");
+let ac = `<div class="h first">차량 (${CARS.length}대)</div>` + MS.map((x) => `<div class="h${x.y === 2027 ? " nx" : ""}${x.k === "2026-12" ? " now" : ""}">${x.y === 2027 ? "27." : ""}${x.m}월</div>`).join("");
+Object.entries(GN).forEach(([g, [t, d]]) => {
+  ac += `<div class="g"><b>${t}</b><small>${d}</small></div>`;
+  CARS.filter((c) => c.grp === g).forEach((c) => {
+    const di = dd(c.ins);
+    ac += `<div class="cc" data-p="${c.plate}"><div class="ic">${svg(c.kind, c.c)}</div><div class="tx">
+      <div class="l1"><span class="plate">${c.plate}</span>${ddp(c.ins).replace('">', '" title="보험 만기">')}${c.acc ? '<span class="pill o">사고</span>' : ""}</div>
+      <b class="m">${c.model}</b>
+      <div>${c.year}년식 · ${c.fuel} · 👤 ${c.dept} <b style="color:var(--ink)">${c.who}</b></div>
+      <div class="l3"><span class="pill n">🛡 ${c.age}</span><span class="pill o">검사 입력 필요</span></div></div></div>` + cellsOf(c);
+  });
+});
+document.getElementById("acYr").innerHTML = ac;
+document.getElementById("acYr").onclick = (e) => { // 차량 카드를 누르면 그 줄 강조 (실제 화면은 상세 서랍)
+  const cc = e.target.closest(".cc"); if (!cc) return;
+  document.querySelectorAll("#acYr .row-on").forEach((x) => x.classList.remove("row-on"));
+  document.querySelectorAll(`#acYr [data-p="${cc.dataset.p}"]`).forEach((x) => x.classList.add("row-on"));
+};
+document.getElementById("acDue").innerHTML = document.getElementById("aDue").innerHTML;
+document.getElementById("acChk").innerHTML = document.getElementById("aChk").innerHTML;
+document.getElementById("acTop").innerHTML = [["🚗", "법인차량", "9대"], ["🛡", "90일 안 보험 만기", "7대"], ["💳", "2026 보험료", "757만원"], ["📒", "운행일지 끊긴 지", "27개월"], ["🔎", "검사 만기 미입력", "9대"]]
+  .map(([i, t, v]) => `<span class="chip">${i} ${t} <b>${v}</b></span>`).join("");
 
 document.getElementById("seg").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
