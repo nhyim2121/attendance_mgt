@@ -54,6 +54,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
   const [off, setOff] = useState<Set<number>>(new Set()); // 인쇄에서 뺀 것 (새로 넣은 것은 저절로 들어감)
   const [lang, setLang] = useState<Lang>("both");
   const [showFunc, setShowFunc] = useState(true);
+  const [showPh, setShowPh] = useState(true); // 갤러리 카드에 사진 함께 (명칭 확인용, 명판·인쇄에는 안 나옴)
   const [zoom, setZoom] = useState(62);
 
   const list = items.filter((i) => (!cat || i.cat === cat) && (!st || i.status === st) && (!q || `${i.no} ${i.name} ${i.nameEn} ${i.cat}`.toLowerCase().includes(q.toLowerCase())));
@@ -220,6 +221,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
           <div className="gg-bar">
             <label>글자 <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}><option value="both">한글 + 영문</option><option value="ko">한글만</option><option value="en">영문만</option></select></label>
             <label>기능 설명 <select value={showFunc ? "y" : "n"} onChange={(e) => setShowFunc(e.target.value === "y")}><option value="y">넣기</option><option value="n">빼기</option></select></label>
+            <label className="gs-tg"><input type="checkbox" checked={showPh} onChange={(e) => setShowPh(e.target.checked)} /> 사진 함께 보기 <small>(확인용 · 인쇄 안 됨)</small></label>
             <span style={{ marginLeft: "auto" }}>카드 크기</span><input type="range" min={40} max={100} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="카드 크기" style={{ width: 110 }} />
           </div>
           <div className="gs-grid" style={{ ["--z" as string]: zoom / 100 }}>
@@ -229,8 +231,9 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
                   <label><input type="checkbox" checked={!off.has(i.id)} onChange={() => toggle(i.id)} /> 인쇄</label>
                   <button type="button" className={`st ${i.status === "확정" ? "ok" : "chk"}`} onClick={() => flip(i)} title="눌러서 확인 필요 ↔ 확정">{i.status || "확인 필요"}</button>
                 </div>
+                {showPh && <button type="button" className="phv" onClick={() => open(i)} aria-label={`${i.no} 사진`}>{i.photo ? <img src={i.photo} alt="" loading="lazy" /> : <span>사진 없음</span>}</button>}
                 <button type="button" className="pv" onClick={() => open(i)} aria-label={`${i.no} ${i.name} 고치기`}><div className="sc"><Plate it={i} lang={lang} showFunc={showFunc} /></div></button>
-                <div className="ft"><span className="who">{i.photo ? <img src={i.photo} alt="" /> : null}{i.no} · {i.cat || "분류 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
+                <div className="ft"><span className="who">{!showPh && i.photo ? <img src={i.photo} alt="" /> : null}{i.no} · {i.cat || "분류 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
               </div>
             ))}
             <button type="button" className="gs-card add" onClick={fresh}>＋ 새 전시품</button>

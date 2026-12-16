@@ -261,3 +261,8 @@
 .gs-en-hint { margin: 4px 0 0; font-size: 13px; color: #4e5968; background: #f4f7fd; border-radius: 8px; padding: 6px 9px; }
 .gs-en-hint b { color: #1b3f9c; } .gs-en-hint small { color: var(--mut); }
 .gs-en-hint.warn { background: #fff4e0; color: #8a4b00; } .gs-en-hint.warn b { color: #c26a00; }
+/* 갤러리 카드에 사진 함께 (2026-12-16, 명칭 확인용 · 화면에서만) */
+.gs-card .phv { border: 0; padding: 0; cursor: pointer; width: calc(100mm * var(--z, .62)); height: calc(46mm * var(--z, .62)); background: #f4f6f9; border-radius: 10px; overflow: hidden; display: grid; place-items: center; grid-template: 100% / 100%; }
+.gs-card .phv img { width: 100%; height: 100%; object-fit: contain; }
+.gs-card .phv span { color: var(--mut); font-size: 13px; }
+.gs-tg { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; } .gs-tg input { width: auto; margin: 0; } .gs-tg small { color: var(--mut); }
