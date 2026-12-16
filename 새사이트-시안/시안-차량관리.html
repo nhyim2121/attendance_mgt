@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 총무관리 › 차량관리 홈 · 시안 A·B·C</title>
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:500;src:url("../public/fonts/Paperlogy-500.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:700;src:url("../public/fonts/Paperlogy-700.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--ink:#17213a;--mut:#667085;--sub:#4e5968;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--red:#e84340;--ok:#12a150;--warn:#f59f00;
+  --head:"Jalnan2","Paperlogy",sans-serif;--body:"Paperlogy","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button{font:inherit}
+/* 시안 고르기 막대 (시안 전용) */
+.pick{position:sticky;top:0;z-index:20;background:#17213a;color:#fff;display:flex;gap:12px;align-items:center;padding:10px 24px;flex-wrap:wrap}
+.pick b{font:400 16px var(--head)}
+.pick .seg{display:inline-flex;background:#ffffff1a;border-radius:999px;padding:4px}
+.pick .seg button{border:0;background:none;color:#c9d3e6;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.pick .seg button.on{background:#fff;color:var(--navy)}
+.pick small{color:#aab6cc}
+/* 사이트 틀 흉내: 위 메뉴 2줄 */
+.nav1{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:22px;align-items:center;padding:0 28px;height:54px}
+.nav1 .logo{font:400 18px var(--head);color:var(--navy)}
+.nav1 a{color:var(--sub);font-weight:700;font-size:14px;text-decoration:none}.nav1 a.on{color:var(--navy)}
+.nav2{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px 28px;overflow:auto}
+.nav2 a{white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--sub);padding:6px 12px;border-radius:999px;text-decoration:none}
+.nav2 a.on{background:#eef3fd;color:var(--navy);font-weight:800}
+.main{max-width:1760px;margin:0 auto;padding:20px 28px 60px}
+.hd{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.hd small{color:var(--mut);display:block}.hd h1{margin:2px 0 0;font:400 26px var(--head);color:var(--navy)}
+.hd .sp{margin-left:auto}
+.btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--blue);color:#fff;font-weight:800}
+.btn.g{background:#fff;color:var(--navy);box-shadow:0 1px 3px #0c399414}
+.card{background:#fff;border-radius:18px;padding:18px}
+.card h3{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.card h3 .more{margin-left:auto;font-size:12.5px;color:var(--blue);font-weight:700;cursor:pointer}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.r{background:#fdecec;color:#d92d20}.pill.o{background:#fff4e0;color:#c26a00}.pill.g{background:#e6f6ec;color:var(--ok)}.pill.b{background:#eef3fd;color:var(--navy)}.pill.n{background:#f2f4f7;color:var(--sub)}
+.num{font:400 26px var(--head);color:var(--ink)}.num small{font:700 13px var(--body);color:var(--mut);margin-left:3px}
+.mut{color:var(--mut)}.tip{font-size:12.5px;color:var(--mut)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{font-size:12.5px;color:var(--mut);font-weight:700;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.t td{padding:9px 8px;border-bottom:1px solid #f0f2f6}.t td.r,.t th.r{text-align:right}
+.t tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#f7f9fd}
+.plate{display:inline-block;font:800 13px var(--body);border:1.5px solid #17213a;border-radius:5px;padding:0 6px;background:#fff;letter-spacing:.3px}
+.v{display:none}.v.on{display:block}
+.bar{height:8px;border-radius:99px;background:#eef1f5;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+.fab{position:fixed;right:28px;bottom:28px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-weight:800;box-shadow:0 8px 24px #3182f655;cursor:pointer;z-index:10}
+
+/* ===== A 차고 카드형 ===== */
+.a-cars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.car{background:#fff;border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;position:relative;border:2px solid transparent;transition:.15s;cursor:pointer}
+.car:hover{border-color:#cddcf8;transform:translateY(-2px);box-shadow:0 10px 24px #0c399412}
+.car .top{display:flex;align-items:center;gap:8px}.car .top .pill{margin-left:auto}
+.car .pic{height:96px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(#f5f8fd,#e9eef7)}
+.car .pic svg{width:170px;height:auto}
+.car .nm{font:400 18px var(--head)}
+.car .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--sub)}
+.car .dd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.car .dd div{background:#f7f8fa;border-radius:10px;padding:6px 8px}
+.car .dd small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.car .dd b{font-size:14px}.car .dd b.r{color:#d92d20}.car .dd b.o{color:#c26a00}
+.car .km{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.car .km b{color:var(--ink)}
+.car.add{border:2px dashed #c3cde0;background:#fafbfd;align-items:center;justify-content:center;color:var(--navy);font-weight:800;min-height:300px}
+.a-row{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:14px}
+.due li{list-style:none;display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2f6;font-size:14px}
+.due li:last-child{border-bottom:0}.due{margin:0;padding:0}
+.due .w{margin-left:auto}
+.cost4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.cost4 div{background:#f7f8fa;border-radius:12px;padding:10px 12px}
+.cost4 small{display:block;color:var(--mut);font-weight:700;font-size:12px}
+
+/* ===== B 대시보드형 ===== */
+.b-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.b-kpi .card{padding:14px 16px}
+.b-kpi small{color:var(--mut);font-weight:700;font-size:12.5px;display:block}
+.b-kpi .d{font-size:12px;margin-top:2px}.b-kpi .d.up{color:#d92d20}.b-kpi .d.dn{color:var(--ok)}
+.b-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart .st{width:70%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
+.chart .st i{display:block}
+.chart .c.now .st{outline:2px solid var(--navy);outline-offset:2px}
+.chart small{font-size:11.5px;color:var(--mut)}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);margin-top:10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hbar{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:13.5px;margin:9px 0}
+.hbar .r{text-align:right;font-weight:800}
+.tl{position:relative;padding-left:18px;margin:0}
+.tl:before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:#e3e8ef}
+.tl li{list-style:none;position:relative;padding:0 0 13px}
+.tl li:before{content:"";position:absolute;left:-16px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--c,#3182f6);box-shadow:0 0 0 3px #fff}
+.tl b{font-size:14px}.tl small{display:block;color:var(--mut);font-size:12.5px}
+.gauge{display:flex;gap:16px;align-items:center}
+.gauge svg{flex:none}
+
+/* ===== C 주간 배차 보드 ===== */
+.c-lay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.wk{display:grid;grid-template-columns:150px repeat(7,minmax(0,1fr));border-radius:18px;overflow:hidden;background:#fff}
+.wk>div{border-right:1px solid #eef1f5;border-bottom:1px solid #eef1f5;padding:8px;min-height:92px}
+.wk .h{min-height:0;background:#f7f8fa;font-weight:800;font-size:13px;text-align:center;color:var(--sub)}
+.wk .h.today{background:#eef3fd;color:var(--navy)}
+.wk .h.sun{color:#d92d20}.wk .h.sat{color:var(--blue)}
+.wk .cv{display:flex;flex-direction:column;gap:4px;justify-content:center;background:#fbfcfe}
+.wk .cv b{font:400 15px var(--head)}
+.wk .cell.today{background:#f7faff}
+.trip{font-size:12px;border-radius:8px;padding:4px 7px;margin-bottom:4px;line-height:1.35;cursor:pointer}
+.trip b{display:block;font-size:12.5px}
+.trip.u{background:#eef3fd;color:#0c3994}.trip.t{background:#e9f7f1;color:#0b7a4b}.trip.f{background:#fff4e0;color:#8a4b00}.trip.x{background:#fdecec;color:#b42318}
+.trip.plan{border:1.5px dashed #9db3df;background:#fff;color:var(--navy)}
+.free{font-size:12px;color:#b0b8c6;text-align:center;padding-top:22px}
+.c-side{display:flex;flex-direction:column;gap:14px}
+.now{display:flex;flex-direction:column;gap:8px}
+.now .it{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#f7f8fa}
+.now .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.now .it .pill{margin-left:auto}
+.wkbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wkbar .seg{display:inline-flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 1px 3px #0c399414}
+.wkbar .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:700}
+.wkbar .seg button.on{background:#eef3fd;color:var(--navy)}
+.c-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.c-sum .card{padding:14px 16px}.c-sum small{display:block;color:var(--mut);font-weight:700;font-size:12.5px}
+@media (max-width:1300px){.a-cars{grid-template-columns:repeat(2,1fr)}.a-row{grid-template-columns:1fr}.b-kpi{grid-template-columns:repeat(3,1fr)}.s4,.s5,.s7,.s8{grid-column:span 12}.c-lay{grid-template-columns:1fr}}
+.a-cars{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.grp{font:400 15px var(--head);color:var(--navy);margin:6px 0 8px;display:flex;gap:8px;align-items:center}
+.grp small{font:600 12.5px var(--body);color:var(--mut)}
+.car .cond{font-size:12px;color:var(--sub);background:#f4f7fd;border-radius:8px;padding:5px 8px}
+.chk li .pill{flex:none}
+.yr{display:grid;grid-template-columns:170px repeat(15,minmax(0,1fr));background:#fff;border-radius:18px;overflow:hidden;font-size:12.5px}
+.yr>div{border-right:1px solid #eef1f5;border-bottom:1px solid #eef1f5;padding:6px 4px;min-height:52px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
+.yr .h{min-height:0;background:#f7f8fa;font-weight:800;color:var(--sub)}
+.yr .h.nx{background:#fff7e8;color:#c26a00}.yr .h.now{background:#eef3fd;color:var(--navy)}
+.yr .cv{align-items:flex-start;background:#fbfcfe;padding:6px 10px}
+.yr .cv b{font:400 14px var(--head)}
+.mk{border-radius:6px;padding:1px 5px;font-size:11px;font-weight:800;white-space:nowrap}
+.mk.ins{background:#0c3994;color:#fff}.mk.pay{background:#eef3fd;color:#0c3994}.mk.log{background:#e6f6ec;color:#12a150}.mk.no{background:#fdecec;color:#d92d20}.mk.acc{background:#fff4e0;color:#c26a00}
+.yr .cell.now{background:#f7faff}
+.src{font-size:12px;color:var(--mut);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>차량관리 홈 시안</b>
+  <div class="seg" id="seg"><button data-v="A" class="on">A 차고 카드형</button><button data-v="B">B 대시보드형</button><button data-v="C">C 연간 일정판</button></div>
+  <small>실제 자료: 총무/5. 차량관리 (차량관리 프로그램.xlsm · 보험 가입 및 만기일 · 보험내역 · 운행일지 스캔 · 사고 서류) · 2026-12-16 기준</small>
+</div>
+<div class="nav1"><span class="logo">SN 통합관리</span><a class="on">01 총무관리</a><a>02 회계·재무</a><a>03 인사·노무</a><a>04 산업안전보건</a><a>05 환경관리</a><a>06 경영기획·지원</a></div>
+<div class="nav2"><a>총무 홈</a><a>일반행정</a><a>문서관리</a><a>자산관리</a><a>시설관리</a><a class="on">차량관리</a><a>계약관리</a><a>구매지원</a><a>전산지원</a><a>복리후생</a><a>보안관리</a><a>대외행정</a></div>
+
+<div class="main">
+  <div class="hd">
+    <div><small>01 총무관리 › 차량관리</small><h1>차량관리</h1></div>
+    <span class="pill b">2026년 12월 16일 (수)</span><span class="pill n">법인차량 9대 · 삼성화재다이렉트</span>
+    <div class="sp"></div>
+    <button class="btn g">🚗 차량 대장</button><button class="btn g">📒 운행일지</button><button class="btn g">🛡 보험·사고</button><button class="btn g">🔧 정비</button>
+    <button class="btn">＋ 운행 기록 쓰기</button>
+  </div>
+
+  <!-- A -->
+  <section class="v on" id="vA">
+    <div id="aGroups"></div>
+    <div class="a-row" style="margin-top:4px">
+      <div class="card"><h3>⏰ 보험 만기 <span class="more">보험·사고 ›</span></h3><ul class="due" id="aDue"></ul></div>
+      <div class="card"><h3>💳 2026년 보험료 <span class="pill n">9대</span></h3>
+        <div class="cost4"><div><small>합계</small><b class="num" style="font-size:20px">7,574,310<small>원</small></b></div><div><small>한 대 평균</small><b class="num" style="font-size:20px">841,590<small>원</small></b></div>
+        <div><small>가장 많이</small><b style="font-size:15px">BMW 740i</b><br><small class="mut">1,586,670원</small></div><div><small>지난해보다</small><b class="num" style="font-size:20px;color:var(--ok)">−10%</b><br><small class="mut">같은 8대 비교</small></div></div>
+        <div class="tip">2025년 같은 8대 7,665,420원 → 2026년 6,883,010원 (소나타 제외)</div>
+      </div>
+      <div class="card"><h3>⚠ 챙길 일</h3><ul class="due chk" id="aChk"></ul></div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="v" id="vB">
+    <div class="b-kpi">
+      <div class="card"><small>보유 차량</small><span class="num">9<small>대</small></span><div class="d mut">화물 3 · 승용 5 · 승합 1</div></div>
+      <div class="card"><small>차량가액 합계</small><span class="num">2.57<small>억원</small></span><div class="d mut">BMW 1.09억 · 스타리아 3,493만</div></div>
+      <div class="card"><small>2026년 보험료</small><span class="num">757<small>만원</small></span><div class="d dn">▼ 10% (같은 8대)</div></div>
+      <div class="card"><small>90일 안 보험 만기</small><span class="num" style="color:#d92d20">7<small>대</small></span><div class="d mut">1/17 · 2/3 · 2/26(5대)</div></div>
+      <div class="card"><small>운행일지 끊긴 지</small><span class="num" style="color:#c26a00">27<small>개월</small></span><div class="d mut">화물 3대 · 2024년 9월이 마지막</div></div>
+    </div>
+    <div class="b-grid">
+      <div class="card s8"><h3>📊 차량별 보험료 <span class="pill n">2024 · 2025 · 2026</span></h3><div id="bIns"></div>
+        <div class="leg"><span><i style="background:#c9d6ee"></i>2024</span><span><i style="background:#7fa3e6"></i>2025</span><span><i style="background:#0c3994"></i>2026</span></div></div>
+      <div class="card s4"><h3>⏰ 만기 타임라인 <span class="pill n">12개월</span></h3><ul class="tl" id="bTl"></ul></div>
+      <div class="card s4"><h3>🏢 관리 부서</h3><div id="bDept"></div></div>
+      <div class="card s4"><h3>📅 연식 (차 나이)</h3><div id="bAge"></div><div class="tip" style="margin-top:6px">86버 1340 봉고3는 10년째 — 교체 검토 시기</div></div>
+      <div class="card s4"><h3>🛡 보험 운전 조건</h3><div id="bCond"></div></div>
+      <div class="card s12"><h3>🚗 차량 목록 <span class="more">차량 대장 ›</span></h3><table class="t" id="bList"></table></div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="v" id="vC">
+    <div class="wkbar">
+      <button class="btn g">‹</button><b style="font-size:16px">2026년 + 2027년 1~3월</b><button class="btn g">›</button>
+      <span class="tip" style="margin-left:auto">칸을 누르면 그달 서류(보험증권·운행일지 스캔·사고 서류)를 열어요</span>
+    </div>
+    <div class="yr" id="cYr"></div>
+    <div class="leg" style="margin-top:10px"><span><i style="background:#0c3994"></i>보험 만기·갱신</span><span><i style="background:#eef3fd"></i>보험료 납부</span><span><i style="background:#e6f6ec"></i>운행일지 있음</span><span><i style="background:#fdecec"></i>운행일지 없음</span><span><i style="background:#fff4e0"></i>사고·점검</span></div>
+    <div class="c-sum">
+      <div class="card"><small>2026년 보험 갱신</small><span class="num">9<small>건</small></span></div>
+      <div class="card"><small>2026년 보험료</small><span class="num">7,574,310<small>원</small></span></div>
+      <div class="card"><small>운행일지 (화물 3대)</small><span class="num" style="color:#d92d20">0<small>/36개월</small></span></div>
+      <div class="card"><small>사고·점검 서류</small><span class="num">4<small>건</small></span></div>
+    </div>
+    <p class="src">운행일지는 화물 3대(86버 1340 · 82저 5859 · 805나 3568)만 종이 스캔으로 2023년 7월 ~ 2024년 9월까지 있어요. 승용·승합은 운행일지 폴더가 비어 있어요.</p>
+  </section>
+</div>
+<button class="fab">＋ 운행 기록</button>
+
+<script>
+const TODAY = new Date("2026-12-16");
+const dd = (s) => Math.round((new Date(s) - TODAY) / 864e5);
+const ddp = (s) => { const d = dd(s); return `<span class="pill ${d <= 30 ? "r" : d <= 90 ? "o" : "n"}">D-${d}</span>`; };
+const won = (n) => n.toLocaleString("ko-KR");
+// 실제 자료 (차량관리 프로그램.xlsm 차량정보 · 보험 가입 및 만기일.xlsx · 보험료납부내역 · 최신 보험증권 파일명)
+const CARS = [
+  { no: 1, plate: "86버 1340", model: "봉고3 1톤", kind: "truck", grp: "현장", year: 2017, fuel: "경유", color: "순백색", c: "#f1f3f6", dept: "현장팀", who: "조진호", val: 16590000, ins: "2027-02-26", p: [537990, 530330, 562470], age: "만30세 이상 · 누구나", from: "2017.06" },
+  { no: 2, plate: "82저 5859", model: "봉고3 1톤", kind: "truck", grp: "현장", year: 2020, fuel: "경유", color: "", c: "#f1f3f6", dept: "현장팀", who: "조진호", val: 9720000, ins: "2027-02-26", p: [755740, 631220, 653150], age: "만21세 이상 · 누구나", from: "2020.04" },
+  { no: 4, plate: "805나 3568", model: "봉고3 1톤", kind: "truck", grp: "현장", year: 2022, fuel: "경유", color: "진감청", c: "#1f3a6e", dept: "현장팀", who: "조진호", val: 13600000, ins: "2027-01-17", p: [1080570, 760890, 723920], age: "만21세 이상 · 누구나", from: "2022.01", acc: 1 },
+  { no: 8, plate: "245누 9972", model: "스타리아 9인승", kind: "van", grp: "현장", year: 2025, fuel: "경유", color: "어비스 블랙펄", c: "#1b1d22", dept: "현장팀", who: "조진호", val: 34930000, ins: "2027-02-26", p: [0, 820770, 769040], age: "만21세 이상 · 누구나", from: "2025.02", acc: 1 },
+  { no: 3, plate: "334보 1199", model: "쏘렌토", kind: "suv", grp: "업무", year: 2021, fuel: "경유", color: "미네랄 블루", c: "#4a6d8c", dept: "영업팀", who: "임택권", val: 19510000, ins: "2027-02-26", p: [1137320, 1452270, 1328900], age: "만43세 이상 · 임직원", from: "2021.06" },
+  { no: 9, plate: "243소 5400", model: "쏘나타 DN8", kind: "sedan", grp: "업무", year: 2026, fuel: "휘발유", color: "녹턴 그레이", c: "#5c6168", dept: "영업팀", who: "김운경", val: 34180000, ins: "2027-08-14", p: [0, 0, 691300], age: "만48세 이상 · 임직원", from: "2026.08" },
+  { no: 5, plate: "337저 8478", model: "모닝", kind: "sedan", grp: "업무", year: 2022, fuel: "휘발유", color: "", c: "#e9ecf1", dept: "관리팀", who: "윤정아", val: 9320000, ins: "2027-02-03", p: [1298430, 972280, 620610], age: "만43세 이상 · 임직원", from: "2022.02" },
+  { no: 7, plate: "148고 2456", model: "BMW 740i", kind: "sedan", grp: "임원", year: 2023, fuel: "하이브리드", color: "", c: "#20242b", dept: "임원", who: "대표님", val: 108500000, ins: "2027-09-18", p: [1441450, 1911860, 1586670], age: "만26세 이상 · 임직원", from: "2023.09" },
+  { no: 6, plate: "333버 2759", model: "그랜저", kind: "sedan", grp: "임원", year: 2018, fuel: "LPG", color: "", c: "#2b2f36", dept: "임원", who: "사모님", val: 10280000, ins: "2027-02-26", p: [516790, 585800, 638250], age: "만35세 이상 · 임직원", from: "2022.05" },
+];
+const svg = (k, c) => {
+  const body = { sedan: "M14 58 L30 40 Q38 32 52 31 L110 31 Q124 31 134 40 L152 52 Q168 54 170 62 L170 70 L10 70 L10 62 Q10 58 14 58Z",
+    van: "M12 66 L12 30 Q12 20 24 20 L120 20 Q134 20 144 32 L164 50 Q170 54 170 62 L170 70 L12 70Z",
+    truck: "M10 70 L10 34 L96 34 L96 70Z M100 70 L100 26 L138 26 Q146 26 152 36 L166 52 Q170 56 170 62 L170 70Z",
+    suv: "M12 60 L26 34 Q32 26 46 26 L118 26 Q130 26 138 34 L156 50 Q170 52 170 60 L170 70 L12 70Z" }[k];
+  const win = k === "truck" ? "M108 32 L136 32 Q142 32 146 38 L156 50 L108 50Z" : k === "van" ? "M100 26 L122 26 Q132 26 140 36 L152 48 L100 48Z M30 26 L90 26 L90 46 L30 46Z" : "M40 36 L84 36 L84 50 L30 50Z M90 36 L118 36 Q126 36 132 42 L140 50 L90 50Z";
+  return `<svg viewBox="0 0 180 90"><ellipse cx="90" cy="80" rx="78" ry="5" fill="#0c399412"/><path d="${body}" fill="${c}" stroke="#17213a55" stroke-width="1.5"/><path d="${win}" fill="#cfe0ff" opacity=".9"/>
+    <circle cx="44" cy="70" r="12" fill="#17213a"/><circle cx="44" cy="70" r="5" fill="#cfd6e2"/><circle cx="140" cy="70" r="12" fill="#17213a"/><circle cx="140" cy="70" r="5" fill="#cfd6e2"/></svg>`;
+};
+const CHK = [
+  ["r", "운행일지", "화물 3대 운행일지가 2024년 9월 뒤로 없어요 (82저 5859 '11월 기록 미진행')"],
+  ["o", "보험", "805나 3568 보험 만기 1/17 (D-32) — 갱신 준비"],
+  ["b", "보험", "2/26에 5대 만기가 몰려 있어요 — 한 번에 견적·갱신"],
+  ["r", "운전 조건", "생산팀 운전자 중 1명은 모든 차 보험 연령(만21세↑) 미달 · 1명은 86버 1340(만30세↑) 운전 불가 (명단은 사이트 안에서만)"],
+  ["o", "검사", "자동차검사 만기가 9대 모두 비어 있어요 — 자동차등록증 보고 입력"],
+  ["n", "표기", "차량번호가 자료마다 달라요: 805나 3568 / 805너 3568 / 805나 3567"],
+  ["n", "교체", "86버 1340 봉고3 (2017년) 10년째"],
+];
+// A
+const GN = { 현장: ["현장팀 화물·승합", "조진호 관리 · 누구나 운전"], 업무: ["영업·관리 업무용", "임직원 한정"], 임원: ["임원 차량", "임직원 한정"] };
+document.getElementById("aGroups").innerHTML = Object.entries(GN).map(([g, [t, d]]) => `<div class="grp">${t} <small>${d}</small></div><div class="a-cars">${CARS.filter((c) => c.grp === g).map((c) => {
+  const di = dd(c.ins);
+  return `<div class="car"><div class="top"><span class="plate">${c.plate}</span>${c.acc ? `<span class="pill o" style="margin-left:auto">사고 서류</span>` : ""}<span class="pill g" ${c.acc ? 'style="margin-left:0"' : ""}>● 운행 중</span></div>
+    <div class="pic">${svg(c.kind, c.c)}</div>
+    <div><div class="nm">${c.model}</div><div class="meta"><span class="pill n">${c.year}년식</span><span class="pill n">${c.fuel}</span>${c.color ? `<span>${c.color}</span>` : ""}</div></div>
+    <div class="meta">👤 ${c.dept} · <b style="color:var(--ink)">${c.who}</b></div>
+    <div class="dd"><div><small>보험 만기</small><b class="${di <= 30 ? "r" : di <= 90 ? "o" : ""}">D-${di}</b></div><div><small>올해 보험료</small><b>${Math.round(c.p[2] / 1e4)}만</b></div><div><small>검사</small><b class="o" style="font-size:12px">입력 필요</b></div></div>
+    <div class="cond">🛡 ${c.age}</div></div>`;
+}).join("")}</div>`).join("");
+const DUE = [...CARS].sort((a, b) => a.ins.localeCompare(b.ins));
+document.getElementById("aDue").innerHTML = DUE.map((c) => `<li><span class="plate">${c.plate}</span><span>${c.model}<br><small class="mut">${c.ins.replaceAll("-", ".")} · 삼성화재다이렉트</small></span><span class="w">${ddp(c.ins)}</span></li>`).join("");
+document.getElementById("aChk").innerHTML = CHK.map(([k, t, d]) => `<li><span class="pill ${k}">${t}</span><span>${d}</span></li>`).join("");
+// B
+const pm = Math.max(...CARS.flatMap((c) => c.p));
+document.getElementById("bIns").innerHTML = CARS.map((c) => `<div class="hbar" style="grid-template-columns:150px 1fr 90px"><span><b>${c.model}</b> <small class="mut">${c.plate}</small></span><div style="display:flex;flex-direction:column;gap:2px">${c.p.map((v, i) => `<div class="bar" style="height:6px"><i style="width:${(v / pm) * 100}%;background:${["#c9d6ee", "#7fa3e6", "#0c3994"][i]}"></i></div>`).join("")}</div><span class="r">${won(c.p[2])}</span></div>`).join("");
+document.getElementById("bTl").innerHTML = DUE.map((c) => `<li style="--c:${dd(c.ins) <= 30 ? "#e84340" : dd(c.ins) <= 90 ? "#f59f00" : "#9db3df"}"><b>${c.model} 보험</b> ${ddp(c.ins)}<small>${c.plate} · ${c.ins.replaceAll("-", ".")}</small></li>`).join("");
+const dep = {}; CARS.forEach((c) => (dep[c.dept] = (dep[c.dept] || 0) + 1));
+document.getElementById("bDept").innerHTML = Object.entries(dep).map(([d, n], i) => `<div class="hbar" style="grid-template-columns:70px 1fr 40px"><span><b>${d}</b></span><div class="bar"><i style="width:${(n / 4) * 100}%;background:${["#0c3994", "#3182f6", "#9db3df", "#f59f00"][i]}"></i></div><span class="r">${n}대</span></div>`).join("") + `<div class="tip" style="margin-top:6px">현장팀 4대는 모두 조진호 · 누구나 운전</div>`;
+document.getElementById("bAge").innerHTML = [...CARS].sort((a, b) => a.year - b.year).map((c) => `<div class="hbar" style="grid-template-columns:110px 1fr 46px;margin:5px 0"><span>${c.model}</span><div class="bar"><i style="width:${((2027 - c.year) / 10) * 100}%;background:${2026 - c.year >= 8 ? "#e84340" : 2026 - c.year >= 5 ? "#f59f00" : "#12a150"}"></i></div><span class="r">${2026 - c.year + 1}년째</span></div>`).join("");
+const cond = {}; CARS.forEach((c) => (cond[c.age] = [...(cond[c.age] || []), c.model]));
+document.getElementById("bCond").innerHTML = Object.entries(cond).sort().map(([a, m]) => `<div style="padding:7px 0;border-bottom:1px solid #f0f2f6"><b style="font-size:13.5px">${a}</b><br><small class="mut">${m.join(" · ")}</small></div>`).join("") + `<div class="tip" style="margin-top:8px;color:#d92d20">⚠ 생산팀 운전자 1명은 보험 연령 미달로 운전 가능한 차가 없어요</div>`;
+document.getElementById("bList").innerHTML = `<tr><th>번호</th><th>차종</th><th>연식</th><th>연료</th><th>관리</th><th>담당</th><th class="r">차량가액</th><th>보험 만기</th><th class="r">2026 보험료</th><th>운전 조건</th></tr>` +
+  [...CARS].sort((a, b) => a.no - b.no).map((c) => `<tr><td><span class="plate">${c.plate}</span></td><td><b>${c.model}</b></td><td>${c.year}</td><td>${c.fuel}</td><td>${c.dept}</td><td>${c.who}</td><td class="r">${won(c.val)}</td><td>${c.ins.replaceAll("-", ".")} ${ddp(c.ins)}</td><td class="r">${won(c.p[2])}</td><td><small>${c.age}</small></td></tr>`).join("");
+// C 연간 일정판: 2026-01 ~ 2027-03
+const MS = [...Array(15)].map((_, i) => { const y = 2026 + Math.floor(i / 12), m = (i % 12) + 1; return { y, m, k: `${y}-${String(m).padStart(2, "0")}` }; });
+const PAY = { "86버 1340": "2026-02", "82저 5859": "2026-02", "805나 3568": "2026-01", "245누 9972": "2026-02", "334보 1199": "2026-02", "243소 5400": "2026-08", "337저 8478": "2026-02", "148고 2456": "2026-09", "333버 2759": "2026-02" };
+const ACC = { "805나 3568": [["2026-10", "사고 서류"]], "245누 9972": [["2026-10", "사고 서류"]] };
+const TRUCK = new Set(["86버 1340", "82저 5859", "805나 3568"]);
+let h = `<div class="h">차량</div>` + MS.map((x) => `<div class="h${x.y === 2027 ? " nx" : ""}${x.k === "2026-12" ? " now" : ""}">${x.y === 2027 ? "27." : ""}${x.m}월</div>`).join("");
+CARS.forEach((c) => {
+  h += `<div class="cv"><span class="plate">${c.plate}</span><b>${c.model}</b></div>`;
+  MS.forEach((x) => {
+    const t = [];
+    if (PAY[c.plate] === x.k) t.push(`<span class="mk pay">납부 ${Math.round(c.p[2] / 1e4)}만</span>`);
+    if (c.ins.slice(0, 7) === x.k) t.push(`<span class="mk ins">만기 ${+c.ins.slice(8)}일</span>`);
+    (ACC[c.plate] || []).forEach(([k, l]) => k === x.k && t.push(`<span class="mk acc">${l}</span>`));
+    if (TRUCK.has(c.plate) && x.y === 2026) t.push(`<span class="mk no">일지 없음</span>`);
+    h += `<div class="cell${x.k === "2026-12" ? " now" : ""}">${t.join("")}</div>`;
+  });
+});
+document.getElementById("cYr").innerHTML = h;
+
+document.getElementById("seg").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".v").forEach((v) => v.classList.toggle("on", v.id === "v" + b.dataset.v));
+  window.scrollTo({ top: 0 });
+};
+</script>
+</body>
+</html>
