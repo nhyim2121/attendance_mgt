@@ -5,7 +5,7 @@
  *  명판 10×6cm 고정, 인쇄·PDF 저장은 A4 세로 2열×4줄 = 8장, 명판마다 4mm 틈(자르기 쉽게, 2026-12-15 사용자 요청). */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { saveShowcase, setShowcaseStatus } from "./actions";
+import { saveShowcase, setShowcaseStatus, undoShowcasePhoto } from "./actions";
 import { suggestEn } from "@/lib/총무/showcaseEn";
 
 export interface ShowItem { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; status: string; photo: string; edit: string }
@@ -13,6 +13,10 @@ type Lang = "both" | "ko" | "en";
 type Draft = { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; status: string };
 type PlateData = { no: string; name: string; nameEn: string; func: string; spec: string; photo: string };
 const PER = 8;
+/** 되돌리기 한 칸: before = 바꾸기 전 글자들(null = 새로 등록한 것 → 되돌리면 '치움'으로 숨김), photo = 사진도 바꿨음 */
+type Undo = { label: string; id: number; before: Draft | null; photo: boolean };
+const DRAFT_KEYS = ["no", "name", "nameEn", "func", "spec", "cat", "status"] as const;
+const snap = (i: ShowItem): Draft => ({ id: i.id, no: i.no, name: i.name, nameEn: i.nameEn, func: i.func, spec: i.spec, cat: i.cat, status: i.status || "확인 필요" });
 
 /** 명판 = D안 '전시관 명판' (2026-12-16 대표님 검토용 시안에서 고름): 왼쪽 세로 막대(로고 빨강·파랑) · No. 번호 · 큰 명칭 ·
  *  기울인 영문 · 가는 구분선 · 기능 · 오른쪽 아래 로고. 사진은 등록할 때만, 명판·인쇄에는 안 나옴 */
@@ -100,6 +104,41 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     document.querySelector(".gs-ed")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const fresh = () => { setDr(blank()); setEnAuto(true); setPhoto(null); setMsg(""); };
+  // ---- 이전으로 되돌리기 (2026-12-16): 저장·상태 바꿈을 한 단계씩 (이 화면을 연 동안, 최근 30개)
+  const [undos, setUndos] = useState<Undo[]>([]);
+  const push = (u: Undo) => setUndos((l) => [...l.slice(-29), u]);
+  const undo = () => {
+    const u = undos.at(-1);
+    if (!u || pending) return;
+    start(async () => {
+      let err = "";
+      if (!u.before) err = (await setShowcaseStatus(u.id, "치움")).error ?? "";
+      else {
+        const fd = new FormData();
+        fd.set("id", String(u.id));
+        for (const k of DRAFT_KEYS) fd.set(`f_${k}`, u.before[k]);
+        err = (await saveShowcase(fd)).error ?? "";
+        if (!err && u.photo) err = (await undoShowcasePhoto(u.id)).error ?? "";
+      }
+      if (err) { setMsg(`되돌리지 못했어요: ${err}`); return; }
+      setUndos((l) => l.slice(0, -1));
+      setMsg(`↶ 되돌렸어요: ${u.label}`);
+      if (dr.id === u.id) { if (u.before) { setDr(u.before); setEnAuto(false); } else { setDr(blank()); setEnAuto(true); } setPhoto(null); }
+      router.refresh();
+    });
+  };
+  const undoRef = useRef(undo); undoRef.current = undo;
+  useEffect(() => { // Ctrl+Z: 글자 칸 밖에서만 (글자 칸 안에서는 브라우저의 글자 되돌리기)
+    const h = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || e.shiftKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.closest("input, textarea, select, [contenteditable]"))) return;
+      e.preventDefault(); undoRef.current();
+    };
+    document.addEventListener("keydown", h);
+    return () => document.removeEventListener("keydown", h);
+  }, []);
+
   const save = (next: boolean) => start(async () => {
     if (!dr.name.trim()) { setMsg("명칭을 써 주세요"); return; }
     if (/[가-힣]/.test(dr.nameEn)) { setMsg(`영문 명칭에 한글(${(dr.nameEn.match(/[가-힣]+/g) ?? []).join(", ")})이 남아 있어요. 영어로 고쳐 주세요.`); document.getElementById("sne")?.focus(); return; }
@@ -107,14 +146,22 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     fd.set("id", String(dr.id));
     for (const k of ["no", "name", "nameEn", "func", "spec", "cat", "status"] as const) fd.set(`f_${k}`, dr[k]);
     if (photo) fd.set("photo", new File([photo.blob], `${dr.no || "photo"}.jpg`, { type: "image/jpeg" }));
+    const old = dr.id ? items.find((i) => i.id === dr.id) : undefined;
     const r = await saveShowcase(fd);
     if (r.error) { setMsg(r.error); return; }
+    if (r.id) push({ label: `${dr.no} ${dr.name} ${dr.id ? "고친 것" : "새로 등록한 것"}${photo && old?.photo ? " (사진 포함)" : ""}`, id: r.id, before: old ? snap(old) : null, photo: !!(photo && old?.photo) });
     setMsg(`${dr.no} ${dr.name} · ${r.ok}`);
     router.refresh();
     if (next) { setDr(blank(dr)); setEnAuto(true); setPhoto(null); }
     else { setDr((d) => ({ ...d, id: r.id ?? d.id })); setPhoto(null); }
   });
-  const flip = (it: ShowItem) => start(async () => { await setShowcaseStatus(it.id, it.status === "확정" ? "확인 필요" : "확정"); router.refresh(); });
+  const flip = (it: ShowItem) => start(async () => {
+    const to = it.status === "확정" ? "확인 필요" : "확정";
+    const r = await setShowcaseStatus(it.id, to);
+    if (r.error) { setMsg(r.error); return; }
+    push({ label: `${it.no} ${it.name} '${to}'(으)로 바꾼 것`, id: it.id, before: snap(it), photo: false });
+    router.refresh();
+  });
 
   // 사진 붙여넣기: 글자 칸이 아닌 곳에서 Ctrl+V (그림이 있을 때만)
   const take = useRef(takePhoto); take.current = takePhoto;
@@ -167,6 +214,8 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
         <div><small>총무관리 › 자산관리</small><h1>접견실 전시품 명판</h1></div>
         <span className="gs-size">10 × 6cm · A4에 8장 · 자를 틈 4mm</span>
         <span className="gg-saved">{todo ? `명칭 확인 필요 ${todo}개` : "모두 확정"}</span>
+        <button type="button" className="gg-btn g gs-undo" onClick={undo} disabled={!undos.length || pending}
+          title={undos.length ? `되돌리기: ${undos.at(-1)!.label} (Ctrl+Z)` : "되돌릴 것이 없어요"}>↶ 이전으로{undos.length ? ` (${undos.length})` : ""}</button>
       </div>
 
       <div className="gs-lay noprint">

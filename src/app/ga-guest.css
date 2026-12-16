@@ -267,3 +267,5 @@
 .gs-card .phv img { width: 100%; height: 100%; object-fit: contain; }
 .gs-card .phv span { color: var(--mut); font-size: 13px; }
 .gs-tg { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; } .gs-tg input { width: auto; margin: 0; } .gs-tg small { color: var(--mut); }
+/* 이전으로 되돌리기 (2026-12-16) */
+.gs-undo { margin-left: 0; } .gs-undo:disabled { opacity: .45; cursor: default; }

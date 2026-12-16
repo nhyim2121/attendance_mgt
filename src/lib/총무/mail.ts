@@ -219,6 +219,12 @@ export async function loadFileData(id: number): Promise<(GaFile & { data: Buffer
   return { ...toFile(r as FRow), data: Buffer.from(hex, "hex") };
 }
 
+/** 첨부를 다른 자리(ref)로 옮김 — 명판 사진 되돌리기용 보관(lgold:<id>) */
+export async function moveFile(id: number, ref: string): Promise<void> {
+  const sb = await createClient();
+  check(await sb.from("ga_files").update({ ref }).eq("id", id), "첨부 옮기기");
+}
+
 export async function deleteFile(id: number): Promise<void> {
   const sb = await createClient();
   check(await sb.from("ga_files").delete().eq("id", id), "첨부 삭제");
