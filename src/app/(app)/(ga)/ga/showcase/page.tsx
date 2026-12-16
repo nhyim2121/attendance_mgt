@@ -16,8 +16,8 @@ export default async function Page() {
     const img = (files.get(rowRef(r.id)) ?? []).find((f) => f.mime.startsWith("image/"));
     const d = r.data;
     return { id: r.id, no: d.no ?? "", name: d.name ?? "", nameEn: d.nameEn ?? "", func: d.func ?? "", spec: d.spec ?? "", cat: d.cat ?? "",
-      place: d.place ?? "", status: d.status ?? "", photo: img ? `/api/ga/file/${img.id}` : "", edit: `${bookHref(book)}?edit=${r.id}#form` };
+      status: d.status ?? "", photo: img ? `/api/ga/file/${img.id}` : "", edit: `${bookHref(book)}?edit=${r.id}#form` };
   }).sort((a, b) => a.no.localeCompare(b.no, "ko", { numeric: true }));
   const opt = (k: string) => book.fields.find((x) => x.k === k)?.options ?? [];
-  return <ShowcaseDesk items={items} cats={opt("cat")} places0={opt("place")} />;
+  return <ShowcaseDesk items={items} cats={opt("cat")} />;
 }

@@ -3,13 +3,13 @@
  *  왼쪽 = 등록·고치기(A): 사진 붙여넣기·끌어 놓기 + 번호·명칭·영문·기능 → 실제 크기 명판이 바로 바뀜, [저장하고 다음]으로 번호가 하나씩 올라감.
  *  오른쪽 = 명판 갤러리(B): 명판 모양 카드, 눌러서 고치기, 체크해서 인쇄(아래 막대에 A4 몇 장).
  *  명판 10×6cm 고정, 인쇄·PDF 저장은 A4 세로 2열×4줄 = 8장, 명판마다 4mm 틈(자르기 쉽게, 2026-12-15 사용자 요청). */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveShowcase, setShowcaseStatus } from "./actions";
 
-export interface ShowItem { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; place: string; status: string; photo: string; edit: string }
+export interface ShowItem { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; status: string; photo: string; edit: string }
 type Lang = "both" | "ko" | "en";
-type Draft = { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; place: string; status: string };
+type Draft = { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; status: string };
 type PlateData = { no: string; name: string; nameEn: string; func: string; spec: string; photo: string };
 const PER = 8;
 
@@ -18,7 +18,7 @@ function Plate({ it, lang, showFunc }: { it: PlateData; lang: Lang; showFunc: bo
     <div className="gs-plate">
       <div className="ph">{it.photo ? <img src={it.photo} alt="" /> : <span>사진 없음</span>}</div>
       <div className="tx">
-        <div className="no">{it.no}{it.spec && <em>{it.spec}</em>}</div>
+        <div className="pno">{it.no}{it.spec && <em>{it.spec}</em>}</div>
         {lang !== "en" && <div className="nm">{it.name || "명칭"}</div>}
         {lang !== "ko" && it.nameEn && <div className={lang === "en" ? "nm en" : "ne"}>{it.nameEn}</div>}
         {showFunc && it.func && <div className="fn">{it.func}</div>}
@@ -43,10 +43,9 @@ async function shrink(file: Blob): Promise<Blob> {
 /** 1-09 → 1-10 (끝 숫자 하나 올림, 자릿수 유지) */
 const nextNo = (no: string) => { const m = no.match(/^(.*?)(\d+)$/); return m ? m[1] + String(+m[2] + 1).padStart(m[2].length, "0") : ""; };
 
-export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem[]; cats: string[]; places0: string[] }) {
+export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats: string[] }) {
   const router = useRouter();
-  const places = useMemo(() => [...new Set([...places0, ...items.map((i) => i.place).filter(Boolean)])], [items, places0]);
-  const [place, setPlace] = useState(places.find((p) => items.some((i) => i.place === p)) ?? "");
+  const [cat, setCat] = useState(""); // 갤러리 분류 거르기 (전시 위치는 2026-12-16 뺌)
   const [q, setQ] = useState("");
   const [st, setSt] = useState<"" | "확인 필요" | "확정">("");
   const [off, setOff] = useState<Set<number>>(new Set()); // 인쇄에서 뺀 것 (새로 넣은 것은 저절로 들어감)
@@ -54,16 +53,16 @@ export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem
   const [showFunc, setShowFunc] = useState(true);
   const [zoom, setZoom] = useState(62);
 
-  const list = items.filter((i) => (!place || i.place === place) && (!st || i.status === st) && (!q || `${i.no} ${i.name} ${i.nameEn} ${i.cat}`.toLowerCase().includes(q.toLowerCase())));
+  const list = items.filter((i) => (!cat || i.cat === cat) && (!st || i.status === st) && (!q || `${i.no} ${i.name} ${i.nameEn} ${i.cat}`.toLowerCase().includes(q.toLowerCase())));
   const chosen = list.filter((i) => !off.has(i.id));
   const todo = items.filter((i) => i.status === "확인 필요").length;
   const toggle = (id: number) => setOff((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   // ---- 등록·고치기 (왼쪽)
   const blank = useCallback((prev?: Draft): Draft => {
-    const last = items.filter((i) => !place || i.place === place).pop();
-    return { id: 0, no: nextNo(prev?.no || last?.no || ""), name: "", nameEn: "", func: "", spec: "", cat: prev?.cat ?? last?.cat ?? "", place: prev?.place ?? (place || last?.place || ""), status: "확인 필요" };
-  }, [items, place]);
+    const last = items.at(-1);
+    return { id: 0, no: nextNo(prev?.no || last?.no || ""), name: "", nameEn: "", func: "", spec: "", cat: prev?.cat ?? (cat || last?.cat || ""), status: "확인 필요" };
+  }, [items, cat]);
   const [dr, setDr] = useState<Draft>(() => blank());
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [msg, setMsg] = useState("");
@@ -77,7 +76,7 @@ export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem
     catch (e) { setMsg(e instanceof Error ? e.message : "사진을 읽지 못했어요"); }
   };
   const open = (it: ShowItem) => {
-    setDr({ id: it.id, no: it.no, name: it.name, nameEn: it.nameEn, func: it.func, spec: it.spec, cat: it.cat, place: it.place, status: it.status || "확인 필요" });
+    setDr({ id: it.id, no: it.no, name: it.name, nameEn: it.nameEn, func: it.func, spec: it.spec, cat: it.cat, status: it.status || "확인 필요" });
     setPhoto(null); setMsg("");
     document.querySelector(".gs-ed")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -86,7 +85,7 @@ export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem
     if (!dr.name.trim()) { setMsg("명칭을 써 주세요"); return; }
     const fd = new FormData();
     fd.set("id", String(dr.id));
-    for (const k of ["no", "name", "nameEn", "func", "spec", "cat", "place", "status"] as const) fd.set(`f_${k}`, dr[k]);
+    for (const k of ["no", "name", "nameEn", "func", "spec", "cat", "status"] as const) fd.set(`f_${k}`, dr[k]);
     if (photo) fd.set("photo", new File([photo.blob], `${dr.no || "photo"}.jpg`, { type: "image/jpeg" }));
     const r = await saveShowcase(fd);
     if (r.error) { setMsg(r.error); return; }
@@ -168,9 +167,6 @@ export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem
           <textarea id="sfn" value={dr.func} onChange={(e) => setD("func", e.target.value)} rows={3} />
           <label>분류</label>
           <div className="gs-pills">{cats.map((c) => <button key={c} type="button" className={dr.cat === c ? "on" : ""} onClick={() => setD("cat", dr.cat === c ? "" : c)}>{c}</button>)}</div>
-          <label htmlFor="spl">전시 위치</label>
-          <div className="gs-pills">{places.map((p) => <button key={p} type="button" className={dr.place === p ? "on" : ""} onClick={() => setD("place", p)}>{p}</button>)}
-            <input id="spl" value={places.includes(dr.place) ? "" : dr.place} onChange={(e) => setD("place", e.target.value)} placeholder="다른 곳" /></div>
           <label>상태</label>
           <div className="gs-pills">{["확인 필요", "확정", "치움"].map((s) => <button key={s} type="button" className={dr.status === s ? "on" : ""} onClick={() => setD("status", s)}>{s}</button>)}</div>
           <div className="gs-acts">
@@ -192,7 +188,7 @@ export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem
           <div className="gg-bar">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 번호·명칭" aria-label="찾기" className="gs-q" />
             <div className="gs-pills">{(["", "확인 필요", "확정"] as const).map((s) => <button key={s || "all"} type="button" className={st === s ? "on" : ""} onClick={() => setSt(s)}>{s || "전체"} {items.filter((i) => !s || i.status === s).length}</button>)}</div>
-            <div className="gs-pills">{places.length > 1 && <button type="button" className={!place ? "on" : ""} onClick={() => setPlace("")}>모든 위치</button>}{places.map((p) => <button key={p} type="button" className={place === p ? "on" : ""} onClick={() => setPlace(p)}>{p}</button>)}</div>
+            <div className="gs-pills"><button type="button" className={!cat ? "on" : ""} onClick={() => setCat("")}>모든 분류</button>{cats.map((c) => <button key={c} type="button" className={cat === c ? "on" : ""} onClick={() => setCat(c)}>{c} {items.filter((i) => i.cat === c).length}</button>)}</div>
           </div>
           <div className="gg-bar">
             <label>글자 <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}><option value="both">한글 + 영문</option><option value="ko">한글만</option><option value="en">영문만</option></select></label>
@@ -207,7 +203,7 @@ export default function ShowcaseDesk({ items, cats, places0 }: { items: ShowItem
                   <button type="button" className={`st ${i.status === "확정" ? "ok" : "chk"}`} onClick={() => flip(i)} title="눌러서 확인 필요 ↔ 확정">{i.status || "확인 필요"}</button>
                 </div>
                 <button type="button" className="pv" onClick={() => open(i)} aria-label={`${i.no} ${i.name} 고치기`}><div className="sc"><Plate it={i} lang={lang} showFunc={showFunc} /></div></button>
-                <div className="ft"><span>{i.no} · {i.place || "위치 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
+                <div className="ft"><span>{i.no} · {i.cat || "분류 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
               </div>
             ))}
             <button type="button" className="gs-card add" onClick={fresh}>＋ 새 전시품</button>

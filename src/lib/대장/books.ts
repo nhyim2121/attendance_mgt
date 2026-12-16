@@ -68,15 +68,14 @@ export const BOOKS: Book[] = [
   // 2026-12-15: 2공장 접견실 전시품 (부품 명칭 PPT 사진 43장) — 사진은 첨부, 명판은 /ga/showcase에서 자리표처럼 인쇄
   {
     key: "showcase", area: "ga", title: "접견실 전시품", desc: "전시 부품 사진·명칭(한글·영문)·기능 → 명판 인쇄 (자리표처럼)", folder: "1. 총무\\4. 비품관리",
-    day: "added", title1: "name", filters: ["place", "cat", "status"], closed: { k: "status", values: ["치움"] },
+    day: "added", title1: "name", filters: ["cat", "status"], closed: { k: "status", values: ["치움"] },
     fields: [
       { k: "no", label: "번호", type: "text", placeholder: "예: 1-01" },
       { k: "name", label: "명칭", type: "text", req: true, wide: true },
       { k: "nameEn", label: "영문 명칭", type: "text", wide: true },
       { k: "func", label: "기능", type: "textarea" },
       { k: "spec", label: "규격·재질", type: "text", hide: true },
-      { k: "cat", label: "분류", type: "select", options: ["코일·권선", "절연재", "센서·계기", "철심·전기강판", "전동기·회전자", "기구·부품"] },
-      { k: "place", label: "전시 위치", type: "suggest", options: ["2공장 접견실", "1공장 접견실", "본사 로비"] },
+      { k: "cat", label: "분류", type: "select", options: ["고정자", "회전자", "고효율/신기술", "SynRM", "e-모빌리티", "베어링", "단자박스/부속"] }, // 2026-12-16 사용자 지정, 전시 위치 뺌
       { k: "added", label: "등록일", type: "date" },
       { k: "status", label: "상태", type: "select", options: ["확인 필요", "확정", "치움"] },
       { k: "note", label: "비고", type: "text", hide: true },
