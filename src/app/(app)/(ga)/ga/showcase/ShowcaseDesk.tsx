@@ -2,7 +2,7 @@
 /** 접견실 전시품 명판 (2026-12-15 시안 A+B 합침).
  *  왼쪽 = 등록·고치기(A): 사진 붙여넣기·끌어 놓기 + 번호·명칭·영문·기능 → 실제 크기 명판이 바로 바뀜, [저장하고 다음]으로 번호가 하나씩 올라감.
  *  오른쪽 = 명판 갤러리(B): 명판 모양 카드, 눌러서 고치기, 체크해서 인쇄(아래 막대에 A4 몇 장).
- *  명판 10×6cm 고정, 인쇄·PDF 저장은 A4 세로 2열×4줄 = 8장, 명판마다 4mm 틈(자르기 쉽게, 2026-12-15 사용자 요청). */
+ *  명판 10×5cm 고정(2026-12-16), 인쇄·PDF 저장은 A4 세로 2열×5줄 = 10장, 명판마다 4mm 틈(자르기 쉽게, 2026-12-15 사용자 요청). */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveShowcase, setShowcaseStatus, undoShowcasePhoto } from "./actions";
@@ -12,7 +12,7 @@ export interface ShowItem { id: number; no: string; name: string; nameEn: string
 type Lang = "both" | "ko" | "en";
 type Draft = { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; status: string };
 type PlateData = { no: string; name: string; nameEn: string; func: string; spec: string; photo: string };
-const PER = 8;
+const PER = 10;
 /** 되돌리기 한 칸: before = 바꾸기 전 글자들(null = 새로 등록한 것 → 되돌리면 '치움'으로 숨김), photo = 사진도 바꿨음 */
 type Undo = { label: string; id: number; before: Draft | null; photo: boolean };
 const DRAFT_KEYS = ["no", "name", "nameEn", "func", "spec", "cat", "status"] as const;
@@ -218,8 +218,8 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
   const pageStyle = useRef<HTMLStyleElement | null>(null);
   const print = () => {
     if (!pageStyle.current) { pageStyle.current = document.createElement("style"); document.head.appendChild(pageStyle.current); }
-    // A4 세로 210×297: 2열(100+4+100=204) × 4줄(60×4+4×3=252), 가운데 → 좌우 3mm, 위아래 22mm(1mm 여유)
-    pageStyle.current.textContent = "@page{size:A4 portrait;margin:22mm 3mm}";
+    // A4 세로 210×297: 2열(100+4+100=204) × 5줄(50×5+4×4=266), 가운데 → 좌우 3mm, 위아래 15mm(1mm 여유)
+    pageStyle.current.textContent = "@page{size:A4 portrait;margin:15mm 3mm}";
     fit();
     window.print();
   };
@@ -230,7 +230,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     <div className="gg gs" data-print-own="" ref={root}>
       <div className="gg-top noprint">
         <div><small>총무관리 › 자산관리</small><h1>접견실 전시품 명판</h1></div>
-        <span className="gs-size">10 × 6cm · A4에 8장 · 자를 틈 4mm</span>
+        <span className="gs-size">10 × 5cm · A4에 10장 · 자를 틈 4mm</span>
         <span className="gg-saved">{todo ? `명칭 확인 필요 ${todo}개` : "모두 확정"}</span>
         <button type="button" className="gg-btn g gs-undo" onClick={undo} disabled={!undos.length || pending}
           title={undos.length ? `되돌리기: ${undos.at(-1)!.label} (Ctrl+Z)` : "되돌릴 것이 없어요"}>↶ 이전으로{undos.length ? ` (${undos.length})` : ""}</button>
@@ -274,7 +274,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
           </div>
           {msg && <p className="gs-msg">{msg}</p>}
           <div className="gs-live">
-            <div><b>실제 크기 미리보기</b> <small>쓰는 대로 바로 바뀌어요 · 10×6cm · 사진은 명판에 안 나와요</small></div>
+            <div><b>실제 크기 미리보기</b> <small>쓰는 대로 바로 바뀌어요 · 10×5cm · 사진은 명판에 안 나와요</small></div>
             <div className="gs-one"><Plate it={{ ...dr, photo: shownPhoto }} lang={lang} showFunc={showFunc} /></div>
           </div>
         </div>
@@ -310,7 +310,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
           <div className="gs-dock">
             <b>{chosen.length}장 고름</b>
             <span className="pg">{Array.from({ length: Math.min(Math.max(pages, 1), 12) }, (_, k) => <i key={k} className={k < pages ? "f" : ""} />)}</span>
-            <span className="t">{chosen.length ? `A4 ${pages}장 (한 장에 8개, 4mm 틈)` : "인쇄할 명판을 체크하세요"}</span>
+            <span className="t">{chosen.length ? `A4 ${pages}장 (한 장에 10개, 4mm 틈)` : "인쇄할 명판을 체크하세요"}</span>
             <span style={{ marginLeft: "auto" }} />
             <button type="button" className="gg-btn g s" onClick={() => setOff(new Set())}>모두 고르기</button>
             <button type="button" className="gg-btn g s" onClick={() => setOff(new Set(list.map((i) => i.id)))}>모두 빼기</button>

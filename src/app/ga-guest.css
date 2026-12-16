@@ -120,17 +120,17 @@
 .gs-it .chk { font-size: 11px; font-weight: 700; background: #fff4e0; color: #c26a00; border-radius: 999px; padding: 1px 7px; flex: none; }
 .gs-it .ed { font-size: 12px; color: var(--blue); flex: none; }
 .gs-size { font-size: 13px; font-weight: 700; color: var(--navy); background: #fff; border-radius: 999px; padding: 6px 14px; box-shadow: 0 1px 3px #0c399414; }
-/* 명판 10×6cm 고정 (2026-12-15), 화면은 배율만 바꿔 보기 */
-.gs-sheet { display: grid; grid-template-columns: repeat(2, calc(100mm * var(--z, .7))); grid-auto-rows: calc(60mm * var(--z, .7)); gap: 0; justify-content: start; }
-.gs-sheet .pw { position: relative; width: calc(100mm * var(--z, .7)); height: calc(60mm * var(--z, .7)); }
+/* 명판 10×5cm 고정 (2026-12-16, 10×6에서 바꿈), 화면은 배율만 바꿔 보기 */
+.gs-sheet { display: grid; grid-template-columns: repeat(2, calc(100mm * var(--z, .7))); grid-auto-rows: calc(50mm * var(--z, .7)); gap: 0; justify-content: start; }
+.gs-sheet .pw { position: relative; width: calc(100mm * var(--z, .7)); height: calc(50mm * var(--z, .7)); }
 .gs-sheet .pw .gs-plate { transform: scale(var(--z, .7)); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
 /* 명판 = D안 '전시관 명판' (2026-12-16 적용): 왼쪽 세로 막대(로고 빨강·파랑), 사진 없음.
    글자 크기는 명칭·영문·기능 각각 모든 명판에 같은 크기(--k-nm·--k-fn 배율, ShowcaseDesk fit이 가장 긴 것에 맞춰 함께 줄임), 줄바꿈 허용 */
-.gs-plate { box-sizing: border-box; width: 100mm; height: 60mm; background: #fff; border: .2mm dashed #9aa4b8; position: relative; display: flex; flex-direction: column; padding: 6mm 5mm 4.5mm 10.5mm; overflow: hidden; }
-.gs-plate::before { content: ""; position: absolute; left: 3.6mm; top: 6mm; bottom: 5mm; width: 1.6mm; border-radius: 1mm; background: linear-gradient(#e8443f 0 35%, #1b3f9c 35% 100%); }
+.gs-plate { box-sizing: border-box; width: 100mm; height: 50mm; background: #fff; border: .2mm dashed #9aa4b8; position: relative; display: flex; flex-direction: column; padding: 4.6mm 5mm 3.4mm 10.5mm; overflow: hidden; }
+.gs-plate::before { content: ""; position: absolute; left: 3.6mm; top: 4.6mm; bottom: 3.6mm; width: 1.6mm; border-radius: 1mm; background: linear-gradient(#e8443f 0 35%, #1b3f9c 35% 100%); }
 .gs-plate .pno { font: 700 3.2mm var(--font); letter-spacing: .3mm; color: #e8443f; display: flex; gap: 2mm; align-items: baseline; white-space: nowrap; overflow: hidden; flex: none; }
 .gs-plate .pno em { font-style: normal; color: var(--mut); font-weight: 600; letter-spacing: 0; }
-.gs-plate .tx { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 3.4mm; overflow: hidden; } /* 명칭 자리 고정: 기능 설명을 넣든 빼든 같은 곳 (2026-12-16) */
+.gs-plate .tx { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 2.2mm; overflow: hidden; } /* 명칭 자리 고정: 기능 설명을 넣든 빼든 같은 곳 (2026-12-16) */
 .gs-plate .tx > .in { display: flex; flex-direction: column; }
 .gs-plate .nm { font: 400 calc(7mm * var(--k-nm, 1))/1.22 var(--font-head); color: var(--ink); white-space: nowrap; overflow: hidden; } /* 명칭은 늘 한 줄 — 긴 명칭에 맞춰 모든 명판이 함께 작아짐 */
 .gs-plate .nm.en { font-family: var(--font); font-weight: 800; font-style: normal; }
@@ -174,19 +174,19 @@
 .gs-card .ft .who { display: inline-flex; align-items: center; gap: 6px; } .gs-card .ft .who img { width: 34px; height: 24px; object-fit: contain; background: #f4f6f9; border-radius: 4px; }
 .gs-card .st { font: inherit; font-size: 11px; font-weight: 800; border: 0; border-radius: 999px; padding: 2px 9px; cursor: pointer; }
 .gs-card .st.chk { background: #fff4e0; color: #c26a00; } .gs-card .st.ok { background: #e6f6ec; color: #12a150; }
-.gs-card .pv { border: 0; padding: 0; background: none; cursor: pointer; width: calc(100mm * var(--z, .62)); height: calc(60mm * var(--z, .62)); position: relative; overflow: hidden; display: block; }
+.gs-card .pv { border: 0; padding: 0; background: none; cursor: pointer; width: calc(100mm * var(--z, .62)); height: calc(50mm * var(--z, .62)); position: relative; overflow: hidden; display: block; }
 .gs-card .pv .sc { position: absolute; left: 0; top: 0; transform: scale(var(--z, .62)); transform-origin: 0 0; text-align: left; }
-.gs-card.add { border-style: dashed; background: #fafbfc; color: var(--navy); font: inherit; font-weight: 800; cursor: pointer; min-height: calc(60mm * var(--z, .62) + 56px); align-items: center; justify-content: center; }
+.gs-card.add { border-style: dashed; background: #fafbfc; color: var(--navy); font: inherit; font-weight: 800; cursor: pointer; min-height: calc(50mm * var(--z, .62) + 56px); align-items: center; justify-content: center; }
 .gs-dock { position: sticky; bottom: 12px; margin-top: 16px; background: var(--ink); color: #fff; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; z-index: 3; }
 .gs-dock .pg { display: flex; gap: 3px; } .gs-dock .pg i { width: 12px; height: 17px; border-radius: 3px; background: #fff3; display: block; } .gs-dock .pg i.f { background: #fff; }
 .gs-dock .t { opacity: .75; font-size: 13px; }
 .gs-print { display: none; }
 @media print {
-  /* A4 세로 2열×4줄 = 8장, 명판마다 4mm 틈 (자르는 선은 명판마다 점선) */
+  /* 명판 10×5cm (2026-12-16), A4 세로 2열×5줄 = 10장, 명판마다 4mm 틈 (자르는 선은 명판마다 점선) */
   .gs-print { display: block; }
-  .gs-page { display: grid; grid-template-columns: 100mm 100mm; grid-auto-rows: 60mm; gap: 4mm; justify-content: center; break-inside: avoid; }
-  .gs-page + .gs-page { break-before: page; } /* 한 장 = 8장 묶음 하나 (그리드 안에서 쪽 나눔은 빈 장이 생겨서) */
-  .gs-print .pw { width: 100mm; height: 60mm; }
+  .gs-page { display: grid; grid-template-columns: 100mm 100mm; grid-auto-rows: 50mm; gap: 4mm; justify-content: center; break-inside: avoid; }
+  .gs-page + .gs-page { break-before: page; } /* 한 장 = 10장 묶음 하나 (그리드 안에서 쪽 나눔은 빈 장이 생겨서) */
+  .gs-print .pw { width: 100mm; height: 50mm; }
   .gs-plate { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
