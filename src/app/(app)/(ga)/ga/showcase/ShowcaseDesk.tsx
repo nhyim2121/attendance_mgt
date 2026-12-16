@@ -176,23 +176,26 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
   }, []);
 
   // ---- 글자 크기 맞추기 (2026-12-16): 명칭·영문·기능 각각 모든 명판이 같은 크기.
-  //      한 장이라도 넘치면 모두 함께 줄임 — 기능 설명 먼저(70%까지), 그래도 넘치면 명칭·영문.
+  //      ① 명칭·영문은 늘 한 줄 — 한 장이라도 옆으로 넘치면 모든 명판의 명칭·영문을 함께 줄임
+  //      ② 그다음 아래로 넘치면 기능 설명을 함께 줄임(55%까지), 그래도 넘치면 명칭·영문도 조금 더
   const root = useRef<HTMLDivElement>(null);
   const fit = useCallback(() => {
     const r = root.current;
     if (!r) return;
-    const plates = [...r.querySelectorAll<HTMLElement>(".gs-plate")];
-    const over = () => plates.some((p) => {
+    const plates = [...r.querySelectorAll<HTMLElement>(".gs-plate")].filter((p) => p.offsetParent); // 화면에 보이는 것만
+    const wide = () => plates.some((p) => [...p.querySelectorAll<HTMLElement>(".nm, .ne")].some((e) => e.scrollWidth > e.clientWidth + 1));
+    const tall = () => plates.some((p) => {
       const tx = p.querySelector<HTMLElement>(".tx"), inn = p.querySelector<HTMLElement>(".tx > .in");
-      if (tx && inn && inn.offsetHeight > tx.clientHeight + 0.5) return true;
-      return [...p.querySelectorAll<HTMLElement>(".nm, .ne, .fn")].some((e) => e.scrollWidth > e.clientWidth + 1);
+      if (!tx || !inn) return false;
+      const pad = parseFloat(getComputedStyle(tx).paddingTop) || 0;
+      return inn.offsetHeight + pad > tx.clientHeight + 0.5 || [...p.querySelectorAll<HTMLElement>(".fn")].some((e) => e.scrollWidth > e.clientWidth + 1);
     });
     let kn = 1, kf = 1, n = 0;
-    r.style.setProperty("--k-nm", "1"); r.style.setProperty("--k-fn", "1");
-    while (over() && n++ < 60) {
-      if (kf > 0.7) { kf *= 0.95; r.style.setProperty("--k-fn", kf.toFixed(3)); }
-      else { kn *= 0.95; kf = Math.max(0.55, kf * 0.97); r.style.setProperty("--k-nm", kn.toFixed(3)); r.style.setProperty("--k-fn", kf.toFixed(3)); }
-    }
+    const set = () => { r.style.setProperty("--k-nm", kn.toFixed(3)); r.style.setProperty("--k-fn", kf.toFixed(3)); };
+    set();
+    while (wide() && n++ < 60) { kn *= 0.96; set(); }
+    n = 0;
+    while (tall() && n++ < 60) { if (kf > 0.55) kf *= 0.95; else kn *= 0.96; set(); }
   }, []);
   useLayoutEffect(() => { fit(); });
   useEffect(() => { document.fonts?.ready.then(fit); }, [fit]);
