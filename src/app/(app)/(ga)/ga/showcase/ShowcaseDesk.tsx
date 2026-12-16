@@ -3,9 +3,10 @@
  *  왼쪽 = 등록·고치기(A): 사진 붙여넣기·끌어 놓기 + 번호·명칭·영문·기능 → 실제 크기 명판이 바로 바뀜, [저장하고 다음]으로 번호가 하나씩 올라감.
  *  오른쪽 = 명판 갤러리(B): 명판 모양 카드, 눌러서 고치기, 체크해서 인쇄(아래 막대에 A4 몇 장).
  *  명판 10×6cm 고정, 인쇄·PDF 저장은 A4 세로 2열×4줄 = 8장, 명판마다 4mm 틈(자르기 쉽게, 2026-12-15 사용자 요청). */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveShowcase, setShowcaseStatus } from "./actions";
+import { suggestEn } from "@/lib/총무/showcaseEn";
 
 export interface ShowItem { id: number; no: string; name: string; nameEn: string; func: string; spec: string; cat: string; status: string; photo: string; edit: string }
 type Lang = "both" | "ko" | "en";
@@ -66,6 +67,19 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     return { id: 0, no: nextNo(prev?.no || last?.no || ""), name: "", nameEn: "", func: "", spec: "", cat: prev?.cat ?? (cat || last?.cat || ""), status: "확인 필요" };
   }, [items, cat]);
   const [dr, setDr] = useState<Draft>(() => blank());
+  // ---- 영문 명칭 자동 (2026-12-16): 같은 명칭이 있으면 그 영문, 없으면 용어표(lib/총무/showcaseEn).
+  //      enAuto = 영문이 비었거나 자동으로 채운 값일 때만 명칭을 따라 바뀜. 사람이 고친 영문은 덮어쓰지 않고 '추천'만 보여 줌.
+  const same = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const i of [...items].sort((a, b) => (a.status === "확정" ? 1 : 0) - (b.status === "확정" ? 1 : 0))) // 확정이 나중에 덮어씀 = 우선
+      if (i.name.trim() && i.nameEn.trim()) m.set(i.name.trim().replace(/\s+/g, " "), i.nameEn.trim());
+    return m;
+  }, [items]);
+  const [enAuto, setEnAuto] = useState(true);
+  const sug = useMemo(() => suggestEn(dr.name, same), [dr.name, same]);
+  const setName = (v: string) => setDr((d) => ({ ...d, name: v, nameEn: enAuto ? suggestEn(v, same).en : d.nameEn }));
+  const setEn = (v: string) => { setDr((d) => ({ ...d, nameEn: v })); setEnAuto(!v.trim()); };
+  const applySug = () => { setDr((d) => ({ ...d, nameEn: sug.en })); setEnAuto(true); };
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
@@ -79,12 +93,14 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
   };
   const open = (it: ShowItem) => {
     setDr({ id: it.id, no: it.no, name: it.name, nameEn: it.nameEn, func: it.func, spec: it.spec, cat: it.cat, status: it.status || "확인 필요" });
+    setEnAuto(!it.nameEn.trim() || it.nameEn.trim() === suggestEn(it.name).en); // 용어표 그대로면 명칭을 따라감, 손본 영문이면 그대로 둠
     setPhoto(null); setMsg("");
     document.querySelector(".gs-ed")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const fresh = () => { setDr(blank()); setPhoto(null); setMsg(""); };
+  const fresh = () => { setDr(blank()); setEnAuto(true); setPhoto(null); setMsg(""); };
   const save = (next: boolean) => start(async () => {
     if (!dr.name.trim()) { setMsg("명칭을 써 주세요"); return; }
+    if (/[가-힣]/.test(dr.nameEn)) { setMsg(`영문 명칭에 한글(${(dr.nameEn.match(/[가-힣]+/g) ?? []).join(", ")})이 남아 있어요. 영어로 고쳐 주세요.`); document.getElementById("sne")?.focus(); return; }
     const fd = new FormData();
     fd.set("id", String(dr.id));
     for (const k of ["no", "name", "nameEn", "func", "spec", "cat", "status"] as const) fd.set(`f_${k}`, dr[k]);
@@ -93,7 +109,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     if (r.error) { setMsg(r.error); return; }
     setMsg(`${dr.no} ${dr.name} · ${r.ok}`);
     router.refresh();
-    if (next) { setDr(blank(dr)); setPhoto(null); }
+    if (next) { setDr(blank(dr)); setEnAuto(true); setPhoto(null); }
     else { setDr((d) => ({ ...d, id: r.id ?? d.id })); setPhoto(null); }
   });
   const flip = (it: ShowItem) => start(async () => { await setShowcaseStatus(it.id, it.status === "확정" ? "확인 필요" : "확정"); router.refresh(); });
@@ -168,8 +184,12 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
             <div><label htmlFor="sno">번호</label><input id="sno" value={dr.no} onChange={(e) => setD("no", e.target.value)} placeholder="예: 1-01" /></div>
             <div><label htmlFor="ssp">규격·재질</label><input id="ssp" value={dr.spec} onChange={(e) => setD("spec", e.target.value)} placeholder="예: 0.18×20×50" /></div>
           </div>
-          <label htmlFor="snm">명칭 (한글)</label><input id="snm" value={dr.name} onChange={(e) => setD("name", e.target.value)} />
-          <label htmlFor="sne">영문 명칭</label><input id="sne" value={dr.nameEn} onChange={(e) => setD("nameEn", e.target.value)} />
+          <label htmlFor="snm">명칭 (한글)</label><input id="snm" value={dr.name} onChange={(e) => setName(e.target.value)} />
+          <label htmlFor="sne">영문 명칭 {dr.name.trim() && enAuto && <span className="gs-en ok">{sug.from === "same" ? "자동 · 같은 명칭의 영문" : "자동 · 용어표"}</span>}</label>
+          <input id="sne" value={dr.nameEn} onChange={(e) => setEn(e.target.value)} placeholder="명칭을 쓰면 자동으로 채워져요" />
+          {!enAuto && sug.en && sug.en !== dr.nameEn.trim() && (
+            <p className="gs-en-hint">추천: <b>{sug.en}</b> <button type="button" className="lnk" onClick={applySug}>이걸로 바꾸기</button> <small>(직접 고친 영문은 그대로 둬요)</small></p>)}
+          {/[가-힣]/.test(dr.nameEn) && <p className="gs-en-hint warn">⚠ 용어표에 없는 말: <b>{(dr.nameEn.match(/[가-힣]+/g) ?? []).join(", ")}</b> — 영어로 직접 고쳐 주세요</p>}
           <label htmlFor="sfn">기능 설명 <span className={`cnt${flen > 60 ? " over" : ""}`}>{flen}자 · 50자 안쪽이 보기 좋아요</span></label>
           <textarea id="sfn" value={dr.func} onChange={(e) => setD("func", e.target.value)} rows={3} />
           <label>분류</label>
