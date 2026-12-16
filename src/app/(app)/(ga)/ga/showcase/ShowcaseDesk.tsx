@@ -23,7 +23,7 @@ const snap = (i: ShowItem): Draft => ({ id: i.id, no: i.no, name: i.name, nameEn
 function Plate({ it, lang, showFunc }: { it: PlateData; lang: Lang; showFunc: boolean }) {
   const fn = showFunc && it.func;
   return (
-    <div className="gs-plate">
+    <div className="gs-plate" data-k={`${it.no}|${it.name}|${it.nameEn}`}>
       <div className="pno">No. {it.no}{it.spec && <em>{it.spec}</em>}</div>
       <div className="tx"><div className="in">
         {lang !== "en" && <div className="nm">{it.name || "명칭"}</div>}
@@ -183,19 +183,34 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
     const r = root.current;
     if (!r) return;
     const plates = [...r.querySelectorAll<HTMLElement>(".gs-plate")].filter((p) => p.offsetParent); // 화면에 보이는 것만
-    const wide = () => plates.some((p) => [...p.querySelectorAll<HTMLElement>(".nm, .ne")].some((e) => e.scrollWidth > e.clientWidth + 1));
+    // 명칭·영문: 모든 명판 함께 줄이되 85%까지만(너무 작아지지 않게), 그래도 넘치는 긴 명칭만 그 명판에서 따로 줄임
+    for (const e of r.querySelectorAll<HTMLElement>(".gs-plate .nm, .gs-plate .ne")) e.style.fontSize = "";
+    const wideOf = (sel: string) => plates.some((p) => [...p.querySelectorAll<HTMLElement>(sel)].some((e) => e.scrollWidth > e.clientWidth + 1));
     const tall = () => plates.some((p) => {
       const tx = p.querySelector<HTMLElement>(".tx"), inn = p.querySelector<HTMLElement>(".tx > .in");
       if (!tx || !inn) return false;
       const pad = parseFloat(getComputedStyle(tx).paddingTop) || 0;
       return inn.offsetHeight + pad > tx.clientHeight + 0.5 || [...p.querySelectorAll<HTMLElement>(".fn")].some((e) => e.scrollWidth > e.clientWidth + 1);
     });
-    let kn = 1, kf = 1, n = 0;
-    const set = () => { r.style.setProperty("--k-nm", kn.toFixed(3)); r.style.setProperty("--k-fn", kf.toFixed(3)); };
+    let kn = 1, ke = 1, kf = 1, n = 0;
+    const set = () => { r.style.setProperty("--k-nm", kn.toFixed(3)); r.style.setProperty("--k-ne", ke.toFixed(3)); r.style.setProperty("--k-fn", kf.toFixed(3)); };
     set();
-    while (wide() && n++ < 60) { kn *= 0.96; set(); }
+    while (kn > 0.85 && wideOf(".nm") && n++ < 30) { kn *= 0.97; set(); }
     n = 0;
-    while (tall() && n++ < 60) { if (kf > 0.55) kf *= 0.95; else kn *= 0.96; set(); }
+    while (ke > 0.85 && wideOf(".ne") && n++ < 30) { ke *= 0.97; set(); }
+    for (const p of plates) for (const e of p.querySelectorAll<HTMLElement>(".nm, .ne")) {
+      let fs = parseFloat(getComputedStyle(e).fontSize), m = 0;
+      while (e.scrollWidth > e.clientWidth + 1 && m++ < 40) { fs *= 0.96; e.style.fontSize = `${fs}px`; }
+    }
+    // 인쇄용(지금은 숨겨진) 명판에도 같은 명판의 따로 줄인 크기를 그대로
+    const own = new Map<string, string[]>();
+    for (const p of plates) own.set(p.dataset.k ?? "", [...p.querySelectorAll<HTMLElement>(".nm, .ne")].map((e) => e.style.fontSize));
+    for (const p of r.querySelectorAll<HTMLElement>(".gs-print .gs-plate")) {
+      const v = own.get(p.dataset.k ?? "");
+      if (v) [...p.querySelectorAll<HTMLElement>(".nm, .ne")].forEach((e, j) => { e.style.fontSize = v[j] ?? ""; });
+    }
+    n = 0;
+    while (tall() && kf > 0.55 && n++ < 60) { kf *= 0.95; set(); }
   }, []);
   useLayoutEffect(() => { fit(); });
   useEffect(() => { document.fonts?.ready.then(fit); }, [fit]);
