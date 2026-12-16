@@ -269,3 +269,8 @@
 .gs-tg { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; } .gs-tg input { width: auto; margin: 0; } .gs-tg small { color: var(--mut); }
 /* 이전으로 되돌리기 (2026-12-16) */
 .gs-undo { margin-left: 0; } .gs-undo:disabled { opacity: .45; cursor: default; }
+/* 명판에 사진 넣기 (2026-12-16, 고를 때만): 오른쪽 30mm 사진 칸, 글자는 그 왼쪽 */
+.gs-plate.wp { padding-right: 37mm; }
+.gs-plate .pph { position: absolute; right: 4mm; top: 4.6mm; bottom: 3.4mm; width: 30mm; border-radius: 1.6mm; background: #f4f6f9; overflow: hidden; display: grid; place-items: center; grid-template: 100% / 100%; }
+.gs-plate .pph img { width: 100%; height: 100%; object-fit: contain; }
+@media print { .gs-plate .pph { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

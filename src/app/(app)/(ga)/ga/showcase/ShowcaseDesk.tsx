@@ -20,10 +20,12 @@ const snap = (i: ShowItem): Draft => ({ id: i.id, no: i.no, name: i.name, nameEn
 
 /** 명판 = D안 '전시관 명판' (2026-12-16 대표님 검토용 시안에서 고름): 왼쪽 세로 막대(로고 빨강·파랑) · No. 번호 · 큰 명칭 ·
  *  기울인 영문 · 가는 구분선 · 기능 · 오른쪽 아래 로고. 사진은 등록할 때만, 명판·인쇄에는 안 나옴 */
-function Plate({ it, lang, showFunc }: { it: PlateData; lang: Lang; showFunc: boolean }) {
+function Plate({ it, lang, showFunc, withPh = false }: { it: PlateData; lang: Lang; showFunc: boolean; withPh?: boolean }) {
   const fn = showFunc && it.func;
+  const ph = withPh && it.photo; // 사진 넣어 인쇄 (2026-12-16): 오른쪽에 사진 칸
   return (
-    <div className="gs-plate" data-k={`${it.no}|${it.name}|${it.nameEn}`}>
+    <div className={`gs-plate${ph ? " wp" : ""}`} data-k={`${it.no}|${it.name}|${it.nameEn}`}>
+      {ph && <div className="pph"><img src={it.photo} alt="" /></div>}
       <div className="pno">No. {it.no}{it.spec && <em>{it.spec}</em>}</div>
       <div className="tx"><div className="in">
         {lang !== "en" && <div className="nm">{it.name || "명칭"}</div>}
@@ -59,7 +61,8 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
   const [off, setOff] = useState<Set<number>>(new Set()); // 인쇄에서 뺀 것 (새로 넣은 것은 저절로 들어감)
   const [lang, setLang] = useState<Lang>("both");
   const [showFunc, setShowFunc] = useState(true);
-  const [showPh, setShowPh] = useState(true); // 갤러리 카드에 사진 함께 (명칭 확인용, 명판·인쇄에는 안 나옴)
+  const [showPh, setShowPh] = useState(true);
+  const [plPh, setPlPh] = useState(false); // 명판에 사진 넣기(인쇄에도) — 기본은 빼기 // 갤러리 카드에 사진 함께 (명칭 확인용, 명판·인쇄에는 안 나옴)
   const [zoom, setZoom] = useState(62);
 
   const list = items.filter((i) => (!cat || i.cat === cat) && (!st || i.status === st) && (!q || `${i.no} ${i.name} ${i.nameEn} ${i.cat}`.toLowerCase().includes(q.toLowerCase())));
@@ -275,7 +278,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
           {msg && <p className="gs-msg">{msg}</p>}
           <div className="gs-live">
             <div><b>실제 크기 미리보기</b> <small>쓰는 대로 바로 바뀌어요 · 10×5cm · 사진은 명판에 안 나와요</small></div>
-            <div className="gs-one"><Plate it={{ ...dr, photo: shownPhoto }} lang={lang} showFunc={showFunc} /></div>
+            <div className="gs-one"><Plate it={{ ...dr, photo: shownPhoto }} lang={lang} showFunc={showFunc} withPh={plPh} /></div>
           </div>
         </div>
 
@@ -289,6 +292,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
           <div className="gg-bar">
             <label>글자 <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}><option value="both">한글 + 영문</option><option value="ko">한글만</option><option value="en">영문만</option></select></label>
             <label>기능 설명 <select value={showFunc ? "y" : "n"} onChange={(e) => setShowFunc(e.target.value === "y")}><option value="y">넣기</option><option value="n">빼기</option></select></label>
+            <label>명판에 사진 <select value={plPh ? "y" : "n"} onChange={(e) => setPlPh(e.target.value === "y")}><option value="n">빼기</option><option value="y">넣기 (인쇄에도)</option></select></label>
             <label className="gs-tg"><input type="checkbox" checked={showPh} onChange={(e) => setShowPh(e.target.checked)} /> 사진 함께 보기 <small>(확인용 · 인쇄 안 됨)</small></label>
             <span style={{ marginLeft: "auto" }}>카드 크기</span><input type="range" min={40} max={100} value={zoom} onChange={(e) => setZoom(+e.target.value)} aria-label="카드 크기" style={{ width: 110 }} />
           </div>
@@ -300,7 +304,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
                   <button type="button" className={`st ${i.status === "확정" ? "ok" : "chk"}`} onClick={() => flip(i)} title="눌러서 확인 필요 ↔ 확정">{i.status || "확인 필요"}</button>
                 </div>
                 {showPh && <button type="button" className="phv" onClick={() => open(i)} aria-label={`${i.no} 사진`}>{i.photo ? <img src={i.photo} alt="" loading="lazy" /> : <span>사진 없음</span>}</button>}
-                <button type="button" className="pv" onClick={() => open(i)} aria-label={`${i.no} ${i.name} 고치기`}><div className="sc"><Plate it={i} lang={lang} showFunc={showFunc} /></div></button>
+                <button type="button" className="pv" onClick={() => open(i)} aria-label={`${i.no} ${i.name} 고치기`}><div className="sc"><Plate it={i} lang={lang} showFunc={showFunc} withPh={plPh} /></div></button>
                 <div className="ft"><span className="who">{!showPh && i.photo ? <img src={i.photo} alt="" /> : null}{i.no} · {i.cat || "분류 없음"}</span><button type="button" className="lnk" onClick={() => open(i)}>고치기 ›</button></div>
               </div>
             ))}
@@ -321,7 +325,7 @@ export default function ShowcaseDesk({ items, cats }: { items: ShowItem[]; cats:
 
       {/* 인쇄 전용: 실제 크기, 명판마다 4mm 틈 */}
       <div className="gs-print">{Array.from({ length: pages }, (_, k) => (
-        <div key={k} className="gs-page">{chosen.slice(k * PER, k * PER + PER).map((i) => <div key={i.id} className="pw"><Plate it={i} lang={lang} showFunc={showFunc} /></div>)}</div>
+        <div key={k} className="gs-page">{chosen.slice(k * PER, k * PER + PER).map((i) => <div key={i.id} className="pw"><Plate it={i} lang={lang} showFunc={showFunc} withPh={plPh} /></div>)}</div>
       ))}</div>
     </div>
   );
