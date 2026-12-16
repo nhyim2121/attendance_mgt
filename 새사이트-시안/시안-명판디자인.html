@@ -132,13 +132,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
 .H .lg{height:3.8mm;align-self:flex-end}
 
 @media print{
-  @page{size:A4 portrait;margin:10mm}
+  @page{size:A4 landscape;margin:8mm} /* 가로: 한 줄에 명판 3장 (90% 크기, 281mm 안에) */
   body{background:#fff}.top,.noprint{display:none!important}
   .wrap{padding:0;max-width:none}
   .intro{padding:0 0 4mm;border-radius:0}
   .opt{border:0!important;box-shadow:none!important;padding:3mm 0;margin:0;break-inside:avoid;border-bottom:.3mm solid #ccd!important;border-radius:0}
   .opt .d{margin-left:0}.row{margin-left:0;gap:3mm}
   .cell{background:none;padding:0}
+  .row{flex-wrap:nowrap}
+  .cell .s{width:90mm!important;height:54mm!important}
+  .cell .s>.p{transform:scale(.9)!important}
+  .intro p{font-size:12px;margin:1mm 0}.opt .d{font-size:12px;margin-bottom:2mm}.opt h2{font-size:15px}
   .opt.sel h2 .k{outline:.6mm solid var(--blue);outline-offset:.6mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -150,7 +154,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
   <div class="seg" id="zoom"><button data-z=".8">작게</button><button data-z="1" class="on">실제 크기</button><button data-z="1.4">크게</button></div>
   <div class="sp"></div>
   <button class="btn g" id="only">고른 것만 보기</button>
-  <button class="btn" onclick="window.print()">🖨 결재용 인쇄</button>
+  <button class="btn" onclick="window.print()" title="A4 가로, 명판은 90% 크기">🖨 결재용 인쇄 (A4 가로)</button>
 </div>
 
 <div class="wrap">
