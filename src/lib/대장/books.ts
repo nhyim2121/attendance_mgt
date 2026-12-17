@@ -82,7 +82,7 @@ export const BOOKS: Book[] = [
     ],
   },
   {
-    key: "vehicles", area: "ga", title: "법인차량 관리", desc: "차량별 보험·검사·리스 만기 알림 (차량관리 홈 /ga/car)", folder: "1. 총무\\5. 차량관리\\5-1. 법인차량 관련",
+    key: "vehicles", area: "ga", title: "법인차량 관리", desc: "차량별 보험·검사·리스 만기 알림 (차량관리 홈 /ga/car, 서류 점검 /ga/car/fleet)", folder: "1. 총무\\5. 차량관리\\5-1. 법인차량 관련",
     day: "bought", title1: "plate", filters: ["dept", "status"], closed: { k: "status", values: ["매각·반납"] },
     fields: [
       { k: "plate", label: "차량번호", type: "text", req: true },
@@ -90,6 +90,12 @@ export const BOOKS: Book[] = [
       { k: "year", label: "연식", type: "text" },
       { k: "fuel", label: "연료", type: "select", options: ["경유", "휘발유", "LPG", "하이브리드", "전기"] },
       { k: "color", label: "색상", type: "text", hide: true },
+      // 2026-12-17 자동차등록증에서 읽는 칸
+      { k: "vtype", label: "차종 구분(등록증)", type: "suggest", options: ["경형 승용", "소형 승용", "중형 승용", "대형 승용", "소형 화물", "중형 화물", "승합"], hide: true },
+      { k: "seats", label: "승차정원", type: "number", hide: true },
+      { k: "vin", label: "차대번호", type: "text", hide: true },
+      { k: "firstReg", label: "최초등록일", type: "date", hide: true },
+      { k: "price", label: "출고(취득)가격", type: "money", hide: true },
       { k: "own", label: "보유 형태", type: "select", options: ["구입", "리스", "렌탈"] },
       { k: "bought", label: "구입·계약일", type: "date" },
       { k: "val", label: "차량가액", type: "money", hide: true },

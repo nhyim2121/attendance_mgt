@@ -262,7 +262,7 @@ const FULL: MenuArea[] = [
       // 차량관리: 차량관리 홈(2026-12-16 시안 A+C 합침) + 법인차량 대장·운행일지·보험료·정비
       ...GA11.slice(3).map(([id]) => (id !== "ga-car" ? soonGroup(id) : { label: "차량관리", home: "/ga/car", items: [
         { href: "/ga/car", label: "차량관리 홈", desc: "차량 × 월 일정판(보험 만기·납부·운행일지·정비·사고) + 보험 만기·올해 보험료·챙길 일", exact: true },
-        { ...book("vehicles"), label: "법인차량 대장" }, book("drivelog"), book("vehpay"), book("vehfix"),
+        { href: "/ga/car/fleet", label: "법인차량 대장", desc: "차 × 서류 점검표(등록증·구입·해마다 보험증권·검사) + 차 한 대 서류함·기본·보험·검사·정비", also: ["/ga/b/vehicles"] }, book("drivelog"), book("vehpay"), book("vehfix"),
       ] })),
     ],
   },
@@ -348,7 +348,7 @@ const EMOJI: Record<string, string> = {
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
-  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
+  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",
