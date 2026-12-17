@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 법인차량 대장</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:500;src:url("../public/fonts/Paperlogy-500.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:700;src:url("../public/fonts/Paperlogy-700.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--ink:#17213a;--mut:#667085;--sub:#4e5968;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--red:#e84340;--ok:#12a150;--warn:#f59f00;
+  --head:"Jalnan2","Paperlogy",sans-serif;--body:"Paperlogy","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button,input,select,textarea{font:inherit}
+.pick{position:sticky;top:0;z-index:30;background:#17213a;color:#fff;display:flex;gap:12px;align-items:center;padding:10px 24px;flex-wrap:wrap}
+.pick b{font:400 16px var(--head)}
+.pick .seg{display:inline-flex;background:#ffffff1a;border-radius:999px;padding:4px}
+.pick .seg button{border:0;background:none;color:#c9d3e6;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.pick .seg button.on{background:#fff;color:var(--navy)}
+.pick small{color:#aab6cc}
+.nav1{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:22px;align-items:center;padding:0 28px;height:54px}
+.nav1 .logo{font:400 18px var(--head);color:var(--navy)}
+.nav1 a{color:var(--sub);font-weight:700;font-size:14px;text-decoration:none}.nav1 a.on{color:var(--navy)}
+.nav2{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px 28px;overflow:auto}
+.nav2 a{white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--sub);padding:6px 12px;border-radius:999px;text-decoration:none}
+.nav2 a.on{background:#eef3fd;color:var(--navy);font-weight:800}
+.main{max-width:1760px;margin:0 auto;padding:20px 28px 60px}
+.hd{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.hd small{color:var(--mut);display:block}.hd h1{margin:2px 0 0;font:400 26px var(--head);color:var(--navy)}
+.hd .sp{margin-left:auto}
+.btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--blue);color:#fff;font-weight:800;white-space:nowrap}
+.btn.g{background:#fff;color:var(--navy);box-shadow:0 1px 3px #0c399414}
+.btn.s{padding:5px 11px;font-size:13px;border-radius:8px}
+.card{background:#fff;border-radius:18px;padding:18px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.r{background:#fdecec;color:#d92d20}.pill.o{background:#fff4e0;color:#c26a00}.pill.g{background:#e6f6ec;color:var(--ok)}.pill.b{background:#eef3fd;color:var(--navy)}.pill.n{background:#f2f4f7;color:var(--sub)}
+.mut{color:var(--mut)}.tip{font-size:12.5px;color:var(--mut)}
+.plate{display:inline-block;font:800 13.5px var(--body);border:1.5px solid #17213a;border-radius:5px;padding:0 7px;background:#fff;letter-spacing:.3px;white-space:nowrap}
+.plate.big{font-size:20px;padding:2px 12px;border-width:2px;border-radius:7px}
+.v{display:none}.v.on{display:block}
+/* 걸러보기 줄 */
+.flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:0;background:#fff;color:var(--sub);font-weight:700;font-size:13.5px;border-radius:999px;padding:6px 13px;cursor:pointer;box-shadow:0 1px 2px #0c39940d}
+.chip b{color:var(--navy);margin-left:3px}
+.chip.on{background:var(--navy);color:#fff}.chip.on b{color:#fff}
+.flt .sep{width:1px;height:22px;background:#d5dbe5;margin:0 4px}
+.flt .q{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;width:240px}
+/* 확인할 것 띠 */
+.warn{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-bottom:14px}
+.warn div{background:#fff;border-radius:12px;padding:8px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px;border-left:4px solid var(--warn)}
+.warn div.r{border-color:var(--red)}.warn div.b{border-color:var(--blue)}
+/* ===== A 대장 표 ===== */
+.a-wrap{display:grid;grid-template-columns:minmax(0,1fr) 0;gap:0;transition:.2s}
+.a-wrap.open{grid-template-columns:minmax(0,1fr) 440px;gap:16px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;background:#fff;border-radius:18px;overflow:hidden}
+.t th{font-size:12.5px;color:var(--mut);font-weight:700;text-align:left;padding:11px 10px;background:#f7f9fc;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:10px;border-bottom:1px solid #f0f2f6;vertical-align:middle}
+.t td.r,.t th.r{text-align:right}.t td.c,.t th.c{text-align:center}
+.t tr.g td{background:#fbfcfe;font-weight:800;color:var(--navy);font-size:13px;padding:7px 12px}
+.t tr.g td small{color:var(--mut);font-weight:600;margin-left:8px}
+.t tr.row{cursor:pointer}.t tr.row:hover td{background:#f5f8fe}
+.t tr.row.sel td{background:#eaf1fe}
+.t .car{display:flex;align-items:center;gap:10px}
+.t .car svg{width:64px;height:auto;flex:none}
+.t .car b{display:block;font-size:14.5px}
+.t .car small{color:var(--mut);font-size:12px}
+.t .two b,.t .two small{white-space:nowrap}
+.a-wrap.open .hx{display:none}
+.t .two b{display:block;font-weight:700}.t .two small{display:block;color:var(--mut);font-size:12px}
+.t .docs{display:flex;gap:4px;flex-wrap:wrap}
+.t .docs span{font-size:11.5px;font-weight:700;background:#f2f4f7;color:var(--sub);border-radius:6px;padding:1px 6px}
+.won{font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tfoot td{font-weight:800;background:#f7f9fc;border-bottom:0}
+/* 오른쪽 상세·수정 */
+.side{background:#fff;border-radius:18px;overflow:hidden;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto}
+.a-wrap:not(.open) .side{display:none}
+.side .top{padding:18px 18px 12px;background:linear-gradient(#f3f7fe,#fff);position:relative}
+.side .top .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer}
+.side .top svg{width:150px;display:block;margin:0 auto 6px}
+.side .top h2{margin:6px 0 0;font:400 19px var(--head);text-align:center}
+.side .top p{margin:2px 0 0;text-align:center;color:var(--mut);font-size:13px}
+.side .tabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px}
+.side .tabs button{border:0;background:none;padding:10px 10px;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:2.5px solid transparent}
+.side .tabs button.on{color:var(--navy);border-color:var(--navy)}
+.side .bd{padding:14px 18px 18px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fm label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);font-weight:700}
+.fm label.w{grid-column:1/-1}
+.fm input,.fm select,.fm textarea{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:14px;color:var(--ink);background:#fff;font-weight:500}
+.fm input.from{background:#f6f9ff;border-color:#d6e2fb}
+.fm .hint{font-size:11.5px;color:#3a6fd8;font-weight:600}
+.sec{font-size:12.5px;font-weight:800;color:var(--navy);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.sec:first-child{margin-top:0}
+.sec small{color:var(--mut);font-weight:600}
+.doc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#f7f9fc;margin-bottom:6px;font-size:13.5px}
+.doc i{font-style:normal;font-size:18px}.doc b{font-weight:700}.doc small{margin-left:auto;color:var(--mut)}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini th{color:var(--mut);font-weight:700;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);font-size:12px}
+.mini td{padding:6px 4px;border-bottom:1px solid #f2f4f7}.mini td.r{text-align:right}
+.foot{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
+.foot .btn{flex:1}
+/* ===== B 등록증 카드 ===== */
+.b-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grp{font:400 16px var(--head);color:var(--navy);margin:18px 0 10px;display:flex;align-items:baseline;gap:8px}
+.grp:first-child{margin-top:0}
+.grp small{font:600 13px var(--body);color:var(--mut)}
+.rc{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:2px solid transparent;transition:.15s}
+.rc:hover{border-color:#cddcf8;box-shadow:0 10px 24px #0c399412}
+.rc .hdr{display:flex;gap:14px;padding:16px 16px 12px;align-items:center;background:linear-gradient(120deg,#f5f8fd,#fff)}
+.rc .hdr svg{width:120px;flex:none}
+.rc .hdr .tx{flex:1}
+.rc .hdr h3{margin:6px 0 0;font:400 17px var(--head)}
+.rc .hdr p{margin:1px 0 0;font-size:12.5px;color:var(--mut)}
+.rc .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+.rc .st div{border-radius:12px;padding:8px 10px;background:#f7f8fa}
+.rc .st div.r{background:#fdecec}.rc .st div.o{background:#fff4e0}.rc .st div.g{background:#eaf7ef}
+.rc .st small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.rc .st b{font-size:14px;display:block}
+.rc .st em{font-style:normal;font-size:11.5px;color:var(--sub)}
+.rc dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 10px;margin:12px 16px 0;font-size:13px}
+.rc dt{color:var(--mut);font-weight:700;font-size:12px;align-self:center}
+.rc dd{margin:0;font-weight:600}
+.rc .dc{display:flex;gap:5px;flex-wrap:wrap;padding:12px 16px 0}
+.rc .dc span{font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px;background:#eef3fd;color:var(--navy);cursor:pointer}
+.rc .dc span.no{background:#f2f4f7;color:#98a2b3}
+.rc .ac{display:flex;gap:6px;padding:12px 16px 14px;margin-top:auto}
+.rc .ac .btn{flex:1;padding:7px 8px;font-size:13px}
+/* ===== C 목록 + 차 한 대 ===== */
+.c-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.c-list{background:#fff;border-radius:18px;padding:8px;position:sticky;top:64px}
+.c-list .gh{font-size:12px;font-weight:800;color:var(--mut);padding:10px 10px 4px}
+.c-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;cursor:pointer}
+.c-it:hover{background:#f5f8fe}.c-it.on{background:#eaf1fe}
+.c-it svg{width:56px;flex:none}
+.c-it .tx{flex:1}.c-it b{display:block;font-size:14px}.c-it small{color:var(--mut);font-size:12px}
+.c-it .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.c-det{display:flex;flex-direction:column;gap:14px}
+.c-hero{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center}
+.c-hero .pic{background:linear-gradient(#f5f8fd,#e9eef7);border-radius:16px;height:150px;display:grid;place-items:center}
+.c-hero .pic svg{width:220px}
+.c-hero h2{margin:8px 0 2px;font:400 24px var(--head)}
+.c-hero .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.c-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.c-kpi .card{padding:14px 16px}
+.c-kpi small{display:block;color:var(--mut);font-weight:700;font-size:12.5px}
+.c-kpi b{font:400 22px var(--head);display:block;margin:3px 0 2px}
+.c-tabs{display:flex;gap:6px}
+.c-tabs button{border:0;background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;color:var(--sub);cursor:pointer}
+.c-tabs button.on{background:var(--navy);color:#fff}
+.c-two{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:0;font-size:14px}
+.kv div{padding:8px 4px;border-bottom:1px solid #f2f4f7}
+.kv div:nth-child(odd){color:var(--mut);font-weight:700;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:14px;height:150px;padding:10px 6px 0}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.bars i{display:block;width:100%;max-width:56px;border-radius:8px 8px 3px 3px;background:#c9d9f7}
+.bars div.cur i{background:var(--navy)}
+.tl{position:relative;padding-left:18px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#e3e8ef}
+.tl div{position:relative;padding:5px 0 9px;font-size:13.5px}
+.tl div:before{content:"";position:absolute;left:-17px;top:10px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--navy)}
+.tl div.old:before{border-color:#c5ccd8}.tl div.bad:before{border-color:var(--red)}
+.tl small{color:var(--mut);display:block;font-size:12px}
+.empty{padding:26px;text-align:center;color:var(--mut);font-size:14px;background:#f7f9fc;border-radius:14px}
+.src{font-size:12.5px;color:var(--mut);margin:14px 2px 0}
+.fab{position:fixed;right:28px;bottom:28px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-weight:800;box-shadow:0 8px 24px #3182f655;cursor:pointer;z-index:10}
+
+/* ===== D 엑셀처럼 바로 고치는 표 ===== */
+.d-bar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.d-bar .chg{background:#fff4e0;color:#c26a00;font-weight:800;border-radius:999px;padding:5px 12px;font-size:13px}
+.d-wrap{background:#fff;border-radius:16px;overflow:auto;max-height:640px;border:1px solid var(--line)}
+table.x{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:100%}
+.x th{position:sticky;top:0;z-index:2;background:#f2f5fa;color:var(--sub);font-size:12px;font-weight:800;text-align:left;padding:8px 8px;border-right:1px solid #e3e8ef;border-bottom:1px solid #d5dbe5;white-space:nowrap}
+.x th small{display:block;font-weight:600;color:#3a6fd8;font-size:10.5px}
+.x td{border-right:1px solid #eef1f5;border-bottom:1px solid #eef1f5;padding:0;white-space:nowrap}
+.x td.fix,.x th.fix{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #d5dbe5}
+.x th.fix{z-index:3;background:#f2f5fa}
+.x td.n{color:var(--mut);font-size:12px;text-align:center;padding:0 6px;background:#fafbfd}
+.x input,.x select{border:0;background:transparent;padding:7px 8px;font-size:13.5px;width:100%;min-width:90px;outline:0;color:var(--ink)}
+.x input:focus,.x select:focus{background:#eaf1fe;box-shadow:inset 0 0 0 2px var(--blue)}
+.x td.reg input{color:#1d4fb8}
+.x td.emp{background:#fffbeb}.x td.emp input::placeholder{color:#c79a2c;font-weight:700}
+.x td.chd{background:#fff4e0}
+.x td.bad input{color:#d92d20;font-weight:800}
+.x td.warnc input{color:#c26a00;font-weight:800}
+.x tr.gx td{background:#f7f9fc;font-weight:800;color:var(--navy);font-size:12.5px;padding:5px 10px}
+.x tr.add td{color:var(--blue);font-weight:800;padding:8px 10px;cursor:pointer;background:#fbfcff}
+/* ===== E 차 한 대의 몇 해 ===== */
+.e-card{background:#fff;border-radius:18px;padding:16px 18px}
+.e-axis,.e-row{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:center}
+.e-axis .yrs{display:grid;grid-template-columns:repeat(15,1fr);font-size:12px;color:var(--mut);font-weight:700}
+.e-axis .yrs span{border-left:1px solid #e3e8ef;padding-left:4px}
+.e-axis .yrs span.now{color:var(--red)}
+.e-row{border-top:1px solid #f0f2f6;padding:8px 0;cursor:pointer}
+.e-row:hover{background:#f8faff}
+.e-row .who{display:flex;gap:10px;align-items:center}
+.e-row .who svg{width:58px;flex:none}
+.e-row .who b{display:block;font-size:14px}.e-row .who small{font-size:12px;color:var(--mut)}
+.e-tr{position:relative;height:58px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/15 - 1px),#eef1f5 calc(100%/15 - 1px) calc(100%/15))}
+.e-tr .own{position:absolute;top:6px;height:10px;border-radius:5px;background:#c9d9f7}
+.e-tr .own:after{content:"";position:absolute;right:-6px;top:-3px;width:0;height:0;border-left:7px solid #c9d9f7;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.e-tr .ins{position:absolute;top:21px;height:12px;border-radius:3px;background:var(--navy);opacity:.85;border-right:2px solid #fff}
+.e-tr .ins.miss{background:repeating-linear-gradient(45deg,#fdecec 0 4px,#f5b5b0 4px 7px);opacity:1}
+.e-tr .insp{position:absolute;top:38px;height:12px;border-radius:3px;background:#12a150;opacity:.75;border-right:2px solid #fff}
+.e-tr .insp.unk{background:repeating-linear-gradient(45deg,#fff4e0 0 4px,#f5c46b 4px 7px);opacity:1}
+.e-tr .now{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.e-tr .mk{position:absolute;top:2px;font-size:13px;transform:translateX(-50%)}
+.e-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:10px}
+.e-leg i{display:inline-block;width:22px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.e-note{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.e-note .card{padding:14px 16px;font-size:13.5px}
+.e-note b{display:block;color:var(--navy);margin-bottom:4px}
+/* ===== F 서류함 ===== */
+.f-card{background:#fff;border-radius:18px;padding:6px 6px 10px;overflow:auto}
+table.fx{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.fx th{font-size:12px;color:var(--mut);font-weight:700;padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.fx th.fg{color:var(--navy);font-weight:800;border-bottom:0;padding-bottom:0}
+.fx td{padding:7px 5px;border-bottom:1px solid #f2f4f7;text-align:center}
+.fx td.car{text-align:left;white-space:nowrap}
+.fx td.car small{color:var(--mut);margin-left:6px}
+.fx .d{display:inline-grid;place-items:center;width:30px;height:26px;border-radius:7px;font-size:13px;font-weight:800;cursor:pointer}
+.fx .d.ok{background:#e6f6ec;color:var(--ok)}
+.fx .d.two{background:#d4efe0;color:#0b7a3b}
+.fx .d.no{background:#fdecec;color:#d92d20}
+.fx .d.na{background:transparent;color:#d0d5dd;cursor:default}
+.fx .d.old{background:#fff4e0;color:#c26a00}
+.fx td.sum{font-weight:800;color:var(--navy)}
+.fx td.sep,.fx th.sep{border-left:2px solid #eef1f5}
+.f-side{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.f-side .card{padding:14px 16px;font-size:13.5px}
+.f-side b{display:block;margin-bottom:6px}
+.f-side li{margin:2px 0}
+.drop{border:2px dashed #c5d3ee;border-radius:14px;padding:16px;text-align:center;color:var(--navy);font-weight:700;background:#f7faff;margin-top:14px}
+
+/* ===== G = B + C + F 합침 ===== */
+.g-top{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:14px;cursor:pointer}
+.g-top b{color:var(--navy)}.g-top .pill{margin-left:4px}.g-top .arr{margin-left:auto;color:var(--mut);font-weight:700;font-size:13px}
+.g-mx{display:none;margin-bottom:14px}.g-mx.on{display:block}
+.g-wrap{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;align-items:start}
+.g-list{display:flex;flex-direction:column;gap:8px;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;padding-right:4px}
+.g-list .gh{font:400 14px var(--head);color:var(--navy);margin:6px 2px 0;display:flex;gap:6px;align-items:baseline}
+.g-list .gh small{font:600 12px var(--body);color:var(--mut)}
+.gc{background:#fff;border-radius:16px;padding:12px 14px;border:2px solid transparent;cursor:pointer;transition:.12s}
+.gc:hover{border-color:#cddcf8}.gc.on{border-color:var(--navy);box-shadow:0 8px 20px #0c399418}
+.gc .r1{display:flex;gap:10px;align-items:center}
+.gc .r1 svg{width:76px;flex:none}
+.gc .r1 .tx{flex:1}.gc .r1 b{display:block;font-size:14.5px;margin-top:3px}.gc .r1 small{font-size:12px;color:var(--mut)}
+.gc .r2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.gc .r2 div{border-radius:9px;padding:5px 8px;background:#f7f8fa;font-size:11px;color:var(--mut);font-weight:700;line-height:1.3}
+.gc .r2 div b{display:block;font-size:13px;color:var(--ink)}
+.gc .r2 div.r{background:#fdecec}.gc .r2 div.o{background:#fff4e0}.gc .r2 div.g{background:#eaf7ef}
+.gc .meter{display:block;height:5px;border-radius:9px;background:#eef1f5;margin-top:3px;overflow:hidden}.gc .meter i{display:block;height:100%;background:var(--ok)}
+.g-det{display:flex;flex-direction:column;gap:14px}
+.g-hero{display:grid;grid-template-columns:240px 1fr 330px;gap:20px;align-items:center}
+.g-hero .pic{background:linear-gradient(#f5f8fd,#e9eef7);border-radius:16px;height:140px;display:grid;place-items:center}
+.g-hero .pic svg{width:200px}
+.g-hero h2{margin:8px 0 2px;font:400 24px var(--head)}
+.g-hero dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px;background:#f7f9fc;border-radius:14px;padding:12px 14px}
+.g-hero dt{color:var(--mut);font-weight:700;font-size:12px}.g-hero dd{margin:0;font-weight:600}
+.g-hero dl .h{grid-column:1/-1;font-size:11.5px;color:#3a6fd8;font-weight:800;margin-bottom:2px}
+.box{background:#fff;border-radius:18px;padding:16px 18px}
+.box h4{margin:0 0 10px;font-size:14px;display:flex;gap:8px;align-items:center}
+.box h4 small{color:var(--mut);font-weight:600}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dt{border-radius:14px;padding:12px 14px;background:#f7f9fc;display:flex;flex-direction:column;gap:4px;cursor:pointer;border:1.5px solid transparent}
+.dt:hover{border-color:#cddcf8}
+.dt .i{font-size:20px}.dt b{font-size:14px}.dt small{font-size:12px;color:var(--mut)}
+.dt.ok{background:#eef9f2}.dt.ok small{color:var(--ok);font-weight:700}
+.dt.no{background:#fff;border:1.5px dashed #f2a39d}.dt.no small{color:#d92d20;font-weight:800}
+.dt.old{background:#fff8ec;border:1.5px dashed #f5c46b}.dt.old small{color:#c26a00;font-weight:800}
+.dt.na{opacity:.45}
+.yrow{display:flex;gap:8px;flex-wrap:wrap}
+.yc{min-width:74px;border-radius:12px;padding:8px 10px;text-align:center;font-size:12px;cursor:pointer;border:1.5px solid transparent}
+.yc b{display:block;font-size:15px}
+.yc.ok{background:#eef9f2;color:var(--ok)}.yc.ok b{color:var(--ink)}
+.yc.two{background:#d4efe0;color:#0b7a3b}.yc.two b{color:var(--ink)}
+.yc.no{background:#fff;border:1.5px dashed #f2a39d;color:#d92d20;font-weight:800}
+.yc.cur{box-shadow:inset 0 0 0 2px var(--navy)}
+.g-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* 인쇄: A4 가로 한 장, 표만 */
+.pr-title{display:none}
+@media print{
+  .a-wrap .hx{display:table-cell!important}
+  @page{size:A4 landscape;margin:6mm}
+  body{background:#fff;font-size:10.5px}
+  .pick,.nav1,.nav2,.hd .sp,.flt,.warn,.side,.fab,.src,#vB,#vC,#vD,#vE,#vF,#vG{display:none!important}
+  #vA{display:block!important}
+  .main{max-width:none;padding:0}
+  .hd{display:none}
+  .pr-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3mm}
+  .pr-title b{font:400 17px var(--head);color:var(--navy)}
+  .a-wrap,.a-wrap.open{display:block}
+  table.t{border-radius:0;font-size:10.5px}
+  .t th{padding:2.2mm 1.6mm;font-size:9.5px}
+  .t td{padding:1.1mm 1.4mm}
+  .t tr.g td{padding:1mm 2mm}
+  .t .docs{flex-wrap:nowrap}
+  .t .docs span{font-size:9px}
+  .t .car small,.t .two small{font-size:9.5px}
+  .t .car svg{width:10mm}
+  .t tr.row.sel td{background:none}
+  .pill{font-size:9px;padding:0 5px}
+}
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>시안 · 법인차량 대장</b>
+  <div class="seg" id="pk"><button data-v="G" class="on">★ B+C+F 합침</button><button data-v="A">A 대장 표 + 옆 수정창</button><button data-v="B">B 등록증 카드</button><button data-v="C">C 목록 + 차 한 대</button><button data-v="D">D 엑셀처럼 바로 고치기</button><button data-v="E">E 차마다 몇 해 이력</button><button data-v="F">F 서류함 점검</button></div>
+  <small>실제 자료: 대장 9대 · 보험료 납부 46건 · 자동차등록증 9장(검사 유효기간·차대번호·출고가격 읽음)</small>
+</div>
+<div class="nav1"><span class="logo">SN 통합관리</span><a class="on">01 총무관리</a><a>02 인사노무</a><a>03 재무회계</a><a>04 영업</a><a>05 생산</a><a>06 품질</a></div>
+<div class="nav2"><a>총무 홈</a><a>일반행정</a><a>자산관리</a><a>차량관리 홈</a><a class="on">법인차량 대장</a><a>운행일지</a><a>차량 보험료 납부</a><a>차량 정비·사고·과태료</a></div>
+
+<div class="main">
+  <div class="hd">
+    <div><small>01 총무관리 › 차량관리</small><h1>법인차량 대장</h1></div>
+    <div class="sp"></div>
+    <button class="btn g" onclick="print()">🖨 인쇄 (A4 가로 한 장)</button>
+    <button class="btn g">⬇ 엑셀</button>
+    <button class="btn">＋ 차량 등록</button>
+  </div>
+
+  <div class="flt" id="flt"></div>
+  <div class="warn" id="warn"></div>
+
+  <!-- A -->
+  <section class="v" id="vA">
+    <div class="pr-title"><b>법인차량 현황</b><span id="prDay"></span></div>
+    <div class="a-wrap open" id="aWrap">
+      <div><table class="t" id="aT"></table></div>
+      <aside class="side" id="aSide"></aside>
+    </div>
+    <p class="src">줄을 누르면 오른쪽에서 바로 고쳐요. 파란 칸은 자동차등록증에서 읽어 온 값. 인쇄하면 오른쪽 창·버튼은 빠지고 표만 A4 가로 한 장에 꽉 차게 나와요.</p>
+  </section>
+
+  <!-- B -->
+  <section class="v" id="vB"><div id="bBody"></div>
+    <p class="src">한 장이 자동차등록증 한 장 느낌. 서류 칩을 누르면 해당 PDF(등록증·보험증권·구입 서류)를 바로 열어요.</p>
+  </section>
+
+
+
+  <!-- G -->
+  <section class="v on" id="vG">
+    <div class="g-top" id="gTop"></div>
+    <div class="g-mx" id="gMx"><div class="f-card"><table class="fx" id="gFx"></table></div></div>
+    <div class="g-wrap"><div class="g-list" id="gList"></div><div class="g-det" id="gDet"></div></div>
+  </section>
+  <!-- D -->
+  <section class="v" id="vD">
+    <div class="d-bar"><span class="chg" id="dChg">바뀐 칸 0</span><button class="btn s">저장</button><button class="btn g s">↶ 되돌리기</button>
+      <span class="tip">칸을 눌러 바로 고쳐요 · 엑셀에서 복사해 붙여 넣기 가능 · 파란 글씨 = 등록증에서 읽음 · 노란 칸 = 비어 있음</span></div>
+    <div class="d-wrap"><table class="x" id="dT"></table></div>
+    <p class="src">지금 쓰시던 '차량관리 프로그램.xlsm' 과 같은 느낌. 칸이 많아 옆으로 밀어서 봐요(차량번호 칸은 고정).</p>
+  </section>
+  <!-- E -->
+  <section class="v" id="vE">
+    <div class="e-card"><div class="e-axis"><div class="tip">2017 ~ 2031 · 줄 = 차 한 대</div><div class="yrs" id="eYrs"></div></div><div id="eRows"></div>
+      <div class="e-leg"><span><i style="background:#c9d9f7"></i>가지고 있는 기간</span><span><i style="background:#0c3994"></i>보험 기간(증권 1장)</span><span><i style="background:repeating-linear-gradient(45deg,#fdecec 0 4px,#f5b5b0 4px 7px)"></i>증권 없음</span><span><i style="background:#12a150;opacity:.75"></i>검사 유효기간</span><span><i style="background:repeating-linear-gradient(45deg,#fff4e0 0 4px,#f5c46b 4px 7px)"></i>검사 모름(사본 오래됨)</span><span><i style="background:#e84340;width:3px"></i>오늘</span></div></div>
+    <div class="e-note">
+      <div class="card"><b>보험 만기 날짜 맞추기</b>2024.05 → 2025.04 → 2026.02.26 으로 여러 대 만기를 한 날로 모아 왔어요. 지금 2/26에 5대.</div>
+      <div class="card"><b>86버 1340 2018~19 증권 없음</b>보험료 납부 대장에도 그해 금액이 비어 있어요. 증권 찾으면 올리기.</div>
+      <div class="card"><b>검사 줄이 끊긴 차 5대</b>노란 빗금부터는 기록이 없어요. 새 등록증 한 장이면 채워져요.</div>
+    </div>
+  </section>
+  <!-- F -->
+  <section class="v" id="vF">
+    <div class="f-card"><table class="fx" id="fT"></table></div>
+    <div class="f-side">
+      <div class="card"><b style="color:#d92d20">빠진 서류</b><ul id="fMiss" style="margin:0;padding-left:18px"></ul></div>
+      <div class="card"><b>칸 읽는 법</b><span class="fx"><span class="d ok">✓</span></span> 있음 · <span class="fx"><span class="d two">2</span></span> 2개(나이 변경 등) · <span class="fx"><span class="d no">✕</span></span> 없음 · <span class="fx"><span class="d old">!</span></span> 오래돼서 새로 필요 · 빈칸 = 그 해엔 차가 없음<br><br>칸을 누르면 파일을 열고, 빨간 칸을 누르면 바로 올리기.</div>
+      <div class="card"><b>폴더와 다른 점</b>86버 1340 폴더 이름은 '포터'인데 등록증은 '봉고Ⅲ 1톤'.<br>805나 3568 등록증이 2개(같은 내용).<br>243소 5400 증권 중 파일 이름이 숫자뿐인 것 1개.</div>
+    </div>
+    <div class="drop">📂 파일을 여기에 끌어다 놓으면 이름(#3568, 26.01.17~27.01.17 등)을 보고 차·서류 칸을 알아서 찾아 넣어요</div>
+  </section>
+  <!-- C -->
+  <section class="v" id="vC">
+    <div class="c-wrap"><div class="c-list" id="cList"></div><div class="c-det" id="cDet"></div></div>
+  </section>
+</div>
+<button class="fab">＋ 차량 등록</button>
+
+<script>
+const TODAY = new Date("2026-12-17");
+const dd = (s) => Math.round((new Date(s) - TODAY) / 864e5);
+const won = (n) => (n || 0).toLocaleString("ko-KR");
+const man = (n) => (Math.round(n / 1e4)).toLocaleString("ko-KR") + "만";
+const dot = (s) => s ? s.replaceAll("-", ".") : "";
+// 실제 자료: 대장(ledger_rows vehicles) + 보험료 납부(vehpay) + 자동차등록증 PDF 9장 + 폴더 서류 수
+// insp: 등록증 '검사 유효기간' 마지막 줄. cur=false 이면 등록증 사본이 오래돼서 지금 만기를 모름
+const CARS = [
+  { plate: "86버 1340", name: "봉고Ⅲ 1톤", kind: "truck", type: "소형 화물", year: 2018, fuel: "경유", color: "순백색", c: "#f1f3f6", seats: 6, vin: "KNCSJY76AJK194957", first: "2017-06-30", bought: "2017-06-30", price: 16010000, own: "구입", dept: "현장팀", who: "조진호", ins: "2027-02-26", cond: "만30세 이상 · 누구나", log: "써야 함", insp: { to: "2025-07-31", cur: false, hist: [["2017-06-30", "2018-06-29"], ["2018-06-30", "2019-06-29"], ["2019-06-30", "2020-06-29"], ["2020-08-01", "2021-07-31"], ["2021-08-01", "2022-07-31"], ["2023-08-01", "2024-07-31"], ["2024-08-01", "2025-07-31"]] }, p: [537990, 530330, 562470], docs: { 등록증: 1, 보험증권: 9, 구입: 5 } },
+  { plate: "82저 5859", name: "봉고Ⅲ 1톤", kind: "truck", type: "소형 화물", year: 2020, fuel: "경유", color: "", c: "#f1f3f6", seats: 6, vin: "KNCSJY76BLK430608", first: "2020-04-02", bought: "2020-04-01", price: 16965454, own: "구입", dept: "현장팀", who: "조진호", ins: "2027-02-26", cond: "만21세 이상 · 누구나", log: "써야 함", insp: { to: "2021-04-01", cur: false, hist: [["2020-04-02", "2021-04-01"]] }, p: [755740, 631220, 653150], docs: { 등록증: 1, 보험증권: 8, 구입: 7 } },
+  { plate: "805나 3568", name: "봉고Ⅲ 1톤", kind: "truck", type: "소형 화물", year: 2022, fuel: "경유", color: "진감청", c: "#1f3a6e", seats: 3, vin: "KNCSJZ76BNK593053", first: "2022-01-19", bought: "2022-01-17", price: 18320000, own: "구입", dept: "현장팀", who: "조진호", ins: "2027-01-17", cond: "만21세 이상 · 누구나", log: "써야 함", insp: { to: "2027-01-18", cur: true, hist: [["2022-01-19", "2023-01-18"], ["2023-01-19", "2024-01-18"], ["2024-01-19", "2026-01-18"], ["2026-01-19", "2027-01-18"]] }, p: [1080570, 760890, 723920], docs: { 등록증: 2, 보험증권: 7, 구입: 3, 진단서: 1 } },
+  { plate: "245누 9972", name: "스타리아 9인승", kind: "van", type: "대형 승용", year: 2025, fuel: "경유", color: "어비스 블랙펄", c: "#1b1d22", seats: 9, vin: "KMHYA811BSU234819", first: "2025-02-28", bought: "2025-02-06", price: 32066363, own: "구입", dept: "현장팀", who: "조진호", ins: "2027-02-26", cond: "만21세 이상 · 누구나", log: "써야 함", insp: { to: "2030-02-27", cur: true, hist: [["2025-02-28", "2030-02-27"]] }, p: [0, 820770, 769040], docs: { 등록증: 1, 보험증권: 2, 구입: 2, 점검: 1 } },
+  { plate: "334보 1199", name: "쏘렌토", kind: "suv", type: "대형 승용", year: 2021, fuel: "경유", color: "미네랄 블루", c: "#4a6d8c", seats: 5, vin: "KNARL81BGMA109474", first: "2021-06-25", bought: "2021-06-25", price: 31136121, own: "구입", dept: "영업팀", who: "임택권", ins: "2027-02-26", cond: "만43세 이상 · 임직원 한정", log: "안 씀", insp: { to: "2025-06-24", cur: false, hist: [["2021-06-25", "2025-06-24"]] }, p: [1137320, 1452270, 1328900], docs: { 등록증: 1, 보험증권: 6, 구입: 4 } },
+  { plate: "243소 5400", name: "쏘나타", kind: "sedan", type: "중형 승용", year: 2026, fuel: "휘발유", color: "녹턴 그레이 메탈릭", c: "#5c6168", seats: 5, vin: "KMHL2412BTA599979", first: "2026-08-18", bought: "2026-08-14", price: 29981818, own: "구입", dept: "영업팀", who: "김운경", ins: "2027-08-14", cond: "만48세 이상 · 임직원 한정", log: "안 씀", insp: { to: "2031-08-17", cur: true, hist: [["2026-08-18", "2031-08-17"]] }, p: [0, 0, 691300], docs: { 등록증: 1, 보험증권: 2, 구입: 4 } },
+  { plate: "337저 8478", name: "모닝", kind: "sedan", type: "경형 승용", year: 2022, fuel: "휘발유", color: "", c: "#e9ecf1", seats: 5, vin: "KNAB1518BNT922327", first: "2022-02-04", bought: "2022-02-03", price: 12655455, own: "구입", dept: "관리팀", who: "윤정아", ins: "2027-02-03", cond: "만43세 이상 · 임직원 한정", log: "안 씀", insp: { to: "2026-02-03", cur: false, hist: [["2022-02-04", "2026-02-03"]] }, p: [1298430, 972280, 620610], docs: { 등록증: 1, 보험증권: 6, 구입: 8 } },
+  { plate: "148고 2456", name: "BMW 740i", kind: "sedan", type: "대형 승용", year: 2023, fuel: "하이브리드", color: "", c: "#20242b", seats: 5, vin: "WBA21EH04PCM93405", first: "2023-09-18", bought: "2023-09-18", price: 124025455, own: "구입", dept: "임원", who: "대표님", ins: "2027-09-18", cond: "만26세 이상 · 임직원 한정", log: "안 씀", insp: { to: "2027-09-17", cur: true, hist: [["2023-09-18", "2027-09-17"]] }, p: [1441450, 1911860, 1586670], docs: { 등록증: 1, 보험증권: 4, 구입: 22 } },
+  { plate: "333버 2759", name: "그랜저", kind: "sedan", type: "대형 승용", year: 2018, fuel: "LPG", color: "", c: "#2b2f36", seats: 5, vin: "KMHF641NBJA171013", first: "2018-04-27", bought: "2022-05-11", price: 26573636, own: "구입(중고)", dept: "임원", who: "사모님", ins: "2027-02-26", cond: "만35세 이상 · 임직원 한정", log: "안 씀", insp: { to: "2022-04-26", cur: false, hist: [["2020-04-27", "2021-04-26", "정기"], ["2021-04-27", "2022-04-26", "종합"]] }, p: [516790, 585800, 638250], docs: { 등록증: 1, 보험증권: 6, 구입: 2 }, note: "2022.05 이전 등록 (전 번호 48하8779)" },
+];
+const DEPTS = [["현장팀", "화물·승합 · 누구나 운전"], ["영업팀", "임직원 한정"], ["관리팀", "임직원 한정"], ["임원", "임직원 한정"]];
+const svg = (k, c) => {
+  const body = { sedan: "M14 58 L30 40 Q38 32 52 31 L110 31 Q124 31 134 40 L152 52 Q168 54 170 62 L170 70 L10 70 L10 62 Q10 58 14 58Z",
+    van: "M12 66 L12 30 Q12 20 24 20 L120 20 Q134 20 144 32 L164 50 Q170 54 170 62 L170 70 L12 70Z",
+    truck: "M10 70 L10 34 L96 34 L96 70Z M100 70 L100 26 L138 26 Q146 26 152 36 L166 52 Q170 56 170 62 L170 70Z",
+    suv: "M12 60 L26 34 Q32 26 46 26 L118 26 Q130 26 138 34 L156 50 Q170 52 170 60 L170 70 L12 70Z" }[k];
+  const win = k === "truck" ? "M108 32 L136 32 Q142 32 146 38 L156 50 L108 50Z" : k === "van" ? "M100 26 L122 26 Q132 26 140 36 L152 48 L100 48Z M30 26 L90 26 L90 46 L30 46Z" : "M40 36 L84 36 L84 50 L30 50Z M90 36 L118 36 Q126 36 132 42 L140 50 L90 50Z";
+  return `<svg viewBox="0 0 180 90"><ellipse cx="90" cy="80" rx="78" ry="5" fill="#0c399412"/><path d="${body}" fill="${c}" stroke="#17213a55" stroke-width="1.5"/><path d="${win}" fill="#cfe0ff" opacity=".9"/><circle cx="44" cy="70" r="12" fill="#17213a"/><circle cx="44" cy="70" r="5" fill="#cfd6e2"/><circle cx="140" cy="70" r="12" fill="#17213a"/><circle cx="140" cy="70" r="5" fill="#cfd6e2"/></svg>`;
+};
+// 상태 판정
+const insS = (c) => { const d = dd(c.ins); return { cls: d <= 30 ? "r" : d <= 60 ? "o" : "g", txt: `D-${d}`, d }; };
+const inspS = (c) => {
+  if (!c.insp.cur) return { cls: "o", txt: "확인 필요", sub: `등록증 사본 ${dot(c.insp.to)}까지`, d: null };
+  const d = dd(c.insp.to); return { cls: d <= 31 ? "r" : d <= 90 ? "o" : "g", txt: d <= 400 ? `D-${d}` : `${c.insp.to.slice(0, 4)}년`, sub: dot(c.insp.to), d };
+};
+const ageY = (c) => 2026 - c.year;
+const docChips = (c) => Object.entries(c.docs).map(([k, n]) => `<span>${k}${n > 1 ? " " + n : ""}</span>`).join("");
+
+// 걸러보기·확인할 것 (A·B·C 공통)
+let dept = "전체";
+const cnt = (d) => CARS.filter((c) => d === "전체" || c.dept === d).length;
+function renderFlt() {
+  document.getElementById("flt").innerHTML = ["전체", ...DEPTS.map((x) => x[0])].map((d) => `<button class="chip ${dept === d ? "on" : ""}" data-d="${d}">${d}<b>${cnt(d)}</b></button>`).join("")
+    + `<span class="sep"></span><button class="chip on">운행 중<b>9</b></button><button class="chip">정비 중<b>0</b></button><button class="chip">매각·반납<b>0</b></button><input class="q" placeholder="차량번호 · 차명 · 담당 찾기">`;
+  document.querySelectorAll("#flt [data-d]").forEach((b) => b.onclick = () => { dept = b.dataset.d; renderAll(); });
+}
+const stale = CARS.filter((c) => !c.insp.cur);
+document.getElementById("warn").innerHTML = `
+  <div class="r"><b>보험 만기</b> <span class="plate">805나 3568</span> 1/17 (D-${dd("2027-01-17")}) — 갱신 준비</div>
+  <div class="r"><b>자동차검사</b> <span class="plate">805나 3568</span> 1/18까지 (D-${dd("2027-01-18")}) — 만기 전후 31일 안에 받기</div>
+  <div><b>검사 확인 필요 ${stale.length}대</b> 가진 등록증 사본이 오래돼 지금 만기를 몰라요 — 새 등록증 출력해서 올리기</div>
+  <div class="b"><b>2/26 보험 5대 몰림</b> 한 번에 견적·갱신</div>`;
+
+// ===== A =====
+let selA = "805나 3568";
+function renderA() {
+  const rows = DEPTS.filter(([d]) => dept === "전체" || d === dept).map(([d, sub]) => {
+    const cs = CARS.filter((c) => c.dept === d);
+    return `<tr class="g"><td colspan="11">${d} ${cs.length}대<small>${sub}</small></td></tr>` + cs.map((c) => {
+      const i = insS(c), p = inspS(c);
+      return `<tr class="row ${selA === c.plate ? "sel" : ""}" data-p="${c.plate}">
+        <td><div class="car">${svg(c.kind, c.c)}<div><span class="plate">${c.plate}</span><small style="display:block;margin-top:3px">${c.name}</small></div></div></td>
+        <td class="two"><b>${c.type}</b><small>${c.year}년식 · ${c.fuel}</small></td>
+        <td class="two"><b>${c.who}</b><small>${c.dept}</small></td>
+        <td class="two"><b>${dot(c.ins)} <span class="pill ${i.cls}">${i.txt}</span></b><small>${c.cond}</small></td>
+        <td class="two"><b><span class="pill ${p.cls}">${p.txt}</span></b><small>${p.sub}</small></td>
+        <td class="c">${c.log === "써야 함" ? '<span class="pill r">써야 함 · 0달</span>' : '<span class="pill n">안 씀</span>'}</td>
+        <td class="r won">${won(c.p[2])}</td>
+        <td class="r won hx">${man(c.price)}</td>
+        <td class="two hx"><b>${dot(c.bought)}</b><small>${ageY(c) >= 8 ? `<span style="color:#c26a00;font-weight:700">${ageY(c)}년째</span>` : ageY(c) ? ageY(c) + "년째" : "새 차"}</small></td>
+        <td class="hx"><div class="docs">${docChips(c)}</div></td>
+        <td class="c"><span class="pill g">운행 중</span></td></tr>`;
+    }).join("");
+  }).join("");
+  const vis = CARS.filter((c) => dept === "전체" || c.dept === dept);
+  document.getElementById("aT").innerHTML = `<thead><tr><th>차량</th><th>차종 · 연식</th><th>담당</th><th>보험 만기 · 운전 조건</th><th>자동차검사</th><th class="c">운행일지</th><th class="r">2026 보험료</th><th class="r hx">취득가</th><th class="hx">취득일</th><th class="hx">서류</th><th class="c">상태</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="6">${vis.length}대</td><td class="r won">${won(vis.reduce((s, c) => s + c.p[2], 0))}</td><td class="r won hx">${man(vis.reduce((s, c) => s + c.price, 0))}</td><td class="hx" colspan="2"></td><td></td></tr></tfoot>`;
+  document.querySelectorAll("#aT tr.row").forEach((tr) => tr.onclick = () => { selA = tr.dataset.p; document.getElementById("aWrap").classList.add("open"); renderA(); });
+  renderSide();
+}
+let sideTab = "info";
+function renderSide() {
+  const c = CARS.find((x) => x.plate === selA); if (!c) return;
+  const sel = (opts, v) => `<select>${opts.map((o) => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+  let bd = "";
+  if (sideTab === "info") bd = `
+    <div class="sec">기본 <small>파란 칸 = 자동차등록증에서 읽음</small></div>
+    <div class="fm">
+      <label>차량번호<input value="${c.plate}"></label>
+      <label>차명<input class="from" value="${c.name}"></label>
+      <label>차종<input class="from" value="${c.type}"></label>
+      <label>연식(모델연도)<input class="from" value="${c.year}"></label>
+      <label>연료${sel(["경유", "휘발유", "LPG", "하이브리드", "전기"], c.fuel)}</label>
+      <label>색상<input value="${c.color}" placeholder="예: 순백색"></label>
+      <label>승차정원<input class="from" value="${c.seats}명"></label>
+      <label>최초등록일<input class="from" value="${c.first}"></label>
+      <label class="w">차대번호<input class="from" value="${c.vin}"></label>
+    </div>
+    <div class="sec">취득</div>
+    <div class="fm">
+      <label>보유 형태${sel(["구입", "구입(중고)", "리스", "렌탈"], c.own)}</label>
+      <label>취득일<input value="${c.bought}"></label>
+      <label>출고(취득)가격<input class="from" value="${won(c.price)}원"></label>
+      <label>상태${sel(["운행 중", "정비 중", "매각·반납"], "운행 중")}</label>
+    </div>
+    <div class="sec">쓰는 사람</div>
+    <div class="fm">
+      <label>관리 부서${sel(DEPTS.map((x) => x[0]), c.dept)}</label>
+      <label>담당 · 주 사용자<input value="${c.who}"></label>
+      <label>운행일지${sel(["써야 함", "안 씀"], c.log)}</label>
+    </div>
+    <div class="sec">보험 · 검사</div>
+    <div class="fm">
+      <label>보험사<input value="삼성화재다이렉트"></label>
+      <label>보험 만기<input value="${c.ins}"></label>
+      <label class="w">보험 운전 조건<input value="${c.cond}"></label>
+      <label>자동차검사 만기<input class="from" value="${c.insp.cur ? c.insp.to : ""}" placeholder="새 등록증 보고 입력">${c.insp.cur ? "" : `<span class="hint">가진 등록증엔 ${dot(c.insp.to)}까지만 적혀 있어요</span>`}</label>
+      <label>&nbsp;<button class="btn g s" style="margin-top:2px">🔎 자동차365에서 확인</button></label>
+      <label class="w">비고<textarea rows="2">${c.note || ""}</textarea></label>
+    </div>`;
+  if (sideTab === "doc") bd = `
+    <div class="sec">서류 <small>1. 총무\\5. 차량관리 폴더에서 옮김</small></div>
+    <div class="doc"><i>📄</i><b>자동차등록증</b><small>${c.docs.등록증}장</small></div>
+    <div class="doc"><i>🛡️</i><b>보험증권</b><small>${c.docs.보험증권}개 · 최신 ${c.ins.slice(2, 4)}.${c.ins.slice(5, 7)}까지</small></div>
+    <div class="doc"><i>🧾</i><b>구입 서류</b><small>${c.docs.구입}개 (견적서·계약서·영수증)</small></div>
+    ${c.docs.진단서 ? '<div class="doc"><i>🔧</i><b>자동차 기능종합 진단서</b><small>1개</small></div>' : ""}
+    ${c.docs.점검 ? '<div class="doc"><i>🔧</i><b>점검내역서 25.10.24</b><small>1개</small></div>' : ""}
+    <button class="btn g" style="width:100%;margin-top:6px">＋ 파일 올리기 (끌어다 놓기)</button>`;
+  if (sideTab === "his") bd = `
+    <div class="sec">보험료 <small>차량 보험료 납부 대장</small></div>
+    <table class="mini"><tr><th>해</th><th class="r">보험료</th><th class="r">지난해 대비</th></tr>
+      ${[2024, 2025, 2026].map((y, k) => `<tr><td>${y}</td><td class="r won">${c.p[k] ? won(c.p[k]) : "—"}</td><td class="r">${k && c.p[k - 1] && c.p[k] ? `${c.p[k] > c.p[k - 1] ? "▲" : "▼"} ${Math.abs(Math.round((c.p[k] / c.p[k - 1] - 1) * 100))}%` : ""}</td></tr>`).join("")}</table>
+    <div class="sec">자동차검사 <small>등록증 4. 검사 유효기간</small></div>
+    <div class="tl">${c.insp.hist.slice().reverse().map((h, k) => `<div class="${k ? "old" : c.insp.cur ? "" : "bad"}">${dot(h[0])} ~ ${dot(h[1])}${h[2] ? ` · ${h[2]}검사` : ""}<small>${k ? "" : c.insp.cur ? "지금 유효" : "이 뒤 기록이 사본에 없음"}</small></div>`).join("")}</div>
+    <div class="sec">정비 · 사고 · 과태료</div><div class="empty">아직 기록이 없어요</div>`;
+  document.getElementById("aSide").innerHTML = `
+    <div class="top"><button class="x" onclick="document.getElementById('aWrap').classList.remove('open')">×</button>${svg(c.kind, c.c)}
+      <div style="text-align:center"><span class="plate big">${c.plate}</span></div><h2>${c.name}</h2><p>${c.dept} · ${c.who} · ${c.year}년식</p></div>
+    <div class="tabs">${[["info", "정보 고치기"], ["doc", "서류"], ["his", "이력"]].map(([k, t]) => `<button class="${sideTab === k ? "on" : ""}" data-t="${k}">${t}</button>`).join("")}</div>
+    <div class="bd">${bd}</div>
+    <div class="foot"><button class="btn g">↶ 되돌리기</button><button class="btn">저장</button></div>`;
+  document.querySelectorAll("#aSide .tabs button").forEach((b) => b.onclick = () => { sideTab = b.dataset.t; renderSide(); });
+}
+
+// ===== B =====
+function renderB() {
+  document.getElementById("bBody").innerHTML = DEPTS.filter(([d]) => dept === "전체" || d === dept).map(([d, sub]) => {
+    const cs = CARS.filter((c) => c.dept === d);
+    return `<div class="grp">${d} <small>${cs.length}대 · ${sub}</small></div><div class="b-grid">${cs.map((c) => {
+      const i = insS(c), p = inspS(c);
+      return `<div class="rc"><div class="hdr">${svg(c.kind, c.c)}<div class="tx"><span class="plate">${c.plate}</span><h3>${c.name}</h3><p>${c.type} · ${c.year}년식 · ${c.fuel}</p></div></div>
+        <div class="st">
+          <div class="${i.cls}"><small>보험 만기</small><b>${i.txt}</b><em>${dot(c.ins)}</em></div>
+          <div class="${p.cls}"><small>자동차검사</small><b>${p.txt}</b><em>${c.insp.cur ? dot(c.insp.to) : "새 등록증 필요"}</em></div>
+          <div class="${c.log === "써야 함" ? "r" : ""}"><small>운행일지</small><b>${c.log === "써야 함" ? "0달" : "안 씀"}</b><em>${c.log === "써야 함" ? "올해 기록 없음" : "임직원 한정"}</em></div>
+        </div>
+        <dl><dt>담당</dt><dd>${c.who}</dd><dt>운전</dt><dd>${c.cond.split(" · ")[0]}</dd>
+          <dt>취득</dt><dd>${dot(c.bought)}</dd><dt>취득가</dt><dd>${man(c.price)}</dd>
+          <dt>보험료</dt><dd>${won(c.p[2])}</dd><dt>정원</dt><dd>${c.seats}명</dd>
+          <dt>차대</dt><dd style="grid-column:span 3;font-size:12px;letter-spacing:.3px">${c.vin}</dd></dl>
+        <div class="dc">${Object.entries(c.docs).map(([k, n]) => `<span>📄 ${k}${n > 1 ? " " + n : ""}</span>`).join("")}</div>
+        <div class="ac"><button class="btn g">수정</button><button class="btn g">보험 갱신 기록</button><button class="btn g">＋ 정비·사고</button></div></div>`;
+    }).join("")}</div>`;
+  }).join("");
+}
+
+// ===== C =====
+let selC = "805나 3568", cTab = "기본";
+function renderC() {
+  document.getElementById("cList").innerHTML = DEPTS.filter(([d]) => dept === "전체" || d === dept).map(([d]) => `<div class="gh">${d}</div>` + CARS.filter((c) => c.dept === d).map((c) => {
+    const i = insS(c), p = inspS(c); const worst = [i.cls, p.cls].includes("r") ? "#e84340" : [i.cls, p.cls].includes("o") ? "#f59f00" : "#12a150";
+    return `<div class="c-it ${selC === c.plate ? "on" : ""}" data-p="${c.plate}">${svg(c.kind, c.c)}<div class="tx"><b>${c.plate}</b><small>${c.name} · ${c.who}</small></div><span class="dot" style="background:${worst}"></span></div>`;
+  }).join("")).join("");
+  document.querySelectorAll(".c-it").forEach((e) => e.onclick = () => { selC = e.dataset.p; renderC(); });
+  const c = CARS.find((x) => x.plate === selC), i = insS(c), p = inspS(c);
+  const mx = Math.max(...c.p);
+  let body = "";
+  if (cTab === "기본") body = `<div class="c-two">
+      <div class="card"><div class="sec">자동차등록증 <small>PDF에서 읽음</small></div><div class="kv">
+        <div>차명</div><div>${c.name}</div><div>차종 · 용도</div><div>${c.type} · 자가용</div><div>모델연도</div><div>${c.year}</div>
+        <div>최초등록일</div><div>${dot(c.first)}</div><div>차대번호</div><div>${c.vin}</div><div>승차정원</div><div>${c.seats}명</div>
+        <div>연료</div><div>${c.fuel}</div><div>출고(취득)가격</div><div>${won(c.price)}원</div></div></div>
+      <div class="card"><div class="sec">회사 관리</div><div class="kv">
+        <div>관리 부서</div><div>${c.dept}</div><div>담당 · 주 사용자</div><div>${c.who}</div><div>보유 형태</div><div>${c.own}</div>
+        <div>취득일</div><div>${dot(c.bought)} (${ageY(c) ? ageY(c) + "년째" : "새 차"})</div><div>색상</div><div>${c.color || '<span class="mut">비어 있음</span>'}</div>
+        <div>운행일지</div><div>${c.log}</div><div>비고</div><div>${c.note || '<span class="mut">—</span>'}</div></div>
+        <button class="btn g" style="width:100%;margin-top:12px">✏️ 고치기</button></div></div>`;
+  if (cTab === "보험") body = `<div class="c-two">
+      <div class="card"><div class="sec">해마다 보험료</div><div class="bars">${[2024, 2025, 2026].map((y, k) => `<div class="${k === 2 ? "cur" : ""}"><b class="won">${c.p[k] ? won(c.p[k]) : "—"}</b><i style="height:${c.p[k] ? Math.max(8, c.p[k] / mx * 100) : 2}px"></i>${y}</div>`).join("")}</div></div>
+      <div class="card"><div class="sec">지금 보험</div><div class="kv"><div>보험사</div><div>삼성화재다이렉트</div><div>만기</div><div>${dot(c.ins)} <span class="pill ${i.cls}">${i.txt}</span></div><div>운전 조건</div><div>${c.cond}</div><div>증권</div><div>${c.docs.보험증권}개 보관</div></div>
+        <button class="btn" style="width:100%;margin-top:12px">＋ 갱신 기록 (새 증권 올리기)</button></div></div>`;
+  if (cTab === "검사") body = `<div class="card"><div class="sec">자동차검사 유효기간 <small>등록증 4번 칸</small></div>
+      <div class="tl">${c.insp.hist.slice().reverse().map((h, k) => `<div class="${k ? "old" : c.insp.cur ? "" : "bad"}"><b>${dot(h[0])} ~ ${dot(h[1])}</b>${h[2] ? ` · ${h[2]}검사` : ""}<small>${k ? "" : c.insp.cur ? `지금 유효 · ${p.txt}` : "가진 사본은 여기까지 — 그 뒤 검사 받은 새 등록증을 올려 주세요"}</small></div>`).join("")}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn">＋ 검사 받음 기록</button><button class="btn g">🔎 자동차365에서 확인</button></div></div>`;
+  if (cTab === "서류") body = `<div class="card"><div class="sec">서류 <small>${Object.values(c.docs).reduce((a, b) => a + b, 0)}개</small></div>
+      <div class="doc"><i>📄</i><b>자동차등록증</b><small>${c.docs.등록증}장</small></div>
+      <div class="doc"><i>🛡️</i><b>보험증권</b><small>${c.docs.보험증권}개</small></div>
+      <div class="doc"><i>🧾</i><b>구입 서류</b><small>${c.docs.구입}개</small></div>
+      ${c.docs.진단서 ? '<div class="doc"><i>🔧</i><b>자동차 기능종합 진단서</b><small>1개</small></div>' : ""}${c.docs.점검 ? '<div class="doc"><i>🔧</i><b>점검내역서 25.10.24</b><small>1개</small></div>' : ""}
+      <button class="btn g" style="width:100%;margin-top:6px">＋ 파일 올리기</button></div>`;
+  if (cTab === "정비·사고") body = `<div class="card"><div class="empty">정비·사고·과태료 기록이 아직 없어요<br><button class="btn" style="margin-top:10px">＋ 기록 쓰기</button></div></div>`;
+  document.getElementById("cDet").innerHTML = `
+    <div class="card c-hero"><div class="pic">${svg(c.kind, c.c)}</div><div><span class="plate big">${c.plate}</span><h2>${c.name}</h2>
+      <div class="mut">${c.type} · ${c.year}년식 · ${c.fuel}${c.color ? " · " + c.color : ""} · ${c.seats}인승</div>
+      <div class="meta"><span class="pill b">${c.dept}</span><span class="pill n">담당 ${c.who}</span><span class="pill n">${c.cond}</span><span class="pill g">운행 중</span></div></div></div>
+    <div class="c-kpi">
+      <div class="card"><small>보험 만기</small><b>${i.txt}</b><span class="pill ${i.cls}">${dot(c.ins)}</span></div>
+      <div class="card"><small>자동차검사</small><b>${p.txt}</b><span class="pill ${p.cls}">${p.sub}</span></div>
+      <div class="card"><small>2026 보험료</small><b class="won">${won(c.p[2])}</b><span class="tip">${c.p[1] ? `지난해 ${won(c.p[1])}` : "올해 처음"}</span></div>
+      <div class="card"><small>운행일지</small><b>${c.log === "써야 함" ? "0달" : "안 씀"}</b><span class="tip">${c.log === "써야 함" ? "올해 기록 없음" : "임직원 한정 차"}</span></div></div>
+    <div class="c-tabs">${["기본", "보험", "검사", "서류", "정비·사고"].map((t) => `<button class="${cTab === t ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${body}`;
+  document.querySelectorAll(".c-tabs button").forEach((b) => b.onclick = () => { cTab = b.textContent; renderC(); });
+}
+
+
+// ===== D =====
+const COLS = [["plate", "차량번호"], ["name", "차명", 1], ["type", "차종", 1], ["year", "연식", 1], ["fuel", "연료"], ["color", "색상"], ["seats", "정원", 1], ["vin", "차대번호", 1], ["first", "최초등록일", 1], ["own", "보유"], ["bought", "취득일"], ["price", "출고가격", 1], ["dept", "관리 부서"], ["who", "담당"], ["insurer", "보험사"], ["ins", "보험 만기"], ["cond", "운전 조건"], ["inspTo", "검사 만기", 1], ["log", "운행일지"], ["status", "상태"], ["note", "비고"]];
+function renderD() {
+  let body = "", n = 0;
+  DEPTS.filter(([d]) => dept === "전체" || d === dept).forEach(([d]) => {
+    body += `<tr class="gx"><td class="fix" colspan="2">${d}</td><td colspan="${COLS.length - 1}"></td></tr>`;
+    CARS.filter((c) => c.dept === d).forEach((c) => {
+      n++;
+      const v = { ...c, insurer: "삼성화재다이렉트", status: "운행 중", inspTo: c.insp.cur ? c.insp.to : "", price: won(c.price), seats: c.seats + "명" };
+      body += `<tr><td class="n fix" style="left:0">${n}</td>` + COLS.map(([k, t, reg], i) => {
+        const val = v[k] ?? "";
+        let cls = reg ? "reg" : "";
+        if (val === "") cls += " emp";
+        if (k === "ins" && dd(val) <= 31) cls += " bad"; else if (k === "ins" && dd(val) <= 60) cls += " warnc";
+        if (k === "inspTo" && val && dd(val) <= 31) cls += " bad";
+        const ph = k === "inspTo" ? `확인 필요 (사본 ${dot(c.insp.to)})` : "비어 있음";
+        if (["fuel", "own", "dept", "log", "status"].includes(k)) {
+          const o = { fuel: ["경유", "휘발유", "LPG", "하이브리드", "전기"], own: ["구입", "구입(중고)", "리스", "렌탈"], dept: DEPTS.map((x) => x[0]), log: ["써야 함", "안 씀"], status: ["운행 중", "정비 중", "매각·반납"] }[k];
+          return `<td class="${cls}"><select>${o.map((x) => `<option ${x === val ? "selected" : ""}>${x}</option>`).join("")}</select></td>`;
+        }
+        const w = { plate: 110, vin: 180, cond: 190, note: 230, name: 120, price: 110, inspTo: 190 }[k] || 100;
+        return `<td class="${cls}${i === 0 ? " fix" : ""}"${i === 0 ? ' style="left:34px"' : ""}><input style="min-width:${w}px${i === 0 ? ";font-weight:800" : ""}" value="${val}" placeholder="${ph}"></td>`;
+      }).join("") + "</tr>";
+    });
+  });
+  document.getElementById("dT").innerHTML = `<thead><tr><th class="fix" style="left:0">#</th>${COLS.map(([k, t, reg], i) => `<th${i === 0 ? ' class="fix" style="left:34px"' : ""}>${t}${reg ? "<small>등록증</small>" : ""}</th>`).join("")}</tr></thead><tbody>${body}<tr class="add"><td colspan="${COLS.length + 1}">＋ 새 차 한 줄 추가</td></tr></tbody>`;
+  let ch = 0;
+  document.querySelectorAll("#dT input, #dT select").forEach((e) => e.addEventListener("change", () => { e.parentElement.classList.add("chd"); document.getElementById("dChg").textContent = "바뀐 칸 " + (++ch); }));
+}
+// ===== E =====
+const Y0 = 2017, YN = 15;
+const px = (s) => { const d = new Date(s); return ((d.getFullYear() - Y0) + (d.getMonth() + d.getDate() / 31) / 12) / YN * 100; };
+const POL = { // 보험증권 파일(시작~끝) — 폴더에서 읽음
+  "86버 1340": ["17.06.29~18.06.29", "!18.06.29~19.06.29", "19.06.29~20.06.29", "20.06.29~21.06.29", "21.06.29~22.06.29", "22.06.29~23.06.29", "23.06.29~24.05.18", "24.05.18~25.04.01", "25.04.01~26.02.26", "26.02.26~27.02.26"],
+  "82저 5859": ["20.04.01~21.04.01", "21.04.01~22.04.01", "22.04.01~23.04.01", "23.04.01~24.04.01", "24.04.01~25.04.01", "25.04.01~26.02.26", "26.02.26~27.02.26"],
+  "805나 3568": ["22.01.17~23.01.17", "23.01.17~24.01.17", "24.01.17~25.01.17", "25.01.17~26.01.17", "26.01.17~27.01.17"],
+  "245누 9972": ["25.02.06~26.02.26", "26.02.26~27.02.26"],
+  "334보 1199": ["21.06.25~22.06.25", "22.06.25~23.06.25", "23.06.25~24.05.18", "24.05.18~25.04.01", "25.04.01~26.02.26", "26.02.26~27.02.26"],
+  "243소 5400": ["26.08.14~27.08.14"],
+  "337저 8478": ["22.02.03~23.02.03", "23.02.03~24.02.03", "24.02.03~25.02.03", "25.02.03~26.02.03", "26.02.03~27.02.03"],
+  "148고 2456": ["23.09.18~24.09.18", "24.09.18~25.09.18", "25.09.18~26.09.18", "26.09.18~27.09.18"],
+  "333버 2759": ["22.05.18~23.05.18", "23.05.18~24.05.18", "24.05.18~25.04.01", "25.04.01~26.02.26", "26.02.26~27.02.26"],
+};
+const full = (s) => "20" + s.replaceAll(".", "-");
+function renderE() {
+  document.getElementById("eYrs").innerHTML = Array.from({ length: YN }, (_, i) => `<span class="${Y0 + i === 2026 ? "now" : ""}">${String(Y0 + i).slice(2)}년</span>`).join("");
+  const nowX = px("2026-12-17");
+  document.getElementById("eRows").innerHTML = DEPTS.filter(([d]) => dept === "전체" || d === dept).flatMap(([d]) => CARS.filter((c) => c.dept === d)).map((c) => {
+    const ins = POL[c.plate].map((s) => { const miss = s[0] === "!"; const [a, b] = s.replace("!", "").split("~").map(full); return `<i class="ins ${miss ? "miss" : ""}" style="left:${px(a)}%;width:${px(b) - px(a)}%" title="보험 ${a} ~ ${b}${miss ? " (증권 없음)" : ""}"></i>`; }).join("");
+    let insp = c.insp.hist.map(([a, b]) => `<i class="insp" style="left:${px(a)}%;width:${px(b) - px(a)}%" title="검사 ${a} ~ ${b}"></i>`).join("");
+    if (!c.insp.cur) insp += `<i class="insp unk" style="left:${px(c.insp.to)}%;width:${nowX - px(c.insp.to) + 2}%" title="검사 기록 없음"></i>`;
+    return `<div class="e-row"><div class="who">${svg(c.kind, c.c)}<div><span class="plate">${c.plate}</span><small style="display:block">${c.name} · ${c.who}</small></div></div>
+      <div class="e-tr"><i class="own" style="left:${px(c.bought)}%;width:${nowX - px(c.bought)}%"></i><span class="mk" style="left:${px(c.bought)}%">🔑</span>${ins}${insp}<i class="now" style="left:${nowX}%"></i></div></div>`;
+  }).join("");
+}
+// ===== F =====
+const YRS = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+const FD = { // 폴더에서 센 실제 서류
+  "86버 1340": { reg: 1, est: 1, con: 0, rcp: 1, tax: 1, box: 0, chk: 0, pol: { 2017: 1, 2018: 0, 2019: 1, 2020: 1, 2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1 }, etc: "할부 서류 3" },
+  "82저 5859": { reg: 1, est: 0, con: 1, rcp: 1, tax: 1, box: 0, chk: 0, pol: { 2020: 1, 2021: 1, 2022: 1, 2023: 2, 2024: 1, 2025: 1, 2026: 1 }, etc: "채권 매입확인증" },
+  "805나 3568": { reg: 2, est: 1, con: 0, rcp: 0, tax: 0, box: 0, chk: 1, pol: { 2022: 1, 2023: 2, 2024: 1, 2025: 1, 2026: 1 }, etc: "기능종합 진단서" },
+  "245누 9972": { reg: 1, est: 1, con: 1, rcp: 0, tax: 1, box: 0, chk: 1, pol: { 2025: 1, 2026: 1 }, etc: "점검내역서 25.10" },
+  "334보 1199": { reg: 1, est: 1, con: 1, rcp: 0, tax: 0, box: 0, chk: 0, pol: { 2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1 }, etc: "가입증명서" },
+  "243소 5400": { reg: 1, est: 2, con: 0, rcp: 1, tax: 0, box: 0, chk: 0, pol: { 2026: 2 }, etc: "구입내역 엑셀" },
+  "337저 8478": { reg: 1, est: 1, con: 0, rcp: 1, tax: 0, box: 7, chk: 0, pol: { 2022: 1, 2023: 2, 2024: 1, 2025: 1, 2026: 1 }, etc: "" },
+  "148고 2456": { reg: 1, est: 0, con: 0, rcp: 1, tax: 0, box: 5, chk: 0, pol: { 2023: 1, 2024: 1, 2025: 1, 2026: 1 }, etc: "할부 서류 · 고사 사진" },
+  "333버 2759": { reg: 1, est: 0, con: 0, rcp: 1, tax: 0, box: 0, chk: 1, pol: { 2022: 1, 2023: 1, 2024: 1, 2025: 1, 2026: 1 }, etc: "정기검사 결과표" },
+};
+function renderF() {
+  const cell = (n, need = true) => n === undefined ? '<span class="d na">·</span>' : n ? `<span class="d ${n > 1 ? "two" : "ok"}">${n > 1 ? n : "✓"}</span>` : need ? '<span class="d no">✕</span>' : '<span class="d na">—</span>';
+  const miss = [];
+  const rows = DEPTS.filter(([d]) => dept === "전체" || d === dept).flatMap(([d]) => CARS.filter((c) => c.dept === d)).map((c) => {
+    const f = FD[c.plate], by = Number(c.bought.slice(0, 4));
+    if (!c.insp.cur) miss.push(`<li><b style="display:inline">${c.plate}</b> 새 자동차등록증 (검사 기록)</li>`);
+    YRS.forEach((y) => { if (y >= by && f.pol[y] === 0) miss.push(`<li><b style="display:inline">${c.plate}</b> ${y}년 보험증권</li>`); });
+    if (!f.con && !f.est) miss.push(`<li><b style="display:inline">${c.plate}</b> 견적서·계약서 둘 다 없음</li>`);
+    const tot = f.reg + f.est + f.con + f.rcp + f.tax + f.box + f.chk + Object.values(f.pol).reduce((a, b) => a + b, 0);
+    return `<tr><td class="car"><span class="plate">${c.plate}</span><small>${c.name}</small></td>
+      <td class="sep">${c.insp.cur ? cell(f.reg) : '<span class="d old" title="검사 기록이 오래됨">!</span>'}</td>
+      <td class="sep">${cell(f.est, false)}</td><td>${cell(f.con, false)}</td><td>${cell(f.rcp, false)}</td><td>${cell(f.tax, false)}</td>
+      ${YRS.map((y, i) => `<td class="${i ? "" : "sep"}">${y < by && !f.pol[y] ? '<span class="d na">·</span>' : cell(f.pol[y] ?? 0)}</td>`).join("")}
+      <td class="sep">${cell(f.chk, false)}</td><td>${f.box ? `<span class="d ok">${f.box}</span>` : '<span class="d na">—</span>'}</td>
+      <td class="sep" style="text-align:left;font-size:12px;color:var(--sub)">${f.etc}</td><td class="sum">${tot}</td></tr>`;
+  }).join("");
+  document.getElementById("fT").innerHTML = `<thead><tr><th></th><th class="fg sep">등록</th><th class="fg sep" colspan="4">구입</th><th class="fg sep" colspan="${YRS.length}">보험증권 (해마다 1장)</th><th class="fg sep" colspan="2">검사·기타</th><th class="sep"></th><th></th></tr>
+    <tr><th style="text-align:left">차량</th><th class="sep">등록증</th><th class="sep">견적서</th><th>계약서</th><th>대금 영수증</th><th>취득세</th>${YRS.map((y, i) => `<th class="${i ? "" : "sep"}">${String(y).slice(2)}</th>`).join("")}<th class="sep">검사·점검</th><th>블랙박스</th><th class="sep">그 밖에</th><th>합계</th></tr></thead><tbody>${rows}</tbody>`;
+  document.getElementById("fMiss").innerHTML = miss.join("");
+}
+
+// ===== G = B + C + F =====
+let selG = "805나 3568", gTab = "서류함";
+// 차마다 서류 점검: 꼭 있어야 할 것 = 등록증(최신) · 견적서나 계약서 · 대금 영수증 · 가진 해마다 보험증권
+function docCheck(c) {
+  const f = FD[c.plate], by = Number(c.bought.slice(0, 4));
+  const need = [], miss = [];
+  need.push("등록증"); if (!c.insp.cur) miss.push("새 자동차등록증 (검사 기록)");
+  need.push("견적·계약"); if (!f.est && !f.con) miss.push("견적서·계약서");
+  need.push("영수증"); if (!f.rcp) miss.push("대금 영수증");
+  YRS.filter((y) => y >= by).forEach((y) => { need.push(y); if (!f.pol[y]) miss.push(y + "년 보험증권"); });
+  const tot = f.reg + f.est + f.con + f.rcp + f.tax + f.box + f.chk + Object.values(f.pol).reduce((a, b) => a + b, 0);
+  return { need: need.length, have: need.length - miss.length, miss, tot };
+}
+function renderG() {
+  // 위: 전체 서류 점검 (F 표를 접어 둠)
+  const allMiss = CARS.reduce((s, c) => s + docCheck(c).miss.length, 0);
+  const gm = document.getElementById("gMx");
+  document.getElementById("gTop").innerHTML = `📂 <b>전체 서류 점검</b> 9대 · 서류 ${CARS.reduce((s, c) => s + docCheck(c).tot, 0)}개 <span class="pill r">빠짐 ${allMiss}</span> <span class="pill o">새 등록증 필요 ${CARS.filter((c) => !c.insp.cur).length}대</span><span class="arr">${gm.classList.contains("on") ? "접기 ▲" : "표 펼치기 ▼"}</span>`;
+  document.getElementById("gTop").onclick = () => { gm.classList.toggle("on"); renderG(); };
+  document.getElementById("gFx").innerHTML = document.getElementById("fT").innerHTML;
+  // 왼쪽: 등록증 카드 목록
+  document.getElementById("gList").innerHTML = DEPTS.filter(([d]) => dept === "전체" || d === dept).map(([d, sub]) => {
+    const cs = CARS.filter((c) => c.dept === d);
+    return `<div class="gh">${d} <small>${cs.length}대 · ${sub}</small></div>` + cs.map((c) => {
+      const i = insS(c), p = inspS(c), k = docCheck(c);
+      return `<div class="gc ${selG === c.plate ? "on" : ""}" data-p="${c.plate}"><div class="r1">${svg(c.kind, c.c)}<div class="tx"><span class="plate">${c.plate}</span><b>${c.name}</b><small>${c.type} · ${c.year}년식 · ${c.who}</small></div></div>
+        <div class="r2"><div class="${i.cls}">보험<b>${i.txt}</b></div><div class="${p.cls}">검사<b>${p.txt}</b></div>
+          <div class="${k.miss.length ? "r" : "g"}">서류<b>${k.have}/${k.need}</b><span class="meter"><i style="width:${k.have / k.need * 100}%;${k.miss.length ? "background:#f59f00" : ""}"></i></span></div></div></div>`;
+    }).join("");
+  }).join("");
+  document.querySelectorAll(".gc").forEach((e) => e.onclick = () => { selG = e.dataset.p; renderG(); });
+  // 오른쪽: 차 한 대
+  const c = CARS.find((x) => x.plate === selG), i = insS(c), p = inspS(c), k = docCheck(c), fd = FD[c.plate], by = Number(c.bought.slice(0, 4));
+  const tile = (ico, name, n, sub, need = true) => { const cls = n ? "ok" : need ? "no" : "na"; return `<div class="dt ${cls}"><span class="i">${ico}</span><b>${name}</b><small>${n ? (n > 1 ? n + "개 · 열기" : "있음 · 열기") : need ? "없음 · ＋ 올리기" : "없음"}</small></div>`; };
+  let body = "";
+  if (gTab === "서류함") body = `
+    <div class="box"><h4>🗂 등록 · 구입 <small>폴더 '1. 총무\\5. 차량관리'에서 옮김</small></h4><div class="dgrid">
+      ${c.insp.cur ? tile("📄", "자동차등록증", fd.reg) : `<div class="dt old"><span class="i">📄</span><b>자동차등록증</b><small>오래됨 · 새로 올리기</small></div>`}
+      ${tile("📝", "견적서", fd.est, "", !fd.con)}${tile("✍️", "계약서", fd.con, "", !fd.est)}${tile("🧾", "대금 영수증", fd.rcp)}
+      ${tile("🏛", "취득세 영수증", fd.tax, "", false)}${tile("🔧", "검사 · 점검", fd.chk, "", false)}${tile("📷", "블랙박스 사진", fd.box, "", false)}
+      <div class="dt"><span class="i">📎</span><b>그 밖에</b><small>${fd.etc || "—"}</small></div></div></div>
+    <div class="box"><h4>🛡️ 보험증권 <small>가진 해마다 1장 · ${Object.values(fd.pol).filter(Boolean).length}/${YRS.filter((y) => y >= by).length}</small></h4><div class="yrow">
+      ${YRS.filter((y) => y >= by).map((y) => { const n = fd.pol[y] || 0; return `<div class="yc ${n > 1 ? "two" : n ? "ok" : "no"} ${y === 2026 ? "cur" : ""}"><b>${y}</b>${n > 1 ? n + "장 (나이 변경)" : n ? "있음" : "없음 ＋"}</div>`; }).join("")}</div></div>
+    <div class="g-two"><div class="box"><h4 style="color:#d92d20">빠진 것 ${k.miss.length}</h4>${k.miss.length ? `<ul style="margin:0;padding-left:18px">${k.miss.map((m) => `<li>${m}</li>`).join("")}</ul>` : '<div class="mut">다 있어요 👍</div>'}</div>
+      <div class="drop" style="margin:0;display:grid;place-items:center">📂 이 차 서류를 여기에 끌어다 놓기<br><small class="mut" style="font-weight:600">이름에 #${c.plate.slice(-4)} · 날짜가 있으면 칸을 알아서 찾아요</small></div></div>`;
+  if (gTab === "보험") { const mx = Math.max(...c.p); body = `<div class="g-two">
+      <div class="box"><h4>해마다 보험료</h4><div class="bars">${[2024, 2025, 2026].map((y, n) => `<div class="${n === 2 ? "cur" : ""}"><b class="won">${c.p[n] ? won(c.p[n]) : "—"}</b><i style="height:${c.p[n] ? Math.max(8, c.p[n] / mx * 100) : 2}px"></i>${y}</div>`).join("")}</div></div>
+      <div class="box"><h4>지금 보험</h4><div class="kv"><div>보험사</div><div>삼성화재다이렉트</div><div>만기</div><div>${dot(c.ins)} <span class="pill ${i.cls}">${i.txt}</span></div><div>운전 조건</div><div>${c.cond}</div></div>
+        <button class="btn" style="width:100%;margin-top:12px">＋ 갱신 기록 (새 증권 올리기)</button></div></div>`; }
+  if (gTab === "검사") body = `<div class="box"><h4>자동차검사 유효기간 <small>등록증 4번 칸</small></h4>
+      <div class="tl">${c.insp.hist.slice().reverse().map((x, n) => `<div class="${n ? "old" : c.insp.cur ? "" : "bad"}"><b>${dot(x[0])} ~ ${dot(x[1])}</b>${x[2] ? ` · ${x[2]}검사` : ""}<small>${n ? "" : c.insp.cur ? `지금 유효 · ${p.txt}` : "가진 사본은 여기까지 — 새 등록증을 올려 주세요"}</small></div>`).join("")}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn">＋ 검사 받음 기록</button><button class="btn g">🔎 자동차365에서 확인</button></div></div>`;
+  if (gTab === "정보") body = `<div class="box"><h4>회사 관리 <small>고치려면 ✏️</small></h4><div class="kv">
+      <div>관리 부서</div><div>${c.dept}</div><div>담당 · 주 사용자</div><div>${c.who}</div><div>보유 형태</div><div>${c.own}</div><div>취득일</div><div>${dot(c.bought)}</div>
+      <div>색상</div><div>${c.color || '<span class="mut">비어 있음</span>'}</div><div>운행일지</div><div>${c.log}</div><div>비고</div><div>${c.note || "—"}</div></div><button class="btn g" style="margin-top:12px">✏️ 고치기</button></div>`;
+  if (gTab === "정비·사고") body = `<div class="box"><div class="empty">정비·사고·과태료 기록이 아직 없어요<br><button class="btn" style="margin-top:10px">＋ 기록 쓰기</button></div></div>`;
+  document.getElementById("gDet").innerHTML = `
+    <div class="card g-hero"><div class="pic">${svg(c.kind, c.c)}</div>
+      <div><span class="plate big">${c.plate}</span><h2>${c.name}</h2><div class="mut">${c.dept} · 담당 ${c.who} · ${c.cond}</div>
+        <div class="c-kpi" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+          <div class="card" style="background:#f7f9fc"><small>보험 만기</small><b>${i.txt}</b><span class="pill ${i.cls}">${dot(c.ins)}</span></div>
+          <div class="card" style="background:#f7f9fc"><small>자동차검사</small><b>${p.txt}</b><span class="pill ${p.cls}">${p.sub}</span></div>
+          <div class="card" style="background:#f7f9fc"><small>서류</small><b>${k.have}/${k.need}</b><span class="pill ${k.miss.length ? "r" : "g"}">${k.miss.length ? "빠짐 " + k.miss.length : "다 있음"}</span></div></div></div>
+      <dl><span class="h">자동차등록증</span><dt>차종</dt><dd>${c.type} · ${c.year}년식</dd><dt>연료</dt><dd>${c.fuel}</dd><dt>정원</dt><dd>${c.seats}명</dd>
+        <dt>최초등록</dt><dd>${dot(c.first)}</dd><dt>차대번호</dt><dd style="font-size:12px">${c.vin}</dd><dt>출고가격</dt><dd>${won(c.price)}원</dd></dl></div>
+    <div class="c-tabs">${["서류함", "보험", "검사", "정보", "정비·사고"].map((t) => `<button class="${gTab === t ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${body}`;
+  document.querySelectorAll("#gDet .c-tabs button").forEach((b) => b.onclick = () => { gTab = b.textContent; renderG(); });
+}
+function renderAll() { renderFlt(); renderA(); renderB(); renderC(); renderD(); renderE(); renderF(); renderG(); }
+document.getElementById("prDay").textContent = "2026.12.17 기준 · (주)에스엔";
+renderAll();
+document.querySelectorAll("#pk button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#pk button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".v").forEach((s) => s.classList.toggle("on", s.id === "v" + b.dataset.v));
+});
+if (location.hash) document.querySelector(`#pk [data-v="${location.hash.slice(1)}"]`)?.click();
+</script>
+</body>
+</html>
