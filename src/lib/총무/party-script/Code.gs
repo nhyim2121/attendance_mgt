@@ -26,6 +26,7 @@ function isClosed_() { return new Date().getTime() > DEADLINE.getTime(); }
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss.getSpreadsheetTimeZone() !== "Asia/Seoul") ss.setSpreadsheetTimeZone("Asia/Seoul");
   let sh = ss.getSheetByName("응답");
   if (!sh) {
     sh = ss.insertSheet("응답");
@@ -42,7 +43,7 @@ function readRows_() {
   const v = sheet_().getDataRange().getValues();
   v.shift();
   return v.filter((r) => r[3]).map((r) => ({
-    t: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Seoul", "yyyy-MM-dd HH:mm") : String(r[0]),
+    t: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Seoul", "yyyy-MM-dd HH:mm") : String(r[0]).replace(/^'/, ""),
     g: String(r[1]), d: String(r[2]), n: String(r[3]), a: String(r[4]),
     k: Number(r[5]) || 0, c: String(r[6] || ""), m: String(r[7] || ""),
   }));
@@ -54,7 +55,8 @@ function submit(r) {
   const g = String(r.g || "").trim(), n = String(r.n || "").trim(), a = r.a === "불참" ? "불참" : "참석";
   if (!n || !g) throw new Error("이름과 소속을 넣어 주세요.");
   const comps = a === "참석" && Array.isArray(r.c) ? r.c.slice(0, 10) : [];
-  const row = [new Date(), g, g === "본사" ? String(r.d || "") : "", n, a, comps.length,
+  // 보낸 때는 한국 시각 글자로 (시트 시간대와 상관없이 그대로 보이게)
+  const row = ["'" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), g, g === "본사" ? String(r.d || "") : "", n, a, comps.length,
     comps.map((c) => (String(c[0] || "").trim() || "이름 없음") + "(" + String(c[1] || "") + ")").join(", "),
     String(r.m || "").slice(0, 300)];
   const lock = LockService.getScriptLock();
