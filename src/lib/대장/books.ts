@@ -10,6 +10,7 @@
  *  - aliases: 예전 엑셀 머리글 다른 이름
  */
 import { GIVE_KINDS, PPE_GROUPS, PPE_ITEMS } from "../총무/ppe";
+import { FAMILY_KINDS, FLOWERS, SUPPLY } from "../총무/welfareStd";
 export type FieldType = "text" | "textarea" | "number" | "money" | "date" | "time" | "select" | "suggest" | "emp";
 export interface Field {
   k: string; label: string; type: FieldType; options?: string[]; req?: boolean; hide?: boolean; wide?: boolean;
@@ -248,8 +249,31 @@ export const BOOKS: Book[] = [
       { k: "rent", label: "월세", type: "money" },
       { k: "start", label: "계약 시작", type: "date" },
       { k: "end", label: "계약 만료", type: "date", alert: 60 },
-      { k: "who", label: "입주자", type: "textarea" },
+      { k: "who", label: "입주자", type: "textarea", placeholder: "한 줄에 한 명" },
+      { k: "beds", label: "정원(침대)", type: "number" },
+      { k: "mgmt", label: "관리비(월)", type: "money", hide: true },
       { k: "status", label: "상태", type: "select", options: ["운영 중", "계약 종료"] },
+      { k: "note", label: "비고", type: "textarea", hide: true },
+    ],
+  },
+  {
+    // 화면은 /ga/welfare/family (기준표로 경조금·화환·휴가 자동, 할 일, 공지 문구, 해동진 조사용품). 2026-12-17
+    key: "family", area: "ga", title: "경조사 기록", desc: "한 줄 = 경조사 한 건 (경조금·화환·경조휴가·해동진 조사용품·할 일)", folder: "1. 총무\\2. 복리 및 후생\\2-3. 경조사",
+    day: "day", title1: "emp", closed: { k: "status", values: ["끝"] },
+    fields: [
+      { ...직원("emp", "직원"), req: true },
+      { k: "dept", label: "부서", type: "text" },
+      { k: "kind", label: "무슨 일", type: "select", req: true, options: FAMILY_KINDS },
+      { k: "target", label: "대상", type: "text", placeholder: "부친, 장모, 자녀 등" },
+      { k: "day", label: "날짜", type: "date", req: true },
+      { k: "place", label: "장소", type: "text", hide: true },
+      { k: "when", label: "발인·예식", type: "text", hide: true },
+      { k: "money", label: "경조금", type: "money" },
+      { k: "flower", label: "화환", type: "select", options: FLOWERS },
+      { k: "leave", label: "경조휴가(일)", type: "number" },
+      { k: "supply", label: "해동진 조사용품", type: "select", options: SUPPLY },
+      { k: "steps", label: "한 일", type: "text", hide: true },
+      { k: "status", label: "진행", type: "select", options: ["진행 중", "끝"] },
       { k: "note", label: "비고", type: "textarea", hide: true },
     ],
   },
