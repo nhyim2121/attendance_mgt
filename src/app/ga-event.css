@@ -46,6 +46,8 @@
 .ge table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ge th { background: #f7f8fa; color: var(--mut); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .ge td { padding: 8px 12px; border-bottom: 1px solid #f0f2f5; vertical-align: top; }
+.ge td { white-space: nowrap; } /* 이름·부서·보낸 때는 한 줄로 */
+.ge td.w { white-space: normal; min-width: 150px; } .ge td.memo { min-width: 260px; width: 40%; }
 .ge td.c, .ge th.c { text-align: center; } .ge .m { color: var(--mut); }
 .ge-empty { text-align: center; color: var(--mut); padding: 30px !important; }
 .ge-pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }

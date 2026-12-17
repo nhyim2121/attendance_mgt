@@ -203,8 +203,8 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
                 <td>{r.d || <span className="m">-</span>}</td><td><b>{r.n}</b></td>
                 <td className="c"><span className={`ge-pill ${r.a === "참석" ? "y" : "n"}`}>{r.a}</span></td>
                 <td className="c">{r.a === "참석" ? r.c.length : "-"}</td>
-                <td>{r.c.length ? r.c.map((c, j) => <span key={j}>{j ? ", " : ""}{c[0]} <span className="m">({c[1]})</span></span>) : <span className="m">-</span>}</td>
-                <td className="c"><b>{r.a === "참석" ? 1 + r.c.length : 0}</b></td><td className="m">{r.m}</td>
+                <td className="w">{r.c.length ? r.c.map((c, j) => <span key={j}>{j ? ", " : ""}{c[0]} <span className="m">({c[1]})</span></span>) : <span className="m">-</span>}</td>
+                <td className="c"><b>{r.a === "참석" ? 1 + r.c.length : 0}</b></td><td className="m w memo">{r.m}</td>
               </tr>
             ))}
             {!list.length && <tr><td colSpan={10} className="ge-empty">{cfg.url ? "아직 들어온 답이 없습니다" : "위 ⚙ 연결 설정에서 초대장을 연결하면 답이 여기에 쌓입니다"}</td></tr>}
