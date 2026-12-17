@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 운행일지</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:700;src:url("../public/fonts/Paperlogy-700.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--ink:#17213a;--mut:#667085;--sub:#4e5968;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--red:#e84340;--ok:#12a150;--warn:#f59f00;
+  --head:"Jalnan2","Paperlogy",sans-serif;--body:"Paperlogy","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button,input,select{font:inherit}
+.pick{position:sticky;top:0;z-index:30;background:#17213a;color:#fff;display:flex;gap:12px;align-items:center;padding:10px 24px;flex-wrap:wrap}
+.pick b{font:400 16px var(--head)}
+.pick .seg{display:inline-flex;background:#ffffff1a;border-radius:999px;padding:4px}
+.pick .seg button{border:0;background:none;color:#c9d3e6;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.pick .seg button.on{background:#fff;color:var(--navy)}
+.pick small{color:#aab6cc}
+.nav1{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:22px;align-items:center;padding:0 28px;height:54px}
+.nav1 .logo{font:400 18px var(--head);color:var(--navy)}
+.nav1 a{color:var(--sub);font-weight:700;font-size:14px}.nav1 a.on{color:var(--navy)}
+.nav2{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px 28px}
+.nav2 a{font-size:13.5px;font-weight:600;color:var(--sub);padding:6px 12px;border-radius:999px}
+.nav2 a.on{background:#eef3fd;color:var(--navy);font-weight:800}
+.main{max-width:1760px;margin:0 auto;padding:20px 28px 60px}
+.hd{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.hd small{color:var(--mut);display:block}.hd h1{margin:2px 0 0;font:400 26px var(--head);color:var(--navy)}
+.hd .sp{margin-left:auto}
+.btn{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--blue);color:#fff;font-weight:800;white-space:nowrap}
+.btn.g{background:#fff;color:var(--navy);box-shadow:0 1px 3px #0c399414}
+.btn.s{padding:5px 11px;font-size:13px;border-radius:8px}
+.card{background:#fff;border-radius:18px;padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:15.5px;display:flex;gap:8px;align-items:center}
+.card h3 small{color:var(--mut);font-weight:600;font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.r{background:#fdecec;color:#d92d20}.pill.o{background:#fff4e0;color:#c26a00}.pill.g{background:#e6f6ec;color:var(--ok)}.pill.b{background:#eef3fd;color:var(--navy)}.pill.n{background:#f2f4f7;color:var(--sub)}
+.plate{display:inline-block;font:800 13px var(--body);border:1.5px solid #17213a;border-radius:5px;padding:0 6px;background:#fff;white-space:nowrap}
+.mut{color:var(--mut)}.tip{font-size:12.5px;color:var(--mut)}
+.v{display:none}.v.on{display:block}
+.src{font-size:12.5px;color:var(--mut);margin:12px 2px 0}
+/* 누가 써야 하나 */
+.law{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.law .card{padding:12px 16px;font-size:13.5px}
+.law b{display:block;margin-bottom:4px}
+.law .cars{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+/* ===== A 제출판 ===== */
+.a-top{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.a-top .seg{display:inline-flex;background:#fff;border-radius:999px;padding:4px}
+.a-top .seg button{border:0;background:none;padding:5px 14px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:700}
+.a-top .seg button.on{background:#eef3fd;color:var(--navy)}
+.a-wrap{display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:16px;align-items:start}
+.board{background:#fff;border-radius:18px;padding:6px 10px 12px;overflow-x:auto}
+table.bd{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+.bd th{font-size:12px;color:var(--mut);font-weight:700;padding:8px 2px 4px;text-align:center}
+.bd th.m{border-left:2px solid #eef1f5}
+.bd th.l,.bd td.l{text-align:left;padding-left:6px;white-space:nowrap}
+.bd td{padding:4px 2px;text-align:center;border-top:1px solid #f2f4f7}
+.bd td.m{border-left:2px solid #eef1f5}
+.bd td.l small{display:block;color:var(--mut);font-size:11.5px}
+.hc{display:inline-grid;place-items:center;width:100%;min-width:34px;height:30px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;border:0}
+.hc.ok{background:#e6f6ec;color:var(--ok)}
+.hc.typed{background:#0c3994;color:#fff}
+.hc.late{background:#fff8e6;color:#c26a00}
+.hc.no{background:#fdecec;color:#d92d20}
+.hc.memo{background:#fff4e0;color:#c26a00}
+.hc.fut{background:#f7f8fa;color:#d0d5dd;cursor:default}
+.hc.pre{background:transparent;color:#e3e8ef;cursor:default}
+.hc.sel{box-shadow:0 0 0 2.5px var(--blue)}
+.bd td.sum{font-weight:800;white-space:nowrap;padding:0 8px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:10px}
+.leg i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.view{background:#fff;border-radius:18px;overflow:hidden;position:sticky;top:64px}
+.view .vh{padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.view .vh b{font-size:15px}.view .vh .sp{margin-left:auto}
+.view .img{background:#2b2f36;height:430px;display:grid;place-items:center;overflow:hidden;position:relative}
+.view .img img{max-width:100%;max-height:100%;object-fit:contain}
+.view .img .pdf{color:#fff;text-align:center}
+.view .thumbs{display:flex;gap:6px;padding:8px 12px;background:#f7f8fa;overflow-x:auto}
+.view .thumbs button{border:2px solid transparent;border-radius:6px;padding:0;width:56px;height:42px;overflow:hidden;cursor:pointer;background:#ddd;flex:none}
+.view .thumbs button.on{border-color:var(--blue)}
+.view .thumbs img{width:100%;height:100%;object-fit:cover}
+.view .bd2{padding:12px 16px}
+.mini{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini th{color:var(--mut);font-weight:700;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);font-size:11.5px;white-space:nowrap}
+.mini td{padding:5px 4px;border-bottom:1px solid #f2f4f7}.mini td.r,.mini th.r{text-align:right}
+.mini input{border:1px solid var(--line);border-radius:6px;padding:3px 5px;width:100%;font-size:12.5px}
+.empty{padding:22px;text-align:center;color:var(--mut);font-size:14px;background:#f7f9fc;border-radius:12px}
+/* ===== B 현장 입력 ===== */
+.b-wrap{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;align-items:start}
+.phone{background:#17213a;border-radius:40px;padding:14px;box-shadow:0 20px 50px #0c399433}
+.phone .scr{background:#f4f6fa;border-radius:28px;overflow:hidden;min-height:760px}
+.phone .top{background:var(--navy);color:#fff;padding:18px 18px 16px}
+.phone .top small{opacity:.75}.phone .top h2{margin:2px 0 0;font:400 20px var(--head)}
+.phone .bdy{padding:14px;display:flex;flex-direction:column;gap:12px}
+.phone .lab{font-size:12px;font-weight:800;color:var(--mut);margin-bottom:5px}
+.cars4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cars4 button{border:2px solid transparent;background:#fff;border-radius:14px;padding:10px 8px;cursor:pointer;text-align:left}
+.cars4 button.on{border-color:var(--navy);background:#eef3fd}
+.cars4 b{display:block;font-size:14px}.cars4 small{color:var(--mut);font-size:11.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:700;color:var(--sub)}
+.chips button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.chips button small{font-weight:600;opacity:.75;margin-left:3px}
+.km{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.km div{background:#fff;border-radius:12px;padding:8px 10px}
+.km small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.km input{border:0;font:800 20px var(--body);width:100%;padding:0;color:var(--ink);background:none}
+.km .arr{color:var(--mut);padding-bottom:12px}
+.km .dist{grid-column:1/-1;text-align:center;font-size:13px;color:var(--sub)}
+.km .dist b{color:var(--navy);font-size:16px}
+.big{border:0;background:var(--blue);color:#fff;border-radius:14px;padding:15px;font-weight:800;font-size:16px;cursor:pointer}
+.today{background:#fff;border-radius:14px;padding:4px 12px}
+.today div{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #f2f4f7;font-size:13px}
+.today div:last-child{border:0}.today b{flex:1}
+.b-side{display:flex;flex-direction:column;gap:14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.flow div{background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;position:relative}
+.flow div b{display:block;font-size:14px;color:var(--navy);margin-bottom:2px}
+.flow div:not(:last-child):after{content:"→";position:absolute;right:-10px;top:40%;color:var(--mut);font-weight:800}
+/* ===== C 운행기록부 ===== */
+.c-top{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.c-top select{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:#fff}
+.paper{background:#fff;width:297mm;min-height:200mm;margin:0 auto;padding:10mm 12mm;box-shadow:0 10px 30px #0c399418;font-size:11.5px}
+.paper h2{text-align:center;font:800 20px var(--body);margin:0 0 4mm;letter-spacing:4px}
+.paper .meta{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3mm}
+.paper .meta table td{border:1px solid #333;padding:1.5mm 3mm}
+.paper .sign{border-collapse:collapse}.paper .sign td{border:1px solid #333;width:18mm;text-align:center;padding:1mm}.paper .sign tr:last-child td{height:12mm}
+.paper table.rec{width:100%;border-collapse:collapse}
+.paper .rec th,.paper .rec td{border:1px solid #333;padding:1.3mm 1.5mm;text-align:center}
+.paper .rec th{background:#f2f2f2;font-weight:700;font-size:10.5px}
+.paper .rec td.l{text-align:left}
+.paper .rec tfoot td{font-weight:800;background:#fafafa}
+.paper .ratio{margin-top:4mm;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #333}
+.paper .ratio div{padding:2mm 3mm;border-right:1px solid #333}.paper .ratio div:last-child{border:0}
+.paper .ratio small{display:block;color:#555;font-size:10px}.paper .ratio b{font-size:14px}
+.paper .foot{margin-top:3mm;font-size:10px;color:#555}
+/* ===== D 통계 ===== */
+.d-kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.d-kpi .card small{display:block;color:var(--mut);font-weight:700;font-size:12.5px}
+.d-kpi .card b{font:400 24px var(--head);display:block;margin:4px 0 2px}
+.d-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:11px;color:var(--mut);height:100%}
+.bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--navy)}
+.bars div.no i{background:repeating-linear-gradient(45deg,#fdecec 0 4px,#f5b5b0 4px 7px)}
+.hb{display:flex;flex-direction:column;gap:7px}
+.hb div{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:13px}
+.hb span.b{height:12px;border-radius:6px;background:#eef1f5;overflow:hidden}.hb span.b i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.hb em{font-style:normal;text-align:right;font-weight:800;color:var(--sub)}
+.odo{display:flex;flex-direction:column;gap:10px}
+.odo div{display:flex;align-items:center;gap:10px;background:#f7f9fc;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.odo div b{font-size:16px}.odo div .sp{margin-left:auto}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}
+  .pick,.nav1,.nav2,.hd,.law,.c-top,.src,#vA,#vB,#vD{display:none!important}
+  #vC{display:block!important}.main{padding:0;max-width:none}
+  .paper{box-shadow:none;margin:0;width:297mm;min-height:210mm;padding:8mm 10mm}
+}
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>시안 · 운행일지</b>
+  <div class="seg" id="pk"><button data-v="A" class="on">A 달마다 제출판 + 스캔 보기</button><button data-v="B">B 현장에서 바로 쓰기(폰)</button><button data-v="C">C 운행기록부 인쇄</button><button data-v="D">D 운행 통계</button></div>
+  <small>실제 자료: 종이 일지 스캔 90장(트럭 3대, 2023.07~2024.09) · 엑셀 운행내역 59줄(82저 5859, 2023.07~10)</small>
+</div>
+<div class="nav1"><span class="logo">SN 통합관리</span><a class="on">01 총무관리</a><a>02 인사노무</a><a>03 재무회계</a><a>04 영업</a><a>05 생산</a><a>06 품질</a></div>
+<div class="nav2"><a>총무 홈</a><a>일반행정</a><a>자산관리</a><a>차량관리 홈</a><a>법인차량 대장</a><a class="on">운행일지</a><a>차량 보험료 납부</a><a>차량 정비·사고·과태료</a></div>
+
+<div class="main">
+  <div class="hd">
+    <div><small>01 총무관리 › 차량관리</small><h1>운행일지</h1></div>
+    <div class="sp"></div>
+    <button class="btn g">⬆ 스캔 올리기</button><button class="btn g">🖨 운행기록부</button><button class="btn">＋ 운행 기록 쓰기</button>
+  </div>
+
+  <div class="law">
+    <div class="card" style="border-left:4px solid var(--navy)"><b>회사 규칙: 써야 하는 차 4대</b>현장팀 트럭·승합 — 누구나 운전하는 차. 매월 15일·말일 관리팀 제출, 생산팀장 승인.
+      <div class="cars"><span class="plate">86버 1340</span><span class="plate">82저 5859</span><span class="plate">805나 3568</span><span class="plate">245누 9972</span></div></div>
+    <div class="card" style="border-left:4px solid var(--warn)"><b>세법(업무용승용차 운행기록부) 확인 필요 4대</b>승용차(경차·화물·9인승 승합 빼고)는 1년 차량 비용이 1,500만원을 넘으면 운행기록부가 있어야 비용으로 다 인정돼요. 세무 담당과 확인.
+      <div class="cars"><span class="plate">334보 1199</span><span class="plate">243소 5400</span><span class="plate">148고 2456</span><span class="plate">333버 2759</span></div></div>
+    <div class="card" style="border-left:4px solid #c5ccd8"><b>안 써도 되는 차 1대</b>경차는 세법 대상이 아니고, 관리팀 한 사람이 써요.
+      <div class="cars"><span class="plate">337저 8478</span></div></div>
+  </div>
+
+  <!-- A -->
+  <section class="v on" id="vA">
+    <div class="a-top"><div class="seg" id="aYr"></div><span class="tip">한 칸 = 한 달 · 숫자 = 낸 장 수(15일·말일 2번 → 2 이상이면 다 냄, 1이면 반만) · 칸을 누르면 오른쪽에 스캔과 옮겨 적은 줄</span></div>
+    <div class="a-wrap">
+      <div><div class="board"><table class="bd" id="aBd"></table></div>
+        <div class="leg"><span><i style="background:#0c3994"></i>사이트에 옮겨 적음</span><span><i style="background:#e6f6ec"></i>2장 이상</span><span><i style="background:#fff8e6"></i>1장(반만)</span><span><i style="background:#fff4e0"></i>메모만(기록 못 함 등)</span><span><i style="background:#fdecec"></i>없음</span><span><i style="background:#f7f8fa"></i>아직</span></div>
+        <div class="card" style="margin-top:14px"><h3>⚠️ 챙길 일</h3>
+          <div style="font-size:14px;display:flex;flex-direction:column;gap:6px">
+            <div><span class="pill r">2024.10 ~ 지금</span> 트럭 3대 운행일지 스캔이 <b>27달째</b> 없어요 — 종이는 쓰고 있는지, 어디 있는지 확인</div>
+            <div><span class="pill r">245누 9972</span> 스타리아는 2025.02 들어온 뒤 한 번도 없어요 — 양식 시트(245누9972)는 있음</div>
+            <div><span class="pill o">82저 5859</span> 2024.11 '기록 미진행' 메모 · 2024.08 '기록 누락의 건' 메모(4건 나중에 적음)</div>
+            <div><span class="pill b">옮겨 적기</span> 엑셀에 옮긴 건 82저 5859 2023.07~10 (59줄)뿐 — 나머지 스캔 88장은 그림만</div>
+          </div></div>
+      </div>
+      <aside class="view" id="aView"></aside>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="v" id="vB">
+    <div class="b-wrap">
+      <div class="phone"><div class="scr">
+        <div class="top"><small>운행 기록 · 12월 17일 (목)</small><h2>어느 차를 탔나요?</h2></div>
+        <div class="bdy">
+          <div><div class="lab">차</div><div class="cars4" id="bCars"></div></div>
+          <div><div class="lab">운전한 사람 <span style="font-weight:600">(로그인한 사람이 먼저)</span></div><div class="chips" id="bWho"></div></div>
+          <div><div class="lab">어디 · 왜 <span style="font-weight:600">(자주 가는 곳 — 누르면 목적·거리까지 채움)</span></div><div class="chips" id="bWhere"></div></div>
+          <div><div class="lab">계기판 km <span style="font-weight:600">(주행 전 = 지난번 주행 후)</span></div>
+            <div class="km"><div><small>주행 전</small><input id="kmA" value="105696"></div><span class="arr">→</span><div><small>주행 후</small><input id="kmB" value="105698"></div><div class="dist">주행거리 <b id="kmD">2</b> km · 일반 업무용</div></div></div>
+          <div class="chips"><button>🧽 청소 양호</button><button>🔧 차량 이상 있음</button><button>⛽ 주유했어요</button><button>🅿 통행료·주차</button></div>
+          <button class="big">저장</button>
+          <div><div class="lab">오늘 이 차 기록</div><div class="today" id="bToday"></div></div>
+        </div></div></div>
+      <div class="b-side">
+        <div class="card"><h3>종이 대신 폰으로 <small>지금 흐름을 그대로 옮김</small></h3>
+          <div class="flow"><div><b>① 타기 전·후</b>폰에서 차·목적지만 누르고 계기판 km 두 개</div><div><b>② 15일·말일</b>관리팀에 '제출' 알림 — 반달치 자동으로 묶임</div><div><b>③ 생산팀장 승인</b>한 번에 확인·승인 (종이 결재란 대신)</div><div><b>④ 끝</b>운행기록부·통계 자동, 스캔 필요 없음</div></div></div>
+        <div class="card"><h3>자주 가는 곳 <small>실제 일지에서 많이 나온 곳 — 관리팀이 고칠 수 있음</small></h3>
+          <table class="mini"><thead><tr><th>이름</th><th>목적</th><th class="r">거리(편도+왕복)</th><th>구분</th><th class="r">횟수</th></tr></thead><tbody id="bPlaces"></tbody></table></div>
+        <div class="card"><h3>종이를 계속 쓴다면 <small>B를 안 쓰는 경우</small></h3>
+          <div style="font-size:14px">반달마다 스캔만 올리면 A 제출판에 ✓ 표시 → 시간 날 때 A 오른쪽에서 스캔 보며 옮겨 적기. 사진은 폰으로 찍어 바로 올리기.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="v" id="vC">
+    <div class="c-top">
+      <select id="cCar"></select><select id="cMon"></select>
+      <div class="a-top" style="margin:0"><div class="seg" id="cForm"><button class="on" data-f="tax">국세청 업무용승용차 운행기록부</button><button data-f="co">회사 법인차량 운행 일지</button></div></div>
+      <button class="btn" onclick="print()" style="margin-left:auto">🖨 A4 가로 인쇄</button>
+    </div>
+    <div class="paper" id="cPaper"></div>
+    <p class="src">실제 자료(82저 5859 2023.08, 엑셀 운행내역)로 채운 모습 — 82저 5859는 화물차라 세법 운행기록부 대상은 아니고 양식 보기용. 주행 전·후 km가 빈 줄은 원래 엑셀에도 비어 있어요.</p>
+  </section>
+
+  <!-- D -->
+  <section class="v" id="vD">
+    <div class="d-kpi" id="dKpi"></div>
+    <div class="d-grid">
+      <div class="card"><h3>82저 5859 · 달마다 기록 <small>엑셀 운행내역 + 스캔</small></h3><div class="bars" id="dBars"></div></div>
+      <div class="card"><h3>무엇 때문에 <small>목적 (59줄)</small></h3><div class="hb" id="dPur"></div></div>
+      <div class="card"><h3>어디로 <small>도착지</small></h3><div class="hb" id="dTo"></div></div>
+      <div class="card"><h3>계기판 · 다음 정비 <small>마지막 기록 기준</small></h3><div class="odo">
+        <div><span class="plate">86버 1340</span><b>105,696 km</b><span class="tip">2024.04.27 일지</span><span class="sp pill n">정비 기록 없음</span></div>
+        <div><span class="plate">82저 5859</span><b>— km</b><span class="tip">엑셀에 km 거의 없음</span><span class="sp pill n">정비 기록 없음</span></div>
+        <div><span class="plate">805나 3568</span><b>45,450 km</b><span class="tip">2024.03 여수 출장 메모</span><span class="sp pill n">정비 기록 없음</span></div>
+        <div><span class="plate">245누 9972</span><b>— km</b><span class="tip">일지 없음</span><span class="sp pill g">25.10 점검</span></div></div></div>
+      <div class="card"><h3>누가 많이 <small>운전 횟수</small></h3><div class="hb" id="dWho"></div></div>
+      <div class="card"><h3>돈 <small>주유비·통행료 (일지 칸)</small></h3><div style="font-size:14px;line-height:1.8">엑셀 59줄 중 주유비 적힌 줄 <b>3</b> · 통행료 <b>3</b>.<br>주유는 법인카드로 따로 나가서 일지엔 거의 안 적혀요.<br><span class="tip">→ 나중에 법인카드 주유 내역을 차량별로 붙이면 '차 1대 1년 비용' 계산 가능 (세법 1,500만원 기준 확인용).</span></div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SCANS=[{"car":"86버 1340","d":"2023-07-31","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_07.31 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-08-16","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_08.16 점검 (1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-08-16","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_08.16 점검 (2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-08-31","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_08.31 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-09-15","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_09.15 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-10-04","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_10.04 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-10-16","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_10.16 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-10-31","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_10.31 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-12-15","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_12.15 점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2023-12-29","f":"5-2. 차량운행일지/86버 1340/23년/86버 1340_12.29점검.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-01-15","f":"5-2. 차량운행일지/86버 1340/24년/1월/1. 86버 1340_01.15 (1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-01-15","f":"5-2. 차량운행일지/86버 1340/24년/1월/2. 86버 1340_01.15 (2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-01-31","f":"5-2. 차량운행일지/86버 1340/24년/1월/3. 86버 1340_01.31 (1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-01-31","f":"5-2. 차량운행일지/86버 1340/24년/1월/4. 86버 1340_01.31 (2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-02-15","f":"5-2. 차량운행일지/86버 1340/24년/2월/5. 86버 1340 02.15.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-02-29","f":"5-2. 차량운행일지/86버 1340/24년/2월/6. 86버 1340_02.29 (1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-02-29","f":"5-2. 차량운행일지/86버 1340/24년/2월/7. 86버 1340_02.29 (2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-03-15","f":"5-2. 차량운행일지/86버 1340/24년/3월/86버 1340_03.15 (1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-03-15","f":"5-2. 차량운행일지/86버 1340/24년/3월/86버 1340_03.15 (2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-03-29","f":"5-2. 차량운행일지/86버 1340/24년/3월/86버 1340_03.29 (1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-03-29","f":"5-2. 차량운행일지/86버 1340/24년/3월/86버 1340_03.29 (2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-04-16","f":"5-2. 차량운행일지/86버 1340/24년/4월/86버 1340_24.04.16_1.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-04-16","f":"5-2. 차량운행일지/86버 1340/24년/4월/86버 1340_24.04.16_2.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-05-13","f":"5-2. 차량운행일지/86버 1340/24년/5월/86버 1340_05.13_1.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-05-13","f":"5-2. 차량운행일지/86버 1340/24년/5월/86버 1340_05.13_2.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-05-30","f":"5-2. 차량운행일지/86버 1340/24년/5월/86버 1340_05.30_1.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-05-30","f":"5-2. 차량운행일지/86버 1340/24년/5월/86버 1340_05.30_2.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-06-17","f":"5-2. 차량운행일지/86버 1340/24년/6월/86버 1340_24.06.17.pdf","ext":"pdf"},{"car":"86버 1340","d":"2024-06-28","f":"5-2. 차량운행일지/86버 1340/24년/6월/86버 1340_24.06.28_(1).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-06-28","f":"5-2. 차량운행일지/86버 1340/24년/6월/86버 1340__24.06.28_(2).jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-07-15","f":"5-2. 차량운행일지/86버 1340/24년/7월/86버 1340_24.07.15_1.pdf","ext":"pdf"},{"car":"86버 1340","d":"2024-07-15","f":"5-2. 차량운행일지/86버 1340/24년/7월/86버 1340_24.07.15_2.jpg","ext":"jpg"},{"car":"86버 1340","d":"2024-08-14","f":"5-2. 차량운행일지/86버 1340/24년/8월/86버 1340_24.08.14.pdf","ext":"pdf"},{"car":"86버 1340","d":"2024-09-20","f":"5-2. 차량운행일지/86버 1340/24년/9월/1340_24.09.20.pdf","ext":"pdf"},{"car":"82저 5859","d":"2023-07-31","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_07.31 점검.jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-08-16","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_08.16 점검 (1).jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-08-16","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_08.16 점검 (2).jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-09-15","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_09.15 (2).jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-09-15","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_09.15 점검 (1).jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-09-27","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_09.27 점검.jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-10-04","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_10.04 점검.jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-10-16","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_10.16 점검.jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-10-31","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_10.31 점검.jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-12-15","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_12.15 점검 (2).jpg","ext":"jpg"},{"car":"82저 5859","d":"2023-12-15","f":"5-2. 차량운행일지/82저 5859/23년/82저 5859_12.15 점검(1).jpg","ext":"jpg"},{"car":"82저 5859","y":"2024","d":"","f":"5-2. 차량운행일지/82저 5859/24년/11월 기록 미진행.jpg","memo":"11월 기록 미진행.jpg"},{"car":"82저 5859","d":"2024-01-15","f":"5-2. 차량운행일지/82저 5859/24년/1월/1. 82저 5859_01.15 (1).jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-01-15","f":"5-2. 차량운행일지/82저 5859/24년/1월/2. 82저 5859_01.15 (2).jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-01-31","f":"5-2. 차량운행일지/82저 5859/24년/1월/3. 82저 5859_01.31.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-02-15","f":"5-2. 차량운행일지/82저 5859/24년/2월/4. 82저 5859 02.15.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-03-15","f":"5-2. 차량운행일지/82저 5859/24년/3월/82저 5859_03.15.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-04-19","f":"5-2. 차량운행일지/82저 5859/24년/4월/82저 5859_04.19.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-05-13","f":"5-2. 차량운행일지/82저 5859/24년/5월/82저 5859_05.13_1.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-05-13","f":"5-2. 차량운행일지/82저 5859/24년/5월/82저 5859_05.13_2.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-05-30","f":"5-2. 차량운행일지/82저 5859/24년/5월/82저 5859_05.30.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-06-28","f":"5-2. 차량운행일지/82저 5859/24년/6월/82저 5859_24.06.28.jpg","ext":"jpg"},{"car":"82저 5859","d":"2024-07-15","f":"5-2. 차량운행일지/82저 5859/24년/7월/82저 5859_24.07.15.pdf","ext":"pdf"},{"car":"82저 5859","d":"2024-08-14","f":"5-2. 차량운행일지/82저 5859/24년/8월/5859 운행일지 기록 누락의 건_24.08.14.txt","ext":"txt","txt":"08.09 현대 위아 출장_명로완, 송민섭, 장경천_약 10km\r\n08.10 서울_김환복 400km\r\n08.11~08.12 자재 구매_194km\r\n08.13 현대 위아 출장 및 점심_명로완, 송민섭, 장경천_약 10km"},{"car":"82저 5859","d":"2024-08-14","f":"5-2. 차량운행일지/82저 5859/24년/8월/82저 5859_24.08.14.pdf","ext":"pdf"},{"car":"82저 5859","d":"2024-09-20","f":"5-2. 차량운행일지/82저 5859/24년/9월/5859_24.09.20.pdf","ext":"pdf"},{"car":"805나 3568","d":"2023-07-31","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_07.31 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-08-16","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_08.16 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-09-15","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_09.15 점검 (2).jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-09-15","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_09.15 점검(1).jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-09-15","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_09.15 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-09-27","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_09.27 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-10-31","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_10.31 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-12-15","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_12.15 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2023-12-29","f":"5-2. 차량운행일지/805나 3568/23년/805나 3568_12.29 점검.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-01-15","f":"5-2. 차량운행일지/805나 3568/24년/1월/1. 805나 3568_01.15 (1).jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-01-15","f":"5-2. 차량운행일지/805나 3568/24년/1월/2. 805나 3568_01.15 (2).jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-01-31","f":"5-2. 차량운행일지/805나 3568/24년/1월/3. 805나 3568_01.31.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-02-15","f":"5-2. 차량운행일지/805나 3568/24년/2월/4. 805나 3568 02.15 (1).jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-02-15","f":"5-2. 차량운행일지/805나 3568/24년/2월/5. 805나 3568 02.15 (2).jpg","ext":"jpg"},{"car":"805나 3568","y":"2024","d":"","f":"5-2. 차량운행일지/805나 3568/24년/3월/3월 여수 출장 관련 법인차량_805나 3568.txt","memo":"3월 여수 출장 관련 법인차량_805나 3568.txt"},{"car":"805나 3568","d":"2024-03-15","f":"5-2. 차량운행일지/805나 3568/24년/3월/805나 3568_03.15.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-03-29","f":"5-2. 차량운행일지/805나 3568/24년/3월/805나 3568_03.29 (1).jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-03-29","f":"5-2. 차량운행일지/805나 3568/24년/3월/805나 3568_03.29 (2).jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-04-16","f":"5-2. 차량운행일지/805나 3568/24년/4월/805나 3568_24.04.16.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-05-13","f":"5-2. 차량운행일지/805나 3568/24년/5월/805나 3568_05.13_1.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-05-13","f":"5-2. 차량운행일지/805나 3568/24년/5월/805나 3568_05.13_2.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-05-30","f":"5-2. 차량운행일지/805나 3568/24년/5월/805나 3568_05.30_1.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-05-30","f":"5-2. 차량운행일지/805나 3568/24년/5월/805나 3568_05.30_2.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-06-17","f":"5-2. 차량운행일지/805나 3568/24년/6월/805나 3568_24.06.17.pdf","ext":"pdf"},{"car":"805나 3568","d":"2024-06-28","f":"5-2. 차량운행일지/805나 3568/24년/6월/805나 3568_24.06.28_1.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-06-28","f":"5-2. 차량운행일지/805나 3568/24년/6월/805나 3568_24.06.28_2.jpg","ext":"jpg"},{"car":"805나 3568","d":"2024-07-15","f":"5-2. 차량운행일지/805나 3568/24년/7월/805나 3568_24.07.15.pdf","ext":"pdf"},{"car":"805나 3568","d":"2024-07-30","f":"5-2. 차량운행일지/805나 3568/24년/7월/805나 3568_24.07.30.pdf","ext":"pdf"},{"car":"805나 3568","d":"2024-08-14","f":"5-2. 차량운행일지/805나 3568/24년/8월/805나 3568_08.14.pdf","ext":"pdf"},{"car":"805나 3568","d":"2024-09-20","f":"5-2. 차량운행일지/805나 3568/24년/9월/3568_24.09.20.pdf","ext":"pdf"}];
+const XROWS=[["2023-07-03","","","","","",""],["2023-07-06","생산팀","김환복","SCP A/S","에쓰엔","보령화력",""],["2023-07-07","생산팀","김환복","모터 설치","에쓰엔","대산",""],["2023-07-07","생산팀","정윤길, 신준환","모터 설치","에쓰엔","대산",""],["2023-07-17","","","","","",""],["2023-07-18","","","","","",""],["2023-07-20","생산팀","유재민","점심","에쓰엔","",""],["2023-07-21","생산팀","송민섭","점심","에쓰엔","",""],["2023-07-21","생산팀","김환복","점심","에쓰엔","경동화물",""],["2023-07-24","생산팀","명로완","점심","에쓰엔","우림밥상",""],["2023-07-24","생산팀","명로완","자재 구매","에쓰엔","대성공구",""],["2023-07-26","생산팀","조진호","가공품","에쓰엔","이삭정밀",""],["2023-07-27","생산팀","유재민","점심","에쓰엔","",""],["2023-07-28","생산팀","김환복","점심","에쓰엔","",""],["2023-08-04","생산팀","김환복","","","",""],["2023-08-04","설계팀","석지천","자재 구매","에쓰엔","이삭정밀",""],["2023-08-07","생산팀","명로완","점심","에쓰엔","자연밥상",""],["2023-08-07","생산팀","유재민","출장","에쓰엔","대전국방과학연구소",""],["2023-08-08","생산팀","송민섭","점심","에쓰엔","자연밥상",""],["2023-08-09","생산팀","김환복","전동기 설치","에쓰엔","서광하이텍",""],["2023-08-10","생산팀","유재민","자재 구매","에쓰엔","대성공구볼트",""],["2023-08-11","생산팀","유재민","전동기 취외","에쓰엔","천안",""],["2023-08-16","생산팀","유재민","출장용 식수구매 및 주유","에쓰엔","마트, 주유소",""],["2023-08-21","생산팀","명로완","전동기 OH ","에쓰엔","대산 CGN",""],["2023-08-22","생산팀","유재민","점심","에쓰엔","자연밥상",""],["2023-08-23","생산팀","송민섭","전동기 설치","에쓰엔","서광하이텍",""],["2023-08-24","생산팀","명로완","점심","에쓰엔","자연밥상",""],["2023-08-24","생산팀","유재민","석식(연장근무)","에쓰엔","",""],["2023-08-24","생산팀","조진호","택배수령","에쓰엔","대신택배",""],["2023-08-25","생산팀","명로완","점심","에쓰엔","자연밥상",""],["2023-08-25","생산팀","조진호","가공품 의뢰","에쓰엔","이삭정밀",""],["2023-08-25","생산팀","송민섭","저녁식사","에쓰엔","자연밥상",""],["2023-08-25","생산팀","명로완","점심","에쓰엔","미가냉면",""],["2023-08-27","생산팀","송민섭","점심","에쓰엔","",""],["2023-08-28","생산팀","송민섭","석식","에쓰엔","자연밥상",""],["2023-08-29","생산팀","송민섭","점심","에쓰엔","자연밥상",2],["2023-08-30","생산팀","송민섭","점심","에쓰엔","자연밥상",3],["2023-08-31","생산팀","명로완","점심","에쓰엔","자연밥상",2],["2023-09-01","생산팀","유재민","자재 구매","에쓰엔","더드림문구",10],["2023-09-01","생산팀","송민섭","점심","에쓰엔","자연밥상",3],["2023-09-04","생산팀","송민섭","점심","에쓰엔","자연밥상",2],["2023-09-05","생산팀","송민섭","점심","에쓰엔","자연밥상",3],["2023-09-05","생산팀","김환복","","에쓰엔","",15],["2023-09-07","생산팀","김환복","출장 및 전동기 반출","에쓰엔","덕소농어촌취수장",294],["2023-09-08","생산팀","송민섭","점심","에쓰엔","자연밥상",2],["2023-09-11","생산팀","송민섭","점심","에쓰엔","자연밥상",3],["2023-09-12","생산팀","송민섭","점심","에쓰엔","자연밥상",2],["2023-09-13","생산팀","유재민","점심","에쓰엔","자연밥상",3],["2023-09-14","생산팀","송민섭","점심","에쓰엔","자연밥상",2],["2023-09-15","생산팀","유재민","점심","에쓰엔","자연밥상",2],["2023-09-18","생산팀","조진호","","","",""],["2023-09-19","생산팀","","","","",""],["2023-09-20","생산팀","","","","",""],["2023-09-21","생산팀","","","","",""],["2023-09-22","생산팀","","","","",""],["2023-09-22","생산팀","","","","",""],["2023-09-26","생산팀","","","","",""],["2023-10-03","생산팀","","","","",""],["2023-10-04","생산팀","","","","",""]];
+
+const TODAY = "2026-12-17";
+const CARS = [
+  { plate: "86버 1340", name: "봉고3 1톤", from: "2023-07" },
+  { plate: "82저 5859", name: "봉고3 1톤", from: "2023-07" },
+  { plate: "805나 3568", name: "봉고3 1톤", from: "2023-07" },
+  { plate: "245누 9972", name: "스타리아 9인승", from: "2025-02" },
+];
+const IMG = (f) => "../총무/5. 차량관리/" + f;
+const half = (d) => { // 제출일 → 그 달 (1~5일에 낸 건 지난달 몫)
+  let [y, m, dd] = d.split("-").map(Number);
+  if (dd <= 5) { m -= 1; if (!m) { m = 12; y -= 1; } }
+  return `${y}-${String(m).padStart(2, "0")}`;
+};
+const HS = {}; // car|y-m-h → scans
+for (const s of SCANS) { if (!s.d) continue; (HS[s.car + "|" + half(s.d)] ??= []).push(s); }
+HS["82저 5859|2024-11"] = [{ car: "82저 5859", d: "2024-11-30", f: "5-2. 차량운행일지/82저 5859/24년/11월 기록 미진행.jpg", ext: "jpg", memo: 1 }];
+const typedHalf = new Set(XROWS.map((r) => `82저 5859|${r[0].slice(0, 7)}`));
+const LATE = (s) => { const dd = +s.d.slice(8); return dd === 16 || dd <= 5; };
+let yr = 2024, selK = "86버 1340|2024-05";
+function cellState(car, y, m) {
+  const ym = `${y}-${String(m).padStart(2, "0")}`, k = `${car.plate}|${ym}`;
+  if (ym < car.from) return ["pre", "·"];
+  if (`${ym}-15` > TODAY) return ["fut", ""];
+  const ss = HS[k];
+  if (typedHalf.has(k)) return ["typed", "✎"];
+  if (ss?.some((s) => s.memo)) return ["memo", "!"];
+  if (ss?.length) return [ss.length >= 2 ? "ok" : "late", ss.length];
+  return ["no", "✕"];
+}
+function renderA() {
+  document.getElementById("aYr").innerHTML = [2023, 2024, 2025, 2026].map((y) => `<button class="${y === yr ? "on" : ""}" data-y="${y}">${y}</button>`).join("");
+  document.querySelectorAll("#aYr button").forEach((b) => b.onclick = () => { yr = +b.dataset.y; renderA(); });
+  let h = `<thead><tr><th class="l">차량</th>${Array.from({ length: 12 }, (_, i) => `<th class="m">${i + 1}월</th>`).join("")}<th>낸 달</th></tr></thead><tbody>`;
+  for (const c of CARS) {
+    let n = 0, need = 0, cells = "";
+    for (let m = 1; m <= 12; m++) {
+      const [st, t] = cellState(c, yr, m); const k = `${c.plate}|${yr}-${String(m).padStart(2, "0")}`;
+      if (!["pre", "fut"].includes(st)) { need++; if (st !== "no") n++; }
+      cells += `<td class="m"><button class="hc ${st} ${k === selK ? "sel" : ""}" data-k="${k}" title="${m}월">${t}</button></td>`;
+    }
+    h += `<tr><td class="l"><span class="plate">${c.plate}</span><small>${c.name}</small></td>${cells}<td class="sum"><span class="pill ${need && n / need < .5 ? "r" : n === need ? "g" : "o"}">${n}/${need}</span></td></tr>`;
+  }
+  document.getElementById("aBd").innerHTML = h + "</tbody>";
+  document.querySelectorAll("#aBd .hc:not(.pre):not(.fut)").forEach((b) => b.onclick = () => { selK = b.dataset.k; renderA(); });
+  renderView();
+}
+// 86버 1340 2024.04 하반 스캔을 옮겨 적은 예 (사이트에서 하게 될 일)
+const T86 = [["04-09", "생산", "송민섭", "11:28", "12:30", "태동에너킨", "베어링 구매", 105554, 105613], ["04-09", "생산", "조진호", "17:07", "17:50", "이삭정밀", "가공품 의뢰", 105622, 105633], ["04-11", "생산", "유재민", "12:00", "12:20", "자연밥상", "중식", 105633, 105635], ["04-12", "생산", "조진호", "10:30", "10:40", "대신택배", "택배 수령", 105635, 105636], ["04-15", "생산", "조진호", "12:00", "12:20", "자연밥상", "점심", 105639, 105642], ["04-16", "생산", "조진호", "9:15", "10:10", "이삭정밀", "가공품 의뢰", 105642, 105653], ["04-16", "생산", "송민섭", "12:00", "12:20", "자연밥상", "중식", 105653, 105655]];
+let vi = 0;
+function renderView() {
+  const [plate, p] = selK.split("|"), [y, m] = p.split("-");
+  const ss = HS[selK] ?? [], typed = typedHalf.has(selK);
+  const s = ss[vi] ?? ss[0];
+  const rows = typed ? XROWS.filter((r) => r[0].startsWith(`${y}-${m}`)) : selK === "86버 1340|2024-05" ? T86.map((r) => ["2024-" + r[0], r[1], r[2], r[6], "에쓰엔", r[5], r[8] - r[7]]) : [];
+  document.getElementById("aView").innerHTML = `
+    <div class="vh"><span class="plate">${plate}</span><b>${y}년 ${+m}월분</b><span class="sp"></span>${ss.length ? `<span class="pill g">스캔 ${ss.length}</span>` : '<span class="pill r">스캔 없음</span>'}${typed || rows.length ? `<span class="pill b">옮겨 적음 ${rows.length}줄</span>` : ""}</div>
+    <div class="img">${s ? (s.ext === "pdf" ? `<div class="pdf">📄 PDF<br><small>${s.f.split("/").pop()}</small><br><br><button class="btn s">열기</button></div>` : `<img src="${IMG(s.f)}" alt="">`) : `<div class="pdf">스캔이 없어요<br><br><button class="btn s">⬆ 사진·스캔 올리기</button></div>`}</div>
+    ${ss.length > 1 ? `<div class="thumbs">${ss.map((x, i) => `<button class="${i === vi ? "on" : ""}" data-i="${i}">${x.ext === "pdf" ? "PDF" : `<img src="${IMG(x.f)}">`}</button>`).join("")}</div>` : ""}
+    <div class="bd2">${rows.length ? `<table class="mini"><thead><tr><th>날짜</th><th>운전</th><th>목적</th><th>도착지</th><th class="r">km</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r[0].slice(5).replace("-", ".")}</td><td>${r[2] || '<span class="mut">—</span>'}</td><td>${r[3] || '<span class="mut">—</span>'}</td><td>${r[5] || ""}</td><td class="r">${r[6] || ""}</td></tr>`).join("")}</tbody></table>`
+      : ss.length ? `<div class="empty">스캔은 있고 옮겨 적은 줄은 없어요<br><button class="btn s" style="margin-top:8px">✎ 스캔 보며 옮겨 적기</button> <span class="tip">(필요할 때만 — 세무 확인용)</span></div>` : `<div class="empty">이 반달 기록이 없어요</div>`}</div>`;
+  document.querySelectorAll("#aView .thumbs button").forEach((b) => b.onclick = () => { vi = +b.dataset.i; renderView(); });
+}
+// B
+const PLACES = [["자연밥상", "점심", 2, "업무", 19], ["이삭정밀", "가공품 의뢰·수령", 11, "업무", 3], ["대신택배", "택배 수령", 1, "업무", 1], ["서광하이텍", "가공품", 8, "업무", 2], ["대성공구", "자재 구매", 6, "업무", 2], ["대산", "모터 설치", 60, "업무", 2], ["보령화력", "SCP A/S", 120, "업무", 1], ["경동화물", "화물 발송", 5, "업무", 1]];
+let bCar = 0, bWhere = 0;
+function renderB() {
+  document.getElementById("bCars").innerHTML = CARS.map((c, i) => `<button class="${i === bCar ? "on" : ""}" data-i="${i}"><span class="plate">${c.plate}</span><b style="margin-top:4px">${c.name}</b><small>마지막 ${i === 0 ? "105,696" : i === 2 ? "45,450" : "—"} km</small></button>`).join("");
+  document.getElementById("bWho").innerHTML = ["조진호", "송민섭", "유재민", "명로완", "+ 다른 사람"].map((n, i) => `<button class="${i === 0 ? "on" : ""}">${n}</button>`).join("");
+  document.getElementById("bWhere").innerHTML = PLACES.slice(0, 6).map((p, i) => `<button class="${i === bWhere ? "on" : ""}" data-i="${i}">${p[0]}<small>${p[1]} · ${p[2]}km</small></button>`).join("") + `<button>＋ 직접 입력</button>`;
+  document.getElementById("bToday").innerHTML = [["09:15", "이삭정밀 · 가공품 의뢰", "11km"], ["12:00", "자연밥상 · 점심", "2km"]].map((r) => `<div><span class="mut">${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span></div>`).join("");
+  document.getElementById("bPlaces").innerHTML = PLACES.map((p) => `<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td class="r">${p[2]} km</td><td>${p[3] === "업무" ? "일반 업무용" : "출퇴근"}</td><td class="r">${p[4]}</td></tr>`).join("");
+  document.querySelectorAll("#bCars button").forEach((b) => b.onclick = () => { bCar = +b.dataset.i; renderB(); });
+  document.querySelectorAll("#bWhere button[data-i]").forEach((b) => b.onclick = () => { bWhere = +b.dataset.i; const a = +document.getElementById("kmA").value; document.getElementById("kmB").value = a + PLACES[bWhere][2]; document.getElementById("kmD").textContent = PLACES[bWhere][2]; renderB(); });
+}
+// C
+let cForm = "tax", cMon = "2023-08";
+function renderC() {
+  document.getElementById("cCar").innerHTML = CARS.map((c) => `<option>${c.plate} · ${c.name}</option>`).join("");
+  document.getElementById("cCar").value = "82저 5859 · 봉고3 1톤";
+  document.getElementById("cMon").innerHTML = ["2023-07", "2023-08", "2023-09", "2023-10"].map((m) => `<option ${m === cMon ? "selected" : ""}>${m}</option>`).join("");
+  document.getElementById("cMon").onchange = (e) => { cMon = e.target.value; renderC(); };
+  document.querySelectorAll("#cForm button").forEach((b) => { b.classList.toggle("on", b.dataset.f === cForm); b.onclick = () => { cForm = b.dataset.f; renderC(); }; });
+  const rows = XROWS.filter((r) => r[0].startsWith(cMon));
+  const yo = (d) => "일월화수목금토"[new Date(d).getDay()];
+  const tot = rows.reduce((s, r) => s + (+r[6] || 0), 0);
+  if (cForm === "tax") {
+    document.getElementById("cPaper").innerHTML = `
+      <h2>업무용승용차 운행기록부</h2>
+      <div class="meta"><table style="border-collapse:collapse"><tr><td>사업연도</td><td>${cMon.slice(0, 4)}.01.01 ~ ${cMon.slice(0, 4)}.12.31</td><td>상호명</td><td>주식회사 에쓰엔</td></tr><tr><td>① 차종</td><td>봉고3 1톤</td><td>② 자동차등록번호</td><td>82저 5859</td></tr></table><span>${cMon.replace("-", "년 ")}월분</span></div>
+      <table class="rec"><thead><tr><th rowspan="2">③ 사용일자<br>(요일)</th><th colspan="2">④ 사용자</th><th rowspan="2">⑤ 주행 전<br>계기판 거리(㎞)</th><th rowspan="2">⑥ 주행 후<br>계기판 거리(㎞)</th><th rowspan="2">⑦ 주행거리<br>(㎞)</th><th colspan="2">업무용 사용거리(㎞)</th><th rowspan="2">⑩ 비고</th></tr><tr><th>부서</th><th>성명</th><th>⑧ 출·퇴근용</th><th>⑨ 일반 업무용</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td>${r[0].slice(5).replace("-", ".")} (${yo(r[0])})</td><td>${r[1]}</td><td>${r[2]}</td><td></td><td></td><td>${r[6] || ""}</td><td></td><td>${r[6] || ""}</td><td class="l">${[r[3], r[5]].filter(Boolean).join(" · ")}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="5">합계</td><td>${tot}</td><td>0</td><td>${tot}</td><td></td></tr></tfoot></table>
+      <div class="ratio"><div><small>⑪ 사업연도 총주행거리</small><b>${tot} ㎞</b></div><div><small>⑫ 업무용 사용거리</small><b>${tot} ㎞</b></div><div><small>⑬ 업무사용비율 (⑫/⑪)</small><b>100 %</b></div><div><small>줄 수</small><b>${rows.length}</b></div></div>
+      <div class="foot">「법인세법 시행규칙」 별지 제29호서식 형태 · 사이트 운행 기록에서 자동으로 만듦 · km 칸이 빈 줄은 원래 기록에 비어 있음</div>`;
+  } else {
+    document.getElementById("cPaper").innerHTML = `
+      <h2>법인차량 운행 일지</h2>
+      <div class="meta"><table style="border-collapse:collapse"><tr><td>차량번호</td><td><b>82저 5859</b></td><td>기간</td><td>${cMon.replace("-", ".")}.01 ~ ${cMon.replace("-", ".")}.말일</td></tr></table>
+        <table class="sign"><tr><td>담당</td><td>검토</td><td>승인</td></tr><tr><td></td><td></td><td></td></tr></table></div>
+      <table class="rec"><thead><tr><th rowspan="2">일자</th><th colspan="2">사용자</th><th rowspan="2">출발</th><th rowspan="2">도착</th><th rowspan="2">목적지</th><th rowspan="2">사용 목적</th><th rowspan="2">주행 전<br>계기판(km)</th><th rowspan="2">주행 후<br>계기판(km)</th><th rowspan="2">주행 거리<br>(km)</th><th rowspan="2">차량상태<br>(청소/부품)</th></tr><tr><th>부서</th><th>성명</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td>${r[0].slice(5).replace("-", "/")}</td><td>${r[1]}</td><td>${r[2]}</td><td>:</td><td>:</td><td>${r[5]}</td><td>${r[3]}</td><td></td><td></td><td>${r[6] || ""}</td><td></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="9">합계</td><td>${tot}</td><td></td></tr></tfoot></table>
+      <div class="foot">* 청소상태 : 양호 O 보통 △ 불량 X &nbsp; * 차량상태 : 정상 O 점검 △ 교환 X &nbsp; * 제출 : 매월 15일·30일 2회 관리팀 (승인 : 생산팀장)</div>`;
+  }
+}
+// D
+function renderD() {
+  const cnt = (i) => { const o = {}; XROWS.forEach((r) => { const k = r[i]; if (k) o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 8); };
+  const hb = (id, list) => { const mx = list[0]?.[1] || 1; document.getElementById(id).innerHTML = list.map(([k, n]) => `<div><span>${k}</span><span class="b"><i style="width:${n / mx * 100}%"></i></span><em>${n}</em></div>`).join(""); };
+  hb("dPur", cnt(3)); hb("dTo", cnt(5)); hb("dWho", cnt(2).map(([k, n]) => [k.length > 8 ? k.slice(0, 8) + "…" : k, n]));
+  const scanH = (car, y) => Object.keys(HS).filter((k) => k.startsWith(car + "|" + y)).length;
+  document.getElementById("dKpi").innerHTML = [
+    ["2024 스캔 있는 달", `${["86버 1340", "82저 5859", "805나 3568"].reduce((s, c) => s + scanH(c, 2024), 0)}<small style="font:700 13px var(--body);color:var(--mut)"> / 36</small>`, "트럭 3대 × 12달 · 1~9월만 있음"],
+    ["2025~2026 스캔", '<span style="color:#d92d20">0</span>', "27달째 없음"],
+    ["옮겨 적은 줄", "59", "82저 5859 · 2023.07~10"],
+    ["점심 이동 비율", `${Math.round(cnt(3).find((x) => x[0] === "점심")[1] / XROWS.filter((r) => r[3]).length * 100)}%`, "자연밥상 2~3km"],
+    ["km 적힌 줄", `${XROWS.filter((r) => r[6]).length}/${XROWS.length}`, "주행 전·후 계기판은 엑셀에 없음"],
+  ].map(([a, b, c]) => `<div class="card"><small>${a}</small><b>${b}</b><span class="tip">${c}</span></div>`).join("");
+  const ms = ["2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-06", "2025-12", "2026-06", "2026-12"];
+  const typedM = (m) => XROWS.filter((r) => r[0].startsWith(m)).length;
+  document.getElementById("dBars").innerHTML = ms.map((m) => { const t = typedM(m), s = Object.keys(HS).filter((k) => k.startsWith("82저 5859|" + m)).length; const v = t || (s ? 6 : 0); return `<div class="${v ? "" : "no"}" title="${m} 줄 ${t} · 스캔 반달 ${s}"><span>${t || (s ? "스캔" : "")}</span><i style="height:${v ? Math.max(8, v * 5) : 10}px;${!t && s ? "background:#a7c1ef" : ""}"></i>${m.slice(2).replace("-", ".")}</div>`; }).join("");
+}
+renderA(); renderB(); renderC(); renderD();
+document.querySelectorAll("#pk button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#pk button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".v").forEach((s) => s.classList.toggle("on", s.id === "v" + b.dataset.v));
+});
+if (location.hash) document.querySelector(`#pk [data-v="${location.hash.slice(1)}"]`)?.click();
+</script>
+</body>
+</html>
