@@ -22,6 +22,8 @@ export default function WelfareHome({ d }: { d: D }) {
   const [cal, setCal] = useState<CalItem[]>(d.cal);
   const [add, setAdd] = useState<Record<number, string>>({});
   const [msg, setMsg] = useState("");
+  const [year, setYear] = useState(d.years[0]);
+  const nowYm = d.today.slice(0, 7);
   const open = d.rooms.filter((r) => r.open);
   const beds = open.reduce((t, r) => t + r.beds, 0), ppl = open.reduce((t, r) => t + r.who.length, 0);
 
@@ -58,8 +60,36 @@ export default function WelfareHome({ d }: { d: D }) {
         <Link href="/ga/welfare/dorm" className="gw-card kpi"><b>기숙사</b><span>{open.length ? `${ppl}/${beds}` : "-"}</span><small>{open.length ? `명 · 방 ${open.length}곳 · 빈 침대 ${beds - ppl}` : "아직 등록 안 됨"}</small></Link>
       </div>
 
-      <div className="gw-mid">
-        <div className="gw-card"><h3>📌 챙길 일 <small>경조사·근태 경조휴가·근속·기숙사·명절·행사에서 자동</small></h3>
+      <div className="gw-card gw-calc">
+        <h3>🗓️ {year}년 복리후생 연간 일정
+          <small>회색 ☐ = 해마다 하는 일 (표준 예시 · 고쳐 쓰기) · 색 = 실제 일 (명절·경조사·근속·기숙사·행사)</small>
+          <span className="r">
+            {d.years.map((y) => <button key={y} className={`gw-btn s ${y === year ? "" : "g"}`} onClick={() => setYear(y)}>{y}년</button>)}
+            {edit ? <><button className="gw-btn g s" onClick={() => { setCal(d.cal); setEdit(false); }}>그만</button><button className="gw-btn s" onClick={save} disabled={busy}>저장</button></>
+              : <button className="gw-btn g s" onClick={() => setEdit(true)}>✎ 할 일 고치기</button>}
+          </span></h3>
+        <div className="gw-year">
+          {Array.from({ length: 12 }, (_, i) => {
+            const m = i + 1, ym = `${year}-${String(m).padStart(2, "0")}`;
+            const items = cal.map((c, k) => ({ ...c, k })).filter((c) => c.m === m);
+            const marks = d.marks.filter((x) => x.ym === ym);
+            return (
+              <div key={ym} className={ym === nowYm ? "now" : ym < nowYm ? "past" : ""}>
+                <b>{m}월{ym === nowYm && <em>이번 달</em>}</b>
+                {marks.map((x, j) => <Link key={`m${j}`} href={x.href} className={`mk ${x.tone}`} title={x.label}>{x.label}</Link>)}
+                {items.map((c) => (
+                  <span key={c.k} className="std">☐ {c.t}{edit && <button onClick={() => setCal(cal.filter((_, k) => k !== c.k))} title="지우기">✕</button>}</span>
+                ))}
+                {edit && <span className="addc"><input value={add[m] ?? ""} onChange={(e) => setAdd({ ...add, [m]: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") addItem(m); }} placeholder="+ 할 일 적고 Enter" /></span>}
+              </div>
+            );
+          })}
+        </div>
+        {edit && <p className="gw-note">달마다 칸에 적고 Enter로 더하고, ✕로 지웁니다. 해마다 같은 달에 다시 보입니다. 다 고치면 <b>저장</b>.</p>}
+      </div>
+
+      <div className="gw-bot4">
+        <div className="gw-card"><h3>📌 챙길 일 <small>자동으로 모음</small></h3>
           {d.todos.length ? (
             <ul className="gw-todo">{d.todos.map((t, i) => (
               <li key={i}><span className={`d ${t.tone}`}>{dd(d.today, t.day)}</span>
@@ -68,31 +98,6 @@ export default function WelfareHome({ d }: { d: D }) {
             ))}</ul>
           ) : <p className="gw-note">지금 챙길 일이 없습니다 🎉</p>}
         </div>
-        <div className="gw-card"><h3>🗓️ 복리후생 달력 <small>앞으로 12달 · 회색 = 해마다 하는 일(예시, 고쳐 쓰기) · 색 = 실제 일</small>
-          {edit ? <span className="r"><button className="gw-btn g s" onClick={() => { setCal(d.cal); setEdit(false); }}>그만</button><button className="gw-btn s" onClick={save} disabled={busy}>저장</button></span>
-            : <span className="r"><button className="gw-btn g s" onClick={() => setEdit(true)}>✎ 할 일 고치기</button></span>}</h3>
-          <div className="gw-year">
-            {d.months.map((ym, i) => {
-              const m = +ym.slice(5);
-              const items = cal.map((c, k) => ({ ...c, k })).filter((c) => c.m === m);
-              const marks = d.marks.filter((x) => x.ym === ym);
-              return (
-                <div key={ym} className={i === 0 ? "now" : ""}>
-                  <b>{m === 1 || i === 0 ? `${ym.slice(0, 4)}. ` : ""}{m}월</b>
-                  {marks.map((x, j) => <Link key={`m${j}`} href={x.href} className={`mk ${x.tone}`} title={x.label}>{x.label}</Link>)}
-                  {items.map((c) => (
-                    <span key={c.k} className="std">{c.t}{edit && <button onClick={() => setCal(cal.filter((_, k) => k !== c.k))} title="지우기">✕</button>}</span>
-                  ))}
-                  {edit && <span className="addc"><input value={add[m] ?? ""} onChange={(e) => setAdd({ ...add, [m]: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") addItem(m); }} placeholder="+ 할 일" /></span>}
-                </div>
-              );
-            })}
-          </div>
-          {edit && <p className="gw-note">칸에 적고 Enter로 더합니다. 해마다 같은 달에 다시 보입니다. 다 고치면 <b>저장</b>.</p>}
-        </div>
-      </div>
-
-      <div className="gw-bot">
         <div className="gw-card"><h3>💐 최근 경조사 <Link href="/ga/welfare/family">경조사 ›</Link></h3>
           {d.fams.length ? <table><tbody>{d.fams.map((f) => (
             <tr key={f.id}><td>{md(f.day)}</td><td><Link href={`/ga/welfare/family?id=${f.id}`}><b>{f.emp}</b></Link> <span className="m">{f.dept}</span></td><td>{f.target || f.kind}</td>

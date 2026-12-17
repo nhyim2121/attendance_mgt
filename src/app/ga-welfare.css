@@ -1,4 +1,4 @@
-/* 01 총무관리 › 복리후생 (2026-12-17 시안 A·B·E). 이 화면(.gw)에만. */
+﻿/* 01 총무관리 › 복리후생 (2026-12-17 시안 A·B·E). 이 화면(.gw)에만. */
 .gw { --ink: #17213a; --mut: #667085; --line: #e3e8ef; --navy: #0c3994; --teal: #0e7490; --wine: #7a1730; --ok: #12a150; color: var(--ink); max-width: 1560px; margin: 0 auto; }
 .gw, .gw * { box-sizing: border-box; }
 .gw a { color: inherit; text-decoration: none; }
@@ -96,3 +96,11 @@
   .gw-lay { grid-template-columns: 1fr; }
   .gw-card { box-shadow: none; border: 1px solid var(--line); }
 }
+/* 홈 연간 일정 (2026-12-17 전체 폭 · 1~12월 · 올해/내년) */
+.gw-calc { margin-bottom: 14px; }
+.gw-calc .gw-year > div { min-height: 150px; }
+.gw-year > div.past { opacity: .7; }
+.gw-year b em { font-style: normal; font-size: 11px; color: #fff; background: var(--teal); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 1px; }
+.gw-bot4 { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 14px; align-items: start; }
+@media (max-width: 1300px) { .gw-bot4 { grid-template-columns: 1fr 1fr; } }
+@media print { .gw-calc .gw-year > div { min-height: 0; } .gw-year > div.past { opacity: 1; } }

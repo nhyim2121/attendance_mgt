@@ -93,7 +93,7 @@ export async function loadRooms(): Promise<Room[]> {
 }
 
 export interface WelfareHome {
-  today: string; todos: Todo[]; cal: CalItem[]; marks: CalMark[]; months: string[];
+  today: string; todos: Todo[]; cal: CalItem[]; marks: CalMark[]; years: string[];
   fams: Fam[]; yearFam: { n: number; money: number }; rooms: Room[]; annivs: Anniv[];
   holiday: { name: string; day: string; left: number } | null; staff: number; event: { title: string; deadline: string; day: string } | null;
 }
@@ -127,18 +127,21 @@ export async function loadWelfareHome(): Promise<WelfareHome> {
     todos.push({ day: addDays(holiday.day, -21), label: "선물", title: `${holiday.name} 선물 고르기·주문`, sub: `${holiday.name} ${holiday.day} · 재직자 ${emps.filter((e) => !e.leaveDate || e.leaveDate >= today).length}명`, href: "/soon/ga-gift", tone: "w" });
   todos.sort((a, b) => a.day.localeCompare(b.day));
 
-  // 앞으로 12달 달력 (이번 달부터)
-  const months: string[] = [];
-  for (let i = 0; i < 12; i++) { const m = +today.slice(5, 7) - 1 + i; months.push(`${+y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, "0")}`); }
+  // 연간 달력: 올해·내년 (1~12월). 실제 일 = 명절·경조사·근속·기숙사 만료·행사
+  const years = [y, String(+y + 1)];
   const marks: CalMark[] = [];
   for (const [nm, d] of HOLIDAYS) marks.push({ ym: d.slice(0, 7), label: `🎁 ${nm} ${+d.slice(5, 7)}/${+d.slice(8)}`, tone: "e2", href: "/soon/ga-gift" });
   for (const f of fam.fams) marks.push({ ym: f.day.slice(0, 7), label: `💐 ${f.emp} ${f.target || f.kind}`, tone: "e1", href: `/ga/welfare/family?id=${f.id}` });
-  for (const a of av) marks.push({ ym: a.day.slice(0, 7), label: `🏅 ${a.name} ${a.years}년`, tone: "e5", href: "/ga/welfare" });
+  for (const yy of years) for (const e of emps) {
+    if (!e.joinDate || (e.leaveDate && e.leaveDate < `${yy}-01-01`)) continue;
+    const n = +yy - +e.joinDate.slice(0, 4);
+    if (MILESTONES.includes(n)) marks.push({ ym: `${yy}-${e.joinDate.slice(5, 7)}`, label: `🏅 ${e.name} ${n}년`, tone: "e5", href: "/ga/welfare" });
+  }
   for (const r of open) if (r.end) marks.push({ ym: r.end.slice(0, 7), label: `🏠 ${r.room} 만료`, tone: "e4", href: "/ga/welfare/dorm" });
   if (event) marks.push({ ym: event.day.slice(0, 7), label: "🎉 송년회 12/29", tone: "e1", href: "/ga/event" });
 
   return {
-    today, todos, cal, marks: marks.filter((m) => months.includes(m.ym)), months,
+    today, todos, cal, marks: marks.filter((m) => years.includes(m.ym.slice(0, 4))), years,
     fams: fam.fams.slice(0, 5), yearFam: { n: yf.length, money: yf.reduce((t, f) => t + f.money, 0) },
     rooms, annivs: av.filter((a) => a.day <= addDays(today, 365)), holiday,
     staff: emps.filter((e) => !e.leaveDate || e.leaveDate >= today).length, event,
