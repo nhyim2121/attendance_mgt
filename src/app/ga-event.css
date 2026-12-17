@@ -1,0 +1,62 @@
+/* 01 총무관리 › 일반행정 › 사내 행사 (2026-12-17 송년회 시안 C). 이 화면(.ge)에만. */
+.ge { --ink: #17213a; --mut: #667085; --line: #e3e8ef; --navy: #0c3994; --wine: #7a1730; --ok: #12a150; --red: #e84340; color: var(--ink); max-width: 1500px; margin: 0 auto; }
+.ge-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.ge-top small { color: var(--mut); } .ge-top h1 { margin: 2px 0 0; font-size: 26px; }
+.ge .sp { flex: 1; }
+.ge-st { font-size: 13px; font-weight: 700; color: var(--ok); background: #e7f6ee; border-radius: 999px; padding: 4px 12px; }
+.ge-st.off { color: var(--mut); background: #f2f4f7; } .ge-st.err { color: #b42318; background: #fef3f2; }
+.ge-btn { font: inherit; font-weight: 800; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; background: var(--wine); color: #fff; text-decoration: none; display: inline-block; }
+.ge-btn.g { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #0c399414; }
+.ge-btn.s { padding: 3px 10px; font-size: 13px; margin-left: 6px; background: var(--navy); }
+.ge-btn:disabled { opacity: .6; }
+.ge-msg { background: #fffbe6; border: 1px solid #f5e3a3; border-radius: 10px; padding: 8px 14px; margin-bottom: 10px; font-weight: 700; }
+.ge-info { display: flex; gap: 8px 22px; flex-wrap: wrap; background: #fff; border-radius: 14px; padding: 10px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px #17213a0d; font-size: 14px; }
+.ge-info .dl { margin-left: auto; font-weight: 800; color: var(--wine); } .ge-info .dl.x { color: #b42318; }
+.ge-setup { background: #fff; border: 2px solid #ead1d7; border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; }
+.ge-setup h3 { margin: 0 0 6px; } .ge-setup h3 small { color: var(--mut); font-weight: 500; }
+.ge-setup ol { margin: 0 0 12px; padding-left: 20px; line-height: 2; }
+.ge-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.ge-form label { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; color: var(--mut); gap: 4px; }
+.ge-form label:first-child { flex: 1; min-width: 360px; }
+.ge-form input { font: inherit; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--ink); }
+.ge-note { color: var(--mut); font-size: 12.5px; margin: 8px 0 0; }
+.ge-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 12px; }
+.ge-kpi { background: #fff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 4px #17213a0d; }
+.ge-kpi b { display: block; font-size: 13px; color: var(--mut); }
+.ge-kpi span { font-size: 32px; font-weight: 900; } .ge-kpi small { color: var(--mut); font-size: 12px; margin-left: 4px; }
+.ge-kpi.main { background: var(--wine); color: #fff; } .ge-kpi.main b, .ge-kpi.main small { color: #f3d9df; }
+.ge-kpi.warn { background: #fff7e6; } .ge-kpi.warn span { color: #b25e00; }
+.ge-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 12px; margin-bottom: 12px; }
+@media (max-width: 1200px) { .ge-grid { grid-template-columns: 1fr 1fr; } .ge-kpis { grid-template-columns: repeat(3, 1fr); } }
+.ge-box { background: #fff; border-radius: 16px; padding: 14px 18px; box-shadow: 0 1px 4px #17213a0d; }
+.ge-box h3 { margin: 0 0 10px; font-size: 16px; } .ge-box h3 small { color: var(--mut); font-weight: 500; font-size: 12px; }
+.ge-bar { display: grid; grid-template-columns: 76px 1fr 56px; gap: 10px; align-items: center; margin: 7px 0; font-size: 14px; }
+.ge-bar .tr { height: 12px; background: #f2f4f7; border-radius: 6px; overflow: hidden; display: flex; }
+.ge-bar .tr i { display: block; height: 100%; } .ge-bar b { text-align: right; }
+.ge-plan > div { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.ge-plan > div:last-child { border: 0; }
+.ge-plan input { font: inherit; width: 90px; text-align: right; border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; }
+.ge-plan .tot { font-weight: 900; color: var(--wine); }
+.ge-none { max-height: 180px; overflow: auto; font-size: 13.5px; } .ge-none p { margin: 0 0 6px; } .ge-none b { color: var(--wine); margin-right: 4px; }
+.ge-tbl { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px #17213a0d; overflow: hidden; }
+.ge-tbar { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+.ge-tbar button { font: inherit; font-size: 13px; font-weight: 700; border: 1.5px solid var(--line); background: #fafbfc; color: var(--mut); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.ge-tbar button.on { border-color: var(--wine); background: #fbeef1; color: var(--wine); }
+.ge-tbar input { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; width: 200px; }
+.ge table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ge th { background: #f7f8fa; color: var(--mut); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ge td { padding: 8px 12px; border-bottom: 1px solid #f0f2f5; vertical-align: top; }
+.ge td.c, .ge th.c { text-align: center; } .ge .m { color: var(--mut); }
+.ge-empty { text-align: center; color: var(--mut); padding: 30px !important; }
+.ge-pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ge-pill.y { background: #e7f6ee; color: var(--ok); } .ge-pill.n { background: #f2f4f7; color: #667085; }
+.ge-pill.g1 { background: #e8f0fe; color: var(--navy); } .ge-pill.g2 { background: #fff4e0; color: #b25e00; } .ge-pill.g3 { background: #f4ebff; color: #6b2fb3; } .ge-pill.g0 { background: #f2f4f7; }
+@media print {
+  @page { size: A4 landscape; margin: 6mm; }
+  .ge-top .ge-btn, .ge-top .ge-st, .ge-setup, .ge-msg, .ge-tbar, .ge-plan input { display: none !important; }
+  .ge { max-width: none; font-size: 12px; }
+  .ge-kpi, .ge-box, .ge-tbl, .ge-info { box-shadow: none; border: 1px solid var(--line); }
+  .ge-kpi span { font-size: 24px; } .ge-grid { grid-template-columns: 1fr 1fr 1fr 1.3fr; } .ge-kpis { grid-template-columns: repeat(6, 1fr); }
+  .ge td, .ge th { padding: 4px 8px; font-size: 11px; }
+  .ge-none { max-height: none; }
+}

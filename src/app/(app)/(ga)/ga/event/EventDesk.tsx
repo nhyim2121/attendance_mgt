@@ -1,0 +1,216 @@
+"use client";
+/** 사내 행사 · 송년회 참석 집계 (2026-12-17 시안 C 적용).
+ *  위: 총 인원·답한 사람·참석·가족·불참·답 안 함 / 소속별·부서별·준비 계획·답 안 한 직원 / 아래: 응답 표.
+ *  마감이 지나면 답 안 한 직원은 불참으로 센다. 연결 설정: 앱스 스크립트 파일 복사 → 웹 앱 주소 저장. */
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { EventData, EventRow } from "@/lib/총무/party";
+import { saveEventSetup } from "./actions";
+
+type Staff = { name: string; dept: string };
+const GROUPS: [string, string][] = [["본사", "#0c3994"], ["대전지사", "#f59f00"], ["위원", "#8b5cf6"]];
+const norm = (s: string) => s.replace(/\s+/g, "");
+const won = (n: number) => n.toLocaleString("ko-KR");
+
+function left(deadline: string, now: number) {
+  const ms = new Date(`${deadline}:00+09:00`).getTime() - now;
+  if (ms <= 0) return { closed: true, text: "마감" };
+  const h = Math.floor(ms / 36e5), m = Math.floor((ms % 36e5) / 6e4);
+  return { closed: false, text: h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24}시간` : `${h}시간 ${m}분` };
+}
+const dlLabel = (d: string) => {
+  const t = new Date(`${d}:00+09:00`);
+  return `${t.getMonth() + 1}/${t.getDate()}(${"일월화수목금토"[t.getDay()]}) ${d.slice(11)}`;
+};
+
+export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: string; deadline: string }; data: EventData; scripts: { code: string; html: string }; staff: Staff[] }) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [now, setNow] = useState(() => Date.now());
+  const [setup, setSetup] = useState(!cfg.url);
+  const [url, setUrl] = useState(cfg.url);
+  const [dl, setDl] = useState(cfg.deadline);
+  const [msg, setMsg] = useState("");
+  const [flt, setFlt] = useState("");
+  const [q, setQ] = useState("");
+  const [buf, setBuf] = useState(10);
+  const [meal, setMeal] = useState(35000);
+  const [per, setPer] = useState(8);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    try {
+      const p = JSON.parse(localStorage.getItem("ga-event-plan") || "null");
+      if (p) { setBuf(p.buf ?? 10); setMeal(p.meal ?? 35000); setPer(p.per ?? 8); }
+    } catch {}
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => { localStorage.setItem("ga-event-plan", JSON.stringify({ buf, meal, per })); }, [buf, meal, per]);
+  // 답이 계속 들어오니 1분마다 저절로 다시 불러오기
+  useEffect(() => {
+    if (!cfg.url) return;
+    const t = setInterval(() => router.refresh(), 60_000);
+    return () => clearInterval(t);
+  }, [cfg.url, router]);
+
+  const lf = left(cfg.deadline, now);
+  const rows = data.rows;
+  const s = useMemo(() => {
+    const Y = rows.filter((r) => r.a === "참석"), N = rows.filter((r) => r.a === "불참");
+    const fam = Y.reduce((n, r) => n + r.c.length, 0);
+    const said = new Set(rows.map((r) => norm(r.n)));
+    const none = staff.filter((e) => !said.has(norm(e.name)));
+    const byGrp = GROUPS.map(([g, col]) => {
+      const rs = Y.filter((r) => r.g === g);
+      return { g, col, me: rs.length, fam: rs.reduce((n, r) => n + r.c.length, 0) };
+    });
+    const dept: Record<string, number> = {};
+    for (const r of Y) if (r.g === "본사") dept[r.d || "부서 없음"] = (dept[r.d || "부서 없음"] ?? 0) + 1 + r.c.length;
+    const noneBy: Record<string, string[]> = {};
+    for (const e of none) (noneBy[e.dept || "부서 없음"] ??= []).push(e.name);
+    return { Y, N, fam, tot: Y.length + fam, none, byGrp, dept: Object.entries(dept).sort((a, b) => b[1] - a[1]), noneBy: Object.entries(noneBy) };
+  }, [rows, staff]);
+
+  const need = Math.ceil(s.tot * (1 + buf / 100));
+  const list = useMemo(() => {
+    const k = q.trim();
+    return rows.map((r, i) => ({ ...r, i })).filter((r) => (!flt || r.a === flt || r.g === flt) && (!k || `${r.n}${r.d}${r.g}`.includes(k))).reverse();
+  }, [rows, flt, q]);
+
+  function save() {
+    setMsg("");
+    start(async () => {
+      const r = await saveEventSetup(url, dl);
+      setMsg(r.error ?? r.ok ?? "");
+      if (r.ok) router.refresh();
+    });
+  }
+  async function copy(text: string, what: string) {
+    try { await navigator.clipboard.writeText(text); setMsg(`${what} 복사했습니다`); } catch { setMsg("복사하지 못했습니다 — 직접 골라 복사해 주세요"); }
+  }
+  function csv() {
+    const head = ["보낸 때", "소속", "부서", "이름", "참석", "가족 수", "가족 이름(관계)", "인원", "남길 말"];
+    const body = rows.map((r) => [r.t, r.g, r.d, r.n, r.a, r.a === "참석" ? r.c.length : "", r.c.map((c) => `${c[0]}(${c[1]})`).join(", "), r.a === "참석" ? 1 + r.c.length : 0, r.m]);
+    const tail = s.none.map((e) => ["", e.dept === "대전지사" ? "대전지사" : "본사", e.dept, e.name, lf.closed ? "불참(답 없음)" : "답 없음", "", "", 0, ""]);
+    const out = [head, ...body, ...tail].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + out], { type: "text/csv;charset=utf-8" }));
+    a.download = `2026 송년회 참석 집계 ${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  const gm = Math.max(1, ...s.byGrp.map((g) => g.me + g.fam));
+  const dm = Math.max(1, ...s.dept.map((d) => d[1]));
+  const at = new Date(data.at);
+  const status = !cfg.url ? <span className="ge-st off">● 초대장 연결 전</span>
+    : data.ok ? <span className="ge-st">● 구글 시트에서 불러옴 · {at.getHours()}:{String(at.getMinutes()).padStart(2, "0")} (1분마다 새로)</span>
+      : <span className="ge-st err">● 불러오지 못함: {data.error}</span>;
+
+  return (
+    <div className="ge">
+      <div className="ge-top">
+        <div><small>01 총무관리 › 일반행정 › 사내 행사</small><h1>🎉 2026 송년회 · 참석 집계</h1></div>
+        {status}
+        <span className="sp" />
+        <button className="ge-btn g" onClick={() => router.refresh()} disabled={busy}>↻ 새로 불러오기</button>
+        <button className="ge-btn g" onClick={csv}>엑셀(CSV) 내려받기</button>
+        <button className="ge-btn g" onClick={() => print()}>인쇄</button>
+        {cfg.url && <a className="ge-btn g" href={cfg.url} target="_blank" rel="noreferrer">초대장 열기</a>}
+        {cfg.url && <button className="ge-btn" onClick={() => copy(cfg.url, "초대장 링크를")}>초대장 링크 복사</button>}
+        <button className="ge-btn g" onClick={() => setSetup(!setup)}>⚙ 연결 설정</button>
+      </div>
+      {msg && <div className="ge-msg">{msg}</div>}
+
+      <div className="ge-info">
+        <span>📅 <b>2026. 12. 29.(화) 17:00</b></span>
+        <span>📍 2공장 사무동 3층 대강당</span>
+        <span>💌 에쓰엔 임직원 일동 · 가족 동반 환영</span>
+        <span className={lf.closed ? "dl x" : "dl"}>⏰ 마감 {dlLabel(cfg.deadline)} · {lf.closed ? "마감됨 — 답 없는 사람은 불참" : `${lf.text} 남음`}</span>
+      </div>
+
+      {setup && (
+        <div className="ge-setup">
+          <h3>초대장 연결 설정 <small>(처음 한 번)</small></h3>
+          <ol>
+            <li>구글 드라이브에서 <b>새 구글 시트</b>를 만듭니다. (이름 예: 2026 송년회 참석)</li>
+            <li>시트 메뉴 <b>확장 프로그램 › Apps Script</b>를 엽니다.</li>
+            <li>Code.gs 안의 글을 모두 지우고 붙여 넣습니다. <button className="ge-btn s" onClick={() => copy(scripts.code, "Code.gs를")}>Code.gs 복사</button></li>
+            <li>왼쪽 <b>파일 ＋ › HTML</b>, 이름을 <b>Index</b>로 하고 안의 글을 지운 뒤 붙여 넣습니다. <button className="ge-btn s" onClick={() => copy(scripts.html, "Index.html을")}>Index.html 복사</button> 그다음 저장(💾)합니다.</li>
+            <li>오른쪽 위 <b>배포 › 새 배포</b> → 유형 <b>웹 앱</b> → 실행: <b>나</b> · 액세스 권한: <b>모든 사용자</b> → 배포. 권한을 묻으면 허용합니다. (&lsquo;확인되지 않은 앱&rsquo;이 뜨면 고급 › 이동)</li>
+            <li>나온 <b>웹 앱 URL</b>을 아래에 붙여 넣고 저장합니다. 이 주소가 직원들에게 보낼 초대장 링크입니다.</li>
+          </ol>
+          <div className="ge-form">
+            <label>웹 앱 URL<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" /></label>
+            <label>마감<input type="datetime-local" value={dl} onChange={(e) => setDl(e.target.value)} /></label>
+            <button className="ge-btn" onClick={save} disabled={busy}>저장</button>
+          </div>
+          <p className="ge-note">마감을 바꾸면 Code.gs를 다시 복사해 붙여 넣고 <b>배포 › 배포 관리 › ✏ 수정 › 버전: 새 버전</b>으로 다시 배포해야 초대장에도 반영됩니다 (주소는 그대로). 복사한 Code.gs 안의 열쇠(KEY)는 사이트만 답을 읽게 하는 비밀 값이니 다른 곳에 올리지 마세요.</p>
+        </div>
+      )}
+
+      <div className="ge-kpis">
+        <div className="ge-kpi main"><b>총 인원</b><span>{s.tot}</span><small>본인 {s.Y.length} + 가족 {s.fam}</small></div>
+        <div className="ge-kpi"><b>답한 사람</b><span>{rows.length}</span><small>명</small></div>
+        <div className="ge-kpi"><b>참석</b><span>{s.Y.length}</span><small>명 (본인)</small></div>
+        <div className="ge-kpi"><b>가족 동반</b><span>{s.fam}</span><small>명 · {s.Y.filter((r) => r.c.length).length}가족</small></div>
+        <div className="ge-kpi"><b>불참</b><span>{s.N.length + (lf.closed ? s.none.length : 0)}</span><small>{lf.closed && s.none.length ? `답 없음 ${s.none.length} 포함` : "명"}</small></div>
+        <div className={`ge-kpi ${s.none.length && !lf.closed ? "warn" : ""}`}><b>답 안 한 직원</b><span>{s.none.length}</span><small>{lf.closed ? "→ 불참 처리" : `마감까지 ${lf.text}`}</small></div>
+      </div>
+
+      <div className="ge-grid">
+        <div className="ge-box"><h3>소속별 (본인 + 가족)</h3>
+          {s.byGrp.map((g) => (
+            <div className="ge-bar" key={g.g}><span>{g.g}</span>
+              <div className="tr"><i style={{ width: `${(g.me / gm) * 100}%`, background: g.col }} /><i style={{ width: `${(g.fam / gm) * 100}%`, background: `${g.col}66` }} /></div>
+              <b>{g.me + g.fam}명</b></div>
+          ))}
+          <p className="ge-note">진한 색 = 본인, 옅은 색 = 가족</p>
+        </div>
+        <div className="ge-box"><h3>부서별 (본사, 본인 + 가족)</h3>
+          {s.dept.length ? s.dept.map(([d, n]) => (
+            <div className="ge-bar" key={d}><span>{d}</span><div className="tr"><i style={{ width: `${(n / dm) * 100}%`, background: "#7a1730" }} /></div><b>{n}명</b></div>
+          )) : <p className="ge-note">아직 없음</p>}
+        </div>
+        <div className="ge-box ge-plan"><h3>준비 계획</h3>
+          <div><span>총 인원</span><b>{s.tot}명</b></div>
+          <div><span>여유분</span><span><input type="number" value={buf} onChange={(e) => setBuf(+e.target.value || 0)} /> %</span></div>
+          <div><span>준비 인원 (식사·좌석)</span><b>{need}명</b></div>
+          <div><span>테이블 (<input type="number" value={per} onChange={(e) => setPer(Math.max(1, +e.target.value || 1))} style={{ width: 44 }} />인)</span><b>{Math.ceil(need / per)}개</b></div>
+          <div><span>1인 식대</span><span><input type="number" value={meal} step={1000} onChange={(e) => setMeal(+e.target.value || 0)} /> 원</span></div>
+          <div className="tot"><span>예상 식대</span><span>{won(need * meal)}원</span></div>
+        </div>
+        <div className="ge-box"><h3>답 안 한 직원 <small>{s.none.length}명 · 직원 명부 기준{lf.closed ? " · 불참 처리" : ""}</small></h3>
+          {s.noneBy.length ? <div className="ge-none">{s.noneBy.map(([d, ns]) => <p key={d}><b>{d}</b> {ns.join(", ")}</p>)}</div> : <p className="ge-note">모두 답했습니다 🎉</p>}
+          <p className="ge-note">이름이 명부와 똑같아야 맞춰집니다. 위원은 명부에 없어 빠집니다.</p>
+        </div>
+      </div>
+
+      <div className="ge-tbl">
+        <div className="ge-tbar">
+          {["", "참석", "불참", "본사", "대전지사", "위원"].map((v) => (
+            <button key={v} className={flt === v ? "on" : ""} onClick={() => setFlt(v)}>{v || "전체"}</button>
+          ))}
+          <span className="sp" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·부서 찾기" />
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>보낸 때</th><th>소속</th><th>부서</th><th>이름</th><th className="c">참석</th><th className="c">가족</th><th>가족 이름 (관계)</th><th className="c">인원</th><th>남길 말</th></tr></thead>
+          <tbody>
+            {list.map((r: EventRow & { i: number }, k) => (
+              <tr key={r.i}>
+                <td className="m">{list.length - k}</td><td className="m">{r.t.slice(5)}</td>
+                <td><span className={`ge-pill g${GROUPS.findIndex(([g]) => g === r.g) + 1}`}>{r.g}</span></td>
+                <td>{r.d || <span className="m">-</span>}</td><td><b>{r.n}</b></td>
+                <td className="c"><span className={`ge-pill ${r.a === "참석" ? "y" : "n"}`}>{r.a}</span></td>
+                <td className="c">{r.a === "참석" ? r.c.length : "-"}</td>
+                <td>{r.c.length ? r.c.map((c, j) => <span key={j}>{j ? ", " : ""}{c[0]} <span className="m">({c[1]})</span></span>) : <span className="m">-</span>}</td>
+                <td className="c"><b>{r.a === "참석" ? 1 + r.c.length : 0}</b></td><td className="m">{r.m}</td>
+              </tr>
+            ))}
+            {!list.length && <tr><td colSpan={10} className="ge-empty">{cfg.url ? "아직 들어온 답이 없습니다" : "위 ⚙ 연결 설정에서 초대장을 연결하면 답이 여기에 쌓입니다"}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

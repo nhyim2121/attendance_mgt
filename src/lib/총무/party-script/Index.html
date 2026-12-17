@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17213a;--mut:#7a7068;--line:#e8e1d8;--wine:#7a1730;--wine2:#4a0c1c;--gold:#d8b25a;--red:#d92d20}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#f7f3ee;color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:460px;margin:0 auto;padding:12px 0 10px}
+.card{margin:0 14px;background:linear-gradient(160deg,var(--wine),var(--wine2));color:#fff;border-radius:24px;padding:30px 22px 26px;position:relative;overflow:hidden;text-align:center}
+.card:before,.card:after{content:"";position:absolute;border-radius:50%;background:#d8b25a22}
+.card:before{width:230px;height:230px;right:-90px;top:-100px}
+.card:after{width:170px;height:170px;left:-80px;bottom:-70px}
+.card .lg{height:24px;filter:brightness(0) invert(1);opacity:.92;position:relative}
+.yr{font-weight:700;font-size:13px;color:var(--gold);letter-spacing:5px;margin-top:16px}
+h1{font:800 31px/1.3 "Nanum Myeongjo",serif;margin:8px 0 10px;position:relative}
+.sn{font:800 24px "Nanum Myeongjo",serif;letter-spacing:8px;color:var(--gold)}
+.card p{margin:12px 0 0;font-size:14px;color:#f6e9ec;line-height:1.8;position:relative}
+.fam{margin:14px 14px 0;background:#fff7e0;border:2px dashed var(--gold);border-radius:18px;padding:14px 16px;text-align:center}
+.fam b{display:block;font-size:21px;font-weight:900;color:var(--wine)}
+.fam span{font-size:13px;color:#7a5a12}
+.info{margin:14px 14px 0;background:#fff;border-radius:18px;padding:4px 18px}
+.info div{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #f0ebe4;align-items:flex-start}
+.info div:last-child{border:0}
+.info i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
+.info p{margin:0}
+.info small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.info strong{font-weight:700}
+.info .sub{font-size:13px;color:var(--mut)}
+.info a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#03a94f;border:1px solid #03c75a;border-radius:8px;padding:2px 9px;text-decoration:none}
+.dl{margin:14px 14px 0;background:#fff1f0;border:2px solid #f5c2bd;border-radius:18px;padding:14px 16px}
+.dl b{display:block;color:var(--red);font-size:16px;font-weight:900}
+.dl span{font-size:13.5px;color:#7a271a}
+.dl em{font-style:normal;font-weight:700}
+.frm{margin:14px;background:#fff;border-radius:18px;padding:20px 18px}
+.frm h2{margin:0 0 2px;font:800 20px "Nanum Myeongjo",serif}
+.frm .d{font-size:13px;color:var(--mut);margin-bottom:6px}
+.q{margin:16px 0}
+.q .t{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+.q .t em{color:var(--red);font-style:normal}
+.q input[type=text],.q select,.q textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fcfbf9;outline:none}
+.q input:focus,.q select:focus,.q textarea:focus{border-color:var(--wine);background:#fff}
+.chips{display:flex;gap:8px}
+.chips button{flex:1;border:1.5px solid var(--line);background:#fcfbf9;border-radius:12px;padding:11px 4px;font-weight:700;color:#5b524b;cursor:pointer}
+.chips button.on{border-color:var(--wine);background:#fbeef1;color:var(--wine)}
+.chips.big button{padding:15px 4px;font-size:17px}
+.chips.big button.on.no{border-color:#98a2b3;background:#f2f4f7;color:#344054}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;width:max-content;overflow:hidden}
+.step button{width:48px;height:46px;border:0;background:#f4f0ea;font-size:21px;font-weight:700;cursor:pointer}
+.step b{width:62px;text-align:center;font-size:19px}
+.comp{display:grid;grid-template-columns:1fr 104px;gap:6px;margin-top:8px}
+.comp input,.comp select{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fcfbf9;width:100%}
+.sum{background:#fbf6ea;border-radius:12px;padding:11px 14px;font-weight:700;color:#7a5a12;font-size:14px;margin-top:4px}
+.go{width:100%;border:0;background:var(--wine);color:#fff;font-weight:900;font-size:17px;border-radius:14px;padding:16px;margin-top:6px;cursor:pointer}
+.go:disabled{opacity:.6}
+.err{color:var(--red);font-weight:700;font-size:14px;margin-top:8px;min-height:1em}
+.box{margin:14px;background:#fff;border-radius:18px;padding:36px 20px;text-align:center}
+.box .big{font-size:56px;line-height:1}
+.box h2{font:800 22px "Nanum Myeongjo",serif;margin:12px 0 8px}
+.box p{color:#5b524b;margin:4px 0}
+.box button{margin-top:18px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer}
+.foot{text-align:center;color:#a39a92;font-size:12px;padding:4px 0 24px}
+.hid{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <img class="lg" src="__LOGO__" alt="">
+    <div class="yr">2026 YEAR-END PARTY</div>
+    <h1>함께한 한 해,<br>고맙습니다</h1>
+    <div class="sn">✦ 송 년 회 ✦</div>
+    <p>올 한 해 애써 주신 모든 분들을 모시고<br>작은 자리를 마련했습니다.<br>소중한 가족과 함께 오셔서<br>즐거운 시간 보내세요.</p>
+  </div>
+
+  <div class="fam"><b>👨‍👩‍👧‍👦 가족 동반 환영!</b><span>배우자·자녀·부모님 누구든 함께 오세요</span></div>
+
+  <div class="info">
+    <div><i>📅</i><p><small>일시</small><strong>2026년 12월 29일 (화) 오후 5시</strong></p></div>
+    <div><i>📍</i><p><small>장소</small><strong>2공장 사무동 3층 대강당</strong><br><span class="sub">충남 서산시 성연면 성연3로 231</span><br><a href="https://map.naver.com/p/search/%EC%84%9C%EC%82%B0%EC%8B%9C%20%EC%84%B1%EC%97%B0%EB%A9%B4%20%EC%84%B1%EC%97%B03%EB%A1%9C%20231" target="_blank">네이버 지도로 길찾기</a></p></div>
+    <div><i>💌</i><p><small>모시는 분</small><strong>에쓰엔 임직원 일동</strong></p></div>
+  </div>
+
+  <div class="dl">
+    <b>⏰ 12월 18일(금) 오후 5시 30분 마감</b>
+    <span>자리와 식사를 준비해야 해서 마감을 꼭 지켜 주세요.<br><em>마감까지 답하지 않으면 예외 없이 불참으로 처리합니다.</em></span>
+  </div>
+
+  <div class="box hid" id="closed">
+    <div class="big">🔒</div>
+    <h2>참석 조사가 마감되었습니다</h2>
+    <p>12월 18일(금) 오후 5시 30분에 마감했습니다.</p>
+    <p>답하지 않은 분은 불참으로 처리되었습니다.</p>
+  </div>
+
+  <div class="frm" id="frm">
+    <h2>참석 여부를 알려 주세요</h2>
+    <div class="d">한 사람(가족 대표)이 한 번만 보내면 됩니다. 이미 보냈어도 같은 이름으로 다시 보내면 고쳐집니다.</div>
+    <div class="q"><span class="t">참석하시나요? <em>*</em></span>
+      <div class="chips big" id="att"><button type="button" class="on" data-v="참석">🙆 참석</button><button type="button" class="no" data-v="불참">🙅 불참</button></div></div>
+    <div class="q"><span class="t">소속 <em>*</em></span>
+      <div class="chips" id="grp"><button type="button" class="on" data-v="본사">본사 직원</button><button type="button" data-v="대전지사">대전지사</button><button type="button" data-v="위원">위원</button></div></div>
+    <div class="q"><span class="t">이름 <em>*</em></span><input type="text" id="nm" maxlength="20" placeholder="이름" autocomplete="name"></div>
+    <div class="q" id="deptQ"><span class="t">부서 <em>*</em></span>
+      <select id="dept"><option value="">고르세요</option>__DEPTS__<option>그 밖에</option></select></div>
+    <div id="comeQ">
+      <div class="q"><span class="t">함께 오는 가족 (본인 빼고)</span>
+        <div class="step"><button type="button" id="mn">−</button><b id="cnt">0</b><button type="button" id="pl">+</button></div>
+        <div id="comps"></div></div>
+      <div class="sum" id="sum">본인 1명 · 모두 1명</div>
+    </div>
+    <div class="q"><span class="t">남길 말 (선택)</span><textarea id="memo" rows="2" maxlength="300" placeholder="예: 조금 늦게 도착해요 / 아이 의자가 필요해요"></textarea></div>
+    <button class="go" id="send" type="button">보내기</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="box hid" id="thx">
+    <div class="big">🎉</div>
+    <h2>답해 주셔서 고맙습니다</h2>
+    <p id="thxT"></p>
+    <p style="font-size:13px;color:#a39a92;margin-top:10px">12월 29일(화) 오후 5시, 3층 대강당에서 뵙겠습니다.</p>
+    <button type="button" id="again">답 고치기</button>
+  </div>
+  <div class="foot">문의 · 관리팀</div>
+</div>
+
+<script>
+var CLOSED = <?!= JSON.stringify(closed) ?>;
+var DEADLINE = new Date("__DEADLINE__:00+09:00").getTime();
+function $(s) { return document.querySelector(s); }
+function chip(id, fn) {
+  var bs = document.querySelectorAll(id + " button");
+  for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { set(id, this.getAttribute("data-v")); if (fn) fn(); };
+}
+function set(id, v) {
+  var bs = document.querySelectorAll(id + " button");
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-v") === v);
+}
+function val(id) { return document.querySelector(id + " button.on").getAttribute("data-v"); }
+function sync() {
+  $("#comeQ").classList.toggle("hid", val("#att") === "불참");
+  $("#deptQ").classList.toggle("hid", val("#grp") !== "본사");
+}
+chip("#att", sync); chip("#grp", sync);
+var cnt = 0, REL = ["배우자", "자녀", "부모", "형제·자매", "그 밖에"];
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function comps(prev) {
+  var box = $("#comps"), rows = box.querySelectorAll(".comp"), old = [];
+  for (var i = 0; i < rows.length; i++) old.push([rows[i].children[0].value, rows[i].children[1].value]);
+  if (prev) old = prev;
+  var h = "";
+  for (var j = 0; j < cnt; j++) {
+    var o = old[j] || ["", j === 0 ? "배우자" : "자녀"];
+    h += '<div class="comp"><input placeholder="가족 ' + (j + 1) + ' 이름" maxlength="20" value="' + esc(o[0]) + '"><select>';
+    for (var k = 0; k < REL.length; k++) h += "<option" + (REL[k] === o[1] ? " selected" : "") + ">" + REL[k] + "</option>";
+    h += "</select></div>";
+  }
+  box.innerHTML = h;
+  $("#cnt").textContent = cnt;
+  $("#sum").textContent = "본인 1명" + (cnt ? " + 가족 " + cnt + "명" : "") + " · 모두 " + (cnt + 1) + "명";
+}
+$("#pl").onclick = function () { if (cnt < 10) { cnt++; comps(); } };
+$("#mn").onclick = function () { if (cnt > 0) { cnt--; comps(); } };
+
+// 이 휴대폰에서 보냈던 답 다시 채우기
+try {
+  var last = JSON.parse(localStorage.getItem("sn-party-2026") || "null");
+  if (last) {
+    set("#att", last.a); set("#grp", last.g); $("#nm").value = last.n || ""; $("#dept").value = last.d || ""; $("#memo").value = last.m || "";
+    cnt = (last.c || []).length; comps(last.c || []);
+  }
+} catch (e) {}
+sync();
+
+function closeNow() { $("#frm").classList.add("hid"); $("#thx").classList.add("hid"); $("#closed").classList.remove("hid"); }
+if (CLOSED || Date.now() > DEADLINE) closeNow();
+
+$("#send").onclick = function () {
+  if (Date.now() > DEADLINE) { closeNow(); return; }
+  var r = { a: val("#att"), g: val("#grp"), n: $("#nm").value.trim(), d: "", c: [], m: $("#memo").value.trim() };
+  if (r.g === "본사") r.d = $("#dept").value;
+  if (!r.n) { $("#err").textContent = "이름을 적어 주세요."; $("#nm").focus(); return; }
+  if (r.g === "본사" && !r.d) { $("#err").textContent = "부서를 골라 주세요."; return; }
+  if (r.a === "참석") {
+    var rows = document.querySelectorAll("#comps .comp");
+    for (var i = 0; i < rows.length; i++) r.c.push([rows[i].children[0].value.trim(), rows[i].children[1].value]);
+  }
+  $("#err").textContent = "";
+  $("#send").disabled = true; $("#send").textContent = "보내는 중…";
+  google.script.run
+    .withSuccessHandler(function (res) {
+      try { localStorage.setItem("sn-party-2026", JSON.stringify(r)); } catch (e) {}
+      $("#send").disabled = false; $("#send").textContent = "보내기";
+      $("#frm").classList.add("hid"); $("#thx").classList.remove("hid");
+      $("#thxT").innerHTML = (r.a === "참석"
+        ? "<b>" + esc(r.n) + "</b>님 " + (r.c.length ? "외 가족 " + r.c.length + "명, 모두 " + (r.c.length + 1) + "명" : "1명") + " 참석으로 받았습니다."
+        : "<b>" + esc(r.n) + "</b>님 불참으로 받았습니다.<br>다음에 꼭 함께해요.") + (res && res.again ? "<br><small>(앞서 보낸 답을 고쳤습니다)</small>" : "");
+      window.scrollTo({ top: $("#thx").offsetTop - 20, behavior: "smooth" });
+    })
+    .withFailureHandler(function (e) {
+      $("#send").disabled = false; $("#send").textContent = "보내기";
+      $("#err").textContent = (e && e.message) || "보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+      if (/마감/.test($("#err").textContent)) closeNow();
+    })
+    .submit(r);
+};
+$("#again").onclick = function () { $("#thx").classList.add("hid"); $("#frm").classList.remove("hid"); };
+</script>
+</body>
+</html>
