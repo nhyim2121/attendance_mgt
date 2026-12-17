@@ -12,15 +12,16 @@ const read = (k: string) => { try { return localStorage.getItem(k); } catch { re
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* 저장 안 돼도 화면은 그대로 */ } };
 
 /** 화면에서 그 글자가 있는 버튼·탭·제목을 찾아 반짝인다 (패널 안은 빼고) */
-function flash(find?: string) {
-  if (!find) return;
+function flash(find?: string): boolean {
+  if (!find) return false;
   const els = [...document.querySelectorAll<HTMLElement>(".main button, .main a, .main summary, .main h1, .main h2, .main h3, .main label, .main [role=tab], .main th")]
     .filter((e) => !e.closest(".wg") && e.offsetParent && (e.textContent || "").replace(/\s+/g, " ").includes(find));
   const el = els.sort((a, b) => (a.textContent || "").length - (b.textContent || "").length)[0];
-  if (!el) return;
+  if (!el) return false;
   el.classList.remove("wg-hl"); void el.offsetWidth; el.classList.add("wg-hl");
   el.scrollIntoView({ block: "nearest", behavior: "smooth" });
   setTimeout(() => el.classList.remove("wg-hl"), 2600);
+  return true;
 }
 
 const toText = (g: Guide) => g.steps.map((x) => [x.t, x.d, x.find].filter((v, i) => i < 2 || v).join(" | ")).join("\n");
@@ -77,7 +78,7 @@ export default function WorkGuide({ guides, admin }: { guides: Guides; admin: bo
             <textarea rows={9} value={edit.steps} onChange={(e) => setEdit({ ...edit, steps: e.target.value })} /></label>
           <label>💡 도움말<textarea rows={3} value={edit.tip} onChange={(e) => setEdit({ ...edit, tip: e.target.value })} /></label>
           <div className="wg-btns">
-            <button className="btn primary" disabled={busy} onClick={() => run(saveGuide(key, { title: edit.title, when: edit.when, steps: fromText(edit.steps), tip: edit.tip }))}>저장</button>
+            <button className="btn primary" disabled={busy} onClick={() => run(saveGuide(key, { title: edit.title, when: edit.when, steps: fromText(edit.steps), tip: edit.tip, exact: g.exact }))}>저장</button>
             <button className="btn" disabled={busy} onClick={() => setEdit(null)}>취소</button>
           </div>
           <div className="wg-btns sm">
@@ -96,7 +97,7 @@ export default function WorkGuide({ guides, admin }: { guides: Guides; admin: bo
               <li key={i} className={done.includes(i) ? "done" : ""}>
                 <button className="wg-chk" onClick={() => toggle(i)} title={done.includes(i) ? "끝 표시 지우기" : "끝냈어요"}>{done.includes(i) ? "✓" : i + 1}</button>
                 <div><b>{x.t}</b>{x.d && <span>{x.d}</span>}
-                  {x.find && <button className="wg-go" onClick={() => flash(x.find)}>화면에서 보기 →</button>}</div>
+                  {x.find && <button className="wg-go" onClick={() => setMsg(flash(x.find) ? "" : `이 화면에서 '${x.find}'을(를) 찾지 못했어요. 아래로 내려 보거나 탭을 바꿔 보세요.`)}>화면에서 보기 →</button>}</div>
               </li>
             ))}
           </ol>

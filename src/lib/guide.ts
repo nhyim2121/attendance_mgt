@@ -1,13 +1,17 @@
 /** 업무 안내 (2026-12-18 시안 A 적용): 메뉴 화면마다 왼쪽에 붙는 '표준 업무 순서' 패널.
  *  기본은 아래 예시, 관리자가 화면에서 ✎로 고치면 settings 'work_guides'에 화면 주소별로 저장된다.
  *  단계의 find = 화면에서 찾아 반짝일 글자 (버튼·탭·제목에 그 글자가 있으면 노랗게 짚어 준다). */
+import { GUIDE_DATA } from "./guideData";
 export interface GuideStep { t: string; d: string; find?: string }
-export interface Guide { title: string; when: string; steps: GuideStep[]; tip?: string }
+/** exact = 그 주소에서만 (아래 주소에는 안 나옴) */
+export interface Guide { title: string; when: string; steps: GuideStep[]; tip?: string; exact?: boolean }
 export type Guides = Record<string, Guide>;
 export const GUIDE_KEY = "work_guides";
 
+/** 근태관리(처음 적용) + 나머지 모든 메뉴(guideData.ts) */
 export const DEFAULT_GUIDES: Guides = {
-  "/attendance": { title: "근태 대시보드", when: "매일 아침 훑어보기 · 매주 월요일 한 번 더", steps: [
+  ...GUIDE_DATA,
+  "/attendance": { title: "근태 대시보드", when: "매일 아침 훑어보기 · 매주 월요일 한 번 더", exact: true, steps: [
     { t: "금일 현황 보기", d: "출근·지각·외출·외근·출장 수를 확인합니다", find: "금일" },
     { t: "명일 일정 미리 보기", d: "내일 휴가·출장자를 미리 확인합니다", find: "명일" },
     { t: "주간 지각·연장 점검", d: "지각이 반복되는 사람, 연장근무가 많은 사람을 봅니다", find: "주간" },
@@ -49,7 +53,7 @@ export function cleanGuide(v: unknown): Guide | null {
   const steps = (Array.isArray(g.steps) ? g.steps : []).map((x) => ({ t: s(x?.t, 60), d: s(x?.d, 200), find: s(x?.find, 30) || undefined }))
     .filter((x) => x.t).slice(0, 15);
   if (!steps.length) return null;
-  return { title: s(g.title, 40) || "업무 안내", when: s(g.when, 60), steps, tip: s(g.tip, 300) || undefined };
+  return { title: s(g.title, 40) || "업무 안내", when: s(g.when, 60), steps, tip: s(g.tip, 300) || undefined, exact: g.exact === true || undefined };
 }
 /** 저장된 것(화면별)을 기본 예시 위에 덮는다. null = 그 화면 안내를 지움 */
 export function mergeGuides(saved: unknown): Guides {
@@ -64,6 +68,7 @@ export function mergeGuides(saved: unknown): Guides {
 /** 지금 주소에 맞는 안내 (가장 긴 주소가 이김: /leave/status/… → /leave/status) */
 export function guideKey(path: string, guides: Guides): string | null {
   let best: string | null = null;
-  for (const k of Object.keys(guides)) if ((path === k || path.startsWith(k + "/")) && (!best || k.length > best.length)) best = k;
+  for (const [k, g] of Object.entries(guides))
+    if ((path === k || (!g.exact && path.startsWith(k + "/"))) && (!best || k.length > best.length)) best = k;
   return best;
 }
