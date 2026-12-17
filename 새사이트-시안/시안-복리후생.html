@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 복리후생</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:700;src:url("../public/fonts/Paperlogy-700.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--ink:#17213a;--mut:#667085;--sub:#4e5968;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--red:#e84340;--ok:#12a150;--warn:#f59f00;
+  --teal:#0e7490;--wine:#7a1730;--head:"Jalnan2","Paperlogy",sans-serif;--body:"Paperlogy","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button,input,select{font:inherit}
+.pick{position:sticky;top:0;z-index:30;background:#17213a;color:#fff;display:flex;gap:12px;align-items:center;padding:10px 24px;flex-wrap:wrap}
+.pick b{font:400 16px var(--head)}
+.pick .seg{display:inline-flex;background:#ffffff1a;border-radius:999px;padding:4px;flex-wrap:wrap}
+.pick .seg button{border:0;background:none;color:#c9d3e6;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.pick .seg button.on{background:#fff;color:var(--navy)}
+.pick small{color:#aab6cc}
+.view{display:none;padding:24px 28px 60px;max-width:1500px;margin:0 auto}
+.view.on{display:block}
+.top{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.top small{color:var(--mut)} .top h1{margin:2px 0 0;font:400 26px var(--head)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--sub)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.why{background:#fff;border-left:5px solid var(--teal);border-radius:12px;padding:12px 18px;margin-bottom:16px;color:var(--sub);font-size:14px}
+.why b{color:var(--ink)}
+.why ul{margin:4px 0 0;padding-left:18px}
+.card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 4px #17213a0d}
+.card h3{margin:0 0 10px;font:400 16px var(--head);display:flex;align-items:center;gap:8px}
+.card h3 small{font:600 12px var(--body);color:var(--mut)}
+.card h3 a{margin-left:auto;font:700 12px var(--body);color:var(--teal);text-decoration:none}
+.g{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr}
+.kpi b{display:block;font-size:13px;color:var(--mut)} .kpi span{font:400 30px var(--head)} .kpi small{color:var(--mut);margin-left:4px}
+.kpi .bar{height:8px;background:#f2f4f7;border-radius:4px;margin-top:8px;overflow:hidden} .kpi .bar i{display:block;height:100%;background:var(--teal)}
+.mut{color:var(--mut)}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-ok{background:#e7f6ee;color:var(--ok)} .p-w{background:#fff4e0;color:#b25e00} .p-r{background:#fef3f2;color:#b42318} .p-b{background:#e8f0fe;color:var(--navy)} .p-g{background:#f2f4f7;color:#667085} .p-v{background:#f4ebff;color:#6b2fb3}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f7f8fa;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:700}
+td{padding:8px 10px;border-bottom:1px solid #f0f2f5;white-space:nowrap}
+td.w{white-space:normal}
+.todo li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);list-style:none}
+.todo{margin:0;padding:0}
+.todo .d{font:400 14px var(--head);width:58px;text-align:center;border-radius:8px;padding:3px 0;background:#f2f4f7;flex:none}
+.todo .d.r{background:#fef3f2;color:#b42318} .todo .d.w{background:#fff4e0;color:#b25e00}
+.todo .t{flex:1} .todo .t small{display:block;color:var(--mut);font-size:12px}
+/* 달력 띠 */
+.year{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:4px}
+.year div{background:#f7f8fa;border-radius:10px;padding:8px 8px;min-height:120px;font-size:12.5px}
+.year div b{display:block;font:400 13px var(--head);margin-bottom:4px;color:var(--sub)}
+.year div.now{outline:2px solid var(--teal);background:#ecfeff}
+.year span{display:block;border-radius:6px;padding:2px 6px;margin-top:4px;font-weight:700}
+.e1{background:#fde7ec;color:var(--wine)} .e2{background:#e8f0fe;color:var(--navy)} .e3{background:#e7f6ee;color:var(--ok)} .e4{background:#fff4e0;color:#b25e00} .e5{background:#f4ebff;color:#6b2fb3}
+/* 경조사 */
+.lay{display:grid;grid-template-columns:420px 1fr;gap:14px}
+.f label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+.f input,.f select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:#fafbfc}
+.f .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule{background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.rule div{display:flex;justify-content:space-between;padding:3px 0}
+.rule b{color:var(--teal)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.steps label{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer;margin:0;color:var(--sub)}
+.steps input{width:auto}
+.notice{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:14px 16px;font-size:13.5px;white-space:pre-line;margin-top:12px;line-height:1.7}
+.std td,.std th{text-align:center} .std td:first-child,.std th:first-child{text-align:left}
+/* 선물 */
+.gift{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;position:relative}
+.opt.on{border-color:var(--teal);background:#f0fdfa}
+.opt .em{font-size:34px} .opt b{display:block;font-size:16px} .opt small{color:var(--mut)}
+.opt .vote{position:absolute;top:12px;right:12px;font:400 18px var(--head);color:var(--teal)}
+.chk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.chk div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.chk div.y{border-color:#a6e3bf;background:#f0fbf4}
+.chk div i{font-style:normal}
+/* 근속·복지 */
+.ann{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ann .c{border-radius:14px;padding:14px;color:#fff}
+.ann .c b{font:400 28px var(--head);display:block} .ann .c small{opacity:.85}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.menu div{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 4px #17213a0d}
+.menu div .em{font-size:28px} .menu div b{display:block;margin:4px 0 2px} .menu div small{color:var(--mut);font-size:12.5px;display:block}
+.menu div .pill{margin-top:8px}
+/* 기숙사 */
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.room{border:2px solid var(--line);border-radius:14px;padding:12px}
+.room h4{margin:0 0 6px;font:400 16px var(--head);display:flex;justify-content:space-between}
+.room .bed{display:flex;gap:6px;margin:6px 0}
+.room .bed span{flex:1;border-radius:8px;padding:6px;text-align:center;font-size:12.5px;font-weight:700;background:#e7f6ee;color:var(--ok)}
+.room .bed span.e{background:#f2f4f7;color:#98a2b3;border:1.5px dashed #d0d5dd}
+.room.warn{border-color:#fcd34d;background:#fffbeb}
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>복리후생 시안</b>
+  <div class="seg" id="seg">
+    <button data-v="A" class="on">A 복리후생 홈</button>
+    <button data-v="B">B 경조사</button>
+    <button data-v="C">C 명절·기념 선물</button>
+    <button data-v="D">D 근속·복지제도</button>
+    <button data-v="E">E 기숙사</button>
+  </div>
+  <small>이름·금액은 모두 예시입니다 (실제 직원 아님). 직원 수 30명만 실제 명부 기준</small>
+</div>
+
+<!-- ================= A 홈 ================= -->
+<section class="view on" id="A">
+  <div class="top"><div><small>01 총무관리 › 복리후생</small><h1>💝 복리후생 홈</h1></div><span class="sp"></span>
+    <button class="btn">복리후생비 내역</button><button class="btn pri">+ 경조사 접수</button></div>
+  <div class="why"><b>있으면 좋은 점</b> — 흩어진 경조사·선물·근속·피복·기숙사·사내 행사를 한 화면에서. <b>"이번 달에 누구에게 무엇을 챙겨야 하나"</b>가 저절로 뜹니다 (직원 명부 입사일·근태의 경조휴가·기숙사 계약일에서 자동).</div>
+
+  <div class="g g4" style="margin-bottom:14px">
+    <div class="card kpi"><b>올해 복리후생비</b><span>2,840</span><small>만원 / 예산 3,200</small><div class="bar"><i style="width:89%"></i></div></div>
+    <div class="card kpi"><b>경조사 (올해)</b><span>9</span><small>건 · 경조금 410만원</small></div>
+    <div class="card kpi"><b>설 선물까지</b><span>D-51</span><small>2027.2.6 · 대상 32명</small></div>
+    <div class="card kpi"><b>근속 기념 (내년)</b><span>4</span><small>명 · 5년 3 · 10년 1</small></div>
+  </div>
+
+  <div class="g" style="grid-template-columns:1.1fr 1.9fr">
+    <div class="card"><h3>📌 챙길 일 <small>자동으로 모음</small></h3>
+      <ul class="todo">
+        <li><span class="d r">D-1</span><span class="t">송년회 참석 조사 마감<small>12/18(금) 17:30 · 답 안 한 직원 3명</small></span><span class="pill p-r">사내 행사</span></li>
+        <li><span class="d r">오늘</span><span class="t">홍길동 부친상 — 경조금 지급 확인<small>화환 보냄 ✔ · 경조금 미지급 · 경조휴가 5일 등록됨</small></span><span class="pill p-r">경조사</span></li>
+        <li><span class="d w">D-14</span><span class="t">동계 작업복 지급 (생산팀 11명)<small>사이즈 미확인 2명</small></span><span class="pill p-w">피복</span></li>
+        <li><span class="d w">D-21</span><span class="t">설 선물 고르기·주문 마감<small>후보 3개 · 직원 투표 진행 중</small></span><span class="pill p-b">선물</span></li>
+        <li><span class="d">1/5</span><span class="t">이몽룡 입사 5주년<small>근속 기념품·포상금 기준: 5년 = 30만원</small></span><span class="pill p-v">근속</span></li>
+        <li><span class="d">2/28</span><span class="t">기숙사 203호 임대 계약 만료<small>연장 여부 집주인에게 1/28까지 알림</small></span><span class="pill p-g">기숙사</span></li>
+      </ul>
+    </div>
+    <div class="card"><h3>🗓️ 2026 · 2027 복리후생 달력 <small>해마다 같은 일은 저절로 다음 해로</small></h3>
+      <div class="year">
+        <div><b>1월</b><span class="e5">근속 5년 2명</span><span class="e3">연말정산 안내</span></div>
+        <div><b>2월</b><span class="e2">🎁 설 선물</span><span class="e4">기숙사 계약</span></div>
+        <div><b>3월</b><span class="e3">건강검진 신청</span></div>
+        <div><b>4월</b><span class="e4">춘계 작업복</span></div>
+        <div><b>5월</b><span class="e2">가정의 달 상품권</span><span class="e1">체육대회</span></div>
+        <div><b>6월</b><span class="e3">하계 휴가 안내</span></div>
+        <div><b>7월</b><span class="e4">하계 피복</span><span class="e3">보양식 데이</span></div>
+        <div><b>8월</b><span class="e1">워크숍</span></div>
+        <div><b>9월</b><span class="e2">🎁 추석 선물</span></div>
+        <div><b>10월</b><span class="e3">건강검진 마감</span></div>
+        <div><b>11월</b><span class="e4">동계 피복</span><span class="e3">김장 나눔</span></div>
+        <div class="now"><b>12월</b><span class="e1">🎉 송년회 12/29</span><span class="e5">근속 시상</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g g3" style="margin-top:14px">
+    <div class="card"><h3>💐 최근 경조사 <a href="#B" onclick="show('B')">경조사 ›</a></h3>
+      <table><tr><td>12/16</td><td>홍길동 <span class="mut">관리팀</span></td><td>부친상</td><td><span class="pill p-w">진행 중</span></td></tr>
+      <tr><td>11/22</td><td>성춘향 <span class="mut">대전지사</span></td><td>본인 결혼</td><td><span class="pill p-ok">끝</span></td></tr>
+      <tr><td>10/03</td><td>임꺽정 <span class="mut">생산팀</span></td><td>자녀 출산</td><td><span class="pill p-ok">끝</span></td></tr></table></div>
+    <div class="card"><h3>🦺 피복·보호구 <a href="#">보호구·피복 관리 ›</a></h3>
+      <table><tr><td>동계 작업복</td><td>지급 0 / 11</td><td><span class="pill p-w">12월 말</span></td></tr>
+      <tr><td>안전화 교체</td><td>3명 1년 지남</td><td><span class="pill p-r">교체</span></td></tr>
+      <tr><td>재고 부족</td><td>방한 장갑 4개</td><td><span class="pill p-w">주문</span></td></tr></table></div>
+    <div class="card"><h3>🎉 사내 행사 <a href="#">사내 행사 ›</a></h3>
+      <table><tr><td>2026 송년회</td><td>12/29</td><td>참석 26명 (가족 12)</td></tr>
+      <tr><td>2026 체육대회</td><td>5/15</td><td><span class="mut">끝 · 41명</span></td></tr>
+      <tr><td colspan="3" class="mut">초대장 링크 → 답 → 표 집계를 다음 행사에도 그대로</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ================= B 경조사 ================= -->
+<section class="view" id="B">
+  <div class="top"><div><small>01 총무관리 › 복리후생</small><h1>💐 경조사</h1></div><span class="sp"></span><button class="btn">경조금 기준표 고치기</button><button class="btn">올해 내역 인쇄</button></div>
+  <div class="why"><b>있으면 좋은 점</b>
+    <ul><li>직원과 <b>일(결혼·출산·상)</b>만 고르면 회사 기준에 따라 <b>경조금·화환·경조휴가 일수</b>가 바로 나옵니다.</li>
+    <li>할 일 체크(화환 주문 → 부고·청첩 공지 → 경조금 지급 → 휴가 등록)로 빠뜨림이 없고, <b>사내 공지 문구</b>가 저절로 만들어집니다.</li>
+    <li>근태관리에 <b>경조휴가</b>가 들어오면 "경조사 접수 안 됨" 알림이 뜹니다.</li></ul></div>
+  <div class="lay">
+    <div class="card f"><h3>+ 경조사 접수</h3>
+      <div class="row"><div><label>직원</label><select><option>홍길동 · 관리팀</option></select></div><div><label>날짜</label><input value="2026-12-16"></div></div>
+      <label>무슨 일</label>
+      <select id="kind">
+        <option value="부모상">부모 사망 (본인·배우자 부모)</option>
+        <option value="본인결혼">본인 결혼</option>
+        <option value="자녀결혼">자녀 결혼</option>
+        <option value="출산">본인·배우자 출산</option>
+        <option value="배우자상">배우자 사망</option>
+        <option value="조부모상">조부모 사망</option>
+      </select>
+      <div class="row"><div><label>장소</label><input value="서산의료원 장례식장 2호실"></div><div><label>발인·예식</label><input value="12/18(금) 07:00"></div></div>
+      <div class="rule" id="rule"></div>
+      <div class="steps">
+        <label><input type="checkbox" checked> 화환 주문</label>
+        <label><input type="checkbox" checked> 사내 공지</label>
+        <label><input type="checkbox"> 경조금 지급</label>
+        <label><input type="checkbox" checked> 경조휴가 등록</label>
+        <label><input type="checkbox"> 영수증·증빙</label>
+      </div>
+      <div class="notice" id="notice"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn">공지 문구 복사</button><button class="btn pri" style="flex:1">저장</button></div>
+    </div>
+    <div class="g">
+      <div class="card"><h3>올해 경조사 <small>9건 · 경조금 410만원 · 화환 6</small></h3>
+        <table><thead><tr><th>날짜</th><th>직원</th><th>무슨 일</th><th>경조금</th><th>화환</th><th>휴가</th><th>진행</th></tr></thead><tbody>
+        <tr><td>12/16</td><td>홍길동 <span class="mut">관리팀</span></td><td>부친상</td><td>50만원</td><td>근조 화환</td><td>5일</td><td><span class="pill p-w">경조금 남음</span></td></tr>
+        <tr><td>11/22</td><td>성춘향 <span class="mut">대전지사</span></td><td>본인 결혼</td><td>50만원</td><td>축하 화환</td><td>5일</td><td><span class="pill p-ok">끝</span></td></tr>
+        <tr><td>10/03</td><td>임꺽정 <span class="mut">생산팀</span></td><td>출산</td><td>20만원</td><td>-</td><td>20일</td><td><span class="pill p-ok">끝</span></td></tr>
+        <tr><td>08/09</td><td>전우치 <span class="mut">연구소</span></td><td>모친상</td><td>50만원</td><td>근조 화환</td><td>5일</td><td><span class="pill p-ok">끝</span></td></tr>
+        <tr><td>06/14</td><td>이몽룡 <span class="mut">생산팀</span></td><td>자녀 결혼</td><td>30만원</td><td>축하 화환</td><td>1일</td><td><span class="pill p-ok">끝</span></td></tr>
+        </tbody></table></div>
+      <div class="card"><h3>경조금 기준표 <small>예시 — 회사 규정대로 고쳐 씁니다</small></h3>
+        <table class="std"><thead><tr><th>구분</th><th>경조금</th><th>화환·조화</th><th>경조휴가</th></tr></thead><tbody>
+        <tr><td>본인 결혼</td><td>50만원</td><td>축하 화환</td><td>5일</td></tr>
+        <tr><td>자녀 결혼</td><td>30만원</td><td>축하 화환</td><td>1일</td></tr>
+        <tr><td>본인·배우자 출산</td><td>20만원</td><td>-</td><td>배우자 20일 (법정)</td></tr>
+        <tr><td>배우자 사망</td><td>100만원</td><td>근조 화환</td><td>5일</td></tr>
+        <tr><td>본인·배우자 부모 사망</td><td>50만원</td><td>근조 화환</td><td>5일</td></tr>
+        <tr><td>조부모 사망</td><td>10만원</td><td>-</td><td>3일</td></tr>
+        </tbody></table></div>
+      <div class="card" style="background:#fffbeb"><h3>⚠️ 근태에서 찾은 경조휴가 <small>경조사 접수가 없는 것</small></h3>
+        <table><tr><td>12/16~12/20</td><td>홍길동</td><td>경조휴가 5일</td><td class="mut">→ 위에 접수됨 ✔</td></tr>
+        <tr><td>09/02</td><td>강감찬</td><td>경조휴가 1일</td><td><button class="btn" style="padding:2px 10px">접수하기</button></td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= C 선물 ================= -->
+<section class="view" id="C">
+  <div class="top"><div><small>01 총무관리 › 복리후생</small><h1>🎁 명절·기념 선물</h1></div><span class="sp"></span>
+    <select class="btn"><option>2027 설</option><option>2026 추석</option><option>2026 설</option></select><button class="btn">수령 확인표 인쇄</button></div>
+  <div class="why"><b>있으면 좋은 점</b>
+    <ul><li><b>대상자 명단이 재직자 명부에서 저절로</b> (입사 3개월 미만·휴직자 표시), 대전지사는 택배 주소까지.</li>
+    <li>후보 선물을 올려 두고 <b>직원 투표</b>(송년회 초대장처럼 링크 하나) → 많이 고른 것으로 주문.</li>
+    <li>받았는지 <b>수령 확인</b>(사람 칸 누르기), 해마다 무엇을·얼마에·어느 업체에서 했는지 비교 → 다음 명절에 그대로 복사.</li></ul></div>
+  <div class="g" style="grid-template-columns:2fr 1fr;margin-bottom:14px">
+    <div class="card"><h3>후보 선물 · 직원 투표 <small>21명 답함 / 32명 · 마감 1/8</small></h3>
+      <div class="gift" id="gift">
+        <div class="opt on"><span class="vote">11표</span><div class="em">🥩</div><b>한우 정육 세트</b><small>1kg · 89,000원 · 서산 ○○축협</small></div>
+        <div class="opt"><span class="vote">7표</span><div class="em">🍎</div><b>사과·배 혼합</b><small>7.5kg · 65,000원 · 지역 농협</small></div>
+        <div class="opt"><span class="vote">3표</span><div class="em">💳</div><b>온누리 상품권</b><small>100,000원 · 전통시장</small></div>
+      </div></div>
+    <div class="card"><h3>주문·비용</h3>
+      <table><tr><td>대상</td><td><b>32명</b> <span class="mut">(직원 30 + 위원 2)</span></td></tr>
+      <tr><td>단가</td><td>89,000원</td></tr><tr><td>합계</td><td><b>2,848,000원</b></td></tr>
+      <tr><td>지난 추석</td><td class="mut">사과·배 · 2,080,000원</td></tr>
+      <tr><td>배송</td><td>본사 30 · <b>대전지사 택배 2</b></td></tr></table></div>
+  </div>
+  <div class="card"><h3>수령 확인 <small>칸을 누르면 받음 ✔ · 24 / 32</small></h3>
+    <div class="chk" id="chk"></div></div>
+</section>
+
+<!-- ================= D 근속·복지 ================= -->
+<section class="view" id="D">
+  <div class="top"><div><small>01 총무관리 › 복리후생</small><h1>🏅 근속 포상 · 복지제도</h1></div><span class="sp"></span><button class="btn">복지제도 안내 인쇄</button></div>
+  <div class="why"><b>있으면 좋은 점</b>
+    <ul><li>직원 명부 <b>입사일</b>로 근속 5·10·15·20년을 저절로 찾아 송년회 시상·기념품 준비.</li>
+    <li>회사 복지제도(학자금·건강검진·동호회·휴양소 등)를 <b>한 장 안내문</b>으로 정리하고, 누가 무엇을 받았는지 신청·지급 기록.</li>
+    <li>생일 챙기기는 직원 명부에 생일 칸을 넣으면 함께 뜨게 할 수 있습니다 (개인정보라 넣을지는 결정 필요).</li></ul></div>
+  <div class="ann" style="margin-bottom:14px">
+    <div class="c" style="background:#0e7490"><small>2027 근속 5년</small><b>3명</b><small>기념품 + 30만원</small></div>
+    <div class="c" style="background:#0c3994"><small>2027 근속 10년</small><b>1명</b><small>금 반 돈 + 50만원 + 휴가 2일</small></div>
+    <div class="c" style="background:#6b2fb3"><small>2027 근속 15년</small><b>0명</b><small>금 한 돈 + 100만원</small></div>
+    <div class="c" style="background:#7a1730"><small>2027 근속 20년</small><b>1명</b><small>금 두 돈 + 해외여행</small></div>
+  </div>
+  <div class="g g2" style="margin-bottom:14px">
+    <div class="card"><h3>2027 근속 대상 <small>입사일 기준 · 예시 이름</small></h3>
+      <table><thead><tr><th>직원</th><th>부서</th><th>입사일</th><th>근속</th><th>기념일</th><th>준비</th></tr></thead><tbody>
+      <tr><td>이몽룡</td><td>생산팀</td><td>2022-01-05</td><td>5년</td><td>1/5</td><td><span class="pill p-w">기념품 주문</span></td></tr>
+      <tr><td>김유신</td><td>연구소</td><td>2022-04-11</td><td>5년</td><td>4/11</td><td><span class="pill p-g">아직</span></td></tr>
+      <tr><td>박지성</td><td>품질팀</td><td>2022-09-01</td><td>5년</td><td>9/1</td><td><span class="pill p-g">아직</span></td></tr>
+      <tr><td>강감찬</td><td>생산팀</td><td>2017-03-02</td><td>10년</td><td>3/2</td><td><span class="pill p-g">아직</span></td></tr>
+      <tr><td>신사임당</td><td>관리팀</td><td>2007-06-18</td><td>20년</td><td>6/18</td><td><span class="pill p-g">아직</span></td></tr>
+      </tbody></table></div>
+    <div class="card"><h3>복지 신청·지급 기록 <small>올해</small></h3>
+      <table><thead><tr><th>날짜</th><th>직원</th><th>제도</th><th>금액</th><th>상태</th></tr></thead><tbody>
+      <tr><td>11/30</td><td>장보고</td><td>자녀 학자금</td><td>500,000</td><td><span class="pill p-ok">지급</span></td></tr>
+      <tr><td>10/12</td><td>성춘향</td><td>종합 건강검진</td><td>300,000</td><td><span class="pill p-ok">지급</span></td></tr>
+      <tr><td>09/05</td><td>등산 동호회</td><td>동호회 지원</td><td>200,000</td><td><span class="pill p-ok">지급</span></td></tr>
+      <tr><td>12/10</td><td>임꺽정</td><td>휴양소(콘도)</td><td>-</td><td><span class="pill p-w">예약 중</span></td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="menu">
+    <div><span class="em">🎓</span><b>자녀 학자금</b><small>고등학생·대학생 자녀, 학기당 한도</small><span class="pill p-b">올해 3건</span></div>
+    <div><span class="em">🩺</span><b>종합 건강검진</b><small>2년마다 · 배우자 포함 여부</small><span class="pill p-b">올해 8건</span></div>
+    <div><span class="em">🏸</span><b>동호회 지원</b><small>월 회비 일부 · 5명 이상</small><span class="pill p-b">2개 동호회</span></div>
+    <div><span class="em">🏖️</span><b>휴양소·콘도</b><small>성수기 추첨 · 1인 연 1회</small><span class="pill p-b">예약 2건</span></div>
+    <div><span class="em">🍱</span><b>중식·간식</b><small>구내식당 · 야근 식대</small><span class="pill p-g">기준만</span></div>
+    <div><span class="em">🚌</span><b>통근·유류비</b><small>거리별 지원 기준</small><span class="pill p-g">기준만</span></div>
+    <div><span class="em">🎂</span><b>생일 선물</b><small>명부에 생일 칸 필요</small><span class="pill p-w">결정 필요</span></div>
+    <div><span class="em">📄</span><b>규정·서식</b><small>복리후생 규정, 신청서 양식</small><span class="pill p-g">파일 3</span></div>
+  </div>
+</section>
+
+<!-- ================= E 기숙사 ================= -->
+<section class="view" id="E">
+  <div class="top"><div><small>01 총무관리 › 복리후생</small><h1>🏠 기숙사·사택</h1></div><span class="sp"></span><button class="btn">기숙사 운영대장(표)</button><button class="btn pri">+ 입주·퇴실</button></div>
+  <div class="why"><b>있으면 좋은 점</b> — 지금 있는 <b>기숙사·사택 운영대장</b>(표)을 <b>호실 배치도</b>로 보여 줍니다. 빈 침대, 계약 만료(집주인 알림 기한), 월세·관리비·공과금 납부, 입주자 서약서·점검 기록을 한눈에.</div>
+  <div class="g g4" style="margin-bottom:14px">
+    <div class="card kpi"><b>방</b><span>4</span><small>곳 · 침대 10</small></div>
+    <div class="card kpi"><b>입주</b><span>7</span><small>명 · 빈 침대 3</small></div>
+    <div class="card kpi"><b>월 비용</b><span>186</span><small>만원 (월세+관리비)</small></div>
+    <div class="card kpi"><b>계약 만료</b><span>D-73</span><small>203호 · 2027.2.28</small></div>
+  </div>
+  <div class="rooms">
+    <div class="room"><h4>101호 <span class="pill p-g">원룸 · 2인</span></h4><div class="bed"><span>이몽룡</span><span>임꺽정</span></div><small class="mut">월세 45만 · 계약 2027.8.31</small></div>
+    <div class="room"><h4>102호 <span class="pill p-g">투룸 · 3인</span></h4><div class="bed"><span>강감찬</span><span>홍길동</span><span class="e">빈 침대</span></div><small class="mut">월세 55만 · 계약 2027.11.30</small></div>
+    <div class="room warn"><h4>203호 <span class="pill p-w">만료 D-73</span></h4><div class="bed"><span>전우치</span><span class="e">빈 침대</span></div><small class="mut">월세 40만 · 계약 2027.2.28 · 1/28까지 연장 여부 알림</small></div>
+    <div class="room"><h4>사택 A <span class="pill p-g">아파트 · 3인</span></h4><div class="bed"><span>김유신</span><span>박지성</span><span class="e">빈 침대</span></div><small class="mut">관리비 직접 · 계약 2028.3.31</small></div>
+  </div>
+  <div class="g g2" style="margin-top:14px">
+    <div class="card"><h3>이번 달 낼 돈</h3><table>
+      <tr><td>12/25</td><td>101호 월세</td><td>450,000</td><td><span class="pill p-g">예정</span></td></tr>
+      <tr><td>12/25</td><td>102호 월세</td><td>550,000</td><td><span class="pill p-g">예정</span></td></tr>
+      <tr><td>12/10</td><td>203호 월세</td><td>400,000</td><td><span class="pill p-ok">냄</span></td></tr>
+      <tr><td>12/20</td><td>전기·가스 (3곳)</td><td>~460,000</td><td><span class="pill p-g">고지서 대기</span></td></tr></table></div>
+    <div class="card"><h3>점검·서류</h3><table>
+      <tr><td>입주 서약서</td><td>7 / 7</td><td><span class="pill p-ok">다 받음</span></td></tr>
+      <tr><td>소화기·가스 점검</td><td>11/20</td><td><span class="pill p-ok">이상 없음</span></td></tr>
+      <tr><td>겨울철 동파 점검</td><td>-</td><td><span class="pill p-w">이번 주</span></td></tr></table></div>
+  </div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x.dataset.v==v));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));history.replaceState(null,"","#"+v);scrollTo(0,0)}
+// 경조사 기준
+const STD={부모상:["50만원","근조 화환","5일","부친상"],본인결혼:["50만원","축하 화환","5일","결혼"],자녀결혼:["30만원","축하 화환","1일","자녀 결혼"],출산:["20만원","-","배우자 20일 (법정)","출산"],배우자상:["100만원","근조 화환","5일","배우자상"],조부모상:["10만원","-","3일","조부모상"]};
+function rule(){const k=$("#kind").value,s=STD[k],sad=/상$/.test(k);
+ $("#rule").innerHTML=`<div><span>경조금</span><b>${s[0]}</b></div><div><span>화환·조화</span><b>${s[1]}</b></div><div><span>경조휴가</span><b>${s[2]}</b></div>`;
+ $("#notice").textContent=sad?`[부고] 관리팀 홍길동 님 ${s[3]}\n\n관리팀 홍길동 님의 부친께서 별세하셨기에 삼가 알려 드립니다.\n\n■ 빈소: 서산의료원 장례식장 2호실\n■ 발인: 12월 18일(금) 07:00\n\n깊은 애도를 표하며 고인의 명복을 빕니다.`:`[경사] 관리팀 홍길동 님 ${s[3]}\n\n관리팀 홍길동 님의 ${s[3]}을(를) 진심으로 축하드립니다.\n\n■ 일시·장소: 12월 18일(금) / 서산의료원 장례식장 2호실\n\n많은 축하 부탁드립니다.`}
+$("#kind").onchange=rule;rule();
+// 선물
+document.querySelectorAll("#gift .opt").forEach(o=>o.onclick=()=>{document.querySelectorAll("#gift .opt").forEach(x=>x.classList.remove("on"));o.classList.add("on")});
+const NM=["홍길동","이몽룡","성춘향","임꺽정","전우치","박지성","김유신","장보고","신사임당","강감찬","유관순","안중근","윤봉길","정약용","허준","장영실","이순신","세종","을지문덕","연개소문","광개토","김구","최무선","문익점","황희","맹사성","정몽주","이황","이이","김정호","위원 A","위원 B"];
+$("#chk").innerHTML=NM.map((n,i)=>`<div class="${i<24?"y":""}"><span>${n}</span><i>${i<24?"✔":"·"}</i></div>`).join("");
+document.querySelectorAll("#chk div").forEach(d=>d.onclick=()=>{d.classList.toggle("y");d.querySelector("i").textContent=d.classList.contains("y")?"✔":"·"});
+show((location.hash||"#A").slice(1));
+</script>
+</body>
+</html>
