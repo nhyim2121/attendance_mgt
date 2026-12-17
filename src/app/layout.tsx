@@ -13,6 +13,7 @@ import "./type.css";
 import "./brand.css";
 import "./hr-people.css";
 import "./person.css";
+import "./work-guide.css";
 
 export const metadata: Metadata = {
   title: "통합관리시스템",
