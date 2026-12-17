@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 2026 송년회 초대장 + 참석 집계</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Jalnan2";src:url("../public/fonts/Jalnan2.otf") format("opentype")}
+@font-face{font-family:"Paperlogy";font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:700;src:url("../public/fonts/Paperlogy-700.ttf")}
+@font-face{font-family:"Paperlogy";font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--bg:#eef1f6;--ink:#17213a;--mut:#667085;--sub:#4e5968;--line:#e3e8ef;--navy:#0c3994;--blue:#3182f6;--red:#e84340;--ok:#12a150;--warn:#f59f00;
+  --wine:#7a1730;--gold:#c9a24a;--head:"Jalnan2","Paperlogy",sans-serif;--body:"Paperlogy","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button,input,select,textarea{font:inherit}
+.pick{position:sticky;top:0;z-index:30;background:#17213a;color:#fff;display:flex;gap:12px;align-items:center;padding:10px 24px;flex-wrap:wrap}
+.pick b{font:400 16px var(--head)}
+.pick .seg{display:inline-flex;background:#ffffff1a;border-radius:999px;padding:4px}
+.pick .seg button{border:0;background:none;color:#c9d3e6;padding:6px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.pick .seg button.on{background:#fff;color:var(--navy)}
+.pick small{color:#aab6cc}
+.view{display:none;padding:28px 24px 60px}
+.view.on{display:block}
+.row{display:flex;gap:32px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.note{max-width:380px;background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 2px 10px #17213a12}
+.note h3{margin:0 0 8px;font:400 18px var(--head)}
+.note ul{margin:6px 0 0;padding-left:18px;color:var(--sub)}
+.note li{margin:4px 0}
+.note .tag{display:inline-block;background:#e8f0fe;color:var(--navy);font-weight:700;border-radius:8px;padding:2px 8px;font-size:13px;margin-bottom:6px}
+/* phone */
+.phone{width:390px;height:800px;border-radius:44px;background:#111;padding:12px;box-shadow:0 20px 50px #17213a40;flex:none}
+.scr{width:100%;height:100%;border-radius:34px;overflow:auto;background:#f7f3ee;position:relative}
+.scr::-webkit-scrollbar{width:0}
+.url{position:sticky;top:0;z-index:5;background:#f1f1f1;font-size:12px;color:#555;text-align:center;padding:10px 0 6px;border-bottom:1px solid #ddd}
+/* A invitation */
+.card{margin:14px;background:linear-gradient(160deg,#7a1730,#4a0c1c);color:#fff;border-radius:22px;padding:28px 22px 24px;position:relative;overflow:hidden;text-align:center}
+.card:before,.card:after{content:"";position:absolute;border-radius:50%;background:#c9a24a22}
+.card:before{width:220px;height:220px;right:-80px;top:-90px}
+.card:after{width:160px;height:160px;left:-70px;bottom:-60px}
+.card .lg{height:22px;filter:brightness(0) invert(1);opacity:.9}
+.card .yr{font:400 15px var(--head);color:var(--gold);letter-spacing:4px;margin-top:14px}
+.card h1{font:400 34px/1.2 var(--head);margin:6px 0 10px}
+.card .sn{font-size:26px;letter-spacing:6px;color:var(--gold)}
+.card p{margin:10px 0 0;font-size:14px;color:#f3e6ea;line-height:1.7}
+.info{margin:0 14px;background:#fff;border-radius:18px;padding:6px 18px}
+.info div{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0ebe4;align-items:flex-start}
+.info div:last-child{border:0}
+.info i{font-style:normal;font-size:20px;width:26px;text-align:center}
+.info b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.info span{font-weight:700}
+.info a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#03c75a;border:1px solid #03c75a;border-radius:8px;padding:2px 8px;text-decoration:none}
+.frm{margin:14px;background:#fff;border-radius:18px;padding:20px 18px}
+.frm h2{margin:0 0 4px;font:400 19px var(--head)}
+.frm .d{font-size:13px;color:var(--mut);margin-bottom:12px}
+.q{margin:14px 0}
+.q label.t{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.q label.t em{color:var(--red);font-style:normal}
+.q input[type=text],.q select,.q textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fafbfc;outline:none}
+.q input:focus,.q select:focus,.q textarea:focus{border-color:var(--wine);background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{flex:1;border:1.5px solid var(--line);background:#fafbfc;border-radius:12px;padding:10px 6px;font-weight:700;color:var(--sub);cursor:pointer}
+.chips button.on{border-color:var(--wine);background:#fbeef1;color:var(--wine)}
+.chips.big button{padding:14px 6px;font-size:16px}
+.chips.big button.on.no{border-color:#98a2b3;background:#f2f4f7;color:#344054}
+.step{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:12px;width:max-content;overflow:hidden}
+.step button{width:46px;height:44px;border:0;background:#f2f4f7;font-size:20px;font-weight:700;cursor:pointer}
+.step b{width:60px;text-align:center;font-size:18px}
+.comp{display:grid;grid-template-columns:1fr 92px;gap:6px;margin-top:8px}
+.comp input,.comp select{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:#fafbfc}
+.sum{background:#fbf6ea;border-radius:12px;padding:10px 14px;font-weight:700;color:#7a5a12;font-size:14px;margin-top:10px}
+.go{width:100%;border:0;background:var(--wine);color:#fff;font-weight:800;font-size:17px;border-radius:14px;padding:15px;margin-top:8px;cursor:pointer}
+.foot{text-align:center;color:#9a8f86;font-size:12px;padding:6px 0 26px}
+.thanks{margin:14px;background:#fff;border-radius:18px;padding:36px 20px;text-align:center}
+.thanks .big{font-size:54px}
+.thanks h2{font:400 22px var(--head);margin:8px 0}
+.thanks p{color:var(--sub);margin:4px 0}
+.thanks button{margin-top:16px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer}
+.hid{display:none!important}
+/* B google form look */
+.gf{background:#f0ebf8;min-height:100%}
+.gf .bn{margin:12px 12px 0;border-radius:10px 10px 0 0;height:120px;background:linear-gradient(120deg,#7a1730,#4a0c1c);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.gf .bn b{font:400 26px var(--head)}
+.gf .bn small{color:var(--gold);letter-spacing:3px}
+.gq{margin:10px 12px;background:#fff;border-radius:8px;padding:16px;font-size:14px}
+.gq.top{margin-top:0;border-top:8px solid #7a1730;border-radius:0 0 8px 8px}
+.gq h2{font-size:22px;margin:0 0 8px;font-weight:600}
+.gq .l{border-bottom:1px solid #ccc;color:#999;padding:6px 0;margin-top:8px}
+.gq .r{display:flex;gap:10px;align-items:center;margin-top:10px;color:#333}
+.gq .r:before{content:"";width:16px;height:16px;border:2px solid #666;border-radius:50%}
+.gq .req{color:#d93025}
+.gq .gbtn{background:#673ab7;color:#fff;border-radius:4px;padding:8px 22px;display:inline-block;font-weight:600}
+/* C table */
+.desk{max-width:1280px;margin:0 auto}
+.dh{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.dh h1{font:400 24px var(--head);margin:0}
+.dh .sp{flex:1}
+.dh .live{font-size:13px;color:var(--ok);font-weight:700;background:#e7f6ee;border-radius:999px;padding:4px 12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--sub)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 4px #17213a0d}
+.kpi b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.kpi span{font:400 30px var(--head)}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi.main{background:var(--wine);color:#fff}
+.kpi.main b,.kpi.main small{color:#f3d9df}
+.grid2{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;margin-bottom:14px}
+.box{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 4px #17213a0d}
+.box h3{margin:0 0 10px;font:400 16px var(--head)}
+.bar{display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar .tr{height:12px;background:#f2f4f7;border-radius:6px;overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.bar .n{text-align:right;font-weight:700}
+.plan{font-size:14px}
+.plan div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.plan div:last-child{border:0}
+.plan input{width:90px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+.plan .tot{font-weight:800;color:var(--wine)}
+.tbl{background:#fff;border-radius:16px;box-shadow:0 1px 4px #17213a0d;overflow:hidden}
+.tbar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.tbar .chips button{flex:none;padding:6px 12px;font-size:13px}
+.tbar input{border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:200px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f7f8fa;color:var(--mut);font-weight:700;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #f0f2f5;vertical-align:top}
+td.c,th.c{text-align:center}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.pill.y{background:#e7f6ee;color:var(--ok)}
+.pill.n{background:#f2f4f7;color:#667085}
+.pill.g1{background:#e8f0fe;color:var(--navy)}
+.pill.g2{background:#fff4e0;color:#b25e00}
+.pill.g3{background:#f4ebff;color:#6b2fb3}
+tr.new td{animation:fl 2.4s}
+@keyframes fl{0%{background:#fff6c7}100%{background:transparent}}
+.mut{color:var(--mut)}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}
+  .pick,.dh .btn,.dh .live,.tbar{display:none!important}
+  .view{display:none!important;padding:8mm}
+  #C{display:block!important}
+  .kpi,.box,.tbl{box-shadow:none;border:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>송년회 시안</b>
+  <div class="seg" id="seg">
+    <button data-v="A" class="on">A 우리 초대장 링크</button>
+    <button data-v="B">B 구글 폼 그대로</button>
+    <button data-v="C">C 사이트 집계표</button>
+  </div>
+  <small>A에서 답을 보내면 C 표에 바로 올라갑니다 (시안은 이 PC에만 저장)</small>
+</div>
+
+<!-- ================= A ================= -->
+<section class="view on" id="A">
+<div class="row">
+  <div class="phone"><div class="scr" id="scrA">
+    <div class="url">🔒 script.google.com/…/exec ‧ 송년회 초대장</div>
+    <div class="card">
+      <img class="lg" src="../public/logo.png" alt="">
+      <div class="yr">2026 YEAR-END PARTY</div>
+      <h1>함께한 한 해,<br>고맙습니다</h1>
+      <div class="sn">✦ 송 년 회 ✦</div>
+      <p>올 한 해 애써 주신 모든 분들을 모시고<br>작은 자리를 마련했습니다.<br>가족과 함께 오셔서 즐거운 시간 보내세요.</p>
+    </div>
+    <div class="info">
+      <div><i>📅</i><p style="margin:0"><b>일시</b><span>2026년 12월 29일 (화) 오후 5시</span></p></div>
+      <div><i>📍</i><p style="margin:0"><b>장소</b><span>2공장 사무동 3층 대강당</span><br><small class="mut">충남 서산시 성연면 성연3로 231</small><br><a href="https://map.naver.com/p/search/%EC%84%9C%EC%82%B0%EC%8B%9C%20%EC%84%B1%EC%97%B0%EB%A9%B4%20%EC%84%B1%EC%97%B03%EB%A1%9C%20231" target="_blank">네이버 지도로 길찾기</a></p></div>
+      <div><i>👨‍👩‍👧</i><p style="margin:0"><b>모시는 분</b><span>임직원 · 대전지사 · 위원님</span><br><small class="mut">가족 동반 환영합니다</small></p></div>
+    </div>
+
+    <div class="frm" id="frmA">
+      <h2>참석 여부 알려 주세요</h2>
+      <div class="d">자리와 식사 준비를 위해 <b>12월 24일(목)</b>까지 답해 주세요.</div>
+      <div class="q"><label class="t">참석하시나요? <em>*</em></label>
+        <div class="chips big" id="att"><button class="on" data-v="참석">🙆 참석</button><button class="no" data-v="불참">🙅 불참</button></div></div>
+      <div class="q"><label class="t">소속 <em>*</em></label>
+        <div class="chips" id="grp"><button class="on" data-v="본사">본사 직원</button><button data-v="대전지사">대전지사</button><button data-v="위원">위원</button></div></div>
+      <div class="q"><label class="t">이름 <em>*</em></label><input type="text" id="nm" placeholder="홍길동"></div>
+      <div class="q" id="deptQ"><label class="t">부서 <em>*</em></label>
+        <select id="dept"><option value="">고르세요</option><option>경영지원팀</option><option>관리팀</option><option>영업팀</option><option>생산팀</option><option>품질팀</option><option>기술연구소</option><option>그 밖에</option></select></div>
+      <div id="comeQ">
+        <div class="q"><label class="t">함께 오는 가족 (본인 빼고)</label>
+          <div class="step"><button type="button" id="mn">−</button><b id="cnt">0</b><button type="button" id="pl">+</button></div>
+          <div id="comps"></div></div>
+        <div class="sum" id="sumA">본인 1명 · 모두 1명</div>
+      </div>
+      <div class="q"><label class="t">남길 말 (선택)</label><textarea id="memo" rows="2" placeholder="예: 조금 늦게 도착해요 / 아이 의자 필요해요"></textarea></div>
+      <button class="go" id="send">보내기</button>
+    </div>
+    <div class="thanks hid" id="thx">
+      <div class="big">🎉</div>
+      <h2>답해 주셔서 고맙습니다</h2>
+      <p id="thxT"></p>
+      <p class="mut" style="font-size:13px">12월 29일(화) 오후 5시, 3층 대강당에서 뵙겠습니다.</p>
+      <button id="again">답 고치기</button>
+    </div>
+    <div class="foot">문의 · 관리팀 총무 담당</div>
+  </div></div>
+
+  <div class="note">
+    <span class="tag">추천</span>
+    <h3>A 우리 초대장 링크</h3>
+    <ul>
+      <li>링크를 누르면 <b>초대장 카드</b>가 먼저 나오고, 아래에서 바로 답합니다.</li>
+      <li>구글 계정(내 계정)에서 돌아가는 <b>구글 앱스 스크립트 웹 앱</b>으로 만듭니다. 회사 밖·휴대폰 데이터에서도 열리고, 직원은 로그인하지 않습니다.</li>
+      <li>답은 내 <b>구글 시트</b>에 한 줄씩 쌓이고, 사이트(C)가 그 시트를 읽어 표로 보여 줍니다.</li>
+      <li>본사 직원만 부서를 고르고, 대전지사·위원은 부서 칸이 숨겨집니다.</li>
+      <li>불참을 고르면 동반 칸이 사라집니다.</li>
+      <li>동반 인원을 늘리면 그 수만큼 <b>이름·관계</b> 칸이 생깁니다.</li>
+      <li>같은 이름으로 다시 보내면 앞의 답을 고친 것으로 칩니다.</li>
+      <li>링크 주소가 <span class="mut">script.google.com/…</span> 모양이라 길어서, 보낼 때는 짧은 주소나 QR로 바꿔 보냅니다.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="view" id="B">
+<div class="row">
+  <div class="phone"><div class="scr"><div class="gf">
+    <div class="url">🔒 forms.gle/…</div>
+    <div class="bn"><small>2026 YEAR-END PARTY</small><b>✦ 송년회 초대 ✦</b></div>
+    <div class="gq top"><h2>2026 송년회 참석 조사</h2>
+      📅 2026년 12월 29일(화) 오후 5시<br>📍 2공장 사무동 3층 대강당 (서산시 성연면 성연3로 231)<br>👨‍👩‍👧 임직원·대전지사·위원님, 가족 동반 환영<br><br>12월 24일(목)까지 답해 주세요.<div style="color:#d93025;font-size:12px;margin-top:8px">* 필수 질문</div></div>
+    <div class="gq">참석 여부 <span class="req">*</span><div class="r">참석</div><div class="r">불참</div></div>
+    <div class="gq">소속 <span class="req">*</span><div class="r">본사 직원</div><div class="r">대전지사</div><div class="r">위원</div></div>
+    <div class="gq">이름 <span class="req">*</span><div class="l">내 답변</div></div>
+    <div class="gq">부서 (본사 직원만)<div class="l">선택 ▾</div></div>
+    <div class="gq">함께 오는 가족 수 (본인 빼고)<div class="l">선택 ▾ (0~5)</div></div>
+    <div class="gq">가족 이름·관계<div class="l">예: 김영희(배우자), 홍하늘(자녀)</div></div>
+    <div class="gq">남길 말<div class="l">내 답변</div></div>
+    <div style="padding:6px 12px 30px"><span class="gq gbtn" style="margin:0">제출</span></div>
+  </div></div></div>
+  <div class="note">
+    <h3>B 구글 폼 그대로</h3>
+    <ul>
+      <li>직원들이 다 아는 <b>구글 폼</b> 화면입니다. 맨 위 띠 그림만 초대장처럼 꾸밉니다.</li>
+      <li>폼을 손으로 만들 필요 없이, 제가 드리는 스크립트를 한 번 돌리면 질문이 다 들어간 폼이 만들어집니다.</li>
+      <li>답은 구글 시트로 가고, 사이트(C)가 시트를 읽는 것은 A와 같습니다.</li>
+      <li>아쉬운 점: 초대장 느낌이 약합니다. 동반자 이름 칸을 인원 수만큼 늘릴 수 없어서 한 칸에 몰아 적습니다. 부서 칸이 위원에게도 보입니다.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="view" id="C">
+<div class="desk">
+  <div class="dh">
+    <h1>🎉 2026 송년회 · 참석 집계</h1>
+    <span class="live">● 구글 시트에서 불러옴 · 방금</span>
+    <span class="sp"></span>
+    <button class="btn">↻ 새로 불러오기</button>
+    <button class="btn">엑셀 내려받기</button>
+    <button class="btn" onclick="print()">인쇄</button>
+    <button class="btn pri">초대장 링크 복사</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="box"><h3>소속별 (본인 + 가족)</h3><div id="byGrp"></div></div>
+    <div class="box"><h3>부서별 (본사)</h3><div id="byDept"></div></div>
+    <div class="box"><h3>준비 계획</h3>
+      <div class="plan">
+        <div><span>총 인원</span><b id="pTot">0명</b></div>
+        <div><span>여유분</span><span><input id="pBuf" value="10" type="number"> %</span></div>
+        <div><span>준비 인원 (식사·좌석)</span><b id="pNeed">0명</b></div>
+        <div><span>1인 식대</span><span><input id="pMeal" value="35000" type="number"> 원</span></div>
+        <div><span>테이블 (8인)</span><b id="pTbl">0개</b></div>
+        <div class="tot"><span>예상 식대</span><span id="pCost">0원</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tbl">
+    <div class="tbar">
+      <div class="chips" id="flt"><button class="on" data-v="">전체</button><button data-v="참석">참석</button><button data-v="불참">불참</button><button data-v="본사">본사</button><button data-v="대전지사">대전지사</button><button data-v="위원">위원</button></div>
+      <span style="flex:1"></span><input id="q" placeholder="이름·부서 찾기">
+    </div>
+    <table><thead><tr><th>#</th><th>보낸 때</th><th>소속</th><th>부서</th><th>이름</th><th class="c">참석</th><th class="c">가족</th><th>가족 이름 (관계)</th><th class="c">인원</th><th>남길 말</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+  </div>
+</div>
+</section>
+
+<script>
+// 시안용 가상 응답 (실제 직원 이름 아님)
+const SAMPLE=[
+ ["12-17 09:12","본사","관리팀","홍길동","참석",[["김영희","배우자"],["홍하늘","자녀"]],""],
+ ["12-17 09:20","본사","생산팀","이몽룡","참석",[],""],
+ ["12-17 09:41","대전지사","","성춘향","참석",[["성다온","자녀"]],"30분 늦게 도착"],
+ ["12-17 10:05","본사","영업팀","임꺽정","불참",[],"출장"],
+ ["12-17 10:30","위원","","전우치","참석",[],""],
+ ["12-17 11:02","본사","품질팀","박지성","참석",[["최서연","배우자"],["박도윤","자녀"],["박하윤","자녀"]],"아이 의자 1개"],
+ ["12-17 11:15","본사","기술연구소","김유신","참석",[],""],
+ ["12-17 13:40","대전지사","","장보고","불참",[],""],
+ ["12-17 14:08","본사","경영지원팀","신사임당","참석",[["이율곡","자녀"]],""],
+ ["12-17 15:22","본사","생산팀","강감찬","참석",[["윤소희","배우자"]],""],
+];
+const KEY="snparty-mock";
+let data=JSON.parse(localStorage.getItem(KEY)||"null")||SAMPLE.map(r=>({t:r[0],g:r[1],d:r[2],n:r[3],a:r[4],c:r[5],m:r[6]}));
+let fresh=-1;
+const $=s=>document.querySelector(s);
+// 탭
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x.dataset.v==v));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==v));location.hash=v;if(v=="C")draw()}
+// 칩
+function chip(id,fn){document.querySelectorAll(id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll(id+" button").forEach(x=>x.classList.remove("on"));b.classList.add("on");fn&&fn(b.dataset.v)})}
+const val=id=>document.querySelector(id+" button.on").dataset.v;
+chip("#att",v=>{$("#comeQ").classList.toggle("hid",v=="불참")});
+chip("#grp",v=>{$("#deptQ").classList.toggle("hid",v!="본사")});
+let cnt=0;
+function comps(){const box=$("#comps");const old=[...box.querySelectorAll(".comp")].map(c=>[c.children[0].value,c.children[1].value]);
+ box.innerHTML="";for(let i=0;i<cnt;i++){const o=old[i]||["","배우자"];box.insertAdjacentHTML("beforeend",`<div class="comp"><input placeholder="가족 ${i+1} 이름" value="${o[0]}"><select>${["배우자","자녀","부모","형제·자매","그 밖에"].map(x=>`<option ${x==o[1]?"selected":""}>${x}</option>`).join("")}</select></div>`)}
+ $("#cnt").textContent=cnt;$("#sumA").textContent=`본인 1명`+(cnt?` + 가족 ${cnt}명`:"")+` · 모두 ${cnt+1}명`}
+$("#pl").onclick=()=>{if(cnt<8){cnt++;comps()}};$("#mn").onclick=()=>{if(cnt>0){cnt--;comps()}};
+$("#send").onclick=()=>{
+ const n=$("#nm").value.trim(),g=val("#grp"),a=val("#att"),d=g=="본사"?$("#dept").value:"";
+ if(!n){alert("이름을 적어 주세요");return} if(g=="본사"&&!d){alert("부서를 골라 주세요");return}
+ const c=a=="참석"?[...document.querySelectorAll("#comps .comp")].map(x=>[x.children[0].value.trim()||"(이름 없음)",x.children[1].value]):[];
+ const now=new Date(),t=`${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+ const r={t,g,d,n,a,c,m:$("#memo").value.trim()};
+ const i=data.findIndex(x=>x.n==n&&x.g==g); if(i>=0){data.splice(i,1)} data.push(r); fresh=data.length-1;
+ localStorage.setItem(KEY,JSON.stringify(data));
+ $("#frmA").classList.add("hid");$("#thx").classList.remove("hid");
+ $("#thxT").innerHTML=a=="참석"?`<b>${n}</b>님 ${c.length?`외 가족 ${c.length}명, 모두 ${c.length+1}명`:"1명"} 참석으로 받았습니다.`:`<b>${n}</b>님 불참으로 받았습니다.<br>다음에 꼭 함께해요.`;
+ $("#scrA").scrollTo({top:300,behavior:"smooth"});
+};
+$("#again").onclick=()=>{$("#frmA").classList.remove("hid");$("#thx").classList.add("hid")};
+// 집계
+let F="";chip("#flt",v=>{F=v;table()});$("#q").oninput=table;
+["#pBuf","#pMeal"].forEach(s=>$(s).oninput=draw);
+const won=n=>n.toLocaleString("ko-KR");
+function draw(){
+ const Y=data.filter(r=>r.a=="참석"),N=data.filter(r=>r.a=="불참");
+ const fam=Y.reduce((s,r)=>s+r.c.length,0),tot=Y.length+fam;
+ const K=[["main","총 인원",tot,`본인 ${Y.length} + 가족 ${fam}`],["","답한 사람",data.length,"명"],["","참석",Y.length,"명 (본인)"],["","가족 동반",fam,`명 · ${Y.filter(r=>r.c.length).length}가족`],["","불참",N.length,"명"],["","마감까지",daysLeft(),"12/24(목)"]];
+ $("#kpis").innerHTML=K.map(k=>`<div class="kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span> <small>${k[3]}</small></div>`).join("");
+ const G=[["본사","#0c3994"],["대전지사","#f59f00"],["위원","#8b5cf6"]];
+ const gm=Math.max(1,...G.map(([g])=>Y.filter(r=>r.g==g).reduce((s,r)=>s+1+r.c.length,0)));
+ $("#byGrp").innerHTML=G.map(([g,col])=>{const rs=Y.filter(r=>r.g==g),me=rs.length,f=rs.reduce((s,r)=>s+r.c.length,0);
+  return `<div class="bar"><span>${g}</span><div class="tr"><i style="width:${me/gm*100}%;background:${col}"></i><i style="width:${f/gm*100}%;background:${col}66"></i></div><span class="n">${me+f}명</span></div>`}).join("")+`<div class="mut" style="font-size:12px;margin-top:6px">진한 색 = 본인, 옅은 색 = 가족</div>`;
+ const D={};Y.filter(r=>r.g=="본사").forEach(r=>{D[r.d]=(D[r.d]||0)+1+r.c.length});
+ const dm=Math.max(1,...Object.values(D));
+ $("#byDept").innerHTML=Object.entries(D).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`<div class="bar"><span>${d}</span><div class="tr"><i style="width:${n/dm*100}%;background:#7a1730"></i></div><span class="n">${n}명</span></div>`).join("")||`<div class="mut">아직 없음</div>`;
+ const need=Math.ceil(tot*(1+(+$("#pBuf").value||0)/100));
+ $("#pTot").textContent=tot+"명";$("#pNeed").textContent=need+"명";$("#pTbl").textContent=Math.ceil(need/8)+"개";$("#pCost").textContent=won(need*(+$("#pMeal").value||0))+"원";
+ table();
+}
+function daysLeft(){const d=Math.ceil((new Date(2026,11,24)-new Date())/864e5);return d>0?"D-"+d:"마감"}
+function table(){
+ const q=$("#q").value.trim();
+ const rs=data.map((r,i)=>({...r,i})).filter(r=>(!F||r.a==F||r.g==F)&&(!q||(r.n+r.d).includes(q))).reverse();
+ const gc={본사:"g1",대전지사:"g2",위원:"g3"};
+ $("#rows").innerHTML=rs.map((r,k)=>`<tr class="${r.i==fresh?"new":""}"><td class="mut">${rs.length-k}</td><td class="mut">${r.t}</td><td><span class="pill ${gc[r.g]}">${r.g}</span></td><td>${r.d||"<span class=mut>-</span>"}</td><td><b>${r.n}</b></td><td class="c"><span class="pill ${r.a=="참석"?"y":"n"}">${r.a}</span></td><td class="c">${r.a=="참석"?r.c.length:"-"}</td><td>${r.c.map(c=>`${c[0]} <span class=mut>(${c[1]})</span>`).join(", ")||"<span class=mut>-</span>"}</td><td class="c"><b>${r.a=="참석"?1+r.c.length:0}</b></td><td class="mut">${r.m||""}</td></tr>`).join("");
+}
+show((location.hash||"#A").slice(1));
+</script>
+</body>
+</html>
