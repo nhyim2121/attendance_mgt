@@ -33,7 +33,7 @@ export default function WorkGuide({ guides, admin }: { guides: Guides; admin: bo
   const path = usePathname();
   const key = guideKey(path, guides);
   const g = key ? guides[key] : null;
-  const [fold, setFold] = useState(false);
+  const [fold, setFold] = useState(true); // 처음엔 접힌 채 (화면 폭을 안 뒤 정한다)
   const [done, setDone] = useState<number[]>([]);
   const [edit, setEdit] = useState<{ title: string; when: string; steps: string; tip: string } | null>(null);
   const [msg, setMsg] = useState("");
@@ -41,7 +41,23 @@ export default function WorkGuide({ guides, admin }: { guides: Guides; admin: bo
   const router = useRouter();
   const doneKey = key ? `wg-done:${key}:${today()}` : "";
 
-  useEffect(() => { setFold(read("wg-fold") === "1"); }, []);
+  // 넓은 화면(1800px~)만 본문 옆에 붙여 두고 접음 여부를 기억한다. 좁으면 늘 접힌 채 시작, 펼치면 본문 위에 뜬다 (work-guide.css)
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(min-width: 1800px)");
+    const on = () => { setWide(mq.matches); setFold(mq.matches ? read("wg-fold") === "1" : true); };
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useEffect(() => { if (!matchMedia("(min-width: 1800px)").matches) setFold(true); }, [path]); // 좁은 화면: 다른 화면으로 가면 다시 접기
+  // 떠 있는 패널은 바깥을 누르면 닫는다
+  useEffect(() => {
+    if (wide || fold) return;
+    const close = (e: MouseEvent) => { if (!(e.target as Element).closest?.(".wg")) setFold(true); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setFold(true); };
+    document.addEventListener("mousedown", close); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
+  }, [wide, fold]);
   useEffect(() => {
     setEdit(null); setMsg("");
     try { setDone(doneKey ? JSON.parse(read(doneKey) || "[]") : []); } catch { setDone([]); }
@@ -49,7 +65,7 @@ export default function WorkGuide({ guides, admin }: { guides: Guides; admin: bo
   const pct = useMemo(() => (g ? Math.round((done.length / g.steps.length) * 100) : 0), [done, g]);
 
   if (!g || !key) return null;
-  const toggleFold = () => { const f = !fold; setFold(f); write("wg-fold", f ? "1" : null); };
+  const toggleFold = () => { const f = !fold; setFold(f); if (wide) write("wg-fold", f ? "1" : null); };
   const toggle = (i: number) => {
     const n = done.includes(i) ? done.filter((x) => x !== i) : [...done, i];
     setDone(n); write(doneKey, n.length ? JSON.stringify(n) : null);

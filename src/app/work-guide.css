@@ -1,7 +1,14 @@
-/* 업무 안내 패널 (2026-12-18 시안 A) — 화면 왼쪽에 붙고, 본문은 그만큼 오른쪽으로 */
+/* 업무 안내 패널 (2026-12-18 시안 A) — 화면 왼쪽에 붙는다.
+ * 넓은 화면(1800px~)만 본문을 패널만큼 밀고, 그보다 좁으면 본문은 원래 폭 그대로(얇은 손잡이만큼만 비움) 두고
+ * 펼친 패널은 본문 위에 떠서 열린다 — 사이트 화면들이 '화면 폭' 기준으로 칸을 나눠서, 밀면 글자가 세로로 쪼개졌다 (2026-12-18) */
 @media screen and (min-width: 1000px) {
-  .shell.top > .main:has(> .wg) { padding-left: calc(var(--wg-w) + 28px); }
-  .shell.top > .main:has(> .wg.fold) { padding-left: calc(46px + 28px); }
+  .shell.top > .main:has(> .wg) { padding-left: calc(46px + 28px); }
+}
+@media screen and (min-width: 1800px) {
+  .shell.top > .main:has(> .wg:not(.fold)) { padding-left: calc(var(--wg-w) + 28px); }
+}
+@media screen and (max-width: 1799px) {
+  .wg:not(.fold) { z-index: 35; box-shadow: 14px 0 34px -10px #17213a66; }
 }
 :root { --wg-w: 290px; }
 .wg { position: fixed; left: 0; top: var(--tn-h, 104px); bottom: 0; width: var(--wg-w); z-index: 15; overflow: auto;
