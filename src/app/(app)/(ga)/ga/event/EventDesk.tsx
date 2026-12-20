@@ -4,8 +4,8 @@
  *  마감이 지나면 답 안 한 직원은 불참으로 센다. 연결 설정: 앱스 스크립트 파일 복사 → 웹 앱 주소 저장. */
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { EventData, EventRow } from "@/lib/총무/party";
-import { saveEventSetup } from "./actions";
+import type { EventData, EventFixes, EventRow } from "@/lib/총무/party";
+import { saveEventSetup, setEventAnswer } from "./actions";
 
 type Staff = { name: string; dept: string };
 type Roster = { g: string; d: string; n: string; a: string; c: [string, string][]; p: number; t: string; m: string };
@@ -24,7 +24,7 @@ const dlLabel = (d: string) => {
   return `${t.getMonth() + 1}/${t.getDate()}(${"일월화수목금토"[t.getDay()]}) ${d.slice(11)}`;
 };
 
-export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: string; deadline: string }; data: EventData; scripts: { code: string; html: string }; staff: Staff[] }) {
+export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: { url: string; deadline: string }; data: EventData; scripts: { code: string; html: string }; staff: Staff[]; fixes: EventFixes }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [now, setNow] = useState(() => Date.now());
@@ -37,6 +37,10 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
   const [buf, setBuf] = useState(10);
   const [meal, setMeal] = useState(35000);
   const [per, setPer] = useState(8);
+  // 직접 고친 참석/불참: 누르면 바로 화면에 반영하고(먼저 보여 주기) 저장 뒤 서버 값으로 맞춘다
+  const [fx, setFx] = useState(fixes);
+  const [saving, setSaving] = useState("");
+  useEffect(() => setFx(fixes), [fixes]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
@@ -55,7 +59,30 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
   }, [cfg.url, router]);
 
   const lf = left(cfg.deadline, now);
-  const rows = data.rows;
+  const rows = useMemo(() => {
+    const used = new Set<string>();
+    const out: EventRow[] = data.rows.map((r) => {
+      const k = norm(r.n), f = fx[k];
+      if (!f) return r;
+      used.add(k);
+      return { ...r, a: f.a, c: f.a === "불참" ? [] : r.c, x: r.a };
+    });
+    // 답 안 한 직원을 고친 것 → 줄을 하나 만든다
+    for (const [k, f] of Object.entries(fx)) if (!used.has(k)) out.push({ t: "", g: f.g, d: f.d, n: f.n, a: f.a, c: [], m: "", x: "답 없음" });
+    return out;
+  }, [data.rows, fx]);
+
+  function setAns(name: string, a: "참석" | "불참" | null, g: string, d: string) {
+    const k = norm(name);
+    setFx((p) => { const n = { ...p }; if (a) n[k] = { a, n: name, g, d, at: "" }; else delete n[k]; return n; });
+    setSaving(k);
+    start(async () => {
+      const r = await setEventAnswer(name, a, g, d);
+      setMsg(r.error ?? r.ok ?? "");
+      setSaving("");
+      router.refresh();
+    });
+  }
   const s = useMemo(() => {
     const Y = rows.filter((r) => r.a === "참석"), N = rows.filter((r) => r.a === "불참");
     const fam = Y.reduce((n, r) => n + r.c.length, 0);
@@ -75,8 +102,9 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
   const need = Math.ceil(s.tot * (1 + buf / 100));
   const list = useMemo(() => {
     const k = q.trim();
+    if (flt === "답 없음") return s.none.map((e, i) => ({ t: "", g: e.dept === "대전지사" ? "대전지사" : "본사", d: e.dept, n: e.name, a: "답 없음", c: [] as [string, string][], m: "", i: -1 - i })).filter((r) => !k || `${r.n}${r.d}${r.g}`.includes(k));
     return rows.map((r, i) => ({ ...r, i })).filter((r) => (!flt || r.a === flt || r.g === flt) && (!k || `${r.n}${r.d}${r.g}`.includes(k))).reverse();
-  }, [rows, flt, q]);
+  }, [rows, flt, q, s.none]);
 
   function save() {
     setMsg("");
@@ -90,7 +118,7 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
     try { await navigator.clipboard.writeText(text); setMsg(`${what} 복사했습니다`); } catch { setMsg("복사하지 못했습니다 — 직접 골라 복사해 주세요"); }
   }
   // 명단: 지금 고른 칸(전체·참석·불참·소속)과 찾기 글자대로, 소속 › 부서 › 이름 순. 전체·불참·소속이면 답 안 한 직원도 끝에 넣는다
-  const fltName = flt ? (flt === "참석" ? "참석자" : flt === "불참" ? "불참자" : flt) : "전체";
+  const fltName = flt ? (flt === "참석" ? "참석자" : flt === "불참" ? "불참자" : flt === "답 없음" ? "답 안 한 직원" : flt) : "전체";
   const roster = useMemo(() => {
     const k = q.trim();
     const noAns = lf.closed ? "불참(답 없음)" : "답 없음";
@@ -100,7 +128,7 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
     ];
     const gi = (g: string) => { const i = GROUPS.findIndex(([x]) => x === g); return i < 0 ? 9 : i; };
     return all
-      .filter((r) => (!flt || (flt === "참석" ? r.a === "참석" : flt === "불참" ? r.a.startsWith("불참") : r.g === flt)) && (!k || `${r.n}${r.d}${r.g}`.includes(k)))
+      .filter((r) => (!flt || (flt === "참석" ? r.a === "참석" : flt === "불참" ? r.a.startsWith("불참") : flt === "답 없음" ? r.a.includes("답 없음") : r.g === flt)) && (!k || `${r.n}${r.d}${r.g}`.includes(k)))
       .sort((x, y) => gi(x.g) - gi(y.g) || (x.d || "힣").localeCompare(y.d || "힣", "ko") || x.n.localeCompare(y.n, "ko"));
   }, [rows, s.none, flt, q, lf.closed]);
   const rSum = { me: roster.filter((r) => r.a === "참석").length, fam: roster.reduce((n, r) => n + r.c.length, 0), no: roster.filter((r) => r.a.startsWith("불참")).length, none: roster.filter((r) => r.a === "답 없음").length };
@@ -214,14 +242,14 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
           <div className="tot"><span>예상 식대</span><span>{won(need * meal)}원</span></div>
         </div>
         <div className="ge-box"><h3>답 안 한 직원 <small>{s.none.length}명 · 직원 명부 기준{lf.closed ? " · 불참 처리" : ""}</small></h3>
-          {s.noneBy.length ? <div className="ge-none">{s.noneBy.map(([d, ns]) => <p key={d}><b>{d}</b> {ns.join(", ")}</p>)}</div> : <p className="ge-note">모두 답했습니다 🎉</p>}
-          <p className="ge-note">이름이 명부와 똑같아야 맞춰집니다. 위원은 명부에 없어 빠집니다.</p>
+          {s.noneBy.length ? <div className="ge-none">{s.noneBy.map(([d, ns]) => <p key={d}><b>{d}</b> {ns.map((n, j) => <span key={n}>{j ? ", " : ""}<button className="ge-lnk" title="아래 표에서 참석/불참 고르기" onClick={() => { setFlt("답 없음"); setQ(n); }}>{n}</button></span>)}</p>)}</div> : <p className="ge-note">모두 답했습니다 🎉</p>}
+          <p className="ge-note">이름을 누르면 아래 표에서 참석/불참을 직접 고를 수 있습니다. 이름이 명부와 똑같아야 맞춰집니다. 위원은 명부에 없어 빠집니다.</p>
         </div>
       </div>
 
       <div className="ge-tbl">
         <div className="ge-tbar">
-          {["", "참석", "불참", "본사", "대전지사", "위원"].map((v) => (
+          {["", "참석", "불참", "답 없음", "본사", "대전지사", "위원"].map((v) => (
             <button key={v} className={flt === v ? "on" : ""} onClick={() => setFlt(v)}>{v || "전체"}</button>
           ))}
           <span className="sp" />
@@ -235,7 +263,15 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
                 <td className="m">{list.length - k}</td><td className="m">{r.t.slice(5)}</td>
                 <td><span className={`ge-pill g${GROUPS.findIndex(([g]) => g === r.g) + 1}`}>{r.g}</span></td>
                 <td>{r.d || <span className="m">-</span>}</td><td><b>{r.n}</b></td>
-                <td className="c"><span className={`ge-pill ${r.a === "참석" ? "y" : "n"}`}>{r.a}</span></td>
+                <td className="c">
+                  <span className={`ge-seg${saving === norm(r.n) ? " busy" : ""}`} role="group" aria-label={`${r.n} 참석 여부`}>
+                    {(["참석", "불참"] as const).map((v) => (
+                      <button key={v} className={r.a === v ? `on ${v === "참석" ? "y" : "n"}` : ""} disabled={busy}
+                        onClick={() => r.a !== v && setAns(r.n, v, r.g, r.d)}>{v}</button>
+                    ))}
+                  </span>
+                  {r.x && <button className="ge-fix" disabled={busy} title={`사이트에서 직접 고침 · 원래 답: ${r.x} — 누르면 원래 답으로`} onClick={() => setAns(r.n, null, r.g, r.d)}>✎ 원래 {r.x} ↺</button>}
+                </td>
                 <td className="c">{r.a === "참석" ? r.c.length : "-"}</td>
                 <td className="w">{r.c.length ? r.c.map((c, j) => <span key={j}>{j ? ", " : ""}{c[0]} <span className="m">({c[1]})</span></span>) : <span className="m">-</span>}</td>
                 <td className="c"><b>{r.a === "참석" ? 1 + r.c.length : 0}</b></td><td className="m w memo">{r.m}</td>

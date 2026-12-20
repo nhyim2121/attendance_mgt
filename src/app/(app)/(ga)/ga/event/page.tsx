@@ -2,7 +2,7 @@
 import { requireAdminPage } from "@/lib/auth";
 import { loadEmployees } from "@/lib/store";
 import { todayKst } from "@/lib/time";
-import { eventScripts, fetchEvent, loadEventCfg } from "@/lib/총무/party";
+import { eventScripts, fetchEvent, loadEventCfg, loadEventFixes } from "@/lib/총무/party";
 import EventDesk from "./EventDesk";
 import "../../../../ga-event.css";
 
@@ -12,8 +12,8 @@ export default async function Page() {
   await requireAdminPage();
   const today = todayKst();
   const cfg = await loadEventCfg();
-  const [data, scripts, emps] = await Promise.all([fetchEvent(cfg), eventScripts(cfg), loadEmployees().catch(() => [])]);
+  const [data, scripts, emps, fixes] = await Promise.all([fetchEvent(cfg), eventScripts(cfg), loadEmployees().catch(() => []), loadEventFixes()]);
   // 답 안 한 사람을 찾으려고 재직자 이름·부서만 넘긴다
   const staff = emps.filter((e) => !e.leaveDate || e.leaveDate >= today).map((e) => ({ name: e.name, dept: e.dept || "" }));
-  return <EventDesk cfg={{ url: cfg.url, deadline: cfg.deadline }} data={data} scripts={scripts} staff={staff} />;
+  return <EventDesk cfg={{ url: cfg.url, deadline: cfg.deadline }} data={data} scripts={scripts} staff={staff} fixes={fixes} />;
 }
