@@ -8,6 +8,7 @@ import type { EventData, EventRow } from "@/lib/총무/party";
 import { saveEventSetup } from "./actions";
 
 type Staff = { name: string; dept: string };
+type Roster = { g: string; d: string; n: string; a: string; c: [string, string][]; p: number; t: string; m: string };
 const GROUPS: [string, string][] = [["본사", "#0c3994"], ["대전지사", "#f59f00"], ["위원", "#8b5cf6"]];
 const norm = (s: string) => s.replace(/\s+/g, "");
 const won = (n: number) => n.toLocaleString("ko-KR");
@@ -88,14 +89,46 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
   async function copy(text: string, what: string) {
     try { await navigator.clipboard.writeText(text); setMsg(`${what} 복사했습니다`); } catch { setMsg("복사하지 못했습니다 — 직접 골라 복사해 주세요"); }
   }
+  // 명단: 지금 고른 칸(전체·참석·불참·소속)과 찾기 글자대로, 소속 › 부서 › 이름 순. 전체·불참·소속이면 답 안 한 직원도 끝에 넣는다
+  const fltName = flt ? (flt === "참석" ? "참석자" : flt === "불참" ? "불참자" : flt) : "전체";
+  const roster = useMemo(() => {
+    const k = q.trim();
+    const noAns = lf.closed ? "불참(답 없음)" : "답 없음";
+    const all: Roster[] = [
+      ...rows.map((r) => ({ g: r.g, d: r.d, n: r.n, a: r.a, c: r.a === "참석" ? r.c : [], p: r.a === "참석" ? 1 + r.c.length : 0, t: r.t, m: r.m })),
+      ...s.none.map((e) => ({ g: e.dept === "대전지사" ? "대전지사" : "본사", d: e.dept, n: e.name, a: noAns, c: [], p: 0, t: "", m: "" })),
+    ];
+    const gi = (g: string) => { const i = GROUPS.findIndex(([x]) => x === g); return i < 0 ? 9 : i; };
+    return all
+      .filter((r) => (!flt || (flt === "참석" ? r.a === "참석" : flt === "불참" ? r.a.startsWith("불참") : r.g === flt)) && (!k || `${r.n}${r.d}${r.g}`.includes(k)))
+      .sort((x, y) => gi(x.g) - gi(y.g) || (x.d || "힣").localeCompare(y.d || "힣", "ko") || x.n.localeCompare(y.n, "ko"));
+  }, [rows, s.none, flt, q, lf.closed]);
+  const rSum = { me: roster.filter((r) => r.a === "참석").length, fam: roster.reduce((n, r) => n + r.c.length, 0), no: roster.filter((r) => r.a.startsWith("불참")).length, none: roster.filter((r) => r.a === "답 없음").length };
+  // 한 장에 맞추기: 사람이 많으면 2~3단으로 나눠 A4 가로에, 적으면 1단으로 A4 세로에 (크기는 PrintFit이 꽉 차게 맞춤)
+  const nCol = roster.length <= 34 ? 1 : roster.length <= 80 ? 2 : 3;
+  const chunks = Array.from({ length: nCol }, (_, i) => roster.slice(Math.ceil((roster.length / nCol) * i), Math.ceil((roster.length / nCol) * (i + 1))));
+
+  function printRoster() {
+    const h = document.documentElement;
+    h.classList.add("ge-roster");
+    h.setAttribute("data-print", nCol === 1 ? "port" : "land");
+    const off = () => { h.classList.remove("ge-roster"); h.removeAttribute("data-print"); window.removeEventListener("afterprint", off); };
+    window.addEventListener("afterprint", off);
+    window.print();
+  }
+  function printDash() {
+    document.documentElement.setAttribute("data-print", "land");
+    window.print();
+    document.documentElement.removeAttribute("data-print");
+  }
   function csv() {
-    const head = ["보낸 때", "소속", "부서", "이름", "참석", "가족 수", "가족 이름(관계)", "인원", "남길 말"];
-    const body = rows.map((r) => [r.t, r.g, r.d, r.n, r.a, r.a === "참석" ? r.c.length : "", r.c.map((c) => `${c[0]}(${c[1]})`).join(", "), r.a === "참석" ? 1 + r.c.length : 0, r.m]);
-    const tail = s.none.map((e) => ["", e.dept === "대전지사" ? "대전지사" : "본사", e.dept, e.name, lf.closed ? "불참(답 없음)" : "답 없음", "", "", 0, ""]);
-    const out = [head, ...body, ...tail].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const head = ["번호", "소속", "부서", "이름", "참석", "가족 수", "가족 이름(관계)", "인원", "보낸 때", "남길 말"];
+    const body = roster.map((r, i) => [i + 1, r.g, r.d, r.n, r.a, r.a === "참석" ? r.c.length : "", r.c.map((c) => `${c[0]}(${c[1]})`).join(", "), r.p, r.t, r.m]);
+    const foot = ["", "", "", "합계", `참석 ${rSum.me}`, rSum.fam, "", rSum.me + rSum.fam, "", ""];
+    const out = [head, ...body, foot].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + out], { type: "text/csv;charset=utf-8" }));
-    a.download = `2026 송년회 참석 집계 ${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `2026 송년회 명단(${fltName}) ${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   }
 
@@ -113,8 +146,9 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
         {status}
         <span className="sp" />
         <button className="ge-btn g" onClick={() => router.refresh()} disabled={busy}>↻ 새로 불러오기</button>
-        <button className="ge-btn g" onClick={csv}>엑셀(CSV) 내려받기</button>
-        <button className="ge-btn g" onClick={() => print()}>인쇄</button>
+        <button className="ge-btn" onClick={printRoster} title="아래 표에서 고른 칸(전체·참석·불참·소속)대로 A4 한 장에 맞춰 인쇄 — 인쇄 창에서 'PDF로 저장'을 고르면 파일로 저장">🖨 명단 인쇄·PDF ({fltName} {roster.length}명)</button>
+        <button className="ge-btn g" onClick={csv} title="아래 표에서 고른 칸대로, 소속·부서·이름 순">명단 엑셀(CSV)</button>
+        <button className="ge-btn g" onClick={printDash}>화면 인쇄</button>
         {cfg.url && <a className="ge-btn g" href={cfg.url} target="_blank" rel="noreferrer">초대장 열기</a>}
         {cfg.url && <button className="ge-btn" onClick={() => copy(cfg.url, "초대장 링크를")}>초대장 링크 복사</button>}
         <button className="ge-btn g" onClick={() => setSetup(!setup)}>⚙ 연결 설정</button>
@@ -210,6 +244,35 @@ export default function EventDesk({ cfg, data, scripts, staff }: { cfg: { url: s
             {!list.length && <tr><td colSpan={10} className="ge-empty">{cfg.url ? "아직 들어온 답이 없습니다" : "위 ⚙ 연결 설정에서 초대장을 연결하면 답이 여기에 쌓입니다"}</td></tr>}
           </tbody>
         </table>
+      </div>
+
+      {/* 인쇄용 명단 (명단 인쇄 때만 보임) */}
+      <div className="ge-rs" data-maxz="1.5">
+        <div className="ge-rs-h">
+          <h2>2026 송년회 참석 명단 <small>({fltName})</small></h2>
+          <span>2026. 12. 29.(화) 17:00 · 2공장 사무동 3층 대강당</span>
+          <span className="sp" />
+          <span>출력 {new Date(now).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}</span>
+        </div>
+        <div className="ge-rs-s">
+          <b>총 {rSum.me + rSum.fam}명</b> (본인 {rSum.me} + 가족 {rSum.fam}) · 명단 {roster.length}명{rSum.no ? ` · 불참 ${rSum.no}` : ""}{rSum.none ? ` · 답 없음 ${rSum.none}` : ""}
+        </div>
+        <div className="ge-rs-cols" style={{ gridTemplateColumns: `repeat(${nCol}, 1fr)` }}>
+          {chunks.map((ch, ci) => (
+            <table key={ci}>
+              <thead><tr><th className="c">No</th><th>소속</th><th>부서</th><th>이름</th><th className="c">참석</th><th>가족 (관계)</th><th className="c">인원</th></tr></thead>
+              <tbody>
+                {ch.map((r, k) => (
+                  <tr key={k} className={r.a === "참석" ? "" : "x"}>
+                    <td className="c">{Math.ceil((roster.length / nCol) * ci) + k + 1}</td><td>{r.g}</td><td>{r.d || "-"}</td><td><b>{r.n}</b></td>
+                    <td className="c">{r.a}</td><td className="w">{r.c.map((c) => `${c[0]}(${c[1]})`).join(", ")}</td><td className="c"><b>{r.p || ""}</b></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </div>
+        {!roster.length && <p className="ge-note">명단이 없습니다</p>}
       </div>
     </div>
   );
