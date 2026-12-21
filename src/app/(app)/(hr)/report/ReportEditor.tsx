@@ -1,17 +1,18 @@
 "use client";
 
-import { defaultLeaveReason, normalReason } from "@/lib/인사노무/leaveReasons";
+import { normalReason } from "@/lib/인사노무/leaveReasons";
 import { REPORT_W, reportImage } from "./capture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
-  attValue, isOtRow, isPartialSchedule, joinPlaceWork, otUntil, parseAttValue, parsePlan, type ReportHome, type ReportRow, returnDays, splitPlaceWork, splitReportTypes,
-  sameSchedule, tidySchedule,
+  attValue, isOtRow, isPartialSchedule, joinPlaceWork, noteAddr, otUntil, parseAttValue, parsePlan, type ReportHome, type ReportRow, returnDays, splitPlaceWork, splitReportTypes,
+  sameSchedule, tidySchedule, withAddr,
 } from "@/lib/인사노무/daily";
 import { renderReportHtml } from "@/lib/인사노무/reportPaper";
 import { addDays, dayLabel, isDateStr, weekday } from "@/lib/time";
-import { FieldTable, type Group, Head, type HGroup, isField, LeaveTable, WorkTable } from "./Rows";
+import Board from "./Board";
+import { type Group, type HGroup, isField } from "./Rows";
 import Schedule, { type Ask } from "./Schedule";
 import { carryAction, deleteReportAction, prefillAction, saveReportAction, sendReportMail } from "./actions";
 
@@ -32,6 +33,8 @@ interface Props {
   holidayDates: string[]; // 휴일 근태 표에 기본으로 보일 날짜 (직전 주말·최근 공휴일)
   holidays: string[]; // 공휴일 전체 (출근예정 계산)
   outs: Record<string, { out: string; type: string }>; // 그날 퇴근 기록 (연장근무 확인)
+  noRec: string[]; // 출퇴근 기록이 없는 사람 (상황판에 표시)
+  book: [place: string, addr: string][]; // 전에 간 출장지와 주소
   homeErr?: boolean; // 집계하다 오류가 났는지
   home: ReportHome | null; // 근태 홈 숫자 (맨 위 한눈에 줄·어제 근무 칸)
   mail: { configured: boolean; sender: string; to: string; cc: string; subject: string; greeting: string };
@@ -66,9 +69,10 @@ function toHGroups(rows: ReportRow[]): HGroup[] {
   const m = new Map<string, HGroup>();
   for (const r of rows.filter((x) => x.section === "휴일근무")) {
     const types = splitReportTypes(r.types).sort().join(",");
-    const k = [types, r.title.trim(), r.value].join("\u0000"); // 비고 칸은 없앰, value = 연장 구분·신청 시각
+    const note = withAddr("", noteAddr(r.note)); // 비고 칸은 없앰, 출장지 주소만 남긴다
+    const k = [types, r.title.trim(), r.value, note].join("\u0000"); // value = 연장 구분·신청 시각
     const [place, work] = splitPlaceWork(r.title);
-    const g = m.get(k) ?? newHGroup({ kind: isOtRow(r) ? "연장" : "휴일", until: otUntil(r), types, place, work, note: "" });
+    const g = m.get(k) ?? newHGroup({ kind: isOtRow(r) ? "연장" : "휴일", until: otUntil(r), types, place, work, note });
     if (r.name && !g.names.includes(r.name)) g.names.push(r.name);
     m.set(k, g);
   }
@@ -89,7 +93,7 @@ function loadCards(rows: ReportRow[], day: string): { groups: Group[]; hgroups: 
   return { groups, hgroups };
 }
 
-const TABS: [string, string][] = [["출퇴근", "출퇴근 현황"], ["근태", "휴가·출장"], ["도제", "일학습병행(도제)"], ["휴가일정", "휴가일정"], ["휴일근무", "휴일·연장 근무"]];
+const TABS: [string, string][] = [["출퇴근", "출퇴근 현황"], ["근태", "상황판"], ["도제", "일학습병행(도제)"], ["휴가일정", "휴가일정"]];
 
 export default function ReportEditor(p: Props) {
   const router = useRouter();
@@ -162,8 +166,6 @@ export default function ReportEditor(p: Props) {
   const dirty = baseline !== null && norm(final) !== baseline;
   const isSaved = savedOnce;
   const noType = groups.filter((g) => g.names.length && !g.types).flatMap((g) => g.names);
-  const setG = (id: number, patch: Partial<Group>) => setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, ...patch } : g)));
-  const setH = (id: number, patch: Partial<HGroup>) => setHGroups((gs) => gs.map((g) => (g.id === id ? { ...g, ...patch } : g)));
   const html = useMemo(() => renderReportHtml(p.day, final, p.home, undefined, p.holidays), [p.day, final, p.home, p.holidays]);
 
   const hol = useMemo(() => {
@@ -208,6 +210,15 @@ export default function ReportEditor(p: Props) {
   // 새 보고서는 열 때 자동으로 (불러온 상태를 기준으로 삼아 손대기 전에는 자동 저장하지 않는다)
   const [loadNote, setLoadNote] = useState("");
   const [side, setSide] = useState(true); // 오른쪽 미리보기 열림
+  // 상황판은 가로로 넓게 쓰고, 보고서는 [보고서 보기]를 누를 때 오른쪽에서 덮어 연다 (2026-12-21)
+  const wide = tab === "근태";
+  const [paper, setPaper] = useState(false);
+  useEffect(() => {
+    if (!paper) return;
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") setPaper(false); };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [paper]);
   const autoLoad = (first: boolean) => start(async () => {
     const [pre, carry] = await Promise.all([prefillAction(p.day), p.hasPrev ? carryAction(p.day) : Promise.resolve([] as ReportRow[])]);
     const c = loadCards(pre, p.day);
@@ -315,43 +326,28 @@ export default function ReportEditor(p: Props) {
       {msg?.error && <div className="msg err">{msg.error}</div>}
 
       {/* 입력(왼쪽) + 보고서 미리보기(오른쪽, 따라 내려옴): 쓰면서 바로 확인 */}
-      {!side && <button type="button" className="rp-open" onClick={() => setSide(true)}>‹ 미리보기</button>}
-      <div className={`rp-split${side ? "" : " solo"}`}>
+      {!side && !wide && <button type="button" className="rp-open" onClick={() => setSide(true)}>‹ 미리보기</button>}
+      <div className={`rp-split${side && !wide ? "" : " solo"}`}>
         <div className="rp-edit">
         <div className="rg-vert">
           <div className="pw-bar">
             <div className="pw-seg" role="tablist" aria-label="보고서 칸">
               {TABS.map(([k, l]) => (
                 <button key={k} type="button" role="tab" aria-selected={k === tab} className={k === tab ? "on" : ""} onClick={() => setTab(k)}>
-                  {l} {k === "출퇴근" ? p.boardCount : k === "근태" ? groups.reduce((t, g) => t + g.names.length, 0)
-                    : k === "휴일근무" ? hgroups.reduce((t, g) => t + g.names.length, 0)
+                  {l} {k === "출퇴근" ? p.boardCount : k === "근태" ? new Set([...groups, ...hgroups].flatMap((g) => g.names)).size
                     : rows.filter((r) => r.section === k && r.name).length}
                 </button>
               ))}
             </div>
             <span className="pw-state" role="status">{pending ? "저장 중…" : dirty ? <em>{noType.length ? "구분을 고르면 자동 저장됩니다." : "잠시 후 자동 저장됩니다…"}</em> : autoAt ? `자동 저장됨 ${autoAt}` : ""}</span>
+            {wide && <button type="button" className="pw-btn pri" onClick={() => setPaper(true)}>보고서 보기</button>}
           </div>
           {tab === "출퇴근" && p.board}
-          {tab === "근태" && (() => {
-            const props = { day: p.day, staff: p.staff, deptOf: p.deptOf, setG, isWorkday, remove: (id: number) => setGroups((gs) => gs.filter((x) => x.id !== id)) };
-            const add = (types: string) => setGroups((gs) => [...gs, newGroup({ types, title: isField(types) ? "" : defaultLeaveReason(types) })]); // 휴가 사유 기본 '개인사정'
-            return (
-              <>
-                <Head title="휴가" note="연차·월차·반차·반반차·외출·공가·경조휴가·병가"><button type="button" className="pw-btn" onClick={() => add("연차")}>＋ 한 줄 추가</button></Head>
-                <LeaveTable {...props} groups={groups.filter((g) => !isField(g.types))} />
-                <Head title="출장·외근·교육" note="근무지를 고르거나 직접 입력"><button type="button" className="pw-btn" onClick={() => add("출장")}>＋ 한 줄 추가</button></Head>
-                <FieldTable {...props} groups={groups.filter((g) => isField(g.types))} />
-              </>
-            );
-          })()}
+          {tab === "근태" && <Board day={p.day} staff={p.staff} deptOf={p.deptOf} noRec={p.noRec} book={p.book} groups={groups} hgroups={hgroups} setGroups={setGroups} setHGroups={setHGroups}
+            newGroup={newGroup} newHGroup={newHGroup} isWorkday={isWorkday} hol={hol} outs={p.outs} />}
           {tab === "휴가일정" && <>
             <Schedule day={p.day} rows={rows} setRows={setRows} blank={() => blank("휴가일정")} staff={p.staff} deptOf={p.deptOf} holidays={hset} isWorkday={isWorkday} ask={ask} onAsked={() => setAsk(null)} />
             <p className="caption" style={{ margin: "8px 2px" }}>저장하면 오늘 이후 날짜는 <b>휴가 관리</b>에도 휴가로 등록됩니다 (다시 저장하면 최신 내용으로 바뀜).</p>
-          </>}
-          {tab === "휴일근무" && <>
-            <Head title="휴일·연장 근무" note="작업 한 건에 한 줄"><button type="button" className="pw-btn" onClick={() => setHGroups((gs) => [...gs, newHGroup({ kind: "휴일" })])}>＋ 휴일근무</button>
-              <button type="button" className="pw-btn" onClick={() => setHGroups((gs) => [...gs, newHGroup({ kind: "연장", types: p.day })])}>＋ 연장근무</button></Head>
-            <WorkTable groups={hgroups} day={p.day} staff={p.staff} deptOf={p.deptOf} setH={setH} remove={(id) => setHGroups((gs) => gs.filter((x) => x.id !== id))} hol={hol} outs={p.outs} />
           </>}
           {tab === "도제" && (
             <div className="rg-list">
@@ -445,16 +441,17 @@ export default function ReportEditor(p: Props) {
           </details>
         </div>
         </div>
-        <aside className={`rp-side${side ? "" : " closed"}`}>
+        {wide && paper && <div className="bd-bg" onClick={() => setPaper(false)} />}
+        <aside className={`rp-side${side ? "" : " closed"}${wide && paper ? " pop-paper" : ""}`}>
           <div className="rw-prev">
             <div className="rw-prev-h"><b>보고서 미리보기</b><span>{shot}</span>
               <button type="button" className="pw-btn" onClick={() => image("png")}>이미지 저장</button>
               <button type="button" className="pw-btn" onClick={() => image("copy")}>이미지 복사</button>
-              <button type="button" className="pw-btn" onClick={() => setSide(false)} title="미리보기 접기">접기 ›</button></div>
+              <button type="button" className="pw-btn" onClick={() => (wide ? setPaper(false) : setSide(false))} title="미리보기 접기">{wide ? "닫기" : "접기 ›"}</button></div>
             <div className="rp-prev" ref={prev}><div style={{ zoom: fit }}>
               <div style={{ width: REPORT_W }} onClick={(e) => {
                 const d = (e.target as Element).closest<HTMLElement>("[data-d]")?.dataset.d;
-                if (d) { setTab("휴가일정"); setAsk({ day: d, n: Date.now() }); }
+                if (d) { setPaper(false); setTab("휴가일정"); setAsk({ day: d, n: Date.now() }); }
               }} dangerouslySetInnerHTML={{ __html: html }} />
             </div></div>
           </div>

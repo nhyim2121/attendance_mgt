@@ -20,7 +20,7 @@ export async function boardView(day: string) {
       <Steps steps={["캡스 기록", "보고서 작성", "발송"]} at={step} />
     </div>
   );
-  if (!b.hasDay && day > todayKst()) return { strip, label: "", board: <p className="rw-none">{dayLabel(day)}은 아직 오지 않은 날입니다.</p> };
+  if (!b.hasDay && day > todayKst()) return { strip, label: "", noRec: [] as string[], board: <p className="rw-none">{dayLabel(day)}은 아직 오지 않은 날입니다.</p> };
   const of = (...t: Tone[]) => b.shown.filter((x) => t.includes(toneOf(x)));
   const ot = b.shown.filter((x) => x.group === "휴일근무" || x.overtime);
   const tiles: [string, string, string, [string, string][]][] = [
@@ -68,5 +68,5 @@ export async function boardView(day: string) {
         <Table head={["부서", "직원", "출근", "퇴근", "상태", "근태", "근무지·사유"]} tall rows={b.shown.map((x) => [x.dept, x.emp, tsHM(x.in), tsHM(x.out), x.status, x.leave, x.leaveContent])} /></details>
     </div>
   );
-  return { strip, board, label: `${came}/${b.shown.length}` };
+  return { strip, board, label: `${came}/${b.shown.length}`, noRec: b.hasDay ? b.noRec.map((x) => x.emp) : [] };
 }

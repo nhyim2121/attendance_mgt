@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ParamDate } from "@/components/ParamControls";
 import { Table } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
-import { rankMap, scheduleToday, summaryText, weekendBefore } from "@/lib/인사노무/daily";
+import { placeBook, rankMap, scheduleToday, summaryText, weekendBefore } from "@/lib/인사노무/daily";
 import { computeDays, getHolidays, getRecords, getRule, loadBase, type SearchParams } from "@/lib/인사노무/data";
 import { activeNames, employedOn } from "@/lib/인사노무/employees";
 import { employeeRows, SHEET_COLUMNS } from "@/lib/인사노무/splitter";
@@ -58,7 +58,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
         isSaved={!!info} canDelete={user?.role === "관리자" || info?.author === user?.loginId}
         hasPrev={written.some((d) => d < day)} names={names}
         staff={base.employees.length ? activeNames(base.employees, day, day) : names} apprentices={apprentices}        deptOf={Object.fromEntries(base.roster.map((r) => [r.name, r.dept]))} ranks={rankMap(fileLeaves, allRows)}
-        holidayDates={holidayDates} holidays={Object.keys(holidays)} outs={outs} home={home} homeErr={homeErr}
+        holidayDates={holidayDates} holidays={Object.keys(holidays)} outs={outs} home={home} homeErr={homeErr} noRec={board.noRec} book={placeBook(allRows)}
         mail={{
           configured: !!cfg, sender: cfg ? `${cfg.senderName} <${cfg.user}> · ${cfg.host}:${cfg.port}` : "",
           to: mailTo, cc: mailCc, subject: `[근태현황] ${dayLabel(day)} - ${summaryText(scheduleToday(day, saved))}`,

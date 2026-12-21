@@ -7,7 +7,7 @@
  * 보고서가 없는 날은 새로 만들지 않는다 (보고서가 생기면 그날 근태현황 파일 내용이 가려지므로).
  */
 import "server-only";
-import { joinPlaceWork, type ReportRow, splitPlaceWork, splitReportTypes } from "./daily";
+import { joinPlaceWork, type ReportRow, splitPlaceWork, splitReportTypes, withAddr } from "./daily";
 import * as store from "../store";
 import type { DateStr } from "../time";
 
@@ -57,7 +57,7 @@ export async function syncReports(changes: SyncChange[], user: string, info: (na
         const work = otOnly(r) ? c.work_ot : c.work;
         // 출장 줄의 근무지는 공장·빈칸으로 덮지 않는다 (근태 기입에서 다시 출장을 고르면 그 근무지를 쓰므로)
         const keep = r.types.includes("출장") && ["", "1공장", "2공장", "출장"].includes(c.place ?? "");
-        if (c.place !== undefined && !keep && r.title !== c.place) { r.title = c.place; dirty.add(c.day); }
+        if (c.place !== undefined && !keep && r.title !== c.place) { r.title = c.place; r.note = withAddr(r.note, ""); /* 장소가 바뀌면 예전 주소는 지운다 */ dirty.add(c.day); }
         if (work !== undefined && r.detail !== work) { r.detail = work; dirty.add(c.day); }
       }
     }
@@ -78,11 +78,12 @@ export async function syncReports(changes: SyncChange[], user: string, info: (na
       const [place, work] = splitPlaceWork(r.title);
       const title = joinPlaceWork(c.place ?? place, c.work ?? work);
       if (r.title === title) continue;
+      const note = c.place !== undefined && c.place !== place ? withAddr(r.note, "") : r.note;
       const dates = splitReportTypes(r.types);
-      if (dates.length === 1) r.title = title;
+      if (dates.length === 1) { r.title = title; r.note = note; }
       else {
         r.types = dates.filter((x) => x !== c.day).join(",");
-        const row: Row = { ...r, types: c.day, title };
+        const row: Row = { ...r, types: c.day, title, note };
         all.push(row);
         byDay.get(r.day)!.push(row);
       }

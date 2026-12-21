@@ -67,30 +67,39 @@ export const joinPlaceWork = (place: string, work: string) => [place.trim(), wor
  *  형식: '#일정' + JSON [[날짜, 근무장소, 목적/작업내용], ...]
  *  출장·교육 비고(2026-12-14)는 note의 일정표 다음 줄에 (일정표가 없으면 note 전체가 비고) */
 const PLAN_MARK = "#일정";
-export type DayPlan = Record<string, [string, string]>;
+export type DayPlan = Record<string, [place: string, work: string, addr?: string]>;
+/** 출장지 주소 (2026-12-21, 과태료 확인용): note의 '#주소 …' 한 줄. 일정표가 있으면 날짜마다 일정표의 네 번째 값.
+ *  입력 화면에만 보이고 보고서·메일·근태 판정에는 나오지 않는다 (noteMemo가 뺀다) */
+const ADDR_MARK = "#주소 ";
+const isAddr = (line: string) => line.startsWith(ADDR_MARK);
 export function parsePlan(note: string | null | undefined): DayPlan | null {
   const s = String(note ?? "").split("\n")[0];
   if (!s.startsWith(PLAN_MARK)) return null;
   try {
     const out: DayPlan = {};
     for (const x of JSON.parse(s.slice(PLAN_MARK.length)) as unknown[]) {
-      if (Array.isArray(x) && isDateStr(x[0])) out[x[0]] = [String(x[1] ?? ""), String(x[2] ?? "")];
+      if (Array.isArray(x) && isDateStr(x[0])) out[x[0]] = x[3] ? [String(x[1] ?? ""), String(x[2] ?? ""), String(x[3])] : [String(x[1] ?? ""), String(x[2] ?? "")];
     }
     return out;
   } catch { return null; }
 }
 export const planNote = (plan: DayPlan): string =>
-  PLAN_MARK + JSON.stringify(Object.keys(plan).sort().map((d) => [d, plan[d][0], plan[d][1]]));
-/** note에서 비고만 (일정표 줄은 뺌) */
+  PLAN_MARK + JSON.stringify(Object.keys(plan).sort().map((d) => [d, plan[d][0], plan[d][1], ...(plan[d][2]?.trim() ? [plan[d][2].trim()] : [])]));
+/** note에서 비고만 (일정표·주소 줄은 뺌) */
 export function noteMemo(note: string | null | undefined): string {
-  const s = String(note ?? "");
+  const s = String(note ?? "").split("\n").filter((x) => !isAddr(x)).join("\n");
   return s.startsWith(PLAN_MARK) ? s.split("\n").slice(1).join(" ").trim() : s.trim();
 }
-const joinNote = (plan: string, memo: string) => [plan, memo.replace(/\s*\n\s*/g, " ")].filter(Boolean).join("\n");
+/** note에 적힌 출장지 주소 (날짜별 주소는 parsePlan에서) */
+export const noteAddr = (note: string | null | undefined): string => String(note ?? "").split("\n").find(isAddr)?.slice(ADDR_MARK.length).trim() ?? "";
+const joinNote = (plan: string, memo: string, addr: string) => [plan, memo.replace(/\s*\n\s*/g, " "), addr.trim() ? ADDR_MARK + addr.trim().replace(/\s+/g, " ") : ""].filter(Boolean).join("\n");
+const planLine = (note: string) => (String(note ?? "").startsWith(PLAN_MARK) ? note.split("\n")[0] : "");
+/** 비고·일정표는 그대로 두고 주소만 바꾼다 */
+export const withAddr = (note: string, addr: string): string => joinNote(planLine(note), noteMemo(note), addr);
 /** 비고는 그대로 두고 일정표만 바꾼다 (null = 일정표 없앰) */
-export const withPlan = (note: string, plan: DayPlan | null): string => joinNote(plan ? planNote(plan) : "", noteMemo(note));
+export const withPlan = (note: string, plan: DayPlan | null): string => joinNote(plan ? planNote(plan) : "", noteMemo(note), noteAddr(note));
 /** 일정표는 그대로 두고 비고만 바꾼다 */
-export const withMemo = (note: string, memo: string): string => joinNote(String(note ?? "").startsWith(PLAN_MARK) ? note.split("\n")[0] : "", memo);
+export const withMemo = (note: string, memo: string): string => joinNote(planLine(note), memo, noteAddr(note));
 
 /** 보고서 행 -> 하이웍스 근태와 같은 형식 (근태 판정·직원별 시트에 쓰임). */
 export function reportToLeaves(rows: ReportRow[], holidays?: Iterable<string>): Leave[] {
@@ -413,4 +422,25 @@ export function summaryText(rows: ReportRow[]): string {
     for (const t of splitReportTypes(r.types)) counts[t] = (counts[t] ?? 0) + 1;
   }
   return [...LEAVE_TYPES, "외근"].filter((t) => t in counts).map((t) => `${t} ${counts[t]}`).join(", ") || "특이사항 없음";
+}
+
+/** 전에 간 출장지와 주소 (최근 것부터). 상황판에서 출장지를 고르면 주소가 함께 들어간다. 1·2공장은 뺀다 */
+export function placeBook(rows: ReportRow[], max = 300): [place: string, addr: string][] {
+  const m = new Map<string, string>();
+  const put = (place: string, addr = "") => {
+    const p = place.trim();
+    if (!p || /^[12]공장$/.test(p)) return;
+    const a = addr.trim() || m.get(p) || "";
+    m.delete(p);
+    m.set(p, a);
+  };
+  for (const r of [...rows].sort((a, b) => (a.day ?? "").localeCompare(b.day ?? ""))) {
+    if (r.section === "휴일근무") put(splitPlaceWork(r.title)[0], noteAddr(r.note));
+    else if (r.section === "근태" && ["trip", "edu"].includes(attCat(r.types))) {
+      const plan = parsePlan(r.note);
+      if (plan) Object.values(plan).forEach((x) => put(x[0], x[2]));
+      else put(r.title, noteAddr(r.note));
+    }
+  }
+  return [...m.entries()].reverse().slice(0, max);
 }

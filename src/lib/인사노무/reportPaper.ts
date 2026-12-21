@@ -364,7 +364,7 @@ function holidayWork(rows: ReportRow[], holidays?: Iterable<string>): string {
         span: runLen(i, (a, b) => sameDay(a, b) && a.place === b.place),
       } : null;
       const until = x.kind === "연장" ? otUntil(x.g[0]) : "";
-      const notes = [...new Set(x.g.map((r) => r.note.trim()).filter(Boolean))];
+      const notes = [...new Set(x.g.map((r) => noteMemo(r.note)).filter(Boolean))];
       return { bd: lastOfDay ? "#b9c7e2" : undefined, bg: band % 2 ? "#fafbfe" : undefined, cells: [dateCell, placeCell,
         `<div style="border-left:3px solid ${line};padding:1px 0 1px 10px;color:#4b5568">${esc(x.work) || dash}${until ? ` <span style="${TXT}display:inline-block;font-size:12.5px;font-weight:700;color:${BLUE};white-space:nowrap;margin-left:4px">${esc(until)}까지</span>` : ""}`
           + notes.map((n) => `<div style="${TXT}font-size:13px;color:${SUB}">${esc(n)}</div>`).join("") + `</div>`,
