@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 업무공유 진행상황 정리 (업무협조 · 주간업무일지 · 데일리 보드)</title>
+<style>
+  @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+  :root { --ink:#17213a; --mut:#667085; --sub:#4e5968; --line:#e6eaf0; --bg:#eef2f7; --navy:#0c3994; --blue:#3182f6;
+    --coop:#be185d; --week:#0e7490; --proj:#6d28d9; --rem:#c2410c;
+    --s0:#98a2b3; --s1:#3182f6; --s2:#f59e0b; --s3:#12a150; --s4:#667085; --red:#d92d20; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Pretendard, "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  .pick { position: sticky; top: 0; z-index: 20; background: #17213a; color: #fff; display: flex; gap: 8px; align-items: center; padding: 10px 20px; flex-wrap: wrap; }
+  .pick b { margin-right: 8px; font-size: 15px; }
+  .pick button { font: inherit; border: 0; border-radius: 999px; padding: 7px 14px; background: #ffffff1a; color: #fff; cursor: pointer; font-weight: 700; }
+  .pick button.on { background: #fff; color: #17213a; }
+  .pick small { margin-left: auto; color: #b8c2d6; }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 20px 24px 60px; }
+  .why { background: #fff; border-left: 5px solid var(--blue); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; color: var(--sub); line-height: 1.6; }
+  .why b { color: var(--ink); }
+  .sian { display: none; } .sian.on { display: block; }
+  .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .bar h1 { margin: 0; font-size: 24px; } .bar small { color: var(--mut); display: block; } .sp { margin-left: auto; }
+  .btn { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-weight: 800; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; background: var(--blue); color: #fff; }
+  .btn.g { background: #fff; color: var(--navy); box-shadow: 0 1px 3px #0c399414; }
+  .seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 1px 3px #0c399414; }
+  .seg button { font: inherit; border: 0; background: none; padding: 5px 12px; border-radius: 999px; cursor: pointer; color: var(--mut); font-weight: 700; font-size: 13px; }
+  .seg button.on { background: #eef3fd; color: var(--navy); }
+  .card { background: #fff; border-radius: 16px; padding: 14px 16px; min-width: 0; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .more { margin-left: auto; font-size: 12px; color: var(--mut); font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; white-space: nowrap; color: #fff; }
+  .src { display: inline-block; font-size: 10.5px; font-weight: 800; color: #fff; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+  .src.coop { background: var(--coop); } .src.week { background: var(--week); } .src.proj { background: var(--proj); } .src.rem { background: var(--rem); }
+  .mut { color: var(--mut); font-size: 12px; }
+  .late { color: var(--red); font-weight: 800; }
+  .pbar { height: 7px; background: #edf0f5; border-radius: 99px; overflow: hidden; } .pbar i { display: block; height: 100%; border-radius: 99px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.t th { text-align: left; color: var(--sub); font-size: 11.5px; background: #f7f8fa; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.t td { padding: 6px 8px; border-bottom: 1px solid #f0f2f6; vertical-align: top; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi { background: #fff; border-radius: 14px; padding: 12px 14px; }
+  .kpi small { display: block; color: var(--mut); font-weight: 700; font-size: 12px; } .kpi b { font-size: 28px; } .kpi b i { font-style: normal; font-size: 14px; color: var(--mut); margin-left: 2px; }
+  .kpi.r b { color: var(--red); } .kpi .d { font-size: 12px; color: var(--sub); }
+
+  /* A 한 장 보고서 */
+  .paper { background: #fff; max-width: 1240px; margin: 0 auto; aspect-ratio: 297/210; padding: 22px 26px; box-shadow: 0 6px 30px #17213a22; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .paper .ph { display: flex; align-items: flex-end; border-bottom: 3px solid var(--navy); padding-bottom: 8px; }
+  .paper .ph h2 { margin: 0; font-size: 24px; letter-spacing: 1px; } .paper .ph .meta { margin-left: auto; text-align: right; font-size: 12px; color: var(--sub); }
+  .paper .sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .paper .sum div { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; } .paper .sum small { color: var(--mut); font-size: 11px; font-weight: 700; display: block; } .paper .sum b { font-size: 20px; }
+  .paper .cols { display: grid; grid-template-columns: 1.1fr 1.1fr .9fr; gap: 10px; flex: 1; min-height: 0; }
+  .paper .col { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .paper .col > h4 { margin: 0; padding: 6px 10px; font-size: 13px; color: #fff; display: flex; gap: 6px; align-items: center; }
+  .paper .col table.t { font-size: 11.5px; } .paper .col table.t td, .paper .col table.t th { padding: 4px 6px; }
+  .paper .foot { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .paper .foot div { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 12px; } .paper .foot b { font-size: 12.5px; display: block; margin-bottom: 3px; }
+  .paper .foot ul { margin: 0; padding-left: 16px; }
+
+  /* B 대시보드 */
+  .gB { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr; gap: 12px; }
+  .gB2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 12px; }
+  .donut { display: flex; gap: 14px; align-items: center; }
+  .legend { display: flex; flex-direction: column; gap: 6px; font-size: 13px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .hbar { display: grid; grid-template-columns: 64px 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px; margin-bottom: 7px; }
+  .stack { display: flex; height: 16px; border-radius: 5px; overflow: hidden; background: #f2f4f7; } .stack i { display: block; height: 100%; }
+  .prow { display: grid; grid-template-columns: 1fr 130px 40px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0f2f6; font-size: 13px; }
+  .heat { display: grid; grid-template-columns: 70px repeat(5, 1fr); gap: 4px; font-size: 12px; }
+  .heat div { text-align: center; padding: 6px 2px; border-radius: 6px; } .heat .h { font-weight: 800; color: var(--sub); background: none; }
+  .due li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0f2f6; font-size: 13px; } .due { list-style: none; margin: 0; padding: 0; } .due .w { margin-left: auto; }
+
+  /* C 칸반 */
+  .rems { display: flex; gap: 10px; margin-bottom: 12px; overflow-x: auto; }
+  .remc { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 12px; min-width: 260px; font-size: 13px; }
+  .remc b { display: block; } .remc .mut { font-size: 11.5px; }
+  .lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .lane { background: #e2e8f0; border-radius: 16px; padding: 10px; min-height: 460px; }
+  .lane > h3 { margin: 2px 4px 10px; font-size: 14px; display: flex; gap: 6px; align-items: center; } .lane > h3 .n { margin-left: auto; background: #fff; border-radius: 999px; padding: 0 8px; font-size: 12px; }
+  .kc { background: #fff; border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; box-shadow: 0 1px 2px #0002; border-left: 4px solid var(--c); }
+  .kc .t { font-weight: 800; margin: 4px 0 2px; font-size: 13.5px; } .kc .f { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--sub); }
+  .kc .pbar { margin-top: 6px; height: 5px; }
+
+  /* D 간트 */
+  .gantt { background: #fff; border-radius: 16px; overflow: hidden; }
+  .grow { display: grid; grid-template-columns: 300px 1fr; border-bottom: 1px solid #f0f2f6; min-height: 36px; }
+  .grow .nm { padding: 7px 12px; font-size: 13px; display: flex; gap: 6px; align-items: center; border-right: 1px solid #eef1f5; }
+  .grow .nm .t { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grow .tl { position: relative; }
+  .grow.hd { background: #f7f8fa; font-weight: 800; color: var(--sub); font-size: 12px; } .grow.grp .nm { background: #fbfcfe; font-weight: 800; color: var(--navy); grid-column: 1 / -1; border-right: 0; }
+  .wk { position: absolute; top: 0; bottom: 0; border-left: 1px solid #eef1f5; font-size: 11px; padding: 9px 4px; color: var(--sub); }
+  .gb { position: absolute; top: 9px; height: 18px; border-radius: 6px; background: color-mix(in srgb, var(--c) 22%, #fff); border: 1px solid var(--c); overflow: hidden; font-size: 10.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .gb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c); opacity: .55; } .gb span { position: relative; padding: 0 6px; line-height: 16px; }
+  .today.nolab:after { display: none; }
+  .gb.late { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+  .today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); z-index: 2; }
+  .today:after { content: "오늘 12/21"; position: absolute; top: -1px; left: 4px; font-size: 10.5px; color: var(--red); font-weight: 800; white-space: nowrap; }
+  .dside { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+
+  /* E 브리핑 */
+  .brief { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+  .head { background: linear-gradient(135deg, #0c3994, #3182f6); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 12px; }
+  .head h2 { margin: 0 0 6px; font-size: 22px; } .head p { margin: 0; font-size: 15px; line-height: 1.7; opacity: .95; } .head b { color: #ffe08a; }
+  .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .tri .card { border-top: 5px solid var(--c); } .tri ul { margin: 0; padding-left: 18px; line-height: 1.75; font-size: 13.5px; }
+  .ppl { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .pp { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; } .pp b { font-size: 15px; } .pp .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+  .ptitle { display: none; align-items: flex-end; border-bottom: 3px solid var(--navy); padding-bottom: 6px; margin-bottom: 10px; }
+  .ptitle h2 { margin: 0; font-size: 22px; } .ptitle span { margin-left: auto; font-size: 12px; color: var(--sub); }
+  /* 인쇄: 고른 시안만 A4 가로 한 장 */
+  @page { size: A4 landscape; margin: 5mm; }
+  @media print {
+    body { background: #fff; } .pick, .why, .noprint { display: none !important; }
+    .wrap { max-width: none; padding: 0; } .sian:not(.on) { display: none !important; }
+    .card, .kpi, .lane, .gantt { box-shadow: none; } .paper { box-shadow: none; max-width: none; aspect-ratio: auto; }
+    .ptitle { display: flex; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>업무공유 진행상황 시안</b>
+  <button data-s="A" class="on">A · 한 장 보고서</button>
+  <button data-s="B">B · 대시보드 (도넛·막대·히트맵)</button>
+  <button data-s="C">C · 통합 칸반</button>
+  <button data-s="D">D · 일정 타임라인 (간트)</button>
+  <button data-s="E">E · 브리핑 (문장 요약)</button>
+  <small>예시 자료 · 각 시안 [🖨 인쇄·PDF]는 A4 가로 한 장에 맞춤</small>
+</div>
+<div class="wrap">
+
+<section class="sian on" id="A">
+  <div class="why"><b>A안 · 한 장 보고서.</b> 화면이 곧 A4 가로 한 장입니다. 위에 요약 숫자 5개, 가운데 <b>타부서 업무협조 · 주간업무 · 프로젝트/리마인더</b> 세 칸, 아래 <b>이번 주 완료 · 지연·위험 · 다음 주 계획</b>. 주간 회의·대표 보고용으로 그대로 인쇄·PDF 저장합니다.</div>
+  <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span>
+    <div class="seg"><button class="on">이번 주</button><button>이번 달</button><button>기간 지정</button></div><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="paper" id="paperA"></div>
+</section>
+
+<section class="sian" id="B">
+  <div class="why"><b>B안 · 대시보드.</b> 숫자 카드 + <b>상태 도넛</b> + <b>부서별 협조 막대</b> + <b>진행률 막대</b> + <b>부서×상태 히트맵</b> + <b>이번 주·다음 주 마감</b>. 한눈에 "어디가 막혀 있나"를 보는 화면이고, 인쇄하면 한 장에 맞춰 줄어듭니다.</div>
+  <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="kpis" id="kpiB"></div><div class="gB" id="gB"></div><div class="gB2" id="gB2"></div></div>
+</section>
+
+<section class="sian" id="C">
+  <div class="why"><b>C안 · 통합 칸반.</b> 세 곳의 일을 한 보드에 모아 <b>시작 전 → 진행 중 → 대기(회신 대기·보류) → 완료</b>로 나눕니다. 카드 색이 출처(<span class="src coop">협조</span> <span class="src week">주간</span> <span class="src proj">프로젝트</span>)이고, 위 주황 띠는 고정한 <span class="src rem">리마인더</span>입니다.</div>
+  <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span>
+    <div class="seg" id="fC"><button class="on" data-f="">전체</button><button data-f="coop">협조</button><button data-f="week">주간</button><button data-f="proj">프로젝트</button></div><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="rems" id="remC"></div><div class="lanes" id="lanesC"></div></div>
+</section>
+
+<section class="sian" id="D">
+  <div class="why"><b>D안 · 일정 타임라인(간트).</b> 업무마다 <b>시작~기한 막대</b>를 그리고 진행률만큼 채웁니다. 빨간 세로줄이 오늘, 기한이 지났는데 끝나지 않은 일은 빨간 테두리. 아래에 <b>이번 주 한 일 / 다음 주 할 일</b>(주간업무일지에서).</div>
+  <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span><div class="seg"><button class="on">출처별</button><button>사람별</button></div><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="gantt" id="ganttD"></div><div class="dside" id="sideD"></div></div>
+</section>
+
+<section class="sian" id="E">
+  <div class="why"><b>E안 · 브리핑(문장 요약).</b> 숫자를 <b>문장으로</b> 바꿔 맨 위에 보여 주고(예: "이번 주 완료 4건, 지연 2건"), <b>잘된 일 · 위험 · 도움 요청</b> 세 칸과 <b>사람별 현황 카드</b>로 정리합니다. 메일·카톡으로 그대로 붙여 보내기 좋은 모양입니다.</div>
+  <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span><button class="btn g">📋 글로 복사</button><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit" id="fitE"></div>
+</section>
+</div>
+
+<script>
+const TODAY = "2026-12-21";
+const dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const md = (d) => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "-";
+// ---- 예시 자료 (실제 화면에서는 사이트의 타부서 업무협조 · 주간업무일지 카드 · 데일리 보드 프로젝트/리마인더)
+const COOPS = [
+  { dir: "받은 요청", dept: "품질", title: "ISO 9001 사후심사 자료 협조", owner: "김총무", partner: "품질 박과장", asked: "2026-12-08", due: "2026-12-19", status: "진행 중", prio: "긴급" },
+  { dir: "받은 요청", dept: "생산", title: "동절기 작업장 난방기 점검", owner: "김총무", partner: "생산 이반장", asked: "2026-12-15", due: "2026-12-24", status: "접수", prio: "보통" },
+  { dir: "보낸 요청", dept: "구매", title: "사무용품 연간 단가 견적 요청", owner: "김총무", partner: "구매 최대리", asked: "2026-12-10", due: "2026-12-18", status: "회신 대기", prio: "보통" },
+  { dir: "받은 요청", dept: "영업", title: "입찰 제출용 재무제표 사본", owner: "이관리", partner: "영업 정차장", asked: "2026-12-16", due: "2026-12-22", status: "진행 중", prio: "긴급" },
+  { dir: "보낸 요청", dept: "연구소", title: "연구소 인정 갱신 서류 확인", owner: "이관리", partner: "연구소 한연구원", asked: "2026-12-01", due: "2026-12-12", status: "완료", prio: "보통" },
+  { dir: "받은 요청", dept: "품질", title: "교정 장비 목록 업데이트", owner: "이관리", partner: "품질 박과장", asked: "2026-11-25", due: "", status: "보류", prio: "보통" },
+  { dir: "받은 요청", dept: "생산", title: "신규 입사자 안전교육 일정", owner: "김총무", partner: "생산 이반장", asked: "2026-12-17", due: "2026-12-30", status: "접수", prio: "보통" },
+  { dir: "보낸 요청", dept: "영업", title: "송년회 참석 인원 회신", owner: "김총무", partner: "영업 정차장", asked: "2026-12-11", due: "2026-12-17", status: "완료", prio: "보통" },
+];
+const CARDS = [
+  { sec: "총무·시설", who: "김총무", title: "공문서 수발대장 정비", status: "진행중", pct: 70, from: "2026-12-14", due: "2026-12-26", done: ["접수 흐름 정리", "회신 기한 표시"], next: ["우편물 대장 연결"] },
+  { sec: "인사·노무", who: "이관리", title: "연말정산 안내·자료 수집", status: "진행중", pct: 40, from: "2026-12-08", due: "2027-01-15", done: ["안내문 발송"], next: ["간소화 자료 수집 시작"] },
+  { sec: "영업·입찰", who: "이관리", title: "1월 발전소 정비 입찰 준비", status: "진행중", pct: 55, from: "2026-12-10", due: "2026-12-29", done: ["공고 검토", "실적증명 발급"], next: ["투찰 금액 검토"] },
+  { sec: "품질·인증", who: "김총무", title: "ISO 사후심사 대응", status: "진행중", pct: 85, from: "2026-12-01", due: "2026-12-19", done: ["내부심사 보고서"], next: ["시정조치 회신"] },
+  { sec: "총무·시설", who: "김총무", title: "송년회 진행", status: "완료", pct: 100, from: "2026-12-01", due: "2026-12-19", done: ["명단 확정", "식당 예약"], next: [] },
+  { sec: "회계·자금", who: "박회계", title: "12월 결산 준비", status: "진행중", pct: 20, from: "2026-12-18", due: "2027-01-10", done: ["계정 마감 일정"], next: ["미지급금 정리"] },
+  { sec: "안전·환경", who: "박회계", title: "폐수 위탁처리 계약 갱신", status: "보류/취소", pct: 30, from: "2026-12-03", due: "2026-12-31", done: [], next: ["업체 견적 재요청"] },
+];
+const PROJ = [
+  { name: "통합관리시스템 문서관리 개편", who: "김총무", from: "2026-12-14", to: "2027-01-09", status: "진행 중", pct: 60, area: "총무", star: 3, next: "팩스 대장 흐름" },
+  { name: "2027 교육훈련 계획 수립", who: "이관리", from: "2026-12-15", to: "2027-01-20", status: "진행 중", pct: 25, area: "인사노무", star: 2, next: "부서별 수요 조사" },
+  { name: "법인차량 보험 갱신", who: "박회계", from: "2027-01-05", to: "2027-01-25", status: "시작 전", pct: 0, area: "총무", star: 1, next: "견적 비교" },
+  { name: "CCTV 저장장치 교체", who: "김총무", from: "2026-11-20", to: "2026-12-12", status: "진행 중", pct: 80, area: "보안전산", star: 2, next: "설치 일정 확정" },
+];
+const REMS = [
+  { title: "12/24(목) 오후 반차 많음 — 결재 미리", kind: "공지", from: "2026-12-21", to: "2026-12-24", read: 6, all: 9 },
+  { title: "연말정산 간소화 자료 1/15까지 제출", kind: "요청", from: "2026-12-18", to: "2027-01-15", read: 3, all: 9 },
+  { title: "사무실 대청소 12/30(수) 15시", kind: "일정", from: "2026-12-21", to: "2026-12-30", read: 8, all: 9 },
+];
+// ---- 한 모양으로 모으기: 상태 = 시작 전 / 진행 중 / 대기 / 완료
+const ST = ["시작 전", "진행 중", "대기", "완료"], SC = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)"];
+const norm = (s) => ({ 접수: "시작 전", "시작 전": "시작 전", "진행 중": "진행 중", 진행중: "진행 중", "회신 대기": "대기", 보류: "대기", "보류/취소": "대기", 완료: "완료" })[s];
+const ITEMS = [
+  ...COOPS.map((c) => ({ src: "coop", srcN: "협조", title: c.title, who: c.owner, grp: c.dept, raw: c.status, st: norm(c.status), pct: c.status === "완료" ? 100 : c.status === "진행 중" ? 50 : c.status === "회신 대기" ? 70 : 0, from: c.asked, due: c.due, prio: c.prio, sub: `${c.dir} · ${c.partner}` })),
+  ...CARDS.map((c) => ({ src: "week", srcN: "주간", title: c.title, who: c.who, grp: c.sec, raw: c.status, st: norm(c.status), pct: c.pct, from: c.from, due: c.due, sub: c.next[0] ? `다음: ${c.next[0]}` : "" })),
+  ...PROJ.map((p) => ({ src: "proj", srcN: "프로젝트", title: p.name, who: p.who, grp: p.area, raw: p.status, st: norm(p.status), pct: p.pct, from: p.from, due: p.to, sub: p.next ? `다음: ${p.next}` : "" })),
+];
+ITEMS.forEach((x) => { x.left = x.due ? dd(TODAY, x.due) : null; x.late = x.st !== "완료" && x.left !== null && x.left < 0; });
+const open = ITEMS.filter((x) => x.st !== "완료"), late = ITEMS.filter((x) => x.late);
+const weekEnd = "2026-12-27", doneWeek = ITEMS.filter((x) => x.st === "완료" && x.due >= "2026-12-14");
+const avg = Math.round(open.reduce((a, x) => a + x.pct, 0) / open.length);
+const leftTxt = (x) => x.st === "완료" ? `<span class="pill" style="background:var(--s3)">완료</span>` : x.left === null ? `<span class="mut">기한 없음</span>` : x.left < 0 ? `<span class="late">${-x.left}일 지남</span>` : `<b style="color:${x.left <= 3 ? "#c26a00" : "var(--sub)"}">D-${x.left}</b>`;
+const stPill = (x) => `<span class="pill" style="background:${SC[ST.indexOf(x.st)]}">${x.raw}</span>`;
+const pbar = (p, c) => `<div class="pbar"><i style="width:${p}%;background:${c ?? "var(--s1)"}"></i></div>`;
+const SRC_C = { coop: "var(--coop)", week: "var(--week)", proj: "var(--proj)" };
+
+// ===== A
+document.getElementById("paperA").innerHTML = `
+  <div class="ph"><div><h2>업무공유 진행상황 보고</h2><div class="mut">타부서 업무협조 · 주간업무일지 · 데일리 보드 모음</div></div>
+    <div class="meta">2026년 12월 4주차 (12/21 ~ 12/25)<br>작성 2026-12-21 · 관리팀</div></div>
+  <div class="sum">
+    <div><small>공유 업무</small><b>${ITEMS.length}</b>건</div><div><small>진행 중</small><b>${ITEMS.filter((x) => x.st === "진행 중").length}</b>건</div>
+    <div><small>대기·보류</small><b>${ITEMS.filter((x) => x.st === "대기").length}</b>건</div><div><small style="color:var(--red)">기한 지남</small><b style="color:var(--red)">${late.length}</b>건</div>
+    <div><small>평균 진행률 (미완료)</small><b>${avg}</b>%</div></div>
+  <div class="cols">
+    <div class="col"><h4 style="background:var(--coop)">🤝 타부서 업무협조 <span style="margin-left:auto;font-weight:600">${COOPS.length}건</span></h4>
+      <table class="t"><tr><th>부서</th><th>요청</th><th>담당</th><th>기한</th><th>상태</th></tr>
+      ${ITEMS.filter((x) => x.src === "coop").map((x) => `<tr><td>${x.grp}</td><td>${x.prio === "긴급" ? "🔥 " : ""}${x.title}</td><td>${x.who}</td><td>${leftTxt(x)}</td><td>${stPill(x)}</td></tr>`).join("")}</table></div>
+    <div class="col"><h4 style="background:var(--week)">📓 주간업무 <span style="margin-left:auto;font-weight:600">${CARDS.length}건</span></h4>
+      <table class="t"><tr><th>구분</th><th>업무</th><th>담당</th><th style="width:90px">진행률</th><th>기한</th></tr>
+      ${ITEMS.filter((x) => x.src === "week").map((x) => `<tr><td>${x.grp}</td><td>${x.title}</td><td>${x.who}</td><td>${pbar(x.pct, x.st === "대기" ? "var(--s2)" : x.pct === 100 ? "var(--s3)" : null)}<span class="mut">${x.pct}%</span></td><td>${leftTxt(x)}</td></tr>`).join("")}</table></div>
+    <div class="col"><h4 style="background:var(--proj)">🗂 프로젝트 · 리마인더</h4>
+      <table class="t"><tr><th>프로젝트</th><th style="width:80px">진행률</th><th>기한</th></tr>
+      ${ITEMS.filter((x) => x.src === "proj").map((x) => `<tr><td>${x.title}<div class="mut">${x.who}</div></td><td>${pbar(x.pct)}<span class="mut">${x.pct}%</span></td><td>${leftTxt(x)}</td></tr>`).join("")}</table>
+      <div style="padding:6px 8px;font-size:11.5px;border-top:1px solid var(--line)"><b style="color:var(--rem)">📌 리마인더</b>${REMS.map((r) => `<div>· ${r.title} <span class="mut">(읽음 ${r.read}/${r.all})</span></div>`).join("")}</div></div>
+  </div>
+  <div class="foot">
+    <div><b>✅ 이번 주 완료</b><ul>${doneWeek.map((x) => `<li>${x.title} <span class="mut">${x.who}</span></li>`).join("")}</ul></div>
+    <div><b style="color:var(--red)">⚠ 지연·위험</b><ul>${late.map((x) => `<li>${x.title} <span class="late">${-x.left}일 지남</span></li>`).join("")}</ul></div>
+    <div><b>➡ 다음 주 계획</b><ul>${CARDS.filter((c) => c.next[0]).slice(0, 4).map((c) => `<li>${c.next[0]} <span class="mut">${c.who}</span></li>`).join("")}</ul></div>
+  </div>`;
+
+// ===== B
+const kpis = [["공유 업무", ITEMS.length, "건", `협조 ${COOPS.length} · 주간 ${CARDS.length} · 프로젝트 ${PROJ.length}`], ["진행 중", ITEMS.filter((x) => x.st === "진행 중").length, "건", "지금 손에 있는 일"],
+  ["기한 지남", late.length, "건", late.map((x) => x.title).slice(0, 1).join("") + " 등", "r"], ["이번 주 마감", open.filter((x) => x.left !== null && x.left >= 0 && x.due <= weekEnd).length, "건", "12/27까지"], ["평균 진행률", avg, "%", "끝나지 않은 일 기준"]];
+document.getElementById("kpiB").innerHTML = kpis.map(([l, v, u, d, c]) => `<div class="kpi ${c ?? ""}"><small>${l}</small><b>${v}<i>${u}</i></b><div class="d">${d}</div></div>`).join("");
+const cnt = ST.map((s) => ITEMS.filter((x) => x.st === s).length), tot = ITEMS.length;
+let acc = 0; const R = 54, C = 2 * Math.PI * R;
+const arcs = cnt.map((n, i) => { const len = (n / tot) * C, s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${SC[i]}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 70 70)"/>`; acc += len; return s; }).join("");
+const depts = ["품질", "생산", "영업", "구매", "연구소"];
+const coopSt = ["접수", "진행 중", "회신 대기", "완료", "보류"], coopC = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)"];
+document.getElementById("gB").innerHTML = `
+  <div class="card"><h3>📊 상태</h3><div class="donut"><svg width="140" height="140">${arcs}<text x="70" y="66" text-anchor="middle" font-size="26" font-weight="800" fill="#17213a">${tot}</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#667085">공유 업무</text></svg>
+    <div class="legend">${ST.map((s, i) => `<span><i style="background:${SC[i]}"></i>${s} <b>${cnt[i]}</b></span>`).join("")}</div></div></div>
+  <div class="card"><h3>🤝 부서별 업무협조 <span class="more">${coopSt.map((s, i) => `<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${coopC[i]};margin:0 3px 0 6px"></i>${s}`).join("")}</span></h3>
+    ${depts.map((d) => { const l = COOPS.filter((c) => c.dept === d); return `<div class="hbar"><b>${d}</b><div class="stack">${coopSt.map((s, i) => { const n = l.filter((c) => c.status === s).length; return n ? `<i style="width:${(n / 3) * 100}%;background:${coopC[i]}" title="${s} ${n}"></i>` : ""; }).join("")}</div><span class="mut">${l.length}건</span></div>`; }).join("")}</div>
+  <div class="card"><h3>⏰ 이번 주 · 다음 주 마감</h3><ul class="due">${open.filter((x) => x.due && x.left <= 10).sort((a, b) => a.due.localeCompare(b.due)).map((x) => `<li><span class="src ${x.src}">${x.srcN}</span>${x.title}<span class="w">${leftTxt(x)}</span></li>`).join("")}</ul></div>`;
+const grpAll = [...new Set(ITEMS.map((x) => x.who))];
+document.getElementById("gB2").innerHTML = `
+  <div class="card"><h3>📈 진행률 (주간업무 · 프로젝트)</h3>${ITEMS.filter((x) => x.src !== "coop").sort((a, b) => b.pct - a.pct).map((x) => `<div class="prow"><span><span class="src ${x.src}">${x.srcN}</span> ${x.title} <span class="mut">${x.who}</span></span>${pbar(x.pct, x.late ? "var(--red)" : x.st === "대기" ? "var(--s2)" : x.pct === 100 ? "var(--s3)" : null)}<b>${x.pct}%</b></div>`).join("")}</div>
+  <div class="card"><h3>🔥 사람 × 상태</h3><div class="heat"><div class="h"></div>${[...ST, "지연"].map((s) => `<div class="h">${s}</div>`).join("")}
+    ${grpAll.map((w) => `<div class="h" style="text-align:left">${w}</div>${[...ST, "지연"].map((s) => { const n = ITEMS.filter((x) => x.who === w && (s === "지연" ? x.late : x.st === s)).length; const c = s === "지연" ? "217,45,32" : s === "완료" ? "18,161,80" : "49,130,246"; return `<div style="background:rgba(${c},${n ? 0.15 + n * 0.18 : 0.04});font-weight:${n ? 800 : 400}">${n || ""}</div>`; }).join("")}`).join("")}</div>
+    <p class="mut" style="margin:10px 0 0">칸 색이 진할수록 건수가 많습니다. 빨간 칸 = 기한 지난 일.</p></div>`;
+
+// ===== C
+const fillC = (f) => {
+  document.getElementById("remC").innerHTML = REMS.map((r) => `<div class="remc"><span class="src rem">📌 ${r.kind}</span> <b>${r.title}</b><span class="mut">${md(r.from)} ~ ${md(r.to)} · 읽음 ${r.read}/${r.all}명</span></div>`).join("");
+  document.getElementById("lanesC").innerHTML = ST.map((s, i) => { const l = ITEMS.filter((x) => x.st === s && (!f || x.src === f)); return `<div class="lane"><h3><i style="width:10px;height:10px;border-radius:3px;background:${SC[i]};display:inline-block"></i>${s} <span class="n">${l.length}</span></h3>
+    ${l.map((x) => `<div class="kc" style="--c:${x.late ? "var(--red)" : SRC_C[x.src]}"><div class="f"><span class="src ${x.src}">${x.srcN}</span>${x.grp}${x.prio === "긴급" ? " · 🔥긴급" : ""}<span style="margin-left:auto">${leftTxt(x)}</span></div><div class="t">${x.title}</div><div class="f">👤 ${x.who}${x.sub ? ` · ${x.sub}` : ""}</div>${x.src !== "coop" ? pbar(x.pct, SRC_C[x.src]) : ""}</div>`).join("")}</div>`; }).join("");
+};
+fillC("");
+document.querySelectorAll("#fC button").forEach((b) => b.onclick = () => { document.querySelectorAll("#fC button").forEach((x) => x.classList.toggle("on", x === b)); fillC(b.dataset.f); });
+
+// ===== D
+const D0 = "2026-11-30", D1 = "2027-01-31", span = dd(D0, D1);
+const pos = (d) => Math.max(0, Math.min(100, (dd(D0, d) / span) * 100));
+const weeks = []; for (let d = D0; d < D1; d = new Date(Date.parse(d) + 7 * 864e5).toISOString().slice(0, 10)) weeks.push(d);
+const gRow = (x) => { const a = pos(x.from || x.due), b = pos(x.due || TODAY); return `<div class="grow"><div class="nm"><span class="src ${x.src}">${x.srcN}</span><span class="t">${x.title}</span><span class="mut">${x.who}</span></div><div class="tl">${x.due ? `<div class="gb${x.late ? " late" : ""}" style="--c:${SRC_C[x.src]};left:${a}%;width:${Math.max(1.5, b - a)}%"><i style="width:${x.pct}%"></i><span>${x.pct}% · ${md(x.due)}</span></div>` : `<span class="mut" style="position:absolute;left:8px;top:10px">기한 없음</span>`}</div></div>`; };
+document.getElementById("ganttD").innerHTML = `<div class="grow hd"><div class="nm">업무 (${ITEMS.length})</div><div class="tl">${weeks.map((w) => `<div class="wk" style="left:${pos(w)}%">${md(w)}</div>`).join("")}</div></div>
+  ${[["coop", "🤝 타부서 업무협조"], ["week", "📓 주간업무"], ["proj", "🗂 프로젝트"]].map(([k, n]) => `<div class="grow grp"><div class="nm">${n}</div></div>${ITEMS.filter((x) => x.src === k).map(gRow).join("")}`).join("")}`;
+document.querySelectorAll("#ganttD .grow:not(.hd):not(.grp) .tl").forEach((t, i) => t.insertAdjacentHTML("beforeend", `<div class="today${i ? " nolab" : ""}" style="left:${pos(TODAY)}%"></div>`));
+document.getElementById("sideD").innerHTML = `
+  <div class="card"><h3>✅ 이번 주 한 일 <span class="more">주간업무일지</span></h3>${CARDS.filter((c) => c.done.length).map((c) => `<div style="margin-bottom:6px"><b>${c.title}</b> <span class="mut">${c.who}</span><div class="mut" style="font-size:12.5px;color:var(--sub)">${c.done.map((d) => `· ${d}`).join(" ")}</div></div>`).join("")}</div>
+  <div class="card"><h3>➡ 다음 주 할 일</h3>${CARDS.filter((c) => c.next.length).map((c) => `<div style="margin-bottom:6px"><b>${c.title}</b> <span class="mut">${c.who}</span><div class="mut" style="font-size:12.5px;color:var(--sub)">${c.next.map((d) => `· ${d}`).join(" ")}</div></div>`).join("")}</div>`;
+
+// ===== E
+const people = [...new Set(ITEMS.map((x) => x.who))];
+document.getElementById("fitE").innerHTML = `
+  <div class="head"><h2>12월 4주차 업무공유 브리핑</h2>
+    <p>공유된 업무 <b>${ITEMS.length}건</b> 중 <b>${ITEMS.filter((x) => x.st === "진행 중").length}건 진행 중</b>, 이번 주 <b>${doneWeek.length}건 완료</b>했습니다.
+    기한이 지난 일이 <b>${late.length}건</b>(${late.map((x) => x.title).join(", ")}) 있고, 이번 주 안에 끝내야 할 일이 <b>${open.filter((x) => x.left !== null && x.left >= 0 && x.due <= weekEnd).length}건</b>입니다.
+    타부서 요청은 <b>${COOPS.filter((c) => c.status !== "완료").length}건</b>이 열려 있으며 그중 <b>회신 대기 ${COOPS.filter((c) => c.status === "회신 대기").length}건</b>은 상대 부서 답을 기다리는 중입니다.</p></div>
+  <div class="tri">
+    <div class="card" style="--c:var(--s3)"><h3>✅ 잘 끝난 일</h3><ul>${doneWeek.map((x) => `<li>${x.title} <span class="mut">${x.who}</span></li>`).join("")}<li>ISO 사후심사 대응 85% — 시정조치 회신만 남음</li></ul></div>
+    <div class="card" style="--c:var(--red)"><h3>⚠ 위험 · 지연</h3><ul>${late.map((x) => `<li>${x.title} <span class="late">${-x.left}일 지남</span> <span class="mut">${x.who}</span></li>`).join("")}</ul></div>
+    <div class="card" style="--c:var(--s2)"><h3>🙋 도움 요청 · 대기</h3><ul>${ITEMS.filter((x) => x.st === "대기").map((x) => `<li>${x.title} <span class="mut">${x.raw}${x.sub ? ` · ${x.sub}` : ""}</span></li>`).join("")}</ul></div>
+  </div>
+  <div class="brief">
+    <div class="card"><h3>👥 사람별 현황</h3><div class="ppl">${people.map((w) => { const l = ITEMS.filter((x) => x.who === w), o = l.filter((x) => x.st !== "완료"); const a = o.length ? Math.round(o.reduce((s, x) => s + x.pct, 0) / o.length) : 100;
+      return `<div class="pp"><b>${w}</b> <span class="mut">${l.length}건</span>${pbar(a, l.some((x) => x.late) ? "var(--red)" : null)}<div class="mut">평균 ${a}% · 진행 ${l.filter((x) => x.st === "진행 중").length} · 완료 ${l.filter((x) => x.st === "완료").length}${l.some((x) => x.late) ? ` · <span class="late">지연 ${l.filter((x) => x.late).length}</span>` : ""}</div>
+      <div class="row">${o.slice(0, 3).map((x) => `<span class="src ${x.src}">${x.title.slice(0, 10)}${x.title.length > 10 ? "…" : ""}</span>`).join("")}</div></div>`; }).join("")}</div></div>
+    <div class="card"><h3>📌 공지 · 리마인더</h3><table class="t"><tr><th>내용</th><th>기간</th><th>읽음</th></tr>${REMS.map((r) => `<tr><td><span class="src rem">${r.kind}</span> ${r.title}</td><td>${md(r.from)}~${md(r.to)}</td><td>${r.read}/${r.all}</td></tr>`).join("")}</table>
+      <h3 style="margin-top:14px">🤝 열린 타부서 요청</h3><table class="t"><tr><th>부서</th><th>요청</th><th>기한</th><th>상태</th></tr>${ITEMS.filter((x) => x.src === "coop" && x.st !== "완료").map((x) => `<tr><td>${x.grp}</td><td>${x.title}</td><td>${leftTxt(x)}</td><td>${stPill(x)}</td></tr>`).join("")}</table></div>
+  </div>`;
+
+document.querySelectorAll(".fit").forEach((f) => f.insertAdjacentHTML("afterbegin", `<div class="ptitle"><h2>업무공유 진행상황</h2><span>2026년 12월 4주차 (12/21~12/25) · 작성 2026-12-21 · 관리팀</span></div>`));
+// ===== 시안 고르기 · 인쇄(고른 시안만 A4 가로 한 장에 맞춤)
+document.querySelectorAll(".pick button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".pick button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".sian").forEach((s) => s.classList.toggle("on", s.id === b.dataset.s)); scrollTo(0, 0);
+});
+const PAGE_W = 1085, PAGE_H = 750; // A4 가로 297×210mm - 여백 5mm (96dpi)
+document.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => {
+  const sec = b.closest(".sian"), el = sec.querySelector(".paper, .fit");
+  el.style.zoom = ""; el.querySelector(".ptitle")?.style.setProperty("display", "flex");
+  // 폭을 바꿔 가며 A4 가로에 가장 크게 들어가는 폭을 고른다
+  let best = { z: 0, w: 1440 };
+  for (const w of [1100, 1200, 1320, 1440, 1600, 1800, 2000]) {
+    el.style.width = w + "px"; const z = Math.min(PAGE_W / el.scrollWidth, PAGE_H / el.scrollHeight);
+    if (z > best.z) best = { z, w };
+  }
+  el.style.width = best.w + "px"; el.style.zoom = String(best.z * 0.97);
+  const off = () => { el.style.zoom = ""; el.style.width = ""; el.querySelector(".ptitle")?.style.removeProperty("display"); removeEventListener("afterprint", off); };
+  addEventListener("afterprint", off); print();
+});
+</script>
+</body>
+</html>
