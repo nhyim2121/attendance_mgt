@@ -30,20 +30,36 @@ export default function PrintFit() {
       // 인쇄 버튼에서 고른 방향 (없으면 문서형은 세로, 그 밖은 가로)
       const pick = document.documentElement.getAttribute("data-print");
       const portrait = main.querySelector(".cal-page") ? true : pick ? pick === "port" : !!main.querySelector(".doc-page");
-      const W = ((portrait ? 210 : 297) - 2 * MARGIN) * MM, H = ((portrait ? 297 : 210) - 2 * MARGIN) * MM * (main.querySelector(".pw-print") ? 0.98 : SAFE); // 근무 확인부는 줄 높이가 정해져 있어 여유를 적게
+      const W = ((portrait ? 210 : 297) - 2 * MARGIN) * MM, H = ((portrait ? 297 : 210) - 2 * MARGIN) * MM
+        * (Number(main.querySelector<HTMLElement>("[data-fit-safe]")?.dataset.fitSafe) || (main.querySelector(".pw-print") ? 0.98 : SAFE)); // 근무 확인부는 줄 높이가 정해져 있어 여유를 적게, 여러 단 표처럼 한 줄만 넘쳐도 다음 장으로 가는 화면은 data-fit-safe로 더
       // 배율 z로 줄이면 배치 너비는 W/z, 인쇄 높이는 (그 너비에서의 높이) × z. 이것이 H가 되도록 몇 번 맞춘다.
       // 모든 화면(모든 탭)을 한 장에 맞춘다. 종이가 남으면 1.6배까지 키워 상하좌우 여백 없이 꽉 채운다
       const MAX = Number(main.querySelector<HTMLElement>("[data-maxz]")?.dataset.maxz) || 1.6; // 줄이 적은 보고서는 너무 키우지 않는다
-      let z = 1;
-      for (let i = 0; i < 5; i++) {
+      // 배율 z에서의 인쇄 높이: 실제로 그 배율(zoom)을 걸고 눈에 보이는 높이를 잰다. 폭만 바꿔 재고 z를 곱하면, 작게 줄일 때
+      // 글자 폭이 꼭 비례하지 않아 인쇄에서 줄바꿈이 더 생겨 한두 줄이 다음 장으로 넘쳤다 (2026-12-21)
+      const printed = (z: number) => {
         main.style.width = `${W / z}px`;
+        main.style.zoom = String(z);
         // 근태 기입 여러 명: 한 사람이 한 장이므로 가장 긴 한 장을 기준으로 맞춘다
         const pages = main.querySelectorAll<HTMLElement>(".edit-print, .print-chunk");
-        const h = pages.length > 1 ? Math.max(...[...pages].filter((p) => !p.matches(".cal-page")).map((p) => p.offsetHeight)) : main.scrollHeight;
-        if (!h) break;
-        const nz = Math.max(0.35, Math.min(MAX, H / h));
-        if (Math.abs(nz - z) < 0.005) { z = nz; break; }
-        z = nz;
+        const tall = (el: HTMLElement) => el.getBoundingClientRect().height;
+        const h = pages.length > 1 ? Math.max(...[...pages].filter((p) => !p.matches(".cal-page")).map(tall)) : Math.max(tall(main), main.scrollHeight * z);
+        main.style.zoom = "";
+        return h;
+      };
+      // 한 장에 들어가는 가장 큰 배율을 반씩 좁혀 찾는다. 예전처럼 z = H / 높이를 되풀이하면, 폭이 바뀌며 표 줄바꿈이 달라지는 화면에서
+      // 두 값 사이를 오가다 큰 쪽에서 멈춰 두 장으로 넘치거나 작은 쪽에서 멈춰 아래가 비었다 (2026-12-21 사내 행사 명단)
+      let z = 1;
+      if (printed(1) > 0) {
+        if (printed(MAX) <= H) z = MAX;
+        else {
+          let lo = 0.35, hi = MAX;
+          for (let i = 0; i < 14 && hi - lo > 0.004; i++) {
+            const mid = (lo + hi) / 2;
+            if (printed(mid) <= H) lo = mid; else hi = mid;
+          }
+          z = lo;
+        }
       }
       main.style.width = `${W / z}px`;
       // 문서형 표(.doc-tbl)는 칸 너비가 고정이라, 크게 키우면 배치 폭이 좁아져 시각·글자가 옆 칸으로 넘친다.

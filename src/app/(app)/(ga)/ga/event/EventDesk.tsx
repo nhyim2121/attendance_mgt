@@ -150,22 +150,33 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
   // 한 장에 맞추기 (크기는 PrintFit이 꽉 차게 맞춤)
   // 명단만: 적으면 1단 A4 세로, 많으면 2~3단 A4 가로 / 화면 인쇄: 위에 집계가 있어 자리가 적으니 한 단 더 나눠 A4 가로
   const n = roster.length;
-  const nCol = pmode === "roster" ? (n <= 34 ? 1 : n <= 80 ? 2 : 3) : (n <= 12 ? 1 : n <= 36 ? 2 : n <= 90 ? 3 : 4);
+  const nCol = pmode === "roster" ? (n <= 34 ? 1 : n <= 80 ? 2 : n <= 200 ? 3 : 4) : (n <= 12 ? 1 : n <= 36 ? 2 : n <= 90 ? 3 : n <= 200 ? 4 : 5);
   const chunks = Array.from({ length: nCol }, (_, i) => roster.slice(Math.ceil((roster.length / nCol) * i), Math.ceil((roster.length / nCol) * (i + 1))));
 
+  // 용지 방향은 인쇄하는 동안만 @page를 직접 넣어 정한다. 이름 붙인 용지(@page port, page: port)는 이 화면에서 먹지 않아
+  // 세로에 맞춘 명단이 가로 종이에 찍혀 두 장으로 넘쳤다 (2026-12-21). PrintFit은 data-print를 보고 같은 방향으로 맞춘다
+  function paper(o: "port" | "land") {
+    const h = document.documentElement;
+    h.setAttribute("data-print", o);
+    let st = document.getElementById("ge-page") as HTMLStyleElement | null;
+    if (!st) { st = document.createElement("style"); st.id = "ge-page"; document.head.appendChild(st); }
+    st.textContent = `@page { size: A4 ${o === "port" ? "portrait" : "landscape"}; margin: 5mm; } html[data-print] main.main, html[data-print] main.main .doc-page { page: auto !important; }`;
+    return () => { h.removeAttribute("data-print"); st?.remove(); };
+  }
   function printRoster() {
     const h = document.documentElement;
     flushSync(() => setPmode("roster")); // 단 수를 명단용으로 바꾼 뒤에 인쇄 (PrintFit이 그 모양으로 잰다)
     h.classList.add("ge-roster");
-    h.setAttribute("data-print", n <= 34 ? "port" : "land");
-    const off = () => { h.classList.remove("ge-roster"); h.removeAttribute("data-print"); setPmode("dash"); window.removeEventListener("afterprint", off); };
+    const undo = paper(n <= 34 ? "port" : "land");
+    const off = () => { h.classList.remove("ge-roster"); undo(); setPmode("dash"); window.removeEventListener("afterprint", off); };
     window.addEventListener("afterprint", off);
     window.print();
   }
   function printDash() {
-    document.documentElement.setAttribute("data-print", "land");
+    const undo = paper("land");
+    const off = () => { undo(); window.removeEventListener("afterprint", off); };
+    window.addEventListener("afterprint", off);
     window.print();
-    document.documentElement.removeAttribute("data-print");
   }
   function csv() {
     const head = ["번호", "소속", "부서", "이름", "참석", "가족 수", "가족 이름(관계)", "인원", "보낸 때", "남길 말"];

@@ -68,11 +68,13 @@
 .ge-lnk:hover { color: var(--wine); }
 /* 인쇄용 명단 (명단 인쇄·PDF 버튼 → <html class="ge-roster">). 평소·화면 인쇄에서는 숨김 */
 .ge-rs { display: none; }
-.ge-rs-h { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-size: 12px; color: var(--mut); }
-.ge-rs-h h2 { margin: 0; font-size: 20px; color: var(--ink); } .ge-rs-h h2 small { font-size: 14px; color: var(--wine); }
+.ge-rs-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; font-size: 12px; color: var(--mut); }
+.ge-rs-h h2 { margin: 0; font-size: 20px; white-space: nowrap; color: var(--ink); } .ge-rs-h h2 small { font-size: 14px; color: var(--wine); }
 .ge-rs-s { font-size: 13px; margin: 5px 0 6px; } .ge-rs-s b { color: var(--wine); font-size: 15px; }
 .ge-rs-cols { display: grid; gap: 10px; align-items: start; }
 .ge .ge-rs table { font-size: 11.5px; border: 1px solid #c9ced6; }
+/* 칸 글자 크기를 직접: 사이트 공용 규칙이 칸에 16px를 줘서 잴 때(화면)와 인쇄 때(11px) 줄 높이가 달라 아래가 비었다 */
+.ge .ge-rs td, .ge .ge-rs th { font-size: 11.5px; line-height: 1.35; }
 .ge .ge-rs th { background: #eef0f4; color: var(--ink); padding: 3px 5px; border: 1px solid #c9ced6; }
 .ge .ge-rs td { padding: 2px 5px; border: 1px solid #d9dde3; vertical-align: middle; }
 .ge .ge-rs td.w { white-space: normal; min-width: 0; }
@@ -93,13 +95,15 @@ html.measuring .ge-kpi, html.measuring .ge-box, html.measuring .ge-info { box-sh
 html.measuring .ge-none { max-height: none; }
 html.measuring:not(.ge-roster) .ge-rs { margin-top: 10px; } html.measuring:not(.ge-roster) .ge-rs-h h2 { font-size: 16px; }
 @media print {
-  @page { size: A4 landscape; margin: 6mm; }
+  @page { size: A4 landscape; margin: 5mm; } /* PrintFit 여백(5mm)과 같게 */
   html.ge-roster .ge > :not(.ge-rs) { display: none !important; }
   html.ge-roster .ge-rs { display: block; }
   html.ge-roster .ge { max-width: none; }
   .ge-rs * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ge-top .ge-btn, .ge-top .ge-st, .ge-setup, .ge-msg, .ge-tbar, .ge-plan input, .ge-tbl { display: none !important; }
   .ge-plan .pv { display: inline; } .ge-note.pv-only { display: block; }
+  /* 인쇄 창에서 '배경 그래픽'을 끄면 흰 글씨가 안 보이므로, 총 인원 칸은 흰 바탕·진한 글씨로 */
+  .ge-kpi.main { background: #fff; color: var(--wine); border: 2px solid var(--wine); } .ge-kpi.main b, .ge-kpi.main small { color: var(--wine); }
   html:not(.ge-roster) .ge-none, html:not(.ge-roster) .ge-none ~ .ge-note:not(.pv-only) { display: none !important; }
   .ge-rs { display: block; } html:not(.ge-roster) .ge-rs { margin-top: 10px; } html:not(.ge-roster) .ge-rs-h h2 { font-size: 16px; }
   .ge { max-width: none; font-size: 12px; }

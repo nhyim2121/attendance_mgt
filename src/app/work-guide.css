@@ -44,3 +44,7 @@
 @keyframes wg-blink { 50% { outline-color: transparent; } }
 @media screen and (max-width: 999px) { .wg { display: none; } }
 @media print { .wg { display: none !important; } }
+/* 인쇄 크기를 잴 때(PrintFit .measuring)도 패널을 빼고 본문 밀림을 없앤다 — 안 그러면 본문이 패널 폭(최대 318px)만큼 좁은 채로 재져서
+   표 글자가 줄바꿈돼 높이를 크게 재고, 실제 인쇄는 작게·아래가 빈 채로 나왔다 (2026-12-21 사내 행사 인쇄) */
+.measuring .wg { display: none !important; }
+.measuring .shell.top > .main:has(> .wg) { padding: 0 !important; }
