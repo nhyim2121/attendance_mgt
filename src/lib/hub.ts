@@ -11,7 +11,7 @@ export const HUB: HubSection[] = [
     links: [["근태 홈", "/attendance"], ["일일 현황", "/daily"], ["직원별 근태", "/person"], ["근태 캘린더", "/calendar"], 
       ["휴가 홈", "/leave"], ["연차 현황", "/leave/status"], ["휴가 캘린더", "/leave/calendar"], ["직원 관리", "/employees"], ["조직도", "/org"], ...booksIn("hr").map((b) => [b.title, bookHref(b)] as [string, string])] },
   { key: "ga", label: "총무", href: "/ga", color: "#0e7490", desc: "문서·비품·차량·복리후생·지원사업·입찰 (관리자만)", ready: true,
-    links: [["총무 홈", "/ga"], ["문서 수발 대장", "/ga/mail"], ["증빙·법인서류 발급", "/ga/issue"], ["공동인증서 관리", "/ga/certs"], ...booksIn("ga").map((b) => [b.title, bookHref(b)] as [string, string])] },
+    links: [["총무 홈", "/ga"], ["공문서 수발대장", "/ga/mail"], ["우편물 관리대장", "/ga/post"], ["팩스 관리대장", "/ga/fax"], ["증빙·법인서류 발급", "/ga/issue"], ["공동인증서 관리", "/ga/certs"], ...booksIn("ga").map((b) => [b.title, bookHref(b)] as [string, string])] },
   { key: "ehs", label: "환경안전보건", href: "/ehs", color: "#15803d", desc: "폐수·안전 점검·건강검진 (관리자만)", ready: true,
     links: [["환경안전보건 홈", "/ehs"], ...booksIn("ehs").map((b) => [b.title, bookHref(b)] as [string, string])] },
   { key: "it", label: "보안전산", href: "/it", color: "#4338ca", desc: "전산장비·계정·정보보안·개인정보·백업·물리보안 (관리자만)", ready: true,

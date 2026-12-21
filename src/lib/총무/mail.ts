@@ -3,39 +3,43 @@
 import "server-only";
 import { createClient } from "../supabase/server";
 import type { DateStr } from "../time";
+import { type BookKey, MAIL_BOOKS } from "./mailBooks";
+export { type BookKey, MAIL_BOOKS } from "./mailBooks";
 
 export const DIRS = ["수신", "발신"] as const;
-export const KINDS = ["공문", "우편", "등기", "팩스", "택배", "이메일", "기타"] as const;
 export const STATUSES = ["처리 중", "완료"] as const;
 export type Dir = (typeof DIRS)[number];
 
 export interface Mail {
-  id: number; dir: Dir; year: number; seq: number; day: DateStr; kind: string; party: string; title: string;
+  id: number; book: BookKey; dir: Dir; year: number; seq: number; day: DateStr; kind: string; party: string; title: string;
   refNo: string; route: string; status: string; due: DateStr | null; note: string;
   replyOf: number | null; // 회신이면 원래 받은 문서 id
   cost: number | null;    // 발송 요금(원)
   batch: string;          // 엑셀에서 가져온 묶음 이름 (직접 적은 것은 빈칸)
+  pages: number | null;   // 팩스 매수
 }
 export interface GaFile { id: number; ref: string; fileName: string; mime: string; size: number; createdAt: string }
 export type MailInput = Omit<Mail, "id" | "year" | "seq" | "batch">;
 
-/** 대장 번호: 2026-수신-001 */
-export const mailNo = (m: Pick<Mail, "year" | "dir" | "seq">) => `${m.year}-${m.dir}-${String(m.seq).padStart(3, "0")}`;
+/** 대장 번호: 2026-공문-수신-001 */
+export const mailNo = (m: Pick<Mail, "book" | "year" | "dir" | "seq">) => `${m.year}-${MAIL_BOOKS[m.book]?.prefix ?? "문서"}-${m.dir}-${String(m.seq).padStart(3, "0")}`;
+/** 그 줄을 고치는 화면 주소 */
+export const mailHref = (m: Pick<Mail, "book" | "year" | "id">) => `${MAIL_BOOKS[m.book]?.href ?? "/ga/mail"}?y=${m.year}&edit=${m.id}#form`;
 export const mailRef = (id: number) => `mail:${id}`;
 
 type Row = {
-  id: number; dir: Dir; year: number; seq: number; day: string; kind: string; party: string; title: string;
+  id: number; book: BookKey; dir: Dir; year: number; seq: number; day: string; kind: string; party: string; title: string;
   ref_no: string; route: string; status: string; due: string | null; note: string;
-  reply_of: number | null; cost: number | null; batch: string;
+  reply_of: number | null; cost: number | null; batch: string; pages: number | null;
 };
-const COLS = "id, dir, year, seq, day, kind, party, title, ref_no, route, status, due, note, reply_of, cost, batch";
+const COLS = "id, book, dir, year, seq, day, kind, party, title, ref_no, route, status, due, note, reply_of, cost, batch, pages";
 const toMail = (r: Row): Mail => ({
-  id: r.id, dir: r.dir, year: r.year, seq: r.seq, day: r.day, kind: r.kind, party: r.party, title: r.title,
-  refNo: r.ref_no, route: r.route, status: r.status, due: r.due, note: r.note, replyOf: r.reply_of, cost: r.cost, batch: r.batch,
+  id: r.id, book: r.book, dir: r.dir, year: r.year, seq: r.seq, day: r.day, kind: r.kind, party: r.party, title: r.title,
+  refNo: r.ref_no, route: r.route, status: r.status, due: r.due, note: r.note, replyOf: r.reply_of, cost: r.cost, batch: r.batch, pages: r.pages,
 });
 const toRow = (m: MailInput) => ({
-  dir: m.dir, day: m.day, kind: m.kind, party: m.party, title: m.title, ref_no: m.refNo, route: m.route,
-  status: m.status, due: m.due, note: m.note, reply_of: m.dir === "발신" ? m.replyOf : null, cost: m.cost,
+  book: m.book, dir: m.dir, day: m.day, kind: m.kind, party: m.party, title: m.title, ref_no: m.refNo, route: m.route,
+  status: m.status, due: m.due, note: m.note, reply_of: m.dir === "발신" ? m.replyOf : null, cost: m.cost, pages: m.pages,
 });
 
 function check<T>(res: { data: T; error: { message: string } | null }, what: string): T {
@@ -44,9 +48,11 @@ function check<T>(res: { data: T; error: { message: string } | null }, what: str
 }
 
 /** 그 해의 대장 전체 (날짜 최신 순) */
-export async function loadMails(year: number): Promise<Mail[]> {
+export async function loadMails(year: number, book?: BookKey): Promise<Mail[]> {
   const sb = await createClient();
-  const rows = check(await sb.from("ga_mail").select(COLS).eq("year", year)
+  let qy = sb.from("ga_mail").select(COLS).eq("year", year);
+  if (book) qy = qy.eq("book", book);
+  const rows = check(await qy
     .order("day", { ascending: false }).order("seq", { ascending: false }), "문서 수발 대장 읽기") ?? [];
   return (rows as Row[]).map(toMail);
 }
@@ -65,23 +71,23 @@ export async function loadOpenMails(): Promise<Mail[]> {
 }
 
 /** 대장이 있는 해들 + 올해 */
-export async function mailYears(thisYear: number): Promise<number[]> {
+export async function mailYears(thisYear: number, book: BookKey): Promise<number[]> {
   const sb = await createClient();
-  const rows = check(await sb.from("ga_mail").select("year"), "대장 연도 읽기") ?? [];
+  const rows = check(await sb.from("ga_mail").select("year").eq("book", book), "대장 연도 읽기") ?? [];
   return [...new Set([thisYear, ...(rows as { year: number }[]).map((r) => r.year)])].sort((a, b) => b - a);
 }
 
 /** 예전에 적은 상대처 (입력할 때 고르기용, 많이 쓴 순) */
-export async function knownParties(): Promise<string[]> {
+export async function knownParties(book: BookKey): Promise<string[]> {
   const sb = await createClient();
-  const rows = (check(await sb.from("ga_mail").select("party"), "상대처 읽기") ?? []) as { party: string }[];
+  const rows = (check(await sb.from("ga_mail").select("party").eq("book", book), "상대처 읽기") ?? []) as { party: string }[];
   const n = new Map<string, number>();
   for (const r of rows) if (r.party) n.set(r.party, (n.get(r.party) ?? 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1]).map(([p]) => p);
 }
 
-async function nextSeq(sb: Awaited<ReturnType<typeof createClient>>, dir: Dir, year: number): Promise<number> {
-  const r = check(await sb.from("ga_mail").select("seq").eq("dir", dir).eq("year", year)
+async function nextSeq(sb: Awaited<ReturnType<typeof createClient>>, book: BookKey, dir: Dir, year: number): Promise<number> {
+  const r = check(await sb.from("ga_mail").select("seq").eq("book", book).eq("dir", dir).eq("year", year)
     .order("seq", { ascending: false }).limit(1).maybeSingle(), "대장 번호 읽기") as { seq: number } | null;
   return (r?.seq ?? 0) + 1;
 }
@@ -91,21 +97,22 @@ export async function addMail(m: MailInput): Promise<Mail> {
   const sb = await createClient();
   const year = +m.day.slice(0, 4);
   for (let i = 0; ; i++) {
-    const seq = await nextSeq(sb, m.dir, year);
+    const seq = await nextSeq(sb, m.book, m.dir, year);
     const res = await sb.from("ga_mail").insert({ ...toRow(m), year, seq }).select(COLS).single();
     if (!res.error) return closeReplied(toMail(res.data as Row));
     if (i >= 2 || !/duplicate|unique/i.test(res.error.message)) throw new Error(`문서 저장 실패: ${res.error.message}`);
   }
 }
 
-/** 고치기. 수신/발신이나 해가 바뀌면 새 번호를 받는다. */
+/** 고치기. 수신/발신이나 해가 바뀌면 새 번호를 받는다. 대장은 바꾸지 않는다. */
 export async function updateMail(id: number, m: MailInput): Promise<Mail> {
   const sb = await createClient();
   const old = await loadMail(id);
   if (!old) throw new Error("고칠 문서가 없습니다.");
   const year = +m.day.slice(0, 4);
+  m = { ...m, book: old.book };
   const renum = old.dir !== m.dir || old.year !== year;
-  const patch = { ...toRow(m), updated_at: new Date().toISOString(), ...(renum ? { year, seq: await nextSeq(sb, m.dir, year) } : {}) };
+  const patch = { ...toRow(m), updated_at: new Date().toISOString(), ...(renum ? { year, seq: await nextSeq(sb, m.book, m.dir, year) } : {}) };
   return closeReplied(toMail(check(await sb.from("ga_mail").update(patch).eq("id", id).select(COLS).single(), "문서 고치기") as Row));
 }
 
@@ -122,7 +129,7 @@ async function closeReplied(m: Mail): Promise<Mail> {
 export async function mailNos(ids: number[]): Promise<Map<number, string>> {
   if (!ids.length) return new Map();
   const sb = await createClient();
-  const rows = (check(await sb.from("ga_mail").select("id, dir, year, seq").in("id", [...new Set(ids)]), "대장 번호 읽기") ?? []) as Row[];
+  const rows = (check(await sb.from("ga_mail").select("id, book, dir, year, seq").in("id", [...new Set(ids)]), "대장 번호 읽기") ?? []) as Row[];
   return new Map(rows.map((r) => [r.id, mailNo(r)]));
 }
 
@@ -137,9 +144,9 @@ export async function repliesTo(ids: number[]): Promise<Map<number, Mail[]>> {
 }
 
 /** 회신을 고를 후보: 처리 중인 받은 문서 + 최근 받은 문서 */
-export async function replyCandidates(): Promise<Mail[]> {
+export async function replyCandidates(book: BookKey): Promise<Mail[]> {
   const sb = await createClient();
-  const rows = (check(await sb.from("ga_mail").select(COLS).eq("dir", "수신")
+  const rows = (check(await sb.from("ga_mail").select(COLS).eq("book", book).eq("dir", "수신")
     .order("day", { ascending: false }).order("seq", { ascending: false }).limit(200), "받은 문서 읽기") ?? []) as Row[];
   const list = rows.map(toMail);
   return [...list.filter((x) => x.status === "처리 중"), ...list.filter((x) => x.status !== "처리 중").slice(0, 40)];
@@ -153,8 +160,8 @@ export async function importMails(list: MailInput[], batch: string): Promise<num
   const next = new Map<string, number>();
   const rows = [];
   for (const m of sorted) {
-    const year = +m.day.slice(0, 4), k = `${m.dir}|${year}`;
-    if (!next.has(k)) next.set(k, await nextSeq(sb, m.dir, year));
+    const year = +m.day.slice(0, 4), k = `${m.book}|${m.dir}|${year}`;
+    if (!next.has(k)) next.set(k, await nextSeq(sb, m.book, m.dir, year));
     const seq = next.get(k)!;
     next.set(k, seq + 1);
     rows.push({ ...toRow(m), year, seq, batch });
@@ -164,9 +171,9 @@ export async function importMails(list: MailInput[], batch: string): Promise<num
 }
 
 /** 가져온 묶음들 (되돌리기용) */
-export async function importBatches(): Promise<{ batch: string; n: number }[]> {
+export async function importBatches(book: BookKey): Promise<{ batch: string; n: number }[]> {
   const sb = await createClient();
-  const rows = (check(await sb.from("ga_mail").select("batch").neq("batch", ""), "가져온 묶음 읽기") ?? []) as { batch: string }[];
+  const rows = (check(await sb.from("ga_mail").select("batch").eq("book", book).neq("batch", ""), "가져온 묶음 읽기") ?? []) as { batch: string }[];
   const n = new Map<string, number>();
   for (const r of rows) n.set(r.batch, (n.get(r.batch) ?? 0) + 1);
   return [...n].map(([batch, c]) => ({ batch, n: c })).sort((a, b) => (a.batch < b.batch ? 1 : -1));
@@ -231,16 +238,16 @@ export async function deleteFile(id: number): Promise<void> {
 }
 
 // ---------------------------------------------------------------- 화면·엑셀 공통 거르기
-export interface MailFilter { y: number; m: string; dir: string; kind: string; q: string; open: boolean }
+export interface MailFilter { book: BookKey; y: number; m: string; dir: string; kind: string; q: string; open: boolean }
 type Sp = Record<string, string | string[] | undefined>;
 const one = (v: Sp[string]) => (typeof v === "string" ? v : "");
 
-export function readFilter(sp: Sp, thisYear: number): MailFilter {
+export function readFilter(sp: Sp, thisYear: number, book: BookKey): MailFilter {
   const y = Number(one(sp.y)) || thisYear;
   const m = /^(0[1-9]|1[0-2])$/.test(one(sp.m)) ? one(sp.m) : "";
   const dir = DIRS.includes(one(sp.dir) as Dir) ? one(sp.dir) : "";
-  const kind = (KINDS as readonly string[]).includes(one(sp.kind)) ? one(sp.kind) : "";
-  return { y, m, dir, kind, q: one(sp.q).trim(), open: one(sp.open) === "1" };
+  const kind = MAIL_BOOKS[book].kinds.includes(one(sp.kind)) ? one(sp.kind) : "";
+  return { book, y, m, dir, kind, q: one(sp.q).trim(), open: one(sp.open) === "1" };
 }
 
 export function filterMails(list: Mail[], f: MailFilter): Mail[] {

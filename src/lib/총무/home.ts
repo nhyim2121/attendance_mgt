@@ -6,7 +6,7 @@ import { todos, type Todo } from "../대시/data";
 import { BOOKS, bookHref } from "../대장/books";
 import { isClosed, rowName, type Row } from "../대장/logic";
 import { loadBooks } from "../대장/store";
-import { loadMails, loadOpenMails, mailNo } from "./mail";
+import { loadMails, loadOpenMails, MAIL_BOOKS, mailHref, mailNo } from "./mail";
 
 /** 홈의 색 묶음 다섯 (시안 B 범례) */
 export const LANES = { admin: "일반행정", deal: "계약·대외", fac: "시설·차량", wel: "복리후생", buy: "구매·전산" } as const;
@@ -129,7 +129,7 @@ export async function gaHome(offset = 0): Promise<GaHome> {
       const b = book(r.book); const [kind, lane] = kindOfBook(b.key);
       return { text: rowName(b, r.data), sub: `${kind} · ${b.title}`, lane, href: `${bookHref(b)}?edit=${r.id}#form`, day: r.day! };
     }),
-    ...mThis.filter((m) => m.day <= today).map((m) => ({ text: `${mailNo(m)} ${m.dir} · ${m.party} ${m.title}`.trim(), sub: "문서관리 · 문서 수발 대장", lane: "admin" as Lane, href: `/ga/mail?y=${m.year}&edit=${m.id}#form`, day: m.day })),
+    ...mThis.filter((m) => m.day <= today).map((m) => ({ text: `${mailNo(m)} ${m.dir} · ${m.party} ${m.title}`.trim(), sub: `문서관리 · ${MAIL_BOOKS[m.book].title}`, lane: "admin" as Lane, href: mailHref(m), day: m.day })),
   ].sort((a, b) => b.day.localeCompare(a.day)).filter((c, i, arr) => arr.findIndex((x) => x.href === c.href) === i).slice(0, 6);
 
   return {

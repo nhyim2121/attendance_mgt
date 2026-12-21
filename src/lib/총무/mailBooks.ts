@@ -1,0 +1,60 @@
+/** 총무 › 문서관리의 세 대장 설정 (화면·입력칸·엑셀 공통, 브라우저에서도 씀).
+ *  한 표(ga_mail)에 book 칸으로 나눠 담고, 번호는 대장마다 수신/발신 따로 1부터. */
+export type BookKey = "doc" | "post" | "fax";
+
+export interface MailBook {
+  key: BookKey;
+  title: string;          // 대장 이름
+  href: string;           // 화면 주소
+  prefix: string;         // 번호 앞말: 2026-공문-수신-001
+  kindLabel: string;      // 종류 칸 이름 (빈칸이면 종류 칸 없음)
+  kinds: string[];        // 종류 고르기 (첫 값이 기본)
+  refLabel: string;       // 문서번호 칸 이름
+  refHint: string;
+  routeIn: string; routeInHint: string;   // 받았을 때 전달·처리 칸
+  routeOut: string; routeOutHint: string; // 보냈을 때
+  partyHintIn: string; partyHintOut: string;
+  titleHint: string;
+  cost: boolean;          // 발송 요금 칸
+  pages: boolean;         // 매수 칸
+  reply: boolean;         // 회신 연결·기한
+  desc: string;
+}
+
+export const MAIL_BOOKS: Record<BookKey, MailBook> = {
+  doc: {
+    key: "doc", title: "공문서 수발대장", href: "/ga/mail", prefix: "공문",
+    kindLabel: "접수·발송 방법", kinds: ["전자문서", "우편", "팩스", "이메일", "직접", "기타"],
+    refLabel: "문서번호", refHint: "예: 남동발전-1234",
+    routeIn: "담당·처리", routeInHint: "예: 공사팀 검토 후 회신, 대표님 결재",
+    routeOut: "기안·결재", routeOutHint: "예: 김과장 기안, 대표 결재",
+    partyHintIn: "예: 한국남동발전", partyHintOut: "예: 고용노동부 부천지청",
+    titleHint: "예: 2026년 하반기 안전점검 협조 요청",
+    cost: false, pages: false, reply: true,
+    desc: "대내외 공문서를 받거나 보낼 때마다 한 줄씩 적습니다. 회신 기한과 회신한 문서를 이어 둡니다.",
+  },
+  post: {
+    key: "post", title: "우편물 관리대장", href: "/ga/post", prefix: "우편",
+    kindLabel: "우편 종류", kinds: ["일반", "등기", "택배", "퀵", "내용증명", "기타"],
+    refLabel: "등기·송장번호", refHint: "등기번호 13자리, 송장번호",
+    routeIn: "받는 사람·전달", routeInHint: "예: 공사팀 김과장 전달(본인 수령)",
+    routeOut: "보낸 사람·내용물", routeOutHint: "예: 경리 이대리 · 세금계산서 원본",
+    partyHintIn: "예: 국민건강보험공단", partyHintOut: "예: ㈜○○건설 경리부",
+    titleHint: "예: 보험료 고지서, 계약서 원본",
+    cost: true, pages: false, reply: false,
+    desc: "우편·등기·택배·퀵이 오고 갈 때 적습니다. 등기번호로 배송 조회, 보낸 요금 합계를 봅니다.",
+  },
+  fax: {
+    key: "fax", title: "팩스 관리대장", href: "/ga/fax", prefix: "팩스",
+    kindLabel: "", kinds: ["팩스"],
+    refLabel: "팩스번호", refHint: "예: 02-000-0000",
+    routeIn: "전달", routeInHint: "예: 공무팀 박대리 전달",
+    routeOut: "보낸 사람", routeOutHint: "예: 총무 김대리",
+    partyHintIn: "예: ○○산업", partyHintOut: "예: ○○전기 견적 담당",
+    titleHint: "예: 견적서, 작업 허가서",
+    cost: false, pages: true, reply: true,
+    desc: "팩스를 받거나 보낼 때 적습니다. 상대 팩스번호·매수와 받은 팩스 스캔본을 남깁니다.",
+  },
+};
+export const BOOK_KEYS = Object.keys(MAIL_BOOKS) as BookKey[];
+export const isBookKey = (s: unknown): s is BookKey => typeof s === "string" && s in MAIL_BOOKS;

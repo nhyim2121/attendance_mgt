@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import * as mail from "@/lib/총무/mail";
 import { readRaw } from "@/lib/excel";
 import { parseLedger } from "@/lib/총무/mailImport";
+import { type BookKey, isBookKey, MAIL_BOOKS } from "@/lib/총무/mailBooks";
 import { isDateStr, nowKst } from "@/lib/time";
 
 type Res = { ok?: string; error?: string } | null;
@@ -24,19 +25,24 @@ async function saveFiles(id: number, files: File[]) {
   for (const x of files) await mail.addFile(mail.mailRef(id), x.name, x.type || "application/octet-stream", new Uint8Array(await x.arrayBuffer()));
 }
 
+const bookOf = (f: FormData): BookKey => { const b = str(f, "book"); return isBookKey(b) ? b : "doc"; };
+
 function readInput(f: FormData): mail.MailInput | string {
+  const book = bookOf(f), cfg = MAIL_BOOKS[book];
   const dir = str(f, "dir") as mail.Dir;
   if (!mail.DIRS.includes(dir)) return "수신/발신을 골라 주세요.";
   const day = str(f, "day"), due = str(f, "due");
   if (!isDateStr(day)) return "날짜를 확인해 주세요.";
   if (due && !isDateStr(due)) return "기한 날짜를 확인해 주세요.";
   const party = str(f, "party"), title = str(f, "title");
-  const cost = str(f, "cost").replace(/[^\d]/g, "");
+  const cost = cfg.cost ? str(f, "cost").replace(/[^\d]/g, "") : "";
+  const pages = cfg.pages ? str(f, "pages").replace(/[^\d]/g, "") : "";
+  const kind = cfg.kinds.includes(str(f, "kind")) ? str(f, "kind") : cfg.kinds[0];
   if (!party && !title) return "상대처나 제목 중 하나는 적어 주세요.";
   return {
-    dir, day, kind: str(f, "kind") || "공문", party, title, refNo: str(f, "refNo"), route: str(f, "route"),
-    status: str(f, "status") === "처리 중" ? "처리 중" : "완료", due: due || null, note: str(f, "note"),
-    replyOf: Number(str(f, "replyOf")) || null, cost: cost ? +cost : null,
+    book, dir, day, kind, party, title, refNo: str(f, "refNo"), route: str(f, "route"),
+    status: str(f, "status") === "처리 중" ? "처리 중" : "완료", due: cfg.reply && due ? due : null, note: str(f, "note"),
+    replyOf: cfg.reply ? Number(str(f, "replyOf")) || null : null, cost: cost ? +cost : null, pages: pages ? +pages : null,
   };
 }
 
@@ -53,7 +59,7 @@ export async function saveMail(_prev: Res, f: FormData): Promise<Res> {
   const saved = id ? await mail.updateMail(id, m) : await mail.addMail(m);
   await saveFiles(saved.id, files);
   revalidatePath("/ga", "layout");
-  if (id) redirect(String(f.get("back") || "/ga/mail"));
+  if (id) redirect(String(f.get("back") || MAIL_BOOKS[m.book].href));
   return { ok: `${mail.mailNo(saved)} 로 적었습니다.${files.length ? ` (첨부 ${files.length}개)` : ""}` };
 }
 
@@ -100,11 +106,12 @@ export async function importLedger(_prev: Res, f: FormData): Promise<Res> {
   if (!file) return { error: "엑셀 파일을 골라 주세요." };
   if (!/\.(xlsx?|csv)$/i.test(file.name)) return { error: "엑셀(.xlsx·.xls)이나 CSV 파일만 가져올 수 있습니다." };
   const dir = str(f, "dir") === "발신" ? "발신" : "수신";
+  const book = bookOf(f);
   const sheets = readRaw(new Uint8Array(await file.arrayBuffer()), file.name);
   const rows = [], cols = new Set<string>();
   let skipped = 0;
   for (const [, grid] of sheets) {
-    const r = parseLedger(grid, dir);
+    const r = parseLedger(grid, dir, book);
     rows.push(...r.rows); skipped += r.skipped; r.columns.forEach((c) => cols.add(c));
   }
   if (!rows.length) return { error: "날짜 칸이 있는 대장 표를 찾지 못했습니다. 첫 줄(머리글)에 '날짜'·'제목'·'발신처' 같은 칸 이름이 있는지 확인해 주세요." };

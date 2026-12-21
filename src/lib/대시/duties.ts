@@ -88,7 +88,7 @@ const HR: DutyGroup[] = [
 
 const GA: DutyGroup[] = [
   { no: "1", name: "문서 및 자료관리", emoji: "📨", desc: "공문 수발, 법인 서류 발급, 공동인증서, 회의록", books: ["meetings"],
-    links: [["문서 수발 대장", "/ga/mail"], ["증빙·법인서류 발급", "/ga/issue"], ["공동인증서 관리", "/ga/certs"]], duties: [
+    links: [["공문서 수발대장", "/ga/mail"], ["우편물 관리대장", "/ga/post"], ["팩스 관리대장", "/ga/fax"], ["증빙·법인서류 발급", "/ga/issue"], ["공동인증서 관리", "/ga/certs"]], duties: [
     { task: "공문·우편·팩스 접수·발송, 회신 기한 관리", cycle: "매일" },
     { task: "등기부·납세증명 등 법인 서류 발급", cycle: "수시" },
     { task: "공동인증서 만료 확인·갱신", cycle: "매년" },

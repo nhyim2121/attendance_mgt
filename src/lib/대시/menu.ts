@@ -142,7 +142,9 @@ export const MENU: MenuArea[] = [
     groups: [
       dutyGroup("ga"),
       { label: "1. 문서 및 자료관리", items: [
-        { href: "/ga/mail", label: "문서 수발 대장", desc: "대내외 공문서·우편·팩스, 회신 기한" },
+        { href: "/ga/mail", label: "공문서 수발대장", desc: "대내외 공문서 접수·발송, 회신 기한" },
+        { href: "/ga/post", label: "우편물 관리대장", desc: "우편·등기·택배·퀵 수발, 배송 조회·요금" },
+        { href: "/ga/fax", label: "팩스 관리대장", desc: "팩스 수신·발신, 팩스번호·매수·스캔본" },
         { href: "/ga/issue", label: "증빙·법인서류 발급", desc: "등기부·납세증명 등 발급 기록" },
         { href: "/ga/certs", label: "공동인증서 관리", desc: "인증서 보관·만료 알림" },
         book("meetings"),
@@ -230,7 +232,7 @@ const gaBook = (key: string): MenuItem => book(key);
 /** 01 총무관리 업무 구분 11개: [아이디, 이름, 세부 업무, 만들 화면] (2026-12-15 사용자 표) */
 const GA11: [string, string, string, string[]][] = [
   ["ga-admin", "일반행정", "사내 공지, 공문 수발, 회의 운영, 방문객 응대, 의전", ["사내 공지", "회의록", "방문객 응대", "의전·행사 일정"]],
-  ["ga-doc", "문서관리", "공문서 등록, 문서번호 부여, 문서 보존·폐기, 문서중앙화", ["공문서 수발대장", "문서번호 발번", "보존·폐기 대장", "문서중앙화(폴더 규칙)"]],
+  ["ga-doc", "문서관리", "공문서 등록, 문서번호 부여, 문서 보존·폐기, 문서중앙화", ["문서번호 발번", "보존·폐기 대장", "문서중앙화(폴더 규칙)"]],
   ["ga-asset", "자산관리", "고정자산대장, 비품 지급·반납, 자산 실사, 불용자산 처리", ["자산관리대장", "지급·반납", "자산 실사", "불용 처리"]],
   ["ga-fac", "시설관리", "공장·사무동 유지보수, 전기·수도·통신, 시설점검", ["시설점검표", "유지보수 요청", "전기·수도·통신 요금"]],
   ["ga-car", "차량관리", "법인차량 운행일지, 보험, 정비, 자동차검사", ["차량운행일지", "차량 카드(보험·검사)", "정비 기록"]],
@@ -263,7 +265,13 @@ const FULL: MenuArea[] = [
         { href: "/ga/event", label: "사내 행사", desc: "송년회 등: 초대장 링크(구글 앱스 스크립트)로 받은 참석·가족 동반 답을 표로 집계 · 준비 인원·식대" },
         soonItem("ga-admin"),
       ] },
-      soonGroup("ga-doc"),
+      // 문서관리: 공문서 수발대장·우편물 관리대장·팩스 관리대장 (2026-12-21) + 나머지는 준비 중
+      { label: "문서관리", home: "/ga/mail", items: [
+        { href: "/ga/mail", label: "공문서 수발대장", desc: "대내외 공문서 접수·발송, 문서번호, 회신 기한" },
+        { href: "/ga/post", label: "우편물 관리대장", desc: "우편·등기·택배·퀵 수발, 받는 사람 전달, 배송 조회·요금" },
+        { href: "/ga/fax", label: "팩스 관리대장", desc: "팩스 수신·발신, 팩스번호·매수·스캔본" },
+        soonItem("ga-doc"),
+      ] },
       // 자산관리: 접견실 전시품 명판(2026-12-15) + 나머지는 준비 중
       { label: "자산관리", home: "/ga/showcase", items: [
         { href: "/ga/showcase", label: "접견실 전시품 명판", desc: "전시 부품 사진·명칭(한글·영문)·기능 → 자리표처럼 명판 인쇄 (200×80mm·100×60mm)", also: ["/ga/b/showcase"] },
@@ -313,7 +321,7 @@ const FULL: MenuArea[] = [
 /** 2026-12-15 사용자 결정: 근태·휴가(잔업·수당 계산 포함)만 남기고 모든 메뉴를 '첫 사용' 화면으로 되돌림.
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
-const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "자산관리", "차량관리", "복리후생"] };
+const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "문서관리", "자산관리", "차량관리", "복리후생"] };
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {
   const id = `${s.key}-${gi}`;
@@ -359,7 +367,7 @@ const EMOJI: Record<string, string> = {
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
-  "/ga/mail": "📨", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
+  "/ga/mail": "📨", "/ga/post": "📮", "/ga/fax": "📠", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",

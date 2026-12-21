@@ -10,7 +10,7 @@ import * as store from "../store";
 import { addDays, daysBetween, nowKst, parseTs, todayKst, weekday } from "../time";
 import { alertsOf as certAlerts, loadItems } from "../인증/cert";
 import { certAlert, loadCerts } from "../총무/issue";
-import { loadOpenMails, mailNo } from "../총무/mail";
+import { loadOpenMails, MAIL_BOOKS, mailHref, mailNo } from "../총무/mail";
 import { type Area, BOOKS, bookHref } from "../대장/books";
 import { alertsOf as rowAlerts, isClosed, rowName, type Row } from "../대장/logic";
 import { loadBooks } from "../대장/store";
@@ -112,8 +112,8 @@ export const todos = cache(async (admin: boolean): Promise<Todo[]> => {
       if (nd) out.push({ area: "ga", cat: "기한", icon: "/bid", title: `${b.name} · ${nd.label.split(" (")[0]}`, sub: `입찰관리 · ${nd.at}`, href: `/bid/item?id=${b.id}`, left: nd.left });
     }
     for (const m of mails) {
-      out.push({ area: "ga", cat: "문서", icon: "mail", title: `${m.party} ${m.title}`.trim(), sub: `문서 수발 대장 · ${mailNo(m)}${m.due ? "" : " · 처리 중"}`,
-        href: `/ga/mail?y=${m.year}&edit=${m.id}#form`, left: m.due ? daysBetween(today, m.due) : null });
+      out.push({ area: "ga", cat: "문서", icon: "mail", title: `${m.party} ${m.title}`.trim(), sub: `${MAIL_BOOKS[m.book].title} · ${mailNo(m)}${m.due ? "" : " · 처리 중"}`,
+        href: mailHref(m), left: m.due ? daysBetween(today, m.due) : null });
     }
     for (const c of items) for (const a of certAlerts(c, today)) {
       out.push({ area: "cert", cat: "만기·갱신", icon: "medal", title: `${c.name} ${a.label}`, sub: `인증 · ${a.day}`, href: `/cert/item?id=${c.id}`, left: a.left });
