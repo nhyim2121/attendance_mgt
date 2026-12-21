@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin, requirePerm } from "@/lib/auth";
 import { loadEventCfg, loadEventFixes, saveEventCfg, saveEventFixes } from "@/lib/총무/party";
 import { getSetting, setSetting } from "@/lib/store";
-import { emptyPrep, KINDS, PHASES, PREP_KEY, PST, RANKS, templateCheck, templateProg, type Prep, type PrepEvent, type PrepType } from "@/lib/총무/partyPrep";
+import { KINDS, normPrep, PREP_KEY, PST, RANKS, templateCheck, templateProg, type Prep, type PrepEvent, type PrepType } from "@/lib/총무/partyPrep";
 
 export async function saveEventSetup(url: string, deadline: string): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
@@ -44,7 +44,7 @@ const hm = (v: unknown) => { const s = str(v, 5); return /^\d\d:\d\d$/.test(s) ?
 const int = (v: unknown, lo: number, hi: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
 const pick = (v: unknown, list: readonly string[], def: string) => (list.includes(String(v)) ? String(v) : def);
 
-async function loadPrep(): Promise<Prep> { return { ...emptyPrep(), ...(await getSetting<Partial<Prep> | null>(PREP_KEY, null) ?? {}) }; }
+async function loadPrep(): Promise<Prep> { return normPrep(await getSetting<Partial<Prep> | null>(PREP_KEY, null)); }
 async function savePrep(p: Prep) { await setSetting(PREP_KEY, p); revalidatePath("/ga/event/prep"); }
 async function guard() { await requirePerm("update"); await requireAdmin(); }
 
@@ -55,7 +55,9 @@ export async function prepUpsert(type: PrepType, raw: Record<string, unknown>): 
   const id = str(raw.id, 40) || pid();
   if (type === "check") {
     const task = str(raw.task); if (!task) return { error: "할 일을 적어 주세요" };
-    const x = { id, phase: pick(raw.phase, PHASES, "D-7"), task, owner: str(raw.owner, 40), due: ymd(raw.due), done: !!raw.done, note: str(raw.note, 300) };
+    const cat = str(raw.cat, 30) || "기타";
+    if (!p.cats.includes(cat)) p.cats.push(cat);
+    const x = { id, cat, task, owner: str(raw.owner, 40), due: ymd(raw.due), done: !!raw.done, note: str(raw.note, 300) };
     p.check = p.check.some((c) => c.id === id) ? p.check.map((c) => (c.id === id ? x : c)) : [...p.check, x];
   } else if (type === "prog") {
     const title = str(raw.title); if (!title) return { error: "순서 이름을 적어 주세요" };
@@ -105,12 +107,34 @@ export async function prepSetEvent(ev: PrepEvent, shift: boolean): Promise<Res> 
   return { ok: `행사 정보를 저장했습니다${shift && diff ? ` · 기한 ${diff > 0 ? "+" : ""}${diff}일 옮김` : ""}` };
 }
 
+/** 체크리스트 구분 목록 고치기: rows = 새 순서대로 { from: 원래 이름(새 구분이면 ''), name: 새 이름 }.
+ *  이름을 바꾸면 그 구분의 할 일도 같이, 목록에서 빠진 구분의 할 일은 moveTo 구분으로 옮긴다 */
+export async function prepSetCats(rows: { from: string; name: string }[], moveTo: string): Promise<Res> {
+  await guard();
+  const p = await loadPrep();
+  const names = rows.map((r) => str(r.name, 30)).filter(Boolean);
+  if (!names.length) return { error: "구분이 하나는 있어야 합니다" };
+  if (new Set(names).size !== names.length) return { error: "같은 이름의 구분이 두 개 있습니다" };
+  const rename = new Map(rows.filter((r) => r.from && str(r.name, 30)).map((r) => [r.from, str(r.name, 30)]));
+  const target = names.includes(moveTo) ? moveTo : names[names.length - 1];
+  let moved = 0;
+  p.check = p.check.map((c) => {
+    const to = rename.get(c.cat);
+    if (to) return { ...c, cat: to };
+    moved++;
+    return { ...c, cat: target };
+  });
+  p.cats = names;
+  await savePrep(p);
+  return { ok: `구분을 저장했습니다${moved ? ` · 지운 구분의 할 일 ${moved}개를 '${target}'(으)로 옮김` : ""}` };
+}
+
 /** 기본 틀로 채우기 (비어 있는 목록만) */
 export async function prepSeed(): Promise<Res> {
   await guard();
   const p = await loadPrep();
   const added: string[] = [];
-  if (!p.check.length) { p.check = templateCheck(p.event.date, pid); added.push(`체크리스트 ${p.check.length}개`); }
+  if (!p.check.length) { p.check = templateCheck(p.event.date, pid); for (const c of p.check) if (!p.cats.includes(c.cat)) p.cats.push(c.cat); added.push(`체크리스트 ${p.check.length}개`); }
   if (!p.prog.length) { p.prog = templateProg(p.event.time, pid); added.push(`식순 ${p.prog.length}개`); }
   if (!added.length) return { error: "이미 채워져 있습니다" };
   await savePrep(p);

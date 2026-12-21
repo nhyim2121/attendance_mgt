@@ -14,9 +14,18 @@
 .gp-seed .ge-btn { margin-left: auto; }
 .gp-pbar { height: 5px; background: #fff; border-radius: 99px; overflow: hidden; margin: 0 4px 8px; } .gp-pbar i { display: block; height: 100%; border-radius: 99px; }
 
-.gp-lanes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.gp-cathead { display: flex; align-items: center; gap: 8px; margin: 4px 2px 8px; } .gp-cathead b { font-size: 15px; } .gp-cathead small { color: var(--mut); }
+.gp-cathead .ge-btn { margin: 0; background: #fff; color: var(--ink); box-shadow: 0 1px 3px #0001; }
+.gp-lanes { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.gp-lane { border-top: 4px solid var(--cc, #ccc); }
+.gp-soon { color: #c26a00; font-weight: 800; }
+.gp-cats { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; max-height: 50vh; overflow: auto; }
+.gp-catrow { display: grid; grid-template-columns: 12px 1fr auto 26px 26px 26px; gap: 6px; align-items: center; }
+.gp-catrow i { width: 12px; height: 12px; border-radius: 4px; } .gp-catrow small { color: var(--mut); font-size: 11.5px; white-space: nowrap; }
+.gp-catrow input, .gp-move select { font: inherit; border: 1.5px solid var(--line); border-radius: 9px; padding: 6px 9px; }
+.gp-catrow .gp-ic { width: 26px; height: 26px; } .gp-catrow .gp-ic:disabled { opacity: .3; cursor: default; }
+.gp-move { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--mut); margin-top: 10px; }
 .gp-lane { background: #ece3e6; border-radius: 14px; padding: 8px; min-height: 220px; }
-.gp-lane.now { background: #f9dfe5; box-shadow: inset 0 0 0 2px #a8324f; }
 .gp-lane h4 { margin: 2px 4px 4px; font-size: 13px; display: flex; align-items: center; gap: 6px; } .gp-lane h4 .n { margin-left: auto; font-size: 11px; color: #4e5968; }
 .gp-ph { display: inline-block; min-width: 38px; text-align: center; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 6px; color: #fff; }
 .gp-tc { background: #fff; border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; font-size: 12.5px; display: flex; gap: 6px; align-items: flex-start; box-shadow: 0 1px 2px #0001; }
@@ -58,14 +67,14 @@
 .gp-mgrid input, .gp-mgrid select { font: inherit; border: 1.5px solid var(--line); border-radius: 9px; padding: 7px 9px; color: var(--ink); }
 .gp-mfoot { display: flex; gap: 8px; margin-top: 12px; } .gp-mfoot .sp { flex: 1; }
 
-@media (max-width: 1300px) { .gp-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gp-bot { grid-template-columns: 1fr; } .gp-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1300px) { .gp-bot { grid-template-columns: 1fr; } .gp-kpis { grid-template-columns: repeat(3, 1fr); } }
 
 /* 인쇄: PrintFit이 A4 가로 한 장에 맞춘다. 넓은 화면 배치 그대로, 버튼은 숨김 */
-html.measuring .gp-lanes { grid-template-columns: repeat(6, minmax(0, 1fr)); } html.measuring .gp-bot { grid-template-columns: 1.25fr 1fr; } html.measuring .gp-kpis { grid-template-columns: repeat(5, 1fr); }
+html.measuring .gp-lanes { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } html.measuring .gp-cathead { display: none; } html.measuring .gp-bot { grid-template-columns: 1.25fr 1fr; } html.measuring .gp-kpis { grid-template-columns: repeat(5, 1fr); }
 html.measuring .gp-lane { min-height: 0; } html.measuring .gp-a, html.measuring .gp-add { display: none !important; }
 html.measuring .gp .ge-top .ge-btn, html.measuring .gp .print-ctl { display: none !important; }
 @media print {
-  .gp-lanes { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gp-bot { grid-template-columns: 1.25fr 1fr; } .gp-kpis { grid-template-columns: repeat(5, 1fr); }
+  .gp-lanes { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } .gp-bot { grid-template-columns: 1.25fr 1fr; } .gp-kpis { grid-template-columns: repeat(5, 1fr); }
   .gp-lane { min-height: 0; } .gp-a, .gp-add, .gp-modal { display: none !important; }
   .gp .ge-top .ge-btn, .gp .print-ctl { display: none !important; }
   .gp-card, .gp-kpi { box-shadow: none; border: 1px solid var(--line); }
