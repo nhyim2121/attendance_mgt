@@ -27,7 +27,7 @@ export const saveEventCfg = (c: EventCfg) => setSetting(EVENT_KEY, c);
 /** 관리자가 사이트에서 직접 고친 참석/불참 (2026-12-21). 시트 답 위에 덮어쓴다 — 시트는 그대로, 지우면 시트 답으로 돌아감.
  *  열쇠는 띄어쓰기 뺀 이름. 답 안 한 직원도 고치면 줄이 생긴다(g·d는 그때 쓰려고 함께 저장). */
 export const EVENT_FIX_KEY = "ga_event_fix";
-export interface EventFix { a: "참석" | "불참"; n: string; g: string; d: string; at: string }
+export interface EventFix { a: "참석" | "불참"; n: string; g: string; d: string; at: string; f?: number } // f: 고친 가족 수 (없으면 시트 그대로)
 export type EventFixes = Record<string, EventFix>;
 export const loadEventFixes = () => getSetting<EventFixes>(EVENT_FIX_KEY, {});
 export const saveEventFixes = (f: EventFixes) => setSetting(EVENT_FIX_KEY, f);

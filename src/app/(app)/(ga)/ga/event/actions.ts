@@ -16,17 +16,18 @@ export async function saveEventSetup(url: string, deadline: string): Promise<{ o
   return { ok: "저장했습니다" };
 }
 
-/** 참석/불참 직접 고치기. a가 null이면 고친 것을 지우고 시트 답으로 되돌린다 */
-export async function setEventAnswer(name: string, a: "참석" | "불참" | null, g: string, d: string): Promise<{ ok?: string; error?: string }> {
+/** 참석/불참·가족 수 직접 고치기. a가 null이면 고친 것을 지우고 시트 답으로 되돌린다. f: 가족 수 (null이면 시트 그대로) */
+export async function setEventAnswer(name: string, a: "참석" | "불참" | null, g: string, d: string, f: number | null = null): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
   await requireAdmin();
   const n = name.trim(), k = n.replace(/\s+/g, "");
   if (!k) return { error: "이름이 없습니다" };
   if (a !== null && a !== "참석" && a !== "불참") return { error: "참석 또는 불참만 고를 수 있습니다" };
+  if (f !== null && !(Number.isInteger(f) && f >= 0 && f <= 20)) return { error: "가족 수는 0~20명으로 적어 주세요" };
   const fx = await loadEventFixes();
   if (a === null) delete fx[k];
-  else fx[k] = { a, n, g: String(g || "본사"), d: String(d || ""), at: new Date().toISOString() };
+  else fx[k] = { a, n, g: String(g || "본사"), d: String(d || ""), at: new Date().toISOString(), ...(a === "참석" && f !== null ? { f } : {}) };
   await saveEventFixes(fx);
   revalidatePath("/ga/event");
-  return { ok: a === null ? `${n}: 시트 답으로 되돌렸습니다` : `${n}: ${a}(으)로 고쳤습니다` };
+  return { ok: a === null ? `${n}: 시트 답으로 되돌렸습니다` : `${n}: ${a}${a === "참석" && f !== null ? ` · 가족 ${f}명` : ""}(으)로 고쳤습니다` };
 }

@@ -59,25 +59,37 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
   }, [cfg.url, router]);
 
   const lf = left(cfg.deadline, now);
+  // 시트에 들어온 원래 답 (같은 이름이 두 번이면 나중 것)
+  const orig = useMemo(() => new Map(data.rows.map((r) => [norm(r.n), r])), [data.rows]);
   const rows = useMemo(() => {
     const used = new Set<string>();
+    // 가족 수를 고치면 시트의 가족 이름은 앞에서부터 남기고, 늘린 만큼은 '이름 미정'
+    const fit = (c: [string, string][], f?: number): [string, string][] => f === undefined ? c : f <= c.length ? c.slice(0, f) : [...c, ...Array.from({ length: f - c.length }, () => ["이름 미정", "가족"] as [string, string])];
+    const note = (o: { a: string; c: [string, string][] } | undefined, f: { a: string; f?: number }) => [
+      (o?.a ?? "답 없음") !== f.a ? `원래 ${o?.a ?? "답 없음"}` : "",
+      f.f !== undefined && f.f !== (o?.a === "참석" ? o.c.length : 0) ? `원래 가족 ${o?.a === "참석" ? o.c.length : 0}` : "",
+    ].filter(Boolean).join(" · ") || "직접 고침";
     const out: EventRow[] = data.rows.map((r) => {
       const k = norm(r.n), f = fx[k];
       if (!f) return r;
       used.add(k);
-      return { ...r, a: f.a, c: f.a === "불참" ? [] : r.c, x: r.a };
+      return { ...r, a: f.a, c: f.a === "불참" ? [] : fit(r.a === "참석" ? r.c : [], f.f), x: note(r, f) };
     });
     // 답 안 한 직원을 고친 것 → 줄을 하나 만든다
-    for (const [k, f] of Object.entries(fx)) if (!used.has(k)) out.push({ t: "", g: f.g, d: f.d, n: f.n, a: f.a, c: [], m: "", x: "답 없음" });
+    for (const [k, f] of Object.entries(fx)) if (!used.has(k)) out.push({ t: "", g: f.g, d: f.d, n: f.n, a: f.a, c: f.a === "불참" ? [] : fit([], f.f), m: "", x: note(undefined, f) });
     return out;
   }, [data.rows, fx]);
 
-  function setAns(name: string, a: "참석" | "불참" | null, g: string, d: string) {
-    const k = norm(name);
-    setFx((p) => { const n = { ...p }; if (a) n[k] = { a, n: name, g, d, at: "" }; else delete n[k]; return n; });
+  /** 참석/불참(a)·가족 수(fam)를 고친다. 결과가 시트 답과 같아지면 고친 것을 지운다 */
+  function setAns(name: string, a: "참석" | "불참" | null, g: string, d: string, fam?: number) {
+    const k = norm(name), o = orig.get(k);
+    let f: number | null = a === "참석" ? (fam ?? fx[k]?.f ?? null) : null;
+    if (a && f !== null && o?.a === "참석" && f === o.c.length) f = null;
+    if (a && o && o.a === a && f === null) a = null; // 원래대로 돌아옴
+    setFx((p) => { const n = { ...p }; if (a) n[k] = { a, n: name, g, d, at: "", ...(f !== null ? { f } : {}) }; else delete n[k]; return n; });
     setSaving(k);
     start(async () => {
-      const r = await setEventAnswer(name, a, g, d);
+      const r = await setEventAnswer(name, a, g, d, f);
       setMsg(r.error ?? r.ok ?? "");
       setSaving("");
       router.refresh();
@@ -270,9 +282,14 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
                         onClick={() => r.a !== v && setAns(r.n, v, r.g, r.d)}>{v}</button>
                     ))}
                   </span>
-                  {r.x && <button className="ge-fix" disabled={busy} title={`사이트에서 직접 고침 · 원래 답: ${r.x} — 누르면 원래 답으로`} onClick={() => setAns(r.n, null, r.g, r.d)}>✎ 원래 {r.x} ↺</button>}
+                  {r.x && <button className="ge-fix" disabled={busy} title={`사이트에서 직접 고침 · ${r.x} — 누르면 시트의 원래 답으로`} onClick={() => setAns(r.n, null, r.g, r.d)}>✎ {r.x} ↺</button>}
                 </td>
-                <td className="c">{r.a === "참석" ? r.c.length : "-"}</td>
+                <td className="c">{r.a === "참석" ? (
+                  <span className={`ge-num${saving === norm(r.n) ? " busy" : ""}`} aria-label={`${r.n} 가족 수`}>
+                    <button disabled={busy || !r.c.length} onClick={() => setAns(r.n, "참석", r.g, r.d, r.c.length - 1)} aria-label="가족 한 명 빼기">−</button>
+                    <b>{r.c.length}</b>
+                    <button disabled={busy || r.c.length >= 20} onClick={() => setAns(r.n, "참석", r.g, r.d, r.c.length + 1)} aria-label="가족 한 명 더하기">＋</button>
+                  </span>) : "-"}</td>
                 <td className="w">{r.c.length ? r.c.map((c, j) => <span key={j}>{j ? ", " : ""}{c[0]} <span className="m">({c[1]})</span></span>) : <span className="m">-</span>}</td>
                 <td className="c"><b>{r.a === "참석" ? 1 + r.c.length : 0}</b></td><td className="m w memo">{r.m}</td>
               </tr>
