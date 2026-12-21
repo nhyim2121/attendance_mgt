@@ -3,6 +3,7 @@
  *  위: 총 인원·답한 사람·참석·가족·불참·답 안 함 / 소속별·부서별·준비 계획·답 안 한 직원 / 아래: 응답 표.
  *  마감이 지나면 답 안 한 직원은 불참으로 센다. 연결 설정: 앱스 스크립트 파일 복사 → 웹 앱 주소 저장. */
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { EventData, EventFixes, EventRow } from "@/lib/총무/party";
 import { saveEventSetup, setEventAnswer } from "./actions";
@@ -37,6 +38,8 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
   const [buf, setBuf] = useState(10);
   const [meal, setMeal] = useState(35000);
   const [per, setPer] = useState(8);
+  // 인쇄 모양: 명단만(roster) / 화면 전체(dash, Ctrl+P도 이쪽). 명단을 몇 단으로 나눌지가 달라진다
+  const [pmode, setPmode] = useState<"roster" | "dash">("dash");
   // 직접 고친 참석/불참: 누르면 바로 화면에 반영하고(먼저 보여 주기) 저장 뒤 서버 값으로 맞춘다
   const [fx, setFx] = useState(fixes);
   const [saving, setSaving] = useState("");
@@ -144,15 +147,18 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
       .sort((x, y) => gi(x.g) - gi(y.g) || (x.d || "힣").localeCompare(y.d || "힣", "ko") || x.n.localeCompare(y.n, "ko"));
   }, [rows, s.none, flt, q, lf.closed]);
   const rSum = { me: roster.filter((r) => r.a === "참석").length, fam: roster.reduce((n, r) => n + r.c.length, 0), no: roster.filter((r) => r.a.startsWith("불참")).length, none: roster.filter((r) => r.a === "답 없음").length };
-  // 한 장에 맞추기: 사람이 많으면 2~3단으로 나눠 A4 가로에, 적으면 1단으로 A4 세로에 (크기는 PrintFit이 꽉 차게 맞춤)
-  const nCol = roster.length <= 34 ? 1 : roster.length <= 80 ? 2 : 3;
+  // 한 장에 맞추기 (크기는 PrintFit이 꽉 차게 맞춤)
+  // 명단만: 적으면 1단 A4 세로, 많으면 2~3단 A4 가로 / 화면 인쇄: 위에 집계가 있어 자리가 적으니 한 단 더 나눠 A4 가로
+  const n = roster.length;
+  const nCol = pmode === "roster" ? (n <= 34 ? 1 : n <= 80 ? 2 : 3) : (n <= 12 ? 1 : n <= 36 ? 2 : n <= 90 ? 3 : 4);
   const chunks = Array.from({ length: nCol }, (_, i) => roster.slice(Math.ceil((roster.length / nCol) * i), Math.ceil((roster.length / nCol) * (i + 1))));
 
   function printRoster() {
     const h = document.documentElement;
+    flushSync(() => setPmode("roster")); // 단 수를 명단용으로 바꾼 뒤에 인쇄 (PrintFit이 그 모양으로 잰다)
     h.classList.add("ge-roster");
-    h.setAttribute("data-print", nCol === 1 ? "port" : "land");
-    const off = () => { h.classList.remove("ge-roster"); h.removeAttribute("data-print"); window.removeEventListener("afterprint", off); };
+    h.setAttribute("data-print", n <= 34 ? "port" : "land");
+    const off = () => { h.classList.remove("ge-roster"); h.removeAttribute("data-print"); setPmode("dash"); window.removeEventListener("afterprint", off); };
     window.addEventListener("afterprint", off);
     window.print();
   }
@@ -247,14 +253,15 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
         </div>
         <div className="ge-box ge-plan"><h3>준비 계획</h3>
           <div><span>총 인원</span><b>{s.tot}명</b></div>
-          <div><span>여유분</span><span><input type="number" value={buf} onChange={(e) => setBuf(+e.target.value || 0)} /> %</span></div>
+          <div><span>여유분</span><span><input type="number" value={buf} onChange={(e) => setBuf(+e.target.value || 0)} /><em className="pv">{buf}</em> %</span></div>
           <div><span>준비 인원 (식사·좌석)</span><b>{need}명</b></div>
-          <div><span>테이블 (<input type="number" value={per} onChange={(e) => setPer(Math.max(1, +e.target.value || 1))} style={{ width: 44 }} />인)</span><b>{Math.ceil(need / per)}개</b></div>
-          <div><span>1인 식대</span><span><input type="number" value={meal} step={1000} onChange={(e) => setMeal(+e.target.value || 0)} /> 원</span></div>
+          <div><span>테이블 (<input type="number" value={per} onChange={(e) => setPer(Math.max(1, +e.target.value || 1))} style={{ width: 44 }} /><em className="pv">{per}</em>인)</span><b>{Math.ceil(need / per)}개</b></div>
+          <div><span>1인 식대</span><span><input type="number" value={meal} step={1000} onChange={(e) => setMeal(+e.target.value || 0)} /><em className="pv">{won(meal)}</em> 원</span></div>
           <div className="tot"><span>예상 식대</span><span>{won(need * meal)}원</span></div>
         </div>
         <div className="ge-box"><h3>답 안 한 직원 <small>{s.none.length}명 · 직원 명부 기준{lf.closed ? " · 불참 처리" : ""}</small></h3>
           {s.noneBy.length ? <div className="ge-none">{s.noneBy.map(([d, ns]) => <p key={d}><b>{d}</b> {ns.map((n, j) => <span key={n}>{j ? ", " : ""}<button className="ge-lnk" title="아래 표에서 참석/불참 고르기" onClick={() => { setFlt("답 없음"); setQ(n); }}>{n}</button></span>)}</p>)}</div> : <p className="ge-note">모두 답했습니다 🎉</p>}
+          {s.none.length > 0 && <p className="ge-note pv-only">{roster.some((r) => r.a.includes("답 없음")) ? <>이름은 아래 명단에 &lsquo;{lf.closed ? "불참(답 없음)" : "답 없음"}&rsquo;으로 들어 있습니다.</> : <>({fltName} 명단이라 이름은 빠졌습니다)</>}</p>}
           <p className="ge-note">이름을 누르면 아래 표에서 참석/불참을 직접 고를 수 있습니다. 이름이 명부와 똑같아야 맞춰집니다. 위원은 명부에 없어 빠집니다.</p>
         </div>
       </div>
@@ -299,7 +306,7 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
         </table>
       </div>
 
-      {/* 인쇄용 명단 (명단 인쇄 때만 보임) */}
+      {/* 인쇄용 명단: 명단 인쇄 때는 이것만, 화면 인쇄(Ctrl+P) 때는 긴 응답 표 대신 집계 아래에 (한 장에 맞추려고) */}
       <div className="ge-rs" data-maxz="1.5">
         <div className="ge-rs-h">
           <h2>2026 송년회 참석 명단 <small>({fltName})</small></h2>

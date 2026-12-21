@@ -79,15 +79,29 @@
 .ge .ge-rs tr.x td { color: #98a2b3; }
 html.ge-roster.measuring .ge > :not(.ge-rs) { display: none !important; }
 html.ge-roster.measuring .ge-rs { display: block; }
-html.measuring .ge-top .ge-btn, html.measuring .ge-top .ge-st, html.measuring .ge-setup, html.measuring .ge-msg, html.measuring .ge-tbar { display: none !important; }
+.ge-plan .pv { display: none; font-style: normal; font-weight: 700; } .ge-note.pv-only { display: none; }
+/* 인쇄: 답 안 한 직원 이름은 아래 명단에 있으니 칸에서는 빼고 한 줄 안내만 */
+html.measuring:not(.ge-roster) .ge-none, html.measuring:not(.ge-roster) .ge-none ~ .ge-note:not(.pv-only) { display: none; } html.measuring .ge-note.pv-only { display: block; }
+/* 인쇄 모양 재기(PrintFit .measuring)와 실제 인쇄를 똑같이: 화면 인쇄는 긴 응답 표 대신 여러 단 명단, 버튼·입력 칸 숨김, 칸 배치는 넓은 화면 그대로 */
+html.measuring .ge-top .ge-btn, html.measuring .ge-top .ge-st, html.measuring .ge-setup, html.measuring .ge-msg, html.measuring .ge-tbar, html.measuring .ge-tbl, html.measuring .ge-plan input { display: none !important; }
+html.measuring .ge-plan .pv { display: inline; }
+html.measuring .ge-rs { display: block; }
+html.measuring .ge { max-width: none; font-size: 12px; }
+html.measuring .ge-grid { grid-template-columns: 1fr 1fr 1fr 1.3fr; } html.measuring .ge-kpis { grid-template-columns: repeat(6, 1fr); }
+html.measuring .ge-kpi span { font-size: 24px; }
+html.measuring .ge-kpi, html.measuring .ge-box, html.measuring .ge-info { box-shadow: none; border: 1px solid var(--line); }
 html.measuring .ge-none { max-height: none; }
+html.measuring:not(.ge-roster) .ge-rs { margin-top: 10px; } html.measuring:not(.ge-roster) .ge-rs-h h2 { font-size: 16px; }
 @media print {
   @page { size: A4 landscape; margin: 6mm; }
   html.ge-roster .ge > :not(.ge-rs) { display: none !important; }
   html.ge-roster .ge-rs { display: block; }
   html.ge-roster .ge { max-width: none; }
   .ge-rs * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .ge-top .ge-btn, .ge-top .ge-st, .ge-setup, .ge-msg, .ge-tbar, .ge-plan input { display: none !important; }
+  .ge-top .ge-btn, .ge-top .ge-st, .ge-setup, .ge-msg, .ge-tbar, .ge-plan input, .ge-tbl { display: none !important; }
+  .ge-plan .pv { display: inline; } .ge-note.pv-only { display: block; }
+  html:not(.ge-roster) .ge-none, html:not(.ge-roster) .ge-none ~ .ge-note:not(.pv-only) { display: none !important; }
+  .ge-rs { display: block; } html:not(.ge-roster) .ge-rs { margin-top: 10px; } html:not(.ge-roster) .ge-rs-h h2 { font-size: 16px; }
   .ge { max-width: none; font-size: 12px; }
   .ge-kpi, .ge-box, .ge-tbl, .ge-info { box-shadow: none; border: 1px solid var(--line); }
   .ge-kpi span { font-size: 24px; } .ge-grid { grid-template-columns: 1fr 1fr 1fr 1.3fr; } .ge-kpis { grid-template-columns: repeat(6, 1fr); }
