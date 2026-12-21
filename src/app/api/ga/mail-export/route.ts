@@ -36,7 +36,8 @@ export async function GET(req: NextRequest) {
   });
   widths.forEach((w, i) => (ws.getColumn(i + 1).width = w));
   for (const x of rows) {
-    ws.addRow([mail.mailNo(x), x.day, x.dir, x.kind, x.party, x.title, x.pages !== null ? `${x.refNo} (${x.pages}장)`.trim() : x.refNo, x.route, x.status, x.due ?? "", x.replyOf ? nos.get(x.replyOf) ?? "" : "", x.cost ?? "", x.note,
+    ws.addRow([mail.mailNo(x), x.day, x.dir, x.kind, x.party, x.title, x.pages !== null ? `${x.refNo} (${x.pages}장)`.trim() : x.refNo,
+      x.owner ? `담당 ${x.owner}${x.route ? ` · ${x.route}` : ""}` : x.route, x.book === "doc" && x.dir === "수신" ? mail.STAGE_LABEL[x.stage] : x.status, x.due ?? "", x.replyOf ? nos.get(x.replyOf) ?? "" : "", x.cost ?? "", x.note,
       (files.get(mail.mailRef(x.id)) ?? []).length || ""]);
   }
   const thin = { style: "thin" as const, color: { argb: "FFBBBBBB" } };

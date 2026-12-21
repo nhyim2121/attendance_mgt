@@ -3,8 +3,8 @@
 import "server-only";
 import { createClient } from "../supabase/server";
 import type { DateStr } from "../time";
-import { type BookKey, MAIL_BOOKS } from "./mailBooks";
-export { type BookKey, MAIL_BOOKS } from "./mailBooks";
+import { type BookKey, MAIL_BOOKS, mailNo, type Stage } from "./mailBooks";
+export { type BookKey, MAIL_BOOKS, mailNo, type Stage, STAGES, STAGE_LABEL } from "./mailBooks";
 
 export const DIRS = ["수신", "발신"] as const;
 export const STATUSES = ["처리 중", "완료"] as const;
@@ -17,12 +17,16 @@ export interface Mail {
   cost: number | null;    // 발송 요금(원)
   batch: string;          // 엑셀에서 가져온 묶음 이름 (직접 적은 것은 빈칸)
   pages: number | null;   // 팩스 매수
+  // 받은 공문 처리 흐름 (공문서 수발대장)
+  stage: Stage;           // 접수 → 담당 → 처리 → 완료 (비어 있던 줄은 status로 짐작)
+  owner: string;          // 담당: '공사팀 김과장'
+  needReply: boolean;     // 회신 필요 / 참고만
+  assignedOn: DateStr | null; startedOn: DateStr | null; doneOn: DateStr | null;
 }
 export interface GaFile { id: number; ref: string; fileName: string; mime: string; size: number; createdAt: string }
-export type MailInput = Omit<Mail, "id" | "year" | "seq" | "batch">;
+type Flow = "stage" | "owner" | "needReply" | "assignedOn" | "startedOn" | "doneOn";
+export type MailInput = Omit<Mail, "id" | "year" | "seq" | "batch" | Flow> & Partial<Pick<Mail, Flow>>;
 
-/** 대장 번호: 2026-공문-수신-001 */
-export const mailNo = (m: Pick<Mail, "book" | "year" | "dir" | "seq">) => `${m.year}-${MAIL_BOOKS[m.book]?.prefix ?? "문서"}-${m.dir}-${String(m.seq).padStart(3, "0")}`;
 /** 그 줄을 고치는 화면 주소 */
 export const mailHref = (m: Pick<Mail, "book" | "year" | "id">) => `${MAIL_BOOKS[m.book]?.href ?? "/ga/mail"}?y=${m.year}&edit=${m.id}#form`;
 export const mailRef = (id: number) => `mail:${id}`;
@@ -31,15 +35,22 @@ type Row = {
   id: number; book: BookKey; dir: Dir; year: number; seq: number; day: string; kind: string; party: string; title: string;
   ref_no: string; route: string; status: string; due: string | null; note: string;
   reply_of: number | null; cost: number | null; batch: string; pages: number | null;
+  stage: Stage | null; owner: string; need_reply: boolean; assigned_on: string | null; started_on: string | null; done_on: string | null;
 };
-const COLS = "id, book, dir, year, seq, day, kind, party, title, ref_no, route, status, due, note, reply_of, cost, batch, pages";
+const COLS = "id, book, dir, year, seq, day, kind, party, title, ref_no, route, status, due, note, reply_of, cost, batch, pages, stage, owner, need_reply, assigned_on, started_on, done_on";
 const toMail = (r: Row): Mail => ({
   id: r.id, book: r.book, dir: r.dir, year: r.year, seq: r.seq, day: r.day, kind: r.kind, party: r.party, title: r.title,
   refNo: r.ref_no, route: r.route, status: r.status, due: r.due, note: r.note, replyOf: r.reply_of, cost: r.cost, batch: r.batch, pages: r.pages,
+  stage: r.stage ?? (r.status === "완료" ? "완료" : "처리"), owner: r.owner ?? "", needReply: r.need_reply ?? true,
+  assignedOn: r.assigned_on, startedOn: r.started_on, doneOn: r.done_on,
 });
 const toRow = (m: MailInput) => ({
   book: m.book, dir: m.dir, day: m.day, kind: m.kind, party: m.party, title: m.title, ref_no: m.refNo, route: m.route,
   status: m.status, due: m.due, note: m.note, reply_of: m.dir === "발신" ? m.replyOf : null, cost: m.cost, pages: m.pages,
+  ...(m.stage !== undefined ? { stage: m.stage, status: m.stage === "완료" ? "완료" : "처리 중" } : {}),
+  ...(m.owner !== undefined ? { owner: m.owner } : {}), ...(m.needReply !== undefined ? { need_reply: m.needReply } : {}),
+  ...(m.assignedOn !== undefined ? { assigned_on: m.assignedOn } : {}), ...(m.startedOn !== undefined ? { started_on: m.startedOn } : {}),
+  ...(m.doneOn !== undefined ? { done_on: m.doneOn } : {}),
 });
 
 function check<T>(res: { data: T; error: { message: string } | null }, what: string): T {
@@ -120,9 +131,30 @@ export async function updateMail(id: number, m: MailInput): Promise<Mail> {
 async function closeReplied(m: Mail): Promise<Mail> {
   if (m.dir === "발신" && m.replyOf) {
     const sb = await createClient();
-    check(await sb.from("ga_mail").update({ status: "완료", updated_at: new Date().toISOString() }).eq("id", m.replyOf).eq("status", "처리 중"), "회신한 문서 완료 처리");
+    check(await sb.from("ga_mail").update({ status: "완료", stage: "완료", done_on: m.day, updated_at: new Date().toISOString() })
+      .eq("id", m.replyOf).eq("status", "처리 중"), "회신한 문서 완료 처리");
   }
   return m;
+}
+
+/** 받은 공문의 단계 바꾸기 (담당 정하기·처리 시작·완료·되돌리기). 날짜는 그 단계에 처음 들어온 날. */
+export async function setStage(id: number, stage: Stage, day: DateStr, patch: { owner?: string; due?: DateStr | null; needReply?: boolean; route?: string } = {}): Promise<Mail> {
+  const sb = await createClient();
+  const old = await loadMail(id);
+  if (!old) throw new Error("문서가 없습니다.");
+  const rank = (s: Stage) => ["접수", "담당", "처리", "완료"].indexOf(s);
+  const upd: Record<string, unknown> = { stage, status: stage === "완료" ? "완료" : "처리 중", updated_at: new Date().toISOString() };
+  if (rank(stage) >= 1 && !old.assignedOn) upd.assigned_on = day;
+  if (rank(stage) >= 2 && !old.startedOn) upd.started_on = day;
+  if (stage === "완료") upd.done_on = old.doneOn ?? day;
+  if (rank(stage) < 1) upd.assigned_on = null;
+  if (rank(stage) < 2) upd.started_on = null;
+  if (stage !== "완료") upd.done_on = null;
+  if (patch.owner !== undefined) upd.owner = patch.owner;
+  if (patch.due !== undefined) upd.due = patch.due;
+  if (patch.needReply !== undefined) upd.need_reply = patch.needReply;
+  if (patch.route !== undefined) upd.route = patch.route;
+  return toMail(check(await sb.from("ga_mail").update(upd).eq("id", id).select(COLS).single(), "단계 바꾸기") as Row);
 }
 
 /** id들의 대장 번호 (다른 해 문서를 가리킬 때) */
@@ -188,7 +220,7 @@ export async function undoImport(batch: string): Promise<void> {
 
 export async function setMailStatus(id: number, status: string): Promise<void> {
   const sb = await createClient();
-  check(await sb.from("ga_mail").update({ status, updated_at: new Date().toISOString() }).eq("id", id), "처리 상태 바꾸기");
+  check(await sb.from("ga_mail").update({ status, stage: status === "완료" ? "완료" : "처리", updated_at: new Date().toISOString() }).eq("id", id), "처리 상태 바꾸기");
 }
 
 export async function deleteMail(id: number): Promise<void> {
@@ -254,7 +286,7 @@ export function filterMails(list: Mail[], f: MailFilter): Mail[] {
   const q = f.q.toLowerCase();
   return list.filter((x) => (!f.m || x.day.slice(5, 7) === f.m) && (!f.dir || x.dir === f.dir) && (!f.kind || x.kind === f.kind)
     && (!f.open || x.status === "처리 중")
-    && (!q || [mailNo(x), x.party, x.title, x.refNo, x.route, x.note].some((s) => s.toLowerCase().includes(q))));
+    && (!q || [mailNo(x), x.party, x.title, x.refNo, x.route, x.note, x.owner].some((s) => s.toLowerCase().includes(q))));
 }
 
 /** 첨부의 ref 바꾸기 (예: 지원사업 자료 이름을 고칠 때 파일도 따라가게) */

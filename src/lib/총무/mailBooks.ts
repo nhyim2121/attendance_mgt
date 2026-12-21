@@ -58,3 +58,16 @@ export const MAIL_BOOKS: Record<BookKey, MailBook> = {
 };
 export const BOOK_KEYS = Object.keys(MAIL_BOOKS) as BookKey[];
 export const isBookKey = (s: unknown): s is BookKey => typeof s === "string" && s in MAIL_BOOKS;
+
+/** 대장 번호. 공문서는 받은 것 2026-접수-001, 보낸 것(회사 문서번호) 에쓰엔-2026-001, 나머지 2026-우편-수신-001 */
+export const DOC_OUT_PREFIX = "에쓰엔";
+export function mailNo(m: { book: BookKey; year: number; dir: string; seq: number }): string {
+  const n = String(m.seq).padStart(3, "0");
+  if (m.book === "doc") return m.dir === "수신" ? `${m.year}-접수-${n}` : `${DOC_OUT_PREFIX}-${m.year}-${n}`;
+  return `${m.year}-${MAIL_BOOKS[m.book]?.prefix ?? "문서"}-${m.dir}-${n}`;
+}
+
+/** 받은 공문 처리 흐름 */
+export const STAGES = ["접수", "담당", "처리", "완료"] as const;
+export type Stage = (typeof STAGES)[number];
+export const STAGE_LABEL: Record<Stage, string> = { 접수: "접수", 담당: "담당 지정", 처리: "처리 중", 완료: "완료" };

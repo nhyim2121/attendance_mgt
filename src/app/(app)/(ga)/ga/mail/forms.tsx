@@ -16,7 +16,7 @@ export interface MailFormValue {
 export interface ReplyOption { id: number; no: string; party: string; title: string; open: boolean }
 
 /** 새로 적기 / 고치기 */
-export function MailForm({ book, v, parties, back, replies }: { book: BookKey; v: MailFormValue; parties: string[]; back: string; replies: ReplyOption[] }) {
+export function MailForm({ book, v, parties, back, replies, fixedDir }: { book: BookKey; v: MailFormValue; parties: string[]; back: string; replies: ReplyOption[]; fixedDir?: string }) {
   const cfg = MAIL_BOOKS[book];
   const [r, action, pending] = useActionState(saveMail, null);
   const [dir, setDir] = useState(v.dir);
@@ -29,7 +29,7 @@ export function MailForm({ book, v, parties, back, replies }: { book: BookKey; v
       <input type="hidden" name="back" value={back} />
       <input type="hidden" name="book" value={book} />
       <div className="row end">
-        <div className="field">구분
+        {fixedDir ? <input type="hidden" name="dir" value={fixedDir} /> : <div className="field">구분
           <div className="seg">
             {["수신", "발신"].map((d) => (
               <label key={d} className={dir === d ? "on" : ""}>
@@ -37,7 +37,7 @@ export function MailForm({ book, v, parties, back, replies }: { book: BookKey; v
               </label>
             ))}
           </div>
-        </div>
+        </div>}
         {cfg.kindLabel && (
           <label className="field">{cfg.kindLabel}
             <select name="kind" defaultValue={cfg.kinds.includes(v.kind) ? v.kind : cfg.kinds[0]}>{cfg.kinds.map((k) => <option key={k}>{k}</option>)}</select>
@@ -72,10 +72,10 @@ export function MailForm({ book, v, parties, back, replies }: { book: BookKey; v
           <input type="text" name="route" defaultValue={v.route} placeholder={inbound ? cfg.routeInHint : cfg.routeOutHint} />
         </label>
         {!inbound && cfg.cost && <label className="field" style={{ width: 110 }}>발송 요금(원)<input type="text" inputMode="numeric" name="cost" defaultValue={v.cost} placeholder="예: 3530" /></label>}
-        <label className="field">상태
+        {fixedDir === "발신" ? <input type="hidden" name="status" value="완료" /> : <label className="field">상태
           <select name="status" defaultValue={v.status}><option>완료</option><option>처리 중</option></select>
-        </label>
-        {cfg.reply && <label className="field">회신 기한 <span className="muted">(있으면)</span><input type="date" name="due" defaultValue={v.due} /></label>}
+        </label>}
+        {cfg.reply && fixedDir !== "발신" && <label className="field">회신 기한 <span className="muted">(있으면)</span><input type="date" name="due" defaultValue={v.due} /></label>}
         <label className="field" style={{ flex: 1, minWidth: 160 }}>메모<input type="text" name="note" defaultValue={v.note} /></label>
       </div>
       <div className="row end">
