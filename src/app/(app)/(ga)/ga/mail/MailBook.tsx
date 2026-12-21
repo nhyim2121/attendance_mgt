@@ -8,7 +8,7 @@ import { ParamSelect } from "@/components/ParamControls";
 import { Metric } from "@/components/ui";
 import { requireAdminPage } from "@/lib/auth";
 import * as mail from "@/lib/총무/mail";
-import { BOOK_KEYS, type BookKey, MAIL_BOOKS } from "@/lib/총무/mailBooks";
+import { type BookKey, MAIL_BOOKS } from "@/lib/총무/mailBooks";
 import { addDays, dayLabel, todayKst } from "@/lib/time";
 import { AttachBtn, DeleteFile, DeleteMail, ImportForm, MailForm, type MailFormValue, StatusBtn, UndoImport } from "./forms";
 
@@ -67,10 +67,6 @@ export default async function MailBook({ book, searchParams }: { book: BookKey; 
   return (
     <>
       <PageHead href={href} desc={<>{cfg.desc} 번호는 해마다 받은 것·보낸 것 따로 자동으로 매겨집니다(예: {mail.mailNo({ book, year: f.y, dir: "수신", seq: 1 })}).</>} />
-
-      <nav className="tabs noprint" aria-label="문서관리 대장">
-        {BOOK_KEYS.map((k) => <Link key={k} href={MAIL_BOOKS[k].href} className={k === book ? "on" : ""}>{MAIL_BOOKS[k].title}</Link>)}
-      </nav>
 
       <div className="card" id="form">
         <div className="card-title">{editing ? `${mail.mailNo(editing)} 고치기` : copying ? `${mail.mailNo(copying)} 처럼 새로 적기` : "새로 적기"}</div>

@@ -266,7 +266,7 @@ const FULL: MenuArea[] = [
         soonItem("ga-admin"),
       ] },
       // 문서관리: 공문서 수발대장·우편물 관리대장·팩스 관리대장 (2026-12-21) + 나머지는 준비 중
-      { label: "문서관리", home: "/ga/mail", items: [
+      { label: "문서관리", items: [
         { href: "/ga/mail", label: "공문서 수발대장", desc: "대내외 공문서 접수·발송, 문서번호, 회신 기한" },
         { href: "/ga/post", label: "우편물 관리대장", desc: "우편·등기·택배·퀵 수발, 받는 사람 전달, 배송 조회·요금" },
         { href: "/ga/fax", label: "팩스 관리대장", desc: "팩스 수신·발신, 팩스번호·매수·스캔본" },
