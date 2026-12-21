@@ -5,6 +5,7 @@ import { todayKst } from "@/lib/time";
 import { eventScripts, fetchEvent, loadEventCfg, loadEventFixes } from "@/lib/총무/party";
 import EventDesk from "./EventDesk";
 import "../../../../ga-event.css";
+import "../../../../ga-event-prep.css";
 
 export const metadata = { title: "사내 행사 · 일반행정 · 총무관리 · 통합관리시스템" };
 

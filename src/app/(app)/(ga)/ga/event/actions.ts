@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requirePerm } from "@/lib/auth";
 import { loadEventCfg, loadEventFixes, saveEventCfg, saveEventFixes } from "@/lib/총무/party";
+import { getSetting, setSetting } from "@/lib/store";
+import { emptyPrep, KINDS, PHASES, PREP_KEY, PST, RANKS, templateCheck, templateProg, type Prep, type PrepEvent, type PrepType } from "@/lib/총무/partyPrep";
 
 export async function saveEventSetup(url: string, deadline: string): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
@@ -30,4 +32,87 @@ export async function setEventAnswer(name: string, a: "참석" | "불참" | null
   await saveEventFixes(fx);
   revalidatePath("/ga/event");
   return { ok: a === null ? `${n}: 시트 답으로 되돌렸습니다` : `${n}: ${a}${a === "참석" && f !== null ? ` · 가족 ${f}명` : ""}(으)로 고쳤습니다` };
+}
+
+// ---------------------------------------------------------------- 준비 보드: 체크리스트 · 식순 · 경품 (2026-12-21 시안 C)
+
+type Res = { ok?: string; error?: string };
+const pid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const str = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
+const ymd = (v: unknown) => { const s = str(v, 10); return /^\d{4}-\d\d-\d\d$/.test(s) ? s : ""; };
+const hm = (v: unknown) => { const s = str(v, 5); return /^\d\d:\d\d$/.test(s) ? s : ""; };
+const int = (v: unknown, lo: number, hi: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
+const pick = (v: unknown, list: readonly string[], def: string) => (list.includes(String(v)) ? String(v) : def);
+
+async function loadPrep(): Promise<Prep> { return { ...emptyPrep(), ...(await getSetting<Partial<Prep> | null>(PREP_KEY, null) ?? {}) }; }
+async function savePrep(p: Prep) { await setSetting(PREP_KEY, p); revalidatePath("/ga/event/prep"); }
+async function guard() { await requirePerm("update"); await requireAdmin(); }
+
+/** 한 줄 등록·고치기 (id 없으면 새로) */
+export async function prepUpsert(type: PrepType, raw: Record<string, unknown>): Promise<Res> {
+  await guard();
+  const p = await loadPrep();
+  const id = str(raw.id, 40) || pid();
+  if (type === "check") {
+    const task = str(raw.task); if (!task) return { error: "할 일을 적어 주세요" };
+    const x = { id, phase: pick(raw.phase, PHASES, "D-7"), task, owner: str(raw.owner, 40), due: ymd(raw.due), done: !!raw.done, note: str(raw.note, 300) };
+    p.check = p.check.some((c) => c.id === id) ? p.check.map((c) => (c.id === id ? x : c)) : [...p.check, x];
+  } else if (type === "prog") {
+    const title = str(raw.title); if (!title) return { error: "순서 이름을 적어 주세요" };
+    const start = hm(raw.start); if (!start) return { error: "시작 시각을 골라 주세요" };
+    const x = { id, start, min: int(raw.min, 1, 600), title, desc: str(raw.desc, 300), who: str(raw.who, 60), kind: pick(raw.kind, KINDS, "본행사") };
+    p.prog = p.prog.some((c) => c.id === id) ? p.prog.map((c) => (c.id === id ? x : c)) : [...p.prog, x];
+  } else if (type === "prize") {
+    const item = str(raw.item); if (!item) return { error: "품목을 적어 주세요" };
+    const x = { id, rank: pick(raw.rank, RANKS, "기타"), item, qty: int(raw.qty, 1, 10000), price: int(raw.price, 0, 100_000_000), shop: str(raw.shop, 80), status: pick(raw.status, PST, "구매 전"), winners: str(raw.winners, 1000) };
+    p.prize = p.prize.some((c) => c.id === id) ? p.prize.map((c) => (c.id === id ? x : c)) : [...p.prize, x];
+  } else return { error: "알 수 없는 목록입니다" };
+  await savePrep(p);
+  return { ok: raw.id ? "고쳤습니다" : "등록했습니다" };
+}
+
+export async function prepRemove(type: PrepType, id: string): Promise<Res> {
+  await guard();
+  const p = await loadPrep();
+  if (!["check", "prog", "prize"].includes(type)) return { error: "알 수 없는 목록입니다" };
+  const before = p[type].length;
+  if (type === "check") p.check = p.check.filter((x) => x.id !== id);
+  else if (type === "prog") p.prog = p.prog.filter((x) => x.id !== id);
+  else p.prize = p.prize.filter((x) => x.id !== id);
+  if (p[type].length === before) return { error: "이미 지워졌습니다" };
+  await savePrep(p);
+  return { ok: "지웠습니다" };
+}
+
+export async function prepToggle(id: string, done: boolean): Promise<Res> {
+  await guard();
+  const p = await loadPrep();
+  p.check = p.check.map((c) => (c.id === id ? { ...c, done } : c));
+  await savePrep(p);
+  return { ok: done ? "완료로 표시했습니다" : "완료를 풀었습니다" };
+}
+
+/** 행사 정보 (이름·날짜·시각·장소). 날짜를 바꾸면 체크리스트 기한을 같이 옮길지 고른다 */
+export async function prepSetEvent(ev: PrepEvent, shift: boolean): Promise<Res> {
+  await guard();
+  const date = ymd(ev.date), time = hm(ev.time);
+  if (!date || !time) return { error: "날짜·시각을 골라 주세요" };
+  const p = await loadPrep();
+  const diff = Math.round((Date.parse(date) - Date.parse(p.event.date)) / 864e5);
+  if (shift && diff) p.check = p.check.map((c) => (c.due ? { ...c, due: new Date(Date.parse(`${c.due}T00:00:00Z`) + diff * 864e5).toISOString().slice(0, 10) } : c));
+  p.event = { name: str(ev.name, 60) || "사내 행사", date, time, place: str(ev.place, 120) };
+  await savePrep(p);
+  return { ok: `행사 정보를 저장했습니다${shift && diff ? ` · 기한 ${diff > 0 ? "+" : ""}${diff}일 옮김` : ""}` };
+}
+
+/** 기본 틀로 채우기 (비어 있는 목록만) */
+export async function prepSeed(): Promise<Res> {
+  await guard();
+  const p = await loadPrep();
+  const added: string[] = [];
+  if (!p.check.length) { p.check = templateCheck(p.event.date, pid); added.push(`체크리스트 ${p.check.length}개`); }
+  if (!p.prog.length) { p.prog = templateProg(p.event.time, pid); added.push(`식순 ${p.prog.length}개`); }
+  if (!added.length) return { error: "이미 채워져 있습니다" };
+  await savePrep(p);
+  return { ok: `기본 틀로 채웠습니다: ${added.join(", ")} · 담당과 기한을 고쳐 쓰세요` };
 }
