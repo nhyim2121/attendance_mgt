@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 송년회 체크리스트 · 식순 · 경품 (총무관리 › 일반행정 › 사내 행사)</title>
+<style>
+  @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+  :root { --ink:#17213a; --mut:#667085; --sub:#4e5968; --line:#e3e8ef; --bg:#f3eef0; --wine:#7a1730; --wine2:#a8324f; --navy:#0c3994; --ok:#12a150; --red:#e84340; --amb:#f59e0b; --blue:#3182f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Pretendard, "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  .pick { position: sticky; top: 0; z-index: 30; background: #2a0d16; color: #fff; display: flex; gap: 8px; align-items: center; padding: 10px 20px; flex-wrap: wrap; }
+  .pick b { margin-right: 8px; font-size: 15px; }
+  .pick button { font: inherit; border: 0; border-radius: 999px; padding: 7px 14px; background: #ffffff1a; color: #fff; cursor: pointer; font-weight: 700; }
+  .pick button.on { background: #fff; color: #2a0d16; }
+  .pick small { margin-left: auto; color: #e6c3cc; }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 18px 24px 60px; }
+  .why { background: #fff; border-left: 5px solid var(--wine); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; color: var(--sub); line-height: 1.6; }
+  .why b { color: var(--ink); }
+  .sian { display: none; } .sian.on { display: block; }
+  .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .top small { color: var(--mut); display: block; } .top h1 { margin: 2px 0 0; font-size: 25px; }
+  .sp { flex: 1; }
+  .btn { font: inherit; font-weight: 800; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; background: var(--wine); color: #fff; }
+  .btn.g { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #0001; } .btn.s { padding: 4px 10px; font-size: 12.5px; }
+  .ic { font: inherit; border: 0; background: #f2f4f7; color: var(--sub); border-radius: 7px; width: 26px; height: 26px; cursor: pointer; font-size: 12px; }
+  .ic:hover { background: #e7ecf3; } .ic.x:hover { background: #fde8e7; color: var(--red); }
+  .card { background: #fff; border-radius: 16px; padding: 14px 16px; min-width: 0; box-shadow: 0 1px 4px #17213a0d; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .card h3 .r { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--mut); font-weight: 600; }
+  .mut { color: var(--mut); font-size: 12px; }
+  .late { color: var(--red); font-weight: 800; }
+  .chip { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi { background: #fff; border-radius: 14px; padding: 11px 14px; box-shadow: 0 1px 4px #17213a0d; }
+  .kpi small { display: block; color: var(--mut); font-weight: 700; font-size: 12px; } .kpi b { font-size: 28px; } .kpi b i { font-style: normal; font-size: 13px; color: var(--mut); margin-left: 2px; }
+  .kpi .d { font-size: 12px; color: var(--sub); } .kpi.main { background: var(--wine); color: #fff; } .kpi.main small, .kpi.main .d, .kpi.main b i { color: #f3d9df; }
+  .pbar { height: 8px; background: #efe9eb; border-radius: 99px; overflow: hidden; } .pbar i { display: block; height: 100%; border-radius: 99px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t th { text-align: left; color: var(--sub); font-size: 12px; background: #faf6f7; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.t td { padding: 7px 8px; border-bottom: 1px solid #f1edef; vertical-align: middle; }
+  table.t td.n { text-align: right; font-variant-numeric: tabular-nums; } table.t tr.done td { color: var(--mut); } table.t tr.done td.tk { text-decoration: line-through; }
+  table.t .act { white-space: nowrap; text-align: right; width: 62px; }
+  .ck { width: 18px; height: 18px; accent-color: var(--wine); cursor: pointer; vertical-align: middle; }
+  .legend { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; } .legend i, .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .key { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; color: var(--mut); }
+  .hb { display: grid; grid-template-columns: 64px 1fr 44px; gap: 8px; align-items: center; font-size: 12.5px; margin-bottom: 6px; } .hb span { color: var(--mut); text-align: right; }
+  .stk { display: flex; height: 14px; border-radius: 5px; overflow: hidden; background: #f2eef0; } .stk i { display: block; height: 100%; }
+  .ribbon { display: flex; height: 34px; border-radius: 10px; overflow: hidden; } .ribbon div { color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; border-right: 1px solid #fff; }
+  .rticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--mut); margin-top: 3px; }
+  .flexc { display: flex; gap: 14px; align-items: center; } .flexc svg { flex: none; }
+
+  /* A 탭 */
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid #e7dde0; margin-bottom: 12px; }
+  .tabs button { font: inherit; border: 0; background: none; padding: 9px 16px; font-weight: 800; color: var(--mut); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tabs button.on { color: var(--wine); border-color: var(--wine); } .tabs button small { font-weight: 700; margin-left: 4px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 12px; margin-bottom: 12px; }
+  .phase { display: inline-block; min-width: 38px; text-align: center; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 6px; color: #fff; }
+  /* B 한 화면 */
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .cols3 { display: grid; grid-template-columns: 1.15fr 1fr 1.1fr; gap: 12px; }
+  .li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f1edef; font-size: 13px; }
+  .li .tx { flex: 1; min-width: 0; } .li .tx b { font-weight: 700; } .li.done .tx b { text-decoration: line-through; color: var(--mut); }
+  .li .a { display: flex; gap: 3px; opacity: .35; } .li:hover .a { opacity: 1; }
+  .tm { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--wine); width: 44px; }
+  /* C D-day 보드 */
+  .dlanes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .dl { background: #ece3e6; border-radius: 14px; padding: 8px; min-height: 250px; }
+  .dl.now { background: #f9dfe5; box-shadow: inset 0 0 0 2px var(--wine2); }
+  .dl h4 { margin: 2px 4px 4px; font-size: 13px; display: flex; align-items: center; gap: 6px; } .dl h4 .n { margin-left: auto; font-size: 11px; color: var(--sub); }
+  .dl .pbar { height: 5px; margin: 0 4px 8px; background: #fff; }
+  .tc { background: #fff; border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; font-size: 12.5px; display: flex; gap: 6px; align-items: flex-start; box-shadow: 0 1px 2px #0001; }
+  .tc.done { opacity: .55; } .tc.done b { text-decoration: line-through; } .tc.lt { box-shadow: inset 3px 0 0 var(--red), 0 1px 2px #0001; }
+  .tc .tx { flex: 1; min-width: 0; } .tc .tx b { display: block; font-weight: 700; line-height: 1.3; } .tc .a { display: none; gap: 2px; } .tc:hover .a { display: flex; }
+  .tc .ic { width: 22px; height: 22px; }
+  .add { font: inherit; width: 100%; border: 1.5px dashed #cdb8be; background: none; border-radius: 10px; padding: 5px; color: var(--wine); font-weight: 800; cursor: pointer; font-size: 12.5px; }
+  .gC { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+  .tl { position: relative; padding-left: 18px; } .tl:before { content: ""; position: absolute; left: 6px; top: 4px; bottom: 4px; width: 2px; background: #e5d7db; }
+  .tl .it { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .tl .it:before { content: ""; position: absolute; left: -16px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--c); }
+  .tl .it .tx { flex: 1; } .tl .it .a { display: flex; gap: 3px; opacity: .3; } .tl .it:hover .a { opacity: 1; }
+  .gifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+  .gift { border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; position: relative; background: linear-gradient(#fff, #fff) padding-box; }
+  .gift .rk { font-size: 11px; font-weight: 900; color: #fff; border-radius: 6px; padding: 1px 7px; } .gift b { display: block; margin: 5px 0 2px; font-size: 13.5px; }
+  .gift .a { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; opacity: .3; } .gift:hover .a { opacity: 1; } .gift .ic { width: 22px; height: 22px; }
+  /* D 당일 진행 */
+  .live { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  .nowbox { background: linear-gradient(135deg, #5b0f23, #a8324f); color: #fff; border-radius: 18px; padding: 18px 22px; }
+  .nowbox small { color: #f3d9df; font-weight: 700; } .nowbox h2 { margin: 4px 0; font-size: 30px; } .nowbox p { margin: 0; color: #f8e6ea; }
+  .nowbox .pbar { background: #ffffff33; margin-top: 12px; height: 10px; } .nowbox .pbar i { background: #ffe08a; }
+  .slider { display: flex; gap: 10px; align-items: center; margin: 10px 0 0; font-size: 13px; color: #f3d9df; } .slider input { flex: 1; accent-color: #ffe08a; }
+  .steps { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+  .steps .s { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #fff; align-items: center; font-size: 13.5px; }
+  .steps .s.past { opacity: .5; } .steps .s.cur { box-shadow: inset 4px 0 0 var(--wine); background: #fdf1f4; font-weight: 800; }
+  .draw { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+  .draw .w { display: flex; gap: 4px; flex-wrap: wrap; } .draw .w span { background: #fdf1f4; color: var(--wine); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+  .draw input { font: inherit; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 8px; width: 110px; }
+  .seat { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* 편집 창 */
+  .modal { position: fixed; inset: 0; background: #17213a66; display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal.on { display: flex; }
+  .mbox { background: #fff; border-radius: 18px; padding: 18px 20px; width: 520px; max-width: 94vw; box-shadow: 0 20px 60px #0004; }
+  .mbox h3 { margin: 0 0 12px; } .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--mut); } .mgrid label.w { grid-column: 1 / -1; }
+  .mgrid label.c { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
+  .mgrid input, .mgrid select { font: inherit; border: 1.5px solid var(--line); border-radius: 9px; padding: 7px 9px; color: var(--ink); }
+  .mfoot { display: flex; gap: 8px; margin-top: 14px; } .mfoot .del { background: #fff; color: var(--red); box-shadow: inset 0 0 0 1.5px #f5c2c0; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #17213a; color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 700; opacity: 0; transition: .2s; z-index: 60; }
+  .toast.on { opacity: 1; }
+
+  /* A안 인쇄: 세 탭을 좌우 세 칸으로 */
+  .fit.pr #paneA { display: grid; grid-template-columns: 1.15fr 1fr 1.05fr; gap: 10px; align-items: start; }
+  .fit.pr #paneA .g3 { grid-template-columns: 1fr 1fr !important; gap: 8px; } .fit.pr #paneA .g3 > .card:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .fit.pr #paneA .tabpane .g3 + .card table.t td, .fit.pr #paneA table.t th { padding: 4px 6px; }
+  .fit.pr #paneA .act, .fit.pr #paneA td:has(.mut:empty) { display: none; }
+  .ptitle { display: none; align-items: flex-end; border-bottom: 3px solid var(--wine); padding-bottom: 6px; margin-bottom: 10px; }
+  .ptitle h2 { margin: 0; font-size: 22px; } .ptitle span { margin-left: auto; font-size: 12px; color: var(--sub); }
+  @page { size: A4 landscape; margin: 5mm; }
+  @media print {
+    body { background: #fff; } .pick, .why, .noprint, .ic, .add, .a, .modal, .toast, .slider { display: none !important; }
+    .wrap { max-width: none; padding: 0; } .sian:not(.on) { display: none !important; } .ptitle { display: flex; }
+    .card, .kpi { box-shadow: none; border: 1px solid var(--line); } .tabpane { display: block !important; margin-bottom: 10px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>송년회 체크리스트 시안</b>
+  <button data-s="A" class="on">A · 탭 (체크리스트 / 식순 / 경품)</button>
+  <button data-s="B">B · 한 화면 대시보드</button>
+  <button data-s="C">C · D-day 보드</button>
+  <button data-s="D">D · 당일 진행 모드</button>
+  <small>예시 자료 · ✎ 고치기 ✕ 지우기 ＋ 등록이 실제로 동작 · 🖨 A4 가로 한 장</small>
+</div>
+<div class="wrap">
+
+<section class="sian on" id="A">
+  <div class="why"><b>A안 · 탭.</b> 지금 사내 행사 화면(참석 집계) 옆에 <b>체크리스트 · 식순 · 경품</b> 탭을 붙입니다. 탭마다 위에 그 내용에 맞는 차트(체크리스트=단계별 진행 막대·완료율 링, 식순=시간 띠·구분별 시간, 경품=예산 도넛·구매 상태 막대), 아래에 표(＋등록 · ✎ · ✕). 인쇄하면 세 탭이 한 장에 모입니다.</div>
+  <div class="top noprint"><div><small>01 총무관리 › 일반행정 › 사내 행사</small><h1>🎉 2026 송년회 · 준비</h1></div><span class="sp"></span><button class="btn g">📊 참석 집계</button><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="kpis kp"></div>
+    <div class="tabs noprint" id="tabsA"></div>
+    <div id="paneA"></div></div>
+</section>
+
+<section class="sian" id="B">
+  <div class="why"><b>B안 · 한 화면 대시보드.</b> 위에 숫자 5개, 그 아래 <b>차트 4개</b>(체크리스트 완료율 · 담당자별 할 일 · 식순 시간 띠 · 경품 예산), 맨 아래 <b>세 칸 목록</b>(체크리스트 · 식순 · 경품). 줄에 마우스를 올리면 ✎ ✕ 가 나오고, 칸마다 ＋로 등록합니다. 그대로 A4 한 장 인쇄.</div>
+  <div class="top noprint"><div><small>01 총무관리 › 일반행정 › 사내 행사</small><h1>🎉 2026 송년회 · 준비 현황</h1></div><span class="sp"></span><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="kpis kp"></div><div class="g4" id="chB"></div><div class="cols3" id="colB"></div></div>
+</section>
+
+<section class="sian" id="C">
+  <div class="why"><b>C안 · D-day 보드.</b> 체크리스트를 <b>D-30 → D-14 → D-7 → D-1 → 당일 → 사후</b> 칸으로 나눠 보드로 보여 주고, 오늘이 속한 칸이 강조됩니다(칸마다 완료 막대). 아래 왼쪽은 <b>식순 타임라인</b>(시간 띠 + 세로 순서), 오른쪽은 <b>경품 카드</b>(등수 색 · 구매 상태 · 당첨자)와 예산 차트.</div>
+  <div class="top noprint"><div><small>01 총무관리 › 일반행정 › 사내 행사</small><h1>🎉 2026 송년회 · D-day 보드</h1></div><span class="sp"></span><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="kpis kp"></div><div class="dlanes" id="laneC"></div><div class="gC" id="botC"></div></div>
+</section>
+
+<section class="sian" id="D">
+  <div class="why"><b>D안 · 당일 진행 모드.</b> 행사 날 태블릿·노트북으로 띄워 두는 화면. 지금 시각에 맞춰 <b>지금 순서 · 다음 순서</b>를 크게, 아래로 전체 식순(지난 순서는 흐리게). 오른쪽은 <b>경품 추첨판</b>(등수별 남은 수량, 당첨자 이름 적으면 바로 지급 완료로)과 <b>당일 체크</b>. 시안에서는 시각 막대를 움직여 볼 수 있습니다. (A·B·C 중 하나와 같이 쓰는 탭으로 생각)</div>
+  <div class="top noprint"><div><small>01 총무관리 › 일반행정 › 사내 행사</small><h1>🎉 2026 송년회 · 당일 진행</h1></div><span class="sp"></span><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="live" id="liveD"></div></div>
+</section>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><h3 id="mTitle"></h3><div class="mgrid" id="mGrid"></div>
+  <div class="mfoot"><button class="btn" id="mSave">저장</button><button class="btn g" id="mCancel">닫기</button><span class="sp"></span><button class="btn del" id="mDel">🗑 지우기</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------------------------------------------------------- 예시 자료 (실제 화면: 사이트에 저장, 행사마다 따로)
+const EVENT = { name: "2026 송년회", date: "2026-12-26", time: "17:30", place: "예시 컨벤션 3층 그랜드홀", people: 46 };
+const TODAY = "2026-12-21";
+const PHASES = ["D-30", "D-14", "D-7", "D-1", "당일", "사후"];
+const PH_C = { "D-30": "#6d28d9", "D-14": "#0e7490", "D-7": "#0c3994", "D-1": "#b45309", 당일: "#7a1730", 사후: "#475569" };
+const KINDS = ["식전", "본행사", "시상", "식사", "공연", "마무리"];
+const KD_C = { 식전: "#98a2b3", 본행사: "#0c3994", 시상: "#b45309", 식사: "#12a150", 공연: "#be185d", 마무리: "#475569" };
+const RANKS = ["1등", "2등", "3등", "특별상", "행운상", "참가상", "근속 포상"];
+const RK_C = { "1등": "#b8860b", "2등": "#7c8594", "3등": "#a0522d", 특별상: "#7a1730", 행운상: "#0e7490", 참가상: "#12a150", "근속 포상": "#6d28d9" };
+const PST = ["구매 전", "주문", "입고", "지급 완료"];
+const PS_C = { "구매 전": "#98a2b3", 주문: "#f59e0b", 입고: "#3182f6", "지급 완료": "#12a150" };
+let seq = 100; const nid = () => "n" + ++seq;
+const D = {
+  check: [
+    ["D-30", "행사 일정·장소 확정", "김총무", "2026-11-25", 1], ["D-30", "예산 품의·결재", "김총무", "2026-11-28", 1], ["D-30", "초대장 발송 (참석 답 받기)", "김총무", "2026-12-05", 1],
+    ["D-14", "식당 예약·메뉴 확정", "이관리", "2026-12-12", 1], ["D-14", "경품 목록 확정", "김총무", "2026-12-12", 1], ["D-14", "사회자 섭외", "이관리", "2026-12-12", 1], ["D-14", "장기근속 포상자 확인", "이관리", "2026-12-14", 1],
+    ["D-7", "참석 인원 마감", "김총무", "2026-12-19", 1], ["D-7", "현수막·포토월 주문", "박회계", "2026-12-20", 0], ["D-7", "경품 구매", "김총무", "2026-12-22", 0], ["D-7", "상패·꽃다발 주문", "이관리", "2026-12-22", 0],
+    ["D-1", "좌석 배치표 출력", "김총무", "2026-12-25", 0], ["D-1", "음향·마이크·영상 점검", "박회계", "2026-12-25", 0], ["D-1", "경품 포장·번호표 준비", "이관리", "2026-12-25", 0], ["D-1", "귀가 차량·대리운전 안내", "김총무", "2026-12-25", 0],
+    ["당일", "접수대 명단·이름표", "김총무", "2026-12-26", 0], ["당일", "사진·영상 촬영", "박회계", "2026-12-26", 0], ["당일", "경품 추첨 진행", "이관리", "2026-12-26", 0],
+    ["사후", "감사 인사 공지", "김총무", "2026-12-29", 0], ["사후", "비용 정산·영수증 정리", "박회계", "2026-12-30", 0], ["사후", "사진 공유", "김총무", "2026-12-30", 0],
+  ].map(([phase, task, owner, due, done]) => ({ id: nid(), phase, task, owner, due, done: !!done, note: "" })),
+  prog: [
+    ["17:30", 30, "접수·입장", "명찰 배부, 경품 번호표", "김총무", "식전"], ["18:00", 10, "개회·국민의례", "", "사회자", "본행사"], ["18:10", 15, "대표이사 인사말", "올해 돌아보기", "대표이사", "본행사"],
+    ["18:25", 15, "장기근속·우수사원 시상", "상패·꽃다발", "대표이사", "시상"], ["18:40", 60, "만찬·건배", "건배사: 생산팀장", "전 직원", "식사"],
+    ["19:40", 20, "부서별 장기자랑", "4팀 · 팀당 5분", "각 부서", "공연"], ["20:00", 25, "경품 추첨", "참가상 → 1등 순", "사회자", "시상"], ["20:25", 5, "폐회·단체사진", "", "사회자", "마무리"],
+  ].map(([start, min, title, desc, who, kind]) => ({ id: nid(), start, min, title, desc, who, kind })),
+  prize: [
+    ["1등", "무선 청소기", 1, 450000, "온라인몰", "주문", ""], ["2등", "에어프라이어", 2, 150000, "온라인몰", "입고", ""], ["3등", "블루투스 이어폰", 3, 90000, "온라인몰", "입고", ""],
+    ["특별상", "호텔 숙박권", 1, 250000, "여행사", "구매 전", ""], ["행운상", "백화점 상품권 5만원", 10, 50000, "은행", "입고", ""], ["참가상", "커피 쿠폰", 40, 5000, "모바일 상품권", "구매 전", ""],
+    ["근속 포상", "순금 1돈 (10년 근속)", 2, 520000, "금은방", "주문", ""],
+  ].map(([rank, item, qty, price, shop, status, winners]) => ({ id: nid(), rank, item, qty, price, shop, status, winners })),
+};
+// ---------------------------------------------------------------- 계산
+const won = (n) => n.toLocaleString("ko-KR");
+const md = (d) => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : "";
+const dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const toM = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5), toT = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const progS = () => [...D.prog].sort((a, b) => toM(a.start) - toM(b.start));
+const isLate = (c) => !c.done && c.due && c.due < TODAY;
+const nowPhase = () => { const l = dd(TODAY, EVENT.date); return l > 14 ? "D-30" : l > 7 ? "D-14" : l > 1 ? "D-7" : l === 1 ? "D-1" : l === 0 ? "당일" : "사후"; };
+const winnersOf = (p) => p.winners ? p.winners.split(/[,\s]+/).filter(Boolean) : [];
+function stats() {
+  const c = D.check, done = c.filter((x) => x.done).length, late = c.filter(isLate).length;
+  const p = progS(), st = p.length ? toM(p[0].start) : 0, en = p.length ? Math.max(...p.map((x) => toM(x.start) + +x.min)) : 0;
+  const budget = D.prize.reduce((t, x) => t + x.qty * x.price, 0), qty = D.prize.reduce((t, x) => t + +x.qty, 0);
+  const given = D.prize.reduce((t, x) => t + Math.min(+x.qty, winnersOf(x).length), 0);
+  return { done, all: c.length, late, pct: c.length ? Math.round(done / c.length * 100) : 0, st, en, budget, qty, given, left: dd(TODAY, EVENT.date) };
+}
+// ---------------------------------------------------------------- 차트 조각
+function ring(pct, color, big, small, size = 120) {
+  const R = 48, C = 2 * Math.PI * R, len = pct / 100 * C;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120"><circle r="${R}" cx="60" cy="60" fill="none" stroke="#efe9eb" stroke-width="14"/>
+    <circle r="${R}" cx="60" cy="60" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len} ${C}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="60" text-anchor="middle" font-size="24" font-weight="900" fill="#17213a">${big}</text><text x="60" y="78" text-anchor="middle" font-size="10.5" fill="#667085">${small}</text></svg>`;
+}
+function donut(parts, big, small, size = 120) {
+  const tot = parts.reduce((t, p) => t + p.n, 0) || 1, R = 46, C = 2 * Math.PI * R; let acc = 0;
+  const arcs = parts.map((p) => { const len = p.n / tot * C, s = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"><title>${p.l} ${p.n}</title></circle>`; acc += len; return s; }).join("");
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120">${arcs}<text x="60" y="60" text-anchor="middle" font-size="${String(big).length > 5 ? 15 : 22}" font-weight="900" fill="#17213a">${big}</text><text x="60" y="77" text-anchor="middle" font-size="10.5" fill="#667085">${small}</text></svg>`;
+}
+const pbar = (p, c) => `<div class="pbar"><i style="width:${p}%;background:${c}"></i></div>`;
+const phaseBars = () => PHASES.map((ph) => { const l = D.check.filter((x) => x.phase === ph), d = l.filter((x) => x.done).length, lt = l.filter(isLate).length;
+  return `<div class="hb"><b><span class="phase" style="background:${PH_C[ph]}">${ph}</span></b><div class="stk"><i style="width:${l.length ? d / l.length * 100 : 0}%;background:${PH_C[ph]}"></i>${lt ? `<i style="width:${lt / l.length * 100}%;background:var(--red)"></i>` : ""}</div><span>${d}/${l.length}</span></div>`; }).join("");
+const ownerBars = () => { const os = [...new Set(D.check.map((x) => x.owner))]; const mx = Math.max(1, ...os.map((o) => D.check.filter((x) => x.owner === o).length));
+  return os.map((o) => { const l = D.check.filter((x) => x.owner === o), d = l.filter((x) => x.done).length, lt = l.filter(isLate).length;
+    return `<div class="hb"><b>${o}</b><div class="stk"><i style="width:${d / mx * 100}%;background:var(--ok)"></i><i style="width:${lt / mx * 100}%;background:var(--red)"></i><i style="width:${(l.length - d - lt) / mx * 100}%;background:#cbb6bd"></i></div><span>${l.length - d}건 남음</span></div>`; }).join("") +
+    `<div class="key"><span><i style="background:var(--ok)"></i>완료</span><span><i style="background:var(--red)"></i>기한 지남</span><span><i style="background:#cbb6bd"></i>남은 일</span></div>`; };
+function ribbon() { const s = stats(), p = progS(), tot = Math.max(1, s.en - s.st);
+  return `<div class="ribbon">${p.map((x) => `<div style="flex:${x.min};background:${KD_C[x.kind] ?? "#667085"}" title="${x.start} ${x.title} (${x.min}분)">${x.min >= 15 ? x.title.split("·")[0] : ""}</div>`).join("")}</div>
+    <div class="rticks"><span>${toT(s.st)}</span><span>${toT(s.st + Math.round(tot / 2))}</span><span>${toT(s.en)} 끝</span></div>`; }
+const kindDonut = (size) => donut(KINDS.map((k) => ({ n: D.prog.filter((x) => x.kind === k).reduce((t, x) => t + +x.min, 0), c: KD_C[k], l: k })).filter((x) => x.n), `${stats().en - stats().st}분`, "총 진행 시간", size);
+const kindLegend = () => `<div class="legend">${KINDS.map((k) => { const m = D.prog.filter((x) => x.kind === k).reduce((t, x) => t + +x.min, 0); return m ? `<span><i style="background:${KD_C[k]}"></i>${k} <b>${m}분</b></span>` : ""; }).join("")}</div>`;
+const budgetDonut = (size) => donut(RANKS.map((r) => ({ n: D.prize.filter((x) => x.rank === r).reduce((t, x) => t + x.qty * x.price, 0), c: RK_C[r], l: r })).filter((x) => x.n), `${Math.round(stats().budget / 10000)}만`, "경품 예산(원)", size);
+const budgetLegend = () => `<div class="legend">${RANKS.map((r) => { const m = D.prize.filter((x) => x.rank === r).reduce((t, x) => t + x.qty * x.price, 0); return m ? `<span><i style="background:${RK_C[r]}"></i>${r} <b>${Math.round(m / 10000)}만</b></span>` : ""; }).join("")}</div>`;
+const statusStack = () => { const tot = Math.max(1, D.prize.reduce((t, x) => t + +x.qty, 0));
+  return `<div class="stk" style="height:20px">${PST.map((s) => { const n = D.prize.filter((x) => (s === "지급 완료" ? x.status === s : x.status === s)).reduce((t, x) => t + +x.qty, 0); return n ? `<i style="width:${n / tot * 100}%;background:${PS_C[s]}" title="${s} ${n}개"></i>` : ""; }).join("")}</div>
+    <div class="key" style="margin-top:6px">${PST.map((s) => `<span><i style="background:${PS_C[s]}"></i>${s} ${D.prize.filter((x) => x.status === s).reduce((t, x) => t + +x.qty, 0)}개</span>`).join("")}</div>`; };
+function kpis() { const s = stats();
+  return [["main", `D-${s.left}`, "", `${md(EVENT.date)}(${"일월화수목금토"[new Date(EVENT.date).getDay()]}) ${EVENT.time} · ${EVENT.place}`, "행사까지"],
+    ["", s.pct, "%", `${s.done}/${s.all} 완료${s.late ? ` · <span class="late">기한 지남 ${s.late}</span>` : ""}`, "체크리스트"],
+    ["", D.prog.length, "순서", `${toT(s.st)} ~ ${toT(s.en)} (${s.en - s.st}분)`, "식순"],
+    ["", won(s.budget), "원", `경품 ${D.prize.length}종 · ${s.qty}개 · 1인당 ${won(Math.round(s.budget / EVENT.people))}원`, "경품 예산"],
+    ["", s.given, `/${s.qty}`, `지급 · 구매 전 ${D.prize.filter((x) => x.status === "구매 전").length}종`, "경품 지급"]]
+    .map(([c, v, u, d, l]) => `<div class="kpi ${c}"><small>${l}</small><b>${v}<i>${u}</i></b><div class="d">${d}</div></div>`).join(""); }
+const acts = (t, id) => `<span class="a"><button class="ic" title="고치기" onclick="openEd('${t}','${id}')">✎</button><button class="ic x" title="지우기" onclick="delItem('${t}','${id}')">✕</button></span>`;
+const addBtn = (t, label, extra = "") => `<button class="btn s noprint" onclick="openEd('${t}',null${extra})">＋ ${label}</button>`;
+
+// ---------------------------------------------------------------- A 탭
+let tabA = "check";
+function renderA() {
+  const s = stats();
+  document.getElementById("tabsA").innerHTML = [["check", "✅ 체크리스트", `${s.done}/${s.all}`], ["prog", "🕰 일정표(식순)", `${D.prog.length}`], ["prize", "🎁 경품·상품", `${D.prize.length}종`]]
+    .map(([k, l, n]) => `<button class="${tabA === k ? "on" : ""}" onclick="tabA='${k}';renderA()">${l}<small>${n}</small></button>`).join("");
+  const check = `<div class="tabpane" ${tabA !== "check" ? "hidden" : ""}><div class="g3">
+      <div class="card"><h3>✅ 전체 완료율</h3><div class="flexc">${ring(s.pct, "var(--wine)", s.pct + "%", `${s.done}/${s.all} 완료`)}<div class="legend"><span>남은 일 <b>${s.all - s.done}</b></span><span class="late">기한 지남 ${s.late}</span><span>지금 단계 <b>${nowPhase()}</b></span></div></div></div>
+      <div class="card"><h3>📅 단계별 진행</h3>${phaseBars()}</div>
+      <div class="card"><h3>👥 담당자별</h3>${ownerBars()}</div></div>
+    <div class="card"><h3>할 일 목록 <span class="r">${addBtn("check", "할 일 등록")}</span></h3><table class="t"><tr><th style="width:34px">완료</th><th>단계</th><th>할 일</th><th>담당</th><th>기한</th><th>메모</th><th></th></tr>
+      ${PHASES.flatMap((ph) => D.check.filter((x) => x.phase === ph)).map((x) => `<tr class="${x.done ? "done" : ""}"><td><input type="checkbox" class="ck" ${x.done ? "checked" : ""} onchange="toggle('${x.id}')"></td><td><span class="phase" style="background:${PH_C[x.phase]}">${x.phase}</span></td><td class="tk"><b>${x.task}</b></td><td>${x.owner}</td><td>${md(x.due)} ${isLate(x) ? `<span class="late">${dd(x.due, TODAY)}일 지남</span>` : ""}</td><td class="mut">${x.note}</td><td class="act">${acts("check", x.id)}</td></tr>`).join("")}</table></div></div>`;
+  const prog = `<div class="tabpane" ${tabA !== "prog" ? "hidden" : ""}><div class="g3" style="grid-template-columns:2fr 1fr">
+      <div class="card"><h3>🕰 시간 띠 <span class="r">${toT(s.st)} ~ ${toT(s.en)}</span></h3>${ribbon()}<div class="key" style="margin-top:8px">${KINDS.map((k) => `<span><i style="background:${KD_C[k]}"></i>${k}</span>`).join("")}</div></div>
+      <div class="card"><h3>⏱ 구분별 시간</h3><div class="flexc">${kindDonut(110)}${kindLegend()}</div></div></div>
+    <div class="card"><h3>일정표(식순) <span class="r">${addBtn("prog", "순서 추가")}</span></h3><table class="t"><tr><th>시간</th><th>소요</th><th>구분</th><th>순서</th><th>내용</th><th>진행·담당</th><th></th></tr>
+      ${progS().map((x) => `<tr><td><b class="tm">${x.start}</b> <span class="mut">~${toT(toM(x.start) + +x.min)}</span></td><td class="n">${x.min}분</td><td><span class="chip" style="background:${KD_C[x.kind]}22;color:${KD_C[x.kind]}">${x.kind}</span></td><td><b>${x.title}</b></td><td class="mut">${x.desc}</td><td>${x.who}</td><td class="act">${acts("prog", x.id)}</td></tr>`).join("")}</table></div></div>`;
+  const prize = `<div class="tabpane" ${tabA !== "prize" ? "hidden" : ""}><div class="g3">
+      <div class="card"><h3>💰 등수별 예산</h3><div class="flexc">${budgetDonut(116)}${budgetLegend()}</div></div>
+      <div class="card"><h3>🛒 구매 상태 (수량 기준)</h3>${statusStack()}<div style="margin-top:14px" class="mut">구매 전 ${D.prize.filter((x) => x.status === "구매 전").map((x) => x.item).join(", ") || "없음"}</div></div>
+      <div class="card"><h3>🎯 지급</h3><div class="flexc">${ring(s.qty ? Math.round(s.given / s.qty * 100) : 0, "var(--ok)", `${s.given}`, `/${s.qty}개 지급`, 110)}<div class="legend"><span>참석 ${EVENT.people}명</span><span>1인당 ${won(Math.round(s.budget / EVENT.people))}원</span></div></div></div></div>
+    <div class="card"><h3>경품·상품 목록 <span class="r">${addBtn("prize", "경품 등록")}</span></h3><table class="t"><tr><th>구분</th><th>품목</th><th>수량</th><th>단가</th><th>금액</th><th>구매처</th><th>상태</th><th>당첨자</th><th></th></tr>
+      ${RANKS.flatMap((r) => D.prize.filter((x) => x.rank === r)).map((x) => `<tr><td><span class="chip" style="background:${RK_C[x.rank]};color:#fff">${x.rank}</span></td><td><b>${x.item}</b></td><td class="n">${x.qty}</td><td class="n">${won(+x.price)}</td><td class="n"><b>${won(x.qty * x.price)}</b></td><td>${x.shop}</td><td><span class="chip" style="background:${PS_C[x.status]}22;color:${PS_C[x.status]}">${x.status}</span></td><td>${winnersOf(x).join(", ") || '<span class="mut">-</span>'}</td><td class="act">${acts("prize", x.id)}</td></tr>`).join("")}
+      <tr><td colspan="4" style="text-align:right"><b>합계</b></td><td class="n"><b>${won(s.budget)}</b></td><td colspan="4"></td></tr></table></div></div>`;
+  document.getElementById("paneA").innerHTML = check + prog + prize;
+}
+// ---------------------------------------------------------------- B 한 화면
+function renderB() {
+  const s = stats();
+  document.getElementById("chB").innerHTML = `
+    <div class="card"><h3>✅ 체크리스트</h3><div class="flexc">${ring(s.pct, "var(--wine)", s.pct + "%", `${s.done}/${s.all}`, 104)}<div style="flex:1">${PHASES.map((ph) => { const l = D.check.filter((x) => x.phase === ph), d = l.filter((x) => x.done).length; return `<div class="hb" style="grid-template-columns:36px 1fr 30px;margin-bottom:3px"><b style="font-size:11px;color:${PH_C[ph]}">${ph}</b>${pbar(l.length ? d / l.length * 100 : 0, PH_C[ph])}<span>${d}/${l.length}</span></div>`; }).join("")}</div></div></div>
+    <div class="card"><h3>👥 담당자별 할 일</h3>${ownerBars()}</div>
+    <div class="card"><h3>🕰 식순 ${toT(s.st)}~${toT(s.en)}</h3>${ribbon()}<div style="margin-top:8px">${kindLegend().replace('class="legend"', 'class="key"')}</div></div>
+    <div class="card"><h3>🎁 경품 예산</h3><div class="flexc">${budgetDonut(104)}<div style="flex:1">${statusStack()}</div></div></div>`;
+  const cl = PHASES.flatMap((ph) => D.check.filter((x) => x.phase === ph));
+  document.getElementById("colB").innerHTML = `
+    <div class="card"><h3>✅ 체크리스트 <span class="r">${addBtn("check", "할 일")}</span></h3>${cl.map((x) => `<div class="li ${x.done ? "done" : ""}"><input type="checkbox" class="ck" ${x.done ? "checked" : ""} onchange="toggle('${x.id}')"><span class="phase" style="background:${PH_C[x.phase]}">${x.phase}</span><span class="tx"><b>${x.task}</b> <span class="mut">${x.owner} · ${md(x.due)}</span> ${isLate(x) ? '<span class="late">지남</span>' : ""}</span>${acts("check", x.id)}</div>`).join("")}</div>
+    <div class="card"><h3>🕰 일정표(식순) <span class="r">${addBtn("prog", "순서")}</span></h3>${progS().map((x) => `<div class="li"><span class="tm">${x.start}</span><span class="tx"><b>${x.title}</b> <span class="mut">${x.min}분 · ${x.who}${x.desc ? " · " + x.desc : ""}</span></span><span class="chip" style="background:${KD_C[x.kind]}22;color:${KD_C[x.kind]}">${x.kind}</span>${acts("prog", x.id)}</div>`).join("")}</div>
+    <div class="card"><h3>🎁 경품·상품 <span class="r">${addBtn("prize", "경품")}</span></h3>${RANKS.flatMap((r) => D.prize.filter((x) => x.rank === r)).map((x) => `<div class="li"><span class="chip" style="background:${RK_C[x.rank]};color:#fff">${x.rank}</span><span class="tx"><b>${x.item}</b> <span class="mut">${x.qty}개 · ${won(x.qty * x.price)}원${winnersOf(x).length ? " · 🎯 " + winnersOf(x).join(", ") : ""}</span></span><span class="chip" style="background:${PS_C[x.status]}22;color:${PS_C[x.status]}">${x.status}</span>${acts("prize", x.id)}</div>`).join("")}
+      <div class="li" style="border:0"><span class="tx"><b>합계</b></span><b>${won(s.budget)}원</b></div></div>`;
+}
+// ---------------------------------------------------------------- C D-day 보드
+function renderC() {
+  const s = stats(), np = nowPhase();
+  document.getElementById("laneC").innerHTML = PHASES.map((ph) => { const l = D.check.filter((x) => x.phase === ph), d = l.filter((x) => x.done).length;
+    return `<div class="dl ${ph === np ? "now" : ""}"><h4><span class="phase" style="background:${PH_C[ph]}">${ph}</span>${ph === np ? "지금" : ""}<span class="n">${d}/${l.length}</span></h4>${pbar(l.length ? d / l.length * 100 : 0, PH_C[ph])}
+      ${l.map((x) => `<div class="tc ${x.done ? "done" : ""} ${isLate(x) ? "lt" : ""}"><input type="checkbox" class="ck" ${x.done ? "checked" : ""} onchange="toggle('${x.id}')"><span class="tx"><b>${x.task}</b><span class="mut">${x.owner} · ${md(x.due)}${isLate(x) ? ` · <span class="late">${dd(x.due, TODAY)}일 지남</span>` : ""}</span></span>${acts("check", x.id)}</div>`).join("")}
+      <button class="add" onclick="openEd('check',null,'${ph}')">＋ 추가</button></div>`; }).join("");
+  document.getElementById("botC").innerHTML = `
+    <div class="card"><h3>🕰 일정표(식순) <span class="r">${toT(s.st)} ~ ${toT(s.en)} · ${s.en - s.st}분 ${addBtn("prog", "순서")}</span></h3>${ribbon()}
+      <div class="tl" style="margin-top:12px">${progS().map((x) => `<div class="it" style="--c:${KD_C[x.kind]}"><b class="tm">${x.start}</b><span class="tx"><b>${x.title}</b> <span class="mut">${x.min}분 · ${x.who}${x.desc ? " · " + x.desc : ""}</span></span><span class="chip" style="background:${KD_C[x.kind]}22;color:${KD_C[x.kind]}">${x.kind}</span>${acts("prog", x.id)}</div>`).join("")}</div></div>
+    <div class="card"><h3>🎁 경품·상품 <span class="r">${addBtn("prize", "경품")}</span></h3>
+      <div class="flexc" style="margin-bottom:10px">${budgetDonut(100)}<div style="flex:1">${statusStack()}<div class="mut" style="margin-top:8px">예산 ${won(s.budget)}원 · 1인당 ${won(Math.round(s.budget / EVENT.people))}원 · 지급 ${s.given}/${s.qty}</div></div></div>
+      <div class="gifts">${RANKS.flatMap((r) => D.prize.filter((x) => x.rank === r)).map((x) => `<div class="gift" style="border-top:4px solid ${RK_C[x.rank]}">${acts("prize", x.id)}<span class="rk" style="background:${RK_C[x.rank]}">${x.rank}</span><b>${x.item}</b><div class="mut">${x.qty}개 × ${won(+x.price)}원 = <b style="display:inline;color:var(--ink)">${won(x.qty * x.price)}</b></div>
+        <div style="margin-top:5px;display:flex;gap:4px;align-items:center"><span class="chip" style="background:${PS_C[x.status]}22;color:${PS_C[x.status]}">${x.status}</span><span class="mut">${x.shop}</span></div>${winnersOf(x).length ? `<div class="mut" style="margin-top:3px">🎯 ${winnersOf(x).join(", ")}</div>` : ""}</div>`).join("")}</div></div>`;
+}
+// ---------------------------------------------------------------- D 당일 진행
+let nowMin = toM("18:30");
+function renderD() {
+  const s = stats(), p = progS();
+  const cur = p.find((x) => nowMin >= toM(x.start) && nowMin < toM(x.start) + +x.min), next = p.find((x) => toM(x.start) > nowMin);
+  const passed = Math.max(0, Math.min(100, (nowMin - s.st) / Math.max(1, s.en - s.st) * 100));
+  const dayChecks = D.check.filter((x) => x.phase === "당일" || x.phase === "D-1");
+  document.getElementById("liveD").innerHTML = `
+    <div><div class="nowbox"><small>지금 순서 · ${toT(nowMin)}</small><h2>${cur ? cur.title : nowMin < s.st ? "시작 전" : "행사 끝"}</h2>
+      <p>${cur ? `${cur.start} ~ ${toT(toM(cur.start) + +cur.min)} · ${cur.who}${cur.desc ? " · " + cur.desc : ""} · <b>${toM(cur.start) + +cur.min - nowMin}분 남음</b>` : ""}</p>
+      <p style="margin-top:8px">다음 ▶ ${next ? `<b>${next.start} ${next.title}</b> (${next.who})` : "없음"}</p>
+      ${pbar(passed, "#ffe08a")}<div class="slider"><span>시각</span><input type="range" min="${s.st - 30}" max="${s.en + 10}" step="5" value="${nowMin}" oninput="nowMin=+this.value;renderD()"><b>${toT(nowMin)}</b></div></div>
+      <div class="steps">${p.map((x) => { const e = toM(x.start) + +x.min, c = x === cur ? "cur" : e <= nowMin ? "past" : ""; return `<div class="s ${c}"><b class="tm">${x.start}</b><span>${x.title} <span class="mut">${x.min}분 · ${x.who}</span></span><span class="chip" style="background:${KD_C[x.kind]}22;color:${KD_C[x.kind]}">${x === cur ? "진행 중" : e <= nowMin ? "끝" : x.kind}</span></div>`; }).join("")}</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><h3>🎁 경품 추첨판 <span class="r">지급 ${s.given}/${s.qty}</span></h3>${pbar(s.qty ? s.given / s.qty * 100 : 0, "var(--ok)")}
+        <div class="draw" style="margin-top:10px">${RANKS.flatMap((r) => D.prize.filter((x) => x.rank === r)).map((x) => { const w = winnersOf(x), left = x.qty - w.length;
+          return `<div><span class="chip" style="background:${RK_C[x.rank]};color:#fff">${x.rank}</span> <b>${x.item}</b> <span class="mut">남은 ${left}/${x.qty}</span><div class="w">${w.map((n) => `<span>${n}</span>`).join("")}</div></div>
+            <div>${left > 0 ? `<input placeholder="당첨자 이름" onkeydown="if(event.key==='Enter'){addWinner('${x.id}',this.value)}"> <button class="btn s" onclick="addWinner('${x.id}',this.previousElementSibling.value)">추첨</button>` : '<span class="chip" style="background:#e7f6ee;color:var(--ok)">✓ 다 줌</span>'}</div>`; }).join("")}</div></div>
+      <div class="card"><h3>✅ 전날·당일 체크 <span class="r">${dayChecks.filter((x) => x.done).length}/${dayChecks.length}</span></h3>${dayChecks.map((x) => `<div class="li ${x.done ? "done" : ""}"><input type="checkbox" class="ck" ${x.done ? "checked" : ""} onchange="toggle('${x.id}')"><span class="phase" style="background:${PH_C[x.phase]}">${x.phase}</span><span class="tx"><b>${x.task}</b> <span class="mut">${x.owner}</span></span></div>`).join("")}</div>
+    </div>`;
+}
+// ---------------------------------------------------------------- 고치기 · 등록 · 지우기 (실제 화면에서는 서버에 저장)
+const FIELDS = {
+  check: { name: "체크리스트 할 일", f: [["phase", "단계", "select", PHASES], ["owner", "담당", "text"], ["task", "할 일", "text", null, "w"], ["due", "기한", "date"], ["done", "완료", "check"], ["note", "메모", "text", null, "w"]] },
+  prog: { name: "식순", f: [["start", "시작 시각", "time"], ["min", "소요(분)", "number"], ["title", "순서 이름", "text", null, "w"], ["kind", "구분", "select", KINDS], ["who", "진행·담당", "text"], ["desc", "내용", "text", null, "w"]] },
+  prize: { name: "경품·상품", f: [["rank", "구분", "select", RANKS], ["status", "상태", "select", PST], ["item", "품목", "text", null, "w"], ["qty", "수량", "number"], ["price", "단가(원)", "number"], ["shop", "구매처", "text"], ["winners", "당첨자 (쉼표로)", "text"]] },
+};
+let ed = null;
+function openEd(type, id, preset) {
+  const cfg = FIELDS[type], cur = id ? D[type].find((x) => x.id === id) : null;
+  const blank = { check: { phase: preset || nowPhase(), task: "", owner: "", due: TODAY, done: false, note: "" }, prog: { start: progS().length ? toT(stats().en) : "18:00", min: 10, title: "", desc: "", who: "", kind: "본행사" }, prize: { rank: "행운상", item: "", qty: 1, price: 0, shop: "", status: "구매 전", winners: "" } }[type];
+  const v = cur ?? blank; ed = { type, id };
+  document.getElementById("mTitle").textContent = `${cfg.name} ${cur ? "고치기" : "등록"}`;
+  document.getElementById("mGrid").innerHTML = cfg.f.map(([k, l, t, opts, w]) => t === "select" ? `<label class="${w ?? ""}">${l}<select name="${k}">${opts.map((o) => `<option ${o === v[k] ? "selected" : ""}>${o}</option>`).join("")}</select></label>`
+    : t === "check" ? `<label class="c"><input type="checkbox" class="ck" name="${k}" ${v[k] ? "checked" : ""}> ${l}</label>` : `<label class="${w ?? ""}">${l}<input type="${t}" name="${k}" value="${v[k] ?? ""}"></label>`).join("");
+  document.getElementById("mDel").style.display = cur ? "" : "none";
+  document.getElementById("modal").classList.add("on");
+  document.querySelector("#mGrid input[type=text]")?.focus();
+}
+const closeEd = () => document.getElementById("modal").classList.remove("on");
+document.getElementById("mCancel").onclick = closeEd;
+document.getElementById("modal").onclick = (e) => { if (e.target.id === "modal") closeEd(); };
+document.getElementById("mSave").onclick = () => {
+  const o = {}; document.querySelectorAll("#mGrid [name]").forEach((el) => o[el.name] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value.trim());
+  const need = { check: "task", prog: "title", prize: "item" }[ed.type];
+  if (!o[need]) { toast("이름을 적어 주세요"); return; }
+  if (ed.id) Object.assign(D[ed.type].find((x) => x.id === ed.id), o); else D[ed.type].push({ id: nid(), ...o });
+  closeEd(); toast(ed.id ? "고쳤습니다" : "등록했습니다"); render();
+};
+document.getElementById("mDel").onclick = () => { delItem(ed.type, ed.id); closeEd(); };
+function delItem(type, id) { const x = D[type].find((y) => y.id === id); if (!confirm(`'${x.task ?? x.title ?? x.item}'을(를) 지울까요?`)) return; D[type] = D[type].filter((y) => y.id !== id); toast("지웠습니다"); render(); }
+function toggle(id) { const x = D.check.find((y) => y.id === id); x.done = !x.done; render(); }
+function addWinner(id, name) { name = (name || "").trim(); if (!name) return; const x = D.prize.find((y) => y.id === id); x.winners = [...winnersOf(x), name].join(", "); if (winnersOf(x).length >= x.qty) x.status = "지급 완료"; toast(`${x.rank} ${name}`); render(); }
+let tt; function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1400); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEd(); });
+
+function render() { document.querySelectorAll(".kp").forEach((k) => k.innerHTML = kpis()); renderA(); renderB(); renderC(); renderD(); }
+document.querySelectorAll(".fit").forEach((f) => f.insertAdjacentHTML("afterbegin", `<div class="ptitle"><h2>🎉 ${EVENT.name} 준비 현황</h2><span>${EVENT.date} ${EVENT.time} · ${EVENT.place} · 출력 ${TODAY}</span></div>`));
+render();
+
+// ---------------------------------------------------------------- 시안 고르기 · 인쇄 (A4 가로 한 장에 가장 크게)
+document.querySelectorAll(".pick button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".pick button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".sian").forEach((s) => s.classList.toggle("on", s.id === b.dataset.s)); scrollTo(0, 0);
+});
+const PAGE_W = 1085, PAGE_H = 750;
+document.querySelectorAll("[data-print]").forEach((b) => b.onclick = () => {
+  const el = b.closest(".sian").querySelector(".fit");
+  document.body.classList.add("printing"); el.style.zoom = ""; el.querySelector(".ptitle").style.display = "flex";
+  el.querySelectorAll(".tabpane").forEach((p) => p.hidden = false); el.classList.add("pr");
+  let best = { z: 0, w: 1440 };
+  for (const w of [1100, 1200, 1320, 1440, 1600, 1800, 2000]) { el.style.width = w + "px"; const z = Math.min(PAGE_W / el.scrollWidth, PAGE_H / el.scrollHeight); if (z > best.z) best = { z, w }; }
+  el.style.width = best.w + "px"; el.style.zoom = String(best.z * 0.97);
+  const off = () => { el.classList.remove("pr"); el.style.zoom = ""; el.style.width = ""; el.querySelector(".ptitle").style.removeProperty("display"); renderA(); removeEventListener("afterprint", off); };
+  addEventListener("afterprint", off); print();
+});
+</script>
+</body>
+</html>
