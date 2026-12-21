@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin, requirePerm } from "@/lib/auth";
 import { loadEventCfg, loadEventFixes, saveEventCfg, saveEventFixes } from "@/lib/총무/party";
 import { getSetting, setSetting } from "@/lib/store";
-import { KINDS, normPrep, PREP_KEY, PST, RANKS, templateCheck, templateProg, type Prep, type PrepEvent, type PrepType } from "@/lib/총무/partyPrep";
+import { KINDS, normPrep, PREP_KEY, PST, templateCheck, templateProg, type Prep, type PrepEvent, type PrepType } from "@/lib/총무/partyPrep";
 
 export async function saveEventSetup(url: string, deadline: string): Promise<{ ok?: string; error?: string }> {
   await requirePerm("update");
@@ -66,7 +66,9 @@ export async function prepUpsert(type: PrepType, raw: Record<string, unknown>): 
     p.prog = p.prog.some((c) => c.id === id) ? p.prog.map((c) => (c.id === id ? x : c)) : [...p.prog, x];
   } else if (type === "prize") {
     const item = str(raw.item); if (!item) return { error: "품목을 적어 주세요" };
-    const x = { id, rank: pick(raw.rank, RANKS, "기타"), item, qty: int(raw.qty, 1, 10000), price: int(raw.price, 0, 100_000_000), shop: str(raw.shop, 80), status: pick(raw.status, PST, "구매 전"), winners: str(raw.winners, 1000) };
+    const rank = str(raw.rank, 30) || "기타";
+    if (!p.pcats.includes(rank)) p.pcats.push(rank);
+    const x = { id, rank, item, qty: int(raw.qty, 1, 10000), price: int(raw.price, 0, 100_000_000), shop: str(raw.shop, 80), status: pick(raw.status, PST, "구매 전"), winners: str(raw.winners, 1000) };
     p.prize = p.prize.some((c) => c.id === id) ? p.prize.map((c) => (c.id === id ? x : c)) : [...p.prize, x];
   } else return { error: "알 수 없는 목록입니다" };
   await savePrep(p);
@@ -107,9 +109,9 @@ export async function prepSetEvent(ev: PrepEvent, shift: boolean): Promise<Res> 
   return { ok: `행사 정보를 저장했습니다${shift && diff ? ` · 기한 ${diff > 0 ? "+" : ""}${diff}일 옮김` : ""}` };
 }
 
-/** 체크리스트 구분 목록 고치기: rows = 새 순서대로 { from: 원래 이름(새 구분이면 ''), name: 새 이름 }.
- *  이름을 바꾸면 그 구분의 할 일도 같이, 목록에서 빠진 구분의 할 일은 moveTo 구분으로 옮긴다 */
-export async function prepSetCats(rows: { from: string; name: string }[], moveTo: string): Promise<Res> {
+/** 구분 목록 고치기 (체크리스트 kind='check' · 경품 kind='prize'): rows = 새 순서대로 { from: 원래 이름(새 구분이면 ''), name: 새 이름 }.
+ *  이름을 바꾸면 그 구분의 할 일·경품도 같이, 목록에서 빠진 구분의 것은 moveTo 구분으로 옮긴다 */
+export async function prepSetCats(rows: { from: string; name: string }[], moveTo: string, kind: "check" | "prize" = "check"): Promise<Res> {
   await guard();
   const p = await loadPrep();
   const names = rows.map((r) => str(r.name, 30)).filter(Boolean);
@@ -118,15 +120,11 @@ export async function prepSetCats(rows: { from: string; name: string }[], moveTo
   const rename = new Map(rows.filter((r) => r.from && str(r.name, 30)).map((r) => [r.from, str(r.name, 30)]));
   const target = names.includes(moveTo) ? moveTo : names[names.length - 1];
   let moved = 0;
-  p.check = p.check.map((c) => {
-    const to = rename.get(c.cat);
-    if (to) return { ...c, cat: to };
-    moved++;
-    return { ...c, cat: target };
-  });
-  p.cats = names;
+  const to = (c: string) => { const t = rename.get(c); if (t) return t; moved++; return target; };
+  if (kind === "prize") { p.prize = p.prize.map((x) => ({ ...x, rank: to(x.rank) })); p.pcats = names; }
+  else { p.check = p.check.map((c) => ({ ...c, cat: to(c.cat) })); p.cats = names; }
   await savePrep(p);
-  return { ok: `구분을 저장했습니다${moved ? ` · 지운 구분의 할 일 ${moved}개를 '${target}'(으)로 옮김` : ""}` };
+  return { ok: `${kind === "prize" ? "경품" : "체크리스트"} 구분을 저장했습니다${moved ? ` · 지운 구분의 ${kind === "prize" ? "경품" : "할 일"} ${moved}개를 '${target}'(으)로 옮김` : ""}` };
 }
 
 /** 기본 틀로 채우기 (비어 있는 목록만) */

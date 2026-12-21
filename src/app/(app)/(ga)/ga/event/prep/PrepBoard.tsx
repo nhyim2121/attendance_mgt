@@ -1,12 +1,12 @@
 "use client";
-/** 송년회 준비 보드 (시안 C): 숫자 5칸 · 항목 구분별 칸(체크리스트, 구분은 ⚙ 구분 관리에서 추가·이름·순서·지우기) · 식순 타임라인(시간 띠) · 경품 카드(예산 도넛·구매 상태 막대).
+/** 송년회 준비 보드 (시안 C): 숫자 5칸 · 항목 구분별 칸(체크리스트, 구분은 ⚙ 구분 관리에서 추가·이름·순서·지우기) · 식순 타임라인(시간 띠) · 경품(예산 도넛·구매 상태 막대 · 구분별 묶음·소계, 상태 칩 누르면 다음 단계).
  *  ＋ 등록 · ✎ 고치기 · ✕ 지우기 · 체크는 바로 저장(먼저 화면에 보여 주고 서버 값으로 맞춤). */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import PrintButton from "@/components/PrintButton";
 import {
-  catColor, isLate, KD_C, KINDS, leftDays, PS_C, PST, RANKS, RK_C, toM, toT, winnersOf,
+  catColor, isLate, KD_C, KINDS, leftDays, PS_C, PST, rankColor, toM, toT, winnersOf,
   type Prep, type PrepCheck, type PrepProg, type PrepPrize, type PrepType,
 } from "@/lib/총무/partyPrep";
 import { prepRemove, prepSeed, prepSetCats, prepSetEvent, prepToggle, prepUpsert } from "../actions";
@@ -20,7 +20,7 @@ type Field = [key: string, label: string, type: "text" | "date" | "time" | "numb
 const FIELDS: Record<PrepType, { name: string; f: Field[] }> = {
   check: { name: "체크리스트 할 일", f: [["cat", "구분", "select"], ["owner", "담당", "text"], ["task", "할 일", "text", undefined, true], ["due", "기한", "date"], ["done", "완료", "check"], ["note", "메모", "text", undefined, true]] },
   prog: { name: "식순", f: [["start", "시작 시각", "time"], ["min", "소요(분)", "number"], ["title", "순서 이름", "text", undefined, true], ["kind", "구분", "select", KINDS], ["who", "진행·담당", "text"], ["desc", "내용", "text", undefined, true]] },
-  prize: { name: "경품·상품", f: [["rank", "구분", "select", RANKS], ["status", "상태", "select", PST], ["item", "품목", "text", undefined, true], ["qty", "수량", "number"], ["price", "단가(원)", "number"], ["shop", "구매처", "text"], ["winners", "당첨자 (쉼표로 나눠 적기)", "text"]] },
+  prize: { name: "경품·상품", f: [["rank", "구분", "select"], ["status", "상태", "select", PST], ["item", "품목", "text", undefined, true], ["qty", "수량", "number"], ["price", "단가(원)", "number"], ["shop", "구매처", "text"], ["winners", "당첨자 (쉼표로 나눠 적기)", "text"]] },
 };
 type Row = Record<string, string | number | boolean>;
 
@@ -46,7 +46,8 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
   const [msg, setMsg] = useState("");
   const [ed, setEd] = useState<{ type: PrepType; row: Row; isNew: boolean } | null>(null);
   const [evEd, setEvEd] = useState<null | { name: string; date: string; time: string; place: string; shift: boolean }>(null);
-  const [catEd, setCatEd] = useState<null | { rows: { from: string; name: string }[]; moveTo: string }>(null);
+  const [catEd, setCatEd] = useState<null | { kind: "check" | "prize"; rows: { from: string; name: string }[]; moveTo: string }>(null);
+  const [pf, setPf] = useState("");
 
   const ev = p.event, tot = people.me + people.fam;
   const prog = useMemo(() => [...p.prog].sort((a, b) => toM(a.start) - toM(b.start)), [p.prog]);
@@ -78,7 +79,7 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
     const blank: Record<PrepType, Row> = {
       check: { cat: cat ?? p.cats[0] ?? "기타", task: "", owner: "", due: today, done: false, note: "" },
       prog: { start: prog.length ? toT(s.en) : ev.time, min: 10, title: "", desc: "", who: "", kind: "본행사" },
-      prize: { rank: "행운상", item: "", qty: 1, price: 0, shop: "", status: "구매 전", winners: "" },
+      prize: { rank: cat ?? (p.pcats.includes("행운상") ? "행운상" : p.pcats[0] ?? "기타"), item: "", qty: 1, price: 0, shop: "", status: "구매 전", winners: "" },
     };
     setEd({ type, row: row ? { ...(row as unknown as Row) } : blank[type], isNew: !row });
   };
@@ -86,12 +87,27 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
   const Acts = ({ type, row, name }: { type: PrepType; row: PrepCheck | PrepProg | PrepPrize; name: string }) => (
     <span className="gp-a noprint"><button type="button" className="gp-ic" title="고치기" onClick={() => open(type, row)}>✎</button><button type="button" className="gp-ic x" title="지우기" onClick={() => del(type, row.id, name)}>✕</button></span>
   );
+  const nextSt = (x: PrepPrize) => {
+    const st = PST[(PST.indexOf(x.status as (typeof PST)[number]) + 1) % PST.length];
+    setP((o) => ({ ...o, prize: o.prize.map((y) => (y.id === x.id ? { ...y, status: st } : y)) }));
+    run(() => prepUpsert("prize", { ...x, status: st }));
+  };
+  const openCats = (kind: "check" | "prize") => {
+    const list = kind === "prize" ? p.pcats : p.cats;
+    setCatEd({ kind, rows: list.map((c) => ({ from: c, name: c })), moveTo: list.includes("기타") ? "기타" : list[list.length - 1] });
+  };
   const Add = ({ type, label }: { type: PrepType; label: string }) => <button type="button" className="ge-btn s noprint" onClick={() => open(type)}>＋ {label}</button>;
 
   const kindMin = KINDS.map((k) => ({ l: k, c: KD_C[k], n: p.prog.filter((x) => x.kind === k).reduce((t, x) => t + x.min, 0) })).filter((x) => x.n);
-  const rankWon = RANKS.map((r) => ({ l: r, c: RK_C[r], n: p.prize.filter((x) => x.rank === r).reduce((t, x) => t + x.qty * x.price, 0) })).filter((x) => x.n);
-  const stQty = PST.map((st) => ({ st, n: p.prize.filter((x) => x.status === st).reduce((t, x) => t + x.qty, 0) }));
-  const prizes = RANKS.flatMap((r) => p.prize.filter((x) => x.rank === r));
+  const rankWon = p.pcats.map((r) => ({ l: r, c: rankColor(p.pcats, r), n: p.prize.filter((x) => x.rank === r).reduce((t, x) => t + x.qty * x.price, 0) })).filter((x) => x.n);
+  const stQty = PST.map((st) => ({ st, n: p.prize.filter((x) => x.status === st).reduce((t, x) => t + x.qty, 0), k: p.prize.filter((x) => x.status === st).length }));
+  const stOrd = (x: PrepPrize) => PST.indexOf(x.status as (typeof PST)[number]);
+  const groups = p.pcats.map((r) => {
+    const all = p.prize.filter((x) => x.rank === r);
+    const l = all.filter((x) => !pf || x.status === pf).sort((a, b) => stOrd(a) - stOrd(b) || b.qty * b.price - a.qty * a.price);
+    return { r, all, l, c: rankColor(p.pcats, r), qty: all.reduce((t, x) => t + x.qty, 0), sum: all.reduce((t, x) => t + x.qty * x.price, 0), given: all.reduce((t, x) => t + Math.min(x.qty, winnersOf(x).length), 0) };
+  });
+  const emptyG = groups.filter((g) => !g.all.length);
 
   return (
     <div className="ge gp">
@@ -119,7 +135,7 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
 
       <div className="gp-cathead noprint">
         <b>✅ 체크리스트</b><small>항목 구분별 · 기한 순</small><span className="sp" />
-        <button type="button" className="ge-btn g s" onClick={() => setCatEd({ rows: p.cats.map((c) => ({ from: c, name: c })), moveTo: p.cats.includes("기타") ? "기타" : p.cats[p.cats.length - 1] })}>⚙ 구분 관리</button>
+        <button type="button" className="ge-btn g s" onClick={() => openCats("check")}>⚙ 구분 관리</button>
       </div>
       <div className="gp-lanes" style={{ ["--n" as string]: p.cats.length }}>
         {p.cats.map((cat) => {
@@ -169,7 +185,7 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
         </div>
 
         <div className="gp-card">
-          <h3>🎁 경품·상품 <span className="r"><Add type="prize" label="경품" /></span></h3>
+          <h3>🎁 경품·상품 <span className="r"><small>구분별 · 상태 순</small><button type="button" className="ge-btn g s noprint" onClick={() => openCats("prize")}>⚙ 구분 관리</button><Add type="prize" label="경품" /></span></h3>
           {p.prize.length ? <>
             <div className="gp-flex">
               <Ring parts={rankWon} big={`${Math.round(s.budget / 10000)}만`} small="경품 예산(원)" />
@@ -180,20 +196,40 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
                 <small className="gp-mut">예산 {won(s.budget)}원{tot ? ` · 1인당 ${won(Math.round(s.budget / tot))}원` : ""} · 지급 {s.given}/{s.qty}</small>
               </div>
             </div>
-            <div className="gp-gifts">{prizes.map((x) => {
-              const w = winnersOf(x);
-              return (
-                <div key={x.id} className="gp-gift" style={{ borderTopColor: RK_C[x.rank] }}>
-                  <Acts type="prize" row={x} name={x.item} />
-                  <span className="rk" style={{ background: RK_C[x.rank] }}>{x.rank}</span>
-                  <b>{x.item}</b>
-                  <small className="gp-mut">{x.qty}개 × {won(x.price)}원 = <strong>{won(x.qty * x.price)}</strong></small>
-                  <div className="row"><span className="gp-chip" style={{ background: `${PS_C[x.status]}22`, color: PS_C[x.status] }}>{x.status}</span><small className="gp-mut">{x.shop}</small></div>
-                  {w.length > 0 && <small className="gp-mut">🎯 {w.join(", ")}{w.length < x.qty ? ` (남은 ${x.qty - w.length})` : ""}</small>}
+            <div className="gp-pf noprint">
+              <button type="button" className={pf ? "" : "on"} onClick={() => setPf("")}>전체 {p.prize.length}</button>
+              {stQty.map((x) => <button type="button" key={x.st} className={pf === x.st ? "on" : ""} style={{ ["--c" as string]: PS_C[x.st] }} onClick={() => setPf(pf === x.st ? "" : x.st)}><i />{x.st} {x.k}</button>)}
+            </div>
+            <div className="gp-pz">
+              {groups.filter((g) => g.l.length).map((g) => (
+                <div key={g.r} className="gp-pg" style={{ ["--cc" as string]: g.c }}>
+                  <div className="h">
+                    <span className="gp-ph" style={{ background: g.c }}>{g.r}</span>
+                    <small>{g.all.length}종 · {g.qty}개 · 지급 {g.given}/{g.qty}</small>
+                    <b>{won(g.sum)}원</b>
+                    <button type="button" className="gp-ic noprint" title={`${g.r}에 경품 추가`} onClick={() => open("prize", undefined, g.r)}>＋</button>
+                  </div>
+                  {g.l.map((x) => {
+                    const w = winnersOf(x);
+                    return (
+                      <div key={x.id} className={`gp-pr${x.status === "지급 완료" ? " done" : ""}`}>
+                        <span className="it"><b>{x.item}</b>{(x.shop || w.length > 0) && <small>{x.shop}{x.shop && w.length ? " · " : ""}{w.length ? `🎯 ${w.join(", ")}${w.length < x.qty ? ` (남은 ${x.qty - w.length})` : ""}` : ""}</small>}</span>
+                        <span className="q">{x.qty}개 × {won(x.price)}</span>
+                        <b className="m">{won(x.qty * x.price)}</b>
+                        <button type="button" className="gp-chip st" style={{ background: `${PS_C[x.status]}22`, color: PS_C[x.status] }} title="누르면 다음 단계로" onClick={() => nextSt(x)}>{x.status}</button>
+                        <Acts type="prize" row={x} name={x.item} />
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}</div>
-          </> : <p className="gp-none">경품이 없습니다. ＋ 경품으로 등수·품목·수량·단가를 넣으세요.</p>}
+              ))}
+              {pf && !groups.some((g) => g.l.length) && <p className="gp-none">&lsquo;{pf}&rsquo; 상태인 경품이 없습니다.</p>}
+              <div className="gp-ptot"><span>합계</span><small>{p.prize.length}종 · {s.qty}개 · 지급 {s.given}/{s.qty}</small><b>{won(s.budget)}원</b></div>
+              {!pf && emptyG.length > 0 && (
+                <div className="gp-pempty noprint"><small>빈 구분</small>{emptyG.map((g) => <button type="button" key={g.r} style={{ ["--c" as string]: g.c }} onClick={() => open("prize", undefined, g.r)}>＋ {g.r}</button>)}</div>
+              )}
+            </div>
+          </> : <p className="gp-none">경품이 없습니다. ＋ 경품으로 구분·품목·수량·단가를 넣으세요. 구분(1등·2등·근속 포상·게임 상품 …)은 ⚙ 구분 관리에서 바꿉니다.</p>}
         </div>
       </div>
 
@@ -206,7 +242,7 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
                 const v = ed.row[k];
                 const set = (nv: string | number | boolean) => setEd({ ...ed, row: { ...ed.row, [k]: nv } });
                 if (t === "check") return <label key={k} className="c"><input type="checkbox" className="gp-ck" checked={!!v} onChange={(e) => set(e.target.checked)} /> {l}</label>;
-                if (t === "select") return <label key={k} className={wide ? "w" : ""}>{l}<select value={String(v)} onChange={(e) => set(e.target.value)}>{(k === "cat" ? p.cats : opts!).map((o) => <option key={o}>{o}</option>)}</select></label>;
+                if (t === "select") return <label key={k} className={wide ? "w" : ""}>{l}<select value={String(v)} onChange={(e) => set(e.target.value)}>{(k === "cat" ? p.cats : k === "rank" ? p.pcats : opts!).map((o) => <option key={o}>{o}</option>)}</select></label>;
                 return <label key={k} className={wide ? "w" : ""}>{l}<input type={t} value={String(v ?? "")} min={t === "number" ? 0 : undefined} autoFocus={k === "task" || k === "title" || k === "item"} onChange={(e) => set(t === "number" ? Number(e.target.value) : e.target.value)} /></label>;
               })}
             </div>
@@ -223,28 +259,29 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
 
       {catEd && (
         <div className="gp-modal noprint" onClick={(e) => { if (e.target === e.currentTarget) setCatEd(null); }}>
-          <form className="gp-mbox" onSubmit={(e) => { e.preventDefault(); run(() => prepSetCats(catEd.rows, catEd.moveTo), () => setCatEd(null)); }}>
-            <h3>⚙ 체크리스트 구분 관리</h3>
-            <p className="gp-mut" style={{ marginTop: -6 }}>이름을 바꾸면 그 구분의 할 일도 같이 바뀝니다. 순서는 ↑↓, 지운 구분의 할 일은 아래에서 고른 구분으로 옮깁니다.</p>
+          <form className="gp-mbox" onSubmit={(e) => { e.preventDefault(); run(() => prepSetCats(catEd.rows, catEd.moveTo, catEd.kind), () => setCatEd(null)); }}>
+            <h3>⚙ {catEd.kind === "prize" ? "경품" : "체크리스트"} 구분 관리</h3>
+            <p className="gp-mut" style={{ marginTop: -6 }}>이름을 바꾸면 그 구분의 {catEd.kind === "prize" ? "경품" : "할 일"}도 같이 바뀝니다. 순서는 ↑↓, 지운 구분의 {catEd.kind === "prize" ? "경품" : "할 일"}은 아래에서 고른 구분으로 옮깁니다.</p>
             <div className="gp-cats">
               {catEd.rows.map((r, i) => {
-                const n = r.from ? p.check.filter((x) => x.cat === r.from).length : 0;
+                const n = !r.from ? 0 : catEd.kind === "prize" ? p.prize.filter((x) => x.rank === r.from).length : p.check.filter((x) => x.cat === r.from).length;
+                const unit = catEd.kind === "prize" ? "경품" : "할 일";
                 const set = (rows: typeof catEd.rows) => setCatEd({ ...catEd, rows });
                 return (
                   <div key={i} className="gp-catrow">
-                    <i style={{ background: catColor(catEd.rows.map((x) => x.name), r.name) }} />
-                    <input value={r.name} placeholder="구분 이름 (예: 장소·식사)" autoFocus={!r.from && i === catEd.rows.length - 1} onChange={(e) => set(catEd.rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                    <small>{r.from ? `할 일 ${n}` : "새 구분"}{r.from && r.name !== r.from ? ` · 원래 '${r.from}'` : ""}</small>
+                    <i style={{ background: (catEd.kind === "prize" ? rankColor : catColor)(catEd.rows.map((x) => x.name), r.name) }} />
+                    <input value={r.name} placeholder={catEd.kind === "prize" ? "구분 이름 (예: 행운상)" : "구분 이름 (예: 장소·식사)"} autoFocus={!r.from && i === catEd.rows.length - 1} onChange={(e) => set(catEd.rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                    <small>{r.from ? `${unit} ${n}` : "새 구분"}{r.from && r.name !== r.from ? ` · 원래 '${r.from}'` : ""}</small>
                     <button type="button" className="gp-ic" disabled={i === 0} onClick={() => { const a = [...catEd.rows]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; set(a); }}>↑</button>
                     <button type="button" className="gp-ic" disabled={i === catEd.rows.length - 1} onClick={() => { const a = [...catEd.rows]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; set(a); }}>↓</button>
-                    <button type="button" className="gp-ic x" title={n ? `할 일 ${n}개는 옮겨집니다` : "지우기"} onClick={() => set(catEd.rows.filter((_, j) => j !== i))}>✕</button>
+                    <button type="button" className="gp-ic x" title={n ? `${unit} ${n}개는 옮겨집니다` : "지우기"} onClick={() => set(catEd.rows.filter((_, j) => j !== i))}>✕</button>
                   </div>
                 );
               })}
             </div>
             <button type="button" className="gp-add" onClick={() => setCatEd({ ...catEd, rows: [...catEd.rows, { from: "", name: "" }] })}>＋ 구분 추가</button>
-            {p.cats.some((c) => !catEd.rows.some((r) => r.from === c)) && (
-              <label className="gp-move">지운 구분의 할 일을 옮길 곳
+            {(catEd.kind === "prize" ? p.pcats : p.cats).some((c) => !catEd.rows.some((r) => r.from === c)) && (
+              <label className="gp-move">지운 구분의 {catEd.kind === "prize" ? "경품" : "할 일"}을 옮길 곳
                 <select value={catEd.moveTo} onChange={(e) => setCatEd({ ...catEd, moveTo: e.target.value })}>{catEd.rows.filter((r) => r.name.trim()).map((r) => <option key={r.name}>{r.name}</option>)}</select></label>
             )}
             <div className="gp-mfoot"><button className="ge-btn" disabled={busy}>저장</button><button type="button" className="ge-btn g" onClick={() => setCatEd(null)}>닫기</button></div>

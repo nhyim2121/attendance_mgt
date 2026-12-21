@@ -1,5 +1,6 @@
 /** 사내 행사 준비 보드 (2026-12-21 시안 C 적용): 체크리스트(항목 구분별 칸) · 일정표(식순) · 경품·상품.
  *  2026-12-21 수정: 체크리스트를 기간(D-30…) 대신 항목 구분(장소·식사, 제작물·소품, 경품·레크리에이션 …)으로 나눈다. 구분은 행사마다 추가·이름 바꾸기·순서·지우기.
+ *  2026-12-21 수정: 경품도 구분(1등·2등…·근속 포상·게임 상품 …)별로 묶어 정리. 구분은 체크리스트처럼 추가·이름·순서·지우기.
  *  저장: settings 'ga_event_prep' 한 묶음 (관리자만, event/actions.ts). 여기는 자료 모양·기본 틀·계산 (서버·화면 같이). */
 
 export const PREP_KEY = "ga_event_prep";
@@ -10,8 +11,11 @@ const CAT_PALETTE = ["#0e7490", "#0c3994", "#b45309", "#be185d", "#6d28d9", "#15
 export const catColor = (cats: string[], c: string) => CAT_PALETTE[Math.max(0, cats.indexOf(c)) % CAT_PALETTE.length];
 export const KINDS = ["식전", "본행사", "시상", "식사", "공연", "마무리"] as const;
 export const KD_C: Record<string, string> = { 식전: "#98a2b3", 본행사: "#0c3994", 시상: "#b45309", 식사: "#12a150", 공연: "#be185d", 마무리: "#475569" };
-export const RANKS = ["1등", "2등", "3등", "특별상", "행운상", "참가상", "근속 포상", "기타"] as const;
-export const RK_C: Record<string, string> = { "1등": "#b8860b", "2등": "#7c8594", "3등": "#a0522d", 특별상: "#7a1730", 행운상: "#0e7490", 참가상: "#12a150", "근속 포상": "#6d28d9", 기타: "#475569" };
+/** 경품 기본 구분 (처음 쓸 때). 화면에서 바꿀 수 있다 */
+export const DEFAULT_PCATS = ["1등", "2등", "3등", "특별상", "행운상", "참가상", "근속 포상", "게임 상품", "기타"];
+export const RK_C: Record<string, string> = { "1등": "#b8860b", "2등": "#7c8594", "3등": "#a0522d", 특별상: "#7a1730", 행운상: "#0e7490", 참가상: "#12a150", "근속 포상": "#6d28d9", "게임 상품": "#be185d", 기타: "#475569" };
+/** 경품 구분 색: 이름이 정해진 색이 있으면 그 색, 없으면 순서대로 */
+export const rankColor = (pcats: string[], r: string) => RK_C[r] ?? catColor(pcats, r);
 export const PST = ["구매 전", "주문", "입고", "지급 완료"] as const;
 export const PS_C: Record<string, string> = { "구매 전": "#98a2b3", 주문: "#f59e0b", 입고: "#3182f6", "지급 완료": "#12a150" };
 
@@ -19,19 +23,22 @@ export interface PrepEvent { name: string; date: string; time: string; place: st
 export interface PrepCheck { id: string; cat: string; task: string; owner: string; due: string; done: boolean; note: string }
 export interface PrepProg { id: string; start: string; min: number; title: string; desc: string; who: string; kind: string }
 export interface PrepPrize { id: string; rank: string; item: string; qty: number; price: number; shop: string; status: string; winners: string }
-export interface Prep { event: PrepEvent; cats: string[]; check: PrepCheck[]; prog: PrepProg[]; prize: PrepPrize[] }
+export interface Prep { event: PrepEvent; cats: string[]; pcats: string[]; check: PrepCheck[]; prog: PrepProg[]; prize: PrepPrize[] }
 export type PrepType = "check" | "prog" | "prize";
 
 /** 지금 화면의 송년회 (참석 집계 화면과 같은 날·곳) */
 export const DEFAULT_EVENT: PrepEvent = { name: "2026 송년회", date: "2026-12-29", time: "17:00", place: "2공장 사무동 3층 대강당" };
-export const emptyPrep = (): Prep => ({ event: DEFAULT_EVENT, cats: [...DEFAULT_CATS], check: [], prog: [], prize: [] });
-/** 저장된 값 → 화면 모양: 구분 목록이 없으면 기본, 목록에 없는 구분의 할 일은 그 구분을 뒤에 붙인다 */
+export const emptyPrep = (): Prep => ({ event: DEFAULT_EVENT, cats: [...DEFAULT_CATS], pcats: [...DEFAULT_PCATS], check: [], prog: [], prize: [] });
+/** 저장된 값 → 화면 모양: 구분 목록이 없으면 기본, 목록에 없는 구분의 할 일·경품은 그 구분을 뒤에 붙인다 */
 export function normPrep(v: Partial<Prep> | null): Prep {
   const p = { ...emptyPrep(), ...(v ?? {}) };
   const cats = p.cats?.length ? [...p.cats] : [...DEFAULT_CATS];
   const check = (p.check ?? []).map((c) => ({ ...c, cat: c.cat || "기타" }));
   for (const c of check) if (!cats.includes(c.cat)) cats.push(c.cat);
-  return { ...p, cats, check };
+  const pcats = p.pcats?.length ? [...p.pcats] : [...DEFAULT_PCATS];
+  const prize = (p.prize ?? []).map((x) => ({ ...x, rank: x.rank || "기타" }));
+  for (const x of prize) if (!pcats.includes(x.rank)) pcats.push(x.rank);
+  return { ...p, cats, check, pcats, prize };
 }
 
 const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
