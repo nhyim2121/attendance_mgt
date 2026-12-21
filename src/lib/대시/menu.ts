@@ -266,7 +266,8 @@ const FULL: MenuArea[] = [
         soonItem("ga-admin"),
       ] },
       // 문서관리: 공문서 수발대장·우편물 관리대장·팩스 관리대장 (2026-12-21) + 나머지는 준비 중
-      { label: "문서관리", items: [
+      { label: "문서관리", home: "/ga/docs", items: [
+        { href: "/ga/docs", label: "문서관리 홈", desc: "공문서·우편물·팩스 대장 한눈에: 이번 달 수발, 회신 기한, 처리 중, 최근 기록, 월별 수발", exact: true },
         { href: "/ga/mail", label: "공문서 수발대장", desc: "대내외 공문서 접수·발송, 문서번호, 회신 기한" },
         { href: "/ga/post", label: "우편물 관리대장", desc: "우편·등기·택배·퀵 수발, 받는 사람 전달, 배송 조회·요금" },
         { href: "/ga/fax", label: "팩스 관리대장", desc: "팩스 수신·발신, 팩스번호·매수·스캔본" },
@@ -367,7 +368,7 @@ const EMOJI: Record<string, string> = {
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
-  "/ga/mail": "📨", "/ga/post": "📮", "/ga/fax": "📠", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
+  "/ga/mail": "📨", "/ga/post": "📮", "/ga/fax": "📠", "/ga/docs": "🗂️", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/coop": "🤝", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",

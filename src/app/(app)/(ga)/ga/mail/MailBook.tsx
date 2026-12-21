@@ -62,7 +62,7 @@ export default async function MailBook({ book, searchParams }: { book: BookKey; 
   const open = all.filter((x) => x.status === "처리 중");
   const qs = new URLSearchParams([["book", book], ...Object.entries(sp).filter(([k, v]) => typeof v === "string" && k !== "edit" && k !== "copy" && k !== "book")] as [string, string][]).toString();
   const what = book === "post" ? "우편물" : book === "fax" ? "팩스" : "문서";
-  const blank: MailFormValue = { dir: "수신", day: today, kind: cfg.kinds[0], party: "", title: "", refNo: "", route: "", status: "완료", due: "", note: "", replyOf: "", cost: "", pages: "" };
+  const blank: MailFormValue = { dir: sp.new === "발신" ? "발신" : "수신", day: today, kind: cfg.kinds[0], party: "", title: "", refNo: "", route: "", status: "완료", due: "", note: "", replyOf: "", cost: "", pages: "" };
 
   return (
     <>
@@ -70,7 +70,7 @@ export default async function MailBook({ book, searchParams }: { book: BookKey; 
 
       <div className="card" id="form">
         <div className="card-title">{editing ? `${mail.mailNo(editing)} 고치기` : copying ? `${mail.mailNo(copying)} 처럼 새로 적기` : "새로 적기"}</div>
-        <MailForm book={book} key={editing?.id ?? (copying ? `c${copying.id}` : "new")} parties={parties} back={back}
+        <MailForm book={book} key={editing?.id ?? (copying ? `c${copying.id}` : `new-${blank.dir}`)} parties={parties} back={back}
           replies={cands.filter((c) => c.id !== editing?.id).map((c) => ({ id: c.id, no: mail.mailNo(c), party: c.party, title: c.title, open: c.status === "처리 중" }))}
           v={editing ? formValue(editing, today) : copying ? formValue(copying, today, true) : blank} />
         {copying && <p className="caption" style={{ margin: "6px 0 0" }}>상대처·내용{cfg.kindLabel ? "·종류" : ""}를 그대로 가져왔습니다. 번호는 새로 매겨집니다. <Link href={back}>그만두기</Link></p>}

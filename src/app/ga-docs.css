@@ -1,0 +1,60 @@
+/* 01 총무관리 › 문서관리 홈 (/ga/docs, 2026-12-21) — 차량관리 홈(ga-car.css)과 같은 모양 */
+@media screen { .shell.top > .main:has(.gd) { max-width: 1560px; } }
+.gd { --ink: #17213a; --mut: #667085; --sub: #4e5968; --navy: #0c3994; --blue: #3182f6; --doc: #0c3994; --post: #e8590c; --fax: #0e7490; color: var(--ink); }
+.gd-hd { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.gd-hd small { color: var(--mut); display: block; } .gd-hd h1 { margin: 2px 0 0; font-size: 26px; } .gd-hd .sp { margin-left: auto; }
+.gd-btn { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 14px; border-radius: 10px; padding: 9px 14px; background: var(--blue); color: #fff !important; text-decoration: none; }
+.gd-btn.g { background: #fff; color: var(--navy) !important; box-shadow: 0 1px 3px #0c399414; }
+.gd .pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.gd .pill.r { background: #fdecec; color: #d92d20; } .gd .pill.o { background: #fff4e0; color: #c26a00; } .gd .pill.b { background: #eef3fd; color: var(--navy); }
+.gd .pill.n { background: #f2f4f7; color: var(--sub); } .gd .pill.g { background: #e6f6ec; color: #12a150; }
+.gd .tip { font-size: 12.5px; color: var(--mut); margin: 6px 0 0; }
+.gd .more { margin-left: auto; font-size: 12.5px; color: var(--blue); font-weight: 700; text-decoration: none; }
+.gd-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.gd-chips .chip { background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; box-shadow: 0 1px 3px #0c399414; }
+.gd-chips b.r { color: #d92d20; } .gd-chips b.o { color: #c26a00; }
+.gd-empty { background: #fff; border-radius: 14px; padding: 12px 16px; color: var(--sub); margin: 0 0 14px; }
+/* 대장 카드 */
+.gd-books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+.gd-book { background: #fff; border-radius: 18px; padding: 16px 18px; border-top: 5px solid var(--c); display: flex; flex-direction: column; gap: 10px; }
+.gd-book.doc { --c: var(--doc); } .gd-book.post { --c: var(--post); } .gd-book.fax { --c: var(--fax); }
+.gd-book .h { display: flex; gap: 12px; align-items: flex-start; }
+.gd-book .ic { font-size: 30px; line-height: 1; } .gd-book h2 { margin: 0; font-size: 18px; } .gd-book h2 a { color: var(--ink); text-decoration: none; }
+.gd-book .h small { color: var(--mut); font-size: 12.5px; }
+.gd-book .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.gd-book .nums > div { background: #f7f8fa; border-radius: 12px; padding: 8px 10px; }
+.gd-book .nums small { display: block; color: var(--mut); font-size: 11.5px; font-weight: 700; }
+.gd-book .nums b { font-size: 22px; color: var(--c); } .gd-book .nums b i { font-style: normal; color: var(--mut); font-size: 15px; margin: 0 2px; }
+.gd-book .nums b.o { color: #c26a00; } .gd-book .nums b.r { color: #d92d20; }
+.gd-book .last { margin: 0; font-size: 12.5px; color: var(--sub); } .gd-book .last a { color: var(--ink); font-weight: 700; }
+.gd-book .acts { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+.gd-book .acts .gd-btn { padding: 7px 12px; font-size: 13px; } .gd-book .acts .gd-btn:not(.g) { background: var(--c); }
+/* 아래 상자 */
+.gd-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+.gd-row.two { grid-template-columns: 1.6fr 1fr; }
+@media (max-width: 1200px) { .gd-books, .gd-row, .gd-row.two { grid-template-columns: 1fr; } }
+.gd-box { background: #fff; border-radius: 18px; padding: 16px 18px; min-width: 0; }
+.gd-box h3 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.gd-list { margin: 0; padding: 0; list-style: none; }
+.gd-list li a { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid #f0f2f6; color: var(--ink); text-decoration: none; font-size: 13.5px; }
+.gd-list li:last-child a { border-bottom: 0; } .gd-list li a:hover { background: #fafbfd; }
+.gd-list .tx { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-list .tx small { display: block; color: var(--mut); font-size: 11.5px; } .gd-list .w { flex: none; }
+.gd .bk { flex: none; font-size: 11px; font-weight: 800; color: #fff; border-radius: 5px; padding: 1px 6px; }
+.gd .bk.doc { background: var(--doc); } .gd .bk.post { background: var(--post); } .gd .bk.fax { background: var(--fax); }
+.gd .dr { flex: none; font-size: 11px; font-weight: 800; border-radius: 5px; padding: 1px 6px; }
+.gd .dr.in { background: #eef3fd; color: var(--navy); } .gd .dr.out { background: #fff4e0; color: #c26a00; }
+.gd-box .leg { margin-left: auto; display: flex; gap: 10px; font-size: 12px; font-weight: 600; color: var(--sub); }
+.gd-box .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.gd i.doc { background: var(--doc); } .gd i.post { background: var(--post); } .gd i.fax { background: var(--fax); }
+.gd-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; height: 190px; align-items: end; }
+.gd-bars .col { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 4px; }
+.gd-bars .col .n { font-size: 11.5px; font-weight: 800; color: var(--sub); min-height: 15px; }
+.gd-bars .stk { flex: 1; width: 70%; max-width: 34px; display: flex; flex-direction: column-reverse; background: #f5f7fa; border-radius: 6px; overflow: hidden; }
+.gd-bars .stk i { display: block; width: 100%; }
+.gd-bars small { font-size: 11.5px; color: var(--mut); font-weight: 700; } .gd-bars .col.now small { color: var(--navy); }
+.gd-bars .col.now .stk { outline: 2px solid #c9d6ee; }
+.gd-par { margin: 0; padding: 0; list-style: none; }
+.gd-par li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f2f6; font-size: 13.5px; }
+.gd-par li:last-child { border-bottom: 0; } .gd-par li a { color: var(--ink); font-weight: 700; text-decoration: none; flex: 1; }
+.gd-par li > span { display: flex; gap: 3px; } .gd-par li b { color: var(--navy); }

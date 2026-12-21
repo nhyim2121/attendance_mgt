@@ -50,7 +50,7 @@ const BY_HREF: Record<string, string> = {
   "/": "dashboard", "/attendance": "clock", "/daily": "calendarCheck", "/person": "userClock", "/pay": "table", "/calendar": "calendar",
   "/hours": "chart", "/week52": "gauge", "/monthly": "table", "/leave": "umbrella", "/leave/status": "pie",
   "/leave/calendar": "calendarStar", "/employees": "users", "/org": "org", "/users": "userCog",
-  "/ga": "building", "/ga/mail": "mail", "/ga/post": "mail", "/ga/fax": "doc", "/ga/issue": "doc", "/ga/certs": "key",
+  "/ga": "building", "/ga/mail": "mail", "/ga/post": "mail", "/ga/fax": "doc", "/ga/docs": "doc", "/ga/issue": "doc", "/ga/certs": "key",
   "/ehs": "shield", "/it": "monitor", "/it/duties": "list", "/cert": "medal", "/cert#add": "docPlus", "/misc": "grid",
 };
 const BY_BOOK: Record<string, string> = {

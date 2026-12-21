@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 · 공문서 수발대장 (수신 / 발송 구분)</title>
+<style>
+  @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+  :root { --ink:#17213a; --mut:#667085; --sub:#4e5968; --line:#e6eaf0; --bg:#eef2f7; --navy:#0c3994; --blue:#3182f6;
+          --in:#0c3994; --in-l:#eef3fd; --out:#d9480f; --out-l:#fff1e8; --ok:#12a150; --red:#d92d20; --amb:#c26a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Pretendard, "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  a { color: inherit; }
+  /* 시안 고르기 */
+  .pick { position: sticky; top: 0; z-index: 10; background: #17213a; color: #fff; display: flex; gap: 8px; align-items: center; padding: 10px 20px; flex-wrap: wrap; }
+  .pick b { margin-right: 10px; font-size: 15px; }
+  .pick button { font: inherit; border: 0; border-radius: 999px; padding: 7px 14px; background: #ffffff1a; color: #fff; cursor: pointer; font-weight: 700; }
+  .pick button.on { background: #fff; color: #17213a; }
+  .pick small { margin-left: auto; color: #b8c2d6; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 22px 24px 60px; }
+  .sian { display: none; } .sian.on { display: block; }
+  .why { background: #fff; border-left: 5px solid var(--blue); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; color: var(--sub); line-height: 1.6; }
+  .why b { color: var(--ink); }
+  /* 공통 */
+  .hd { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hd small { color: var(--mut); display: block; } .hd h1 { margin: 2px 0 0; font-size: 26px; } .sp { margin-left: auto; }
+  .btn { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-weight: 800; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; background: var(--blue); color: #fff; text-decoration: none; }
+  .btn.g { background: #fff; color: var(--navy); box-shadow: 0 1px 3px #0c399414; } .btn.in { background: var(--in); } .btn.out { background: var(--out); } .btn.sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .card { background: #fff; border-radius: 18px; padding: 16px 18px; }
+  .pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .pill.r { background:#fdecec; color: var(--red); } .pill.o { background:#fff4e0; color: var(--amb); } .pill.g { background:#e6f6ec; color: var(--ok); } .pill.n { background:#f2f4f7; color: var(--sub); } .pill.b { background: var(--in-l); color: var(--in); } .pill.x { background: var(--out-l); color: var(--out); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.t th { text-align: left; font-size: 12px; color: var(--sub); background: #f7f8fa; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.t td { padding: 9px 10px; border-bottom: 1px solid #f0f2f6; vertical-align: top; }
+  table.t tr:hover td { background: #fafbfd; }
+  .no { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mut { color: var(--mut); font-size: 12px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip { background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; box-shadow: 0 1px 3px #0c399414; }
+  .chip b.r { color: var(--red); } .chip b.o { color: var(--amb); }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--sub); font-weight: 700; }
+  .field input, .field select { font: inherit; font-size: 14px; font-weight: 400; color: var(--ink); border: 1px solid #d5dbe5; border-radius: 9px; padding: 8px 10px; background: #fff; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .link { color: var(--blue); font-weight: 700; text-decoration: none; font-size: 12.5px; }
+
+  /* A: 두 대장 탭 */
+  .tabs2 { display: flex; gap: 0; margin-bottom: -1px; }
+  .tabs2 button { font: inherit; font-size: 16px; font-weight: 800; border: 0; padding: 14px 26px; border-radius: 16px 16px 0 0; cursor: pointer; background: #dfe5ee; color: var(--mut); display: flex; gap: 8px; align-items: center; }
+  .tabs2 button .c { font-size: 12px; background: #fff8; border-radius: 999px; padding: 1px 8px; }
+  .tabs2 button.on.in { background: #fff; color: var(--in); box-shadow: inset 0 4px var(--in); }
+  .tabs2 button.on.out { background: #fff; color: var(--out); box-shadow: inset 0 4px var(--out); }
+  .a-body { background: #fff; border-radius: 0 18px 18px 18px; padding: 18px; }
+  .a-form { background: #f7f9fc; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .a-form h3 { margin: 0 0 10px; font-size: 15px; }
+  .a-pane { display: none; } .a-pane.on { display: block; }
+
+  /* B: 좌우 2단 */
+  .b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .b-col { background: #fff; border-radius: 18px; overflow: hidden; }
+  .b-col > h2 { margin: 0; padding: 14px 18px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .b-col.in > h2 { background: var(--in); color: #fff; } .b-col.out > h2 { background: var(--out); color: #fff; }
+  .b-col > h2 .btn { margin-left: auto; background: #fff; } .b-col.in > h2 .btn { color: var(--in); } .b-col.out > h2 .btn { color: var(--out); }
+  .b-item { display: grid; grid-template-columns: 116px 1fr auto; gap: 10px; padding: 11px 18px; border-bottom: 1px solid #f0f2f6; cursor: pointer; align-items: start; }
+  .b-item:hover { background: #fafbfd; } .b-item.hl { background: #fffbea; }
+  .b-item .t { font-weight: 700; } .b-item .p { color: var(--sub); font-size: 12.5px; }
+  .b-item .rel { font-size: 12px; margin-top: 3px; } .b-col.in .rel { color: var(--out); } .b-col.out .rel { color: var(--in); }
+  .b-month { padding: 7px 18px; background: #f7f8fa; font-size: 12px; font-weight: 800; color: var(--sub); }
+
+  /* C: 종이 대장 */
+  .c-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 1px 3px #0c399414; }
+  .seg button { font: inherit; border: 0; background: none; padding: 7px 18px; border-radius: 999px; cursor: pointer; color: var(--mut); font-weight: 800; }
+  .seg button.on.in { background: var(--in); color: #fff; } .seg button.on.out { background: var(--out); color: #fff; }
+  .paper { background: #fff; width: 100%; max-width: 1240px; margin: 0 auto; aspect-ratio: 297 / 210; padding: 28px 34px; box-shadow: 0 6px 30px #17213a22; font-family: "Batang", "바탕", serif; color: #111; }
+  .paper .top { display: flex; align-items: flex-start; margin-bottom: 12px; }
+  .paper h2 { flex: 1; text-align: center; font-size: 30px; letter-spacing: 14px; margin: 18px 0 0; text-decoration: underline; text-underline-offset: 8px; }
+  .sign { border-collapse: collapse; font-size: 12px; }
+  .sign td { border: 1px solid #111; width: 70px; text-align: center; padding: 3px; } .sign tr:last-child td { height: 46px; }
+  .sign td.v { width: 22px; writing-mode: vertical-rl; letter-spacing: 4px; }
+  .paper .meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  table.p { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.p th, table.p td { border: 1px solid #111; padding: 5px 6px; height: 30px; }
+  table.p th { background: #f1f1f1; font-weight: 700; text-align: center; }
+  table.p td.c { text-align: center; }
+  .c-pane { display: none; } .c-pane.on { display: block; }
+
+  /* D: 흐름 보드 */
+  .d-grid { display: grid; grid-template-columns: 3fr 1.15fr; gap: 16px; align-items: start; }
+  .lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .lane { background: #e4e9f1; border-radius: 16px; padding: 10px; min-height: 420px; }
+  .lane h3 { margin: 2px 4px 10px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .lane h3 .n { margin-left: auto; background: #fff; border-radius: 999px; padding: 0 8px; font-size: 12px; }
+  .tk { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px #0002; border-left: 4px solid var(--in); }
+  .tk .t { font-weight: 700; margin: 3px 0; } .tk .f { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--sub); }
+  .tk.done { border-left-color: var(--ok); opacity: .8; }
+  .send { background: #fff; border-radius: 18px; overflow: hidden; }
+  .send h2 { margin: 0; padding: 14px 16px; background: var(--out); color: #fff; font-size: 16px; display: flex; align-items: center; }
+  .send h2 .btn { margin-left: auto; background: #fff; color: var(--out); }
+  .tl { list-style: none; margin: 0; padding: 10px 16px 14px 30px; position: relative; }
+  .tl:before { content: ""; position: absolute; left: 19px; top: 14px; bottom: 14px; width: 2px; background: #f3d3c2; }
+  .tl li { position: relative; padding: 8px 0; border-bottom: 1px dashed #f0f2f6; }
+  .tl li:before { content: ""; position: absolute; left: -15px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--out); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--out); }
+  .tl .t { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="pick">
+  <b>공문서 수발대장 시안</b>
+  <button data-s="A" class="on">A · 접수대장 / 발송대장 탭</button>
+  <button data-s="B">B · 좌우 두 줄 (회신 연결)</button>
+  <button data-s="C">C · 종이 대장 양식 (인쇄)</button>
+  <button data-s="D">D · 처리 흐름 보드</button>
+  <small>예시 자료입니다 · 마음에 드는 시안(섞어도 됨)을 알려 주세요</small>
+</div>
+
+<div class="wrap">
+
+<!-- ======================= A ======================= -->
+<section class="sian on" id="A">
+  <div class="why"><b>A안 · 두 대장을 탭으로 완전히 나눔.</b> 「📥 문서접수대장」과 「📤 문서발송대장」이 따로 있고, 칸·번호·입력 양식이 서로 다릅니다.
+    접수는 <b>접수번호(2026-접수-001)</b>, 발송은 회사 <b>문서번호(에쓰엔-2026-001)</b>를 자동으로 붙입니다. 받은 공문에 회신하면 두 대장이 서로 번호로 이어집니다.</div>
+  <div class="hd"><div><small>01 총무관리 › 문서관리</small><h1>공문서 수발대장</h1></div><div class="sp"></div><a class="btn g">⬇ 엑셀</a><a class="btn g">🖨 대장 인쇄</a></div>
+  <div class="chips"><span class="chip">📥 올해 접수 <b>128건</b></span><span class="chip">📤 올해 발송 <b>94건</b></span><span class="chip">⏳ 처리 중 <b class="o">6건</b></span><span class="chip">⏰ 회신 기한 지남 <b class="r">1건</b></span></div>
+  <div class="tabs2"><button class="on in" data-a="in">📥 문서접수대장 <span class="c">128</span></button><button class="out" data-a="out">📤 문서발송대장 <span class="c">94</span></button></div>
+  <div class="a-body">
+    <div class="a-pane on" id="a-in">
+      <div class="a-form"><h3>📥 받은 공문 접수 <span class="mut">· 번호 2026-접수-129 로 붙습니다</span></h3>
+        <div class="row">
+          <label class="field">접수일<input type="date" value="2026-12-21"></label>
+          <label class="field">받은 방법<select><option>전자문서</option><option>우편</option><option>팩스</option><option>이메일</option><option>직접</option></select></label>
+          <label class="field" style="flex:1">발신기관<input placeholder="예: 한국남동발전"></label>
+          <label class="field">상대 문서번호<input placeholder="예: 남동-4521"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="field" style="flex:2">제목<input placeholder="예: 2027년 협력사 안전점검 협조 요청"></label>
+          <label class="field">담당자<select><option>공사팀 김과장</option><option>관리팀 이대리</option></select></label>
+          <label class="field">회신 기한<input type="date"></label>
+          <label class="field">스캔본<input type="file"></label>
+          <button class="btn in">접수대장에 적기</button>
+        </div>
+      </div>
+      <table class="t"><thead><tr><th>접수번호</th><th>접수일</th><th>방법</th><th>발신기관</th><th>상대 문서번호</th><th>제목</th><th>담당</th><th>회신 기한</th><th>처리</th><th>회신(발송)</th><th>첨부</th></tr></thead><tbody>
+        <tr><td class="no">2026-접수-128</td><td>12.18</td><td><span class="pill n">전자문서</span></td><td>한국남동발전</td><td>남동-4521</td><td><b>2027년 협력사 안전점검 협조 요청</b></td><td>공사팀 김과장</td><td><span class="pill o">D-2</span></td><td><span class="pill o">처리 중</span></td><td><a class="link">＋ 회신 쓰기</a></td><td>📎</td></tr>
+        <tr><td class="no">2026-접수-127</td><td>12.10</td><td><span class="pill n">우편</span></td><td>고용노동부 부천지청</td><td>부천-118</td><td><b>산업안전 자료 제출 요청</b></td><td>관리팀 이대리</td><td><span class="pill r">2일 지남</span></td><td><span class="pill o">처리 중</span></td><td><a class="link">＋ 회신 쓰기</a></td><td>📎</td></tr>
+        <tr><td class="no">2026-접수-126</td><td>12.04</td><td><span class="pill n">전자문서</span></td><td>한국서부발전</td><td>서부-077</td><td><b>정비 일정 변경 알림</b></td><td>공사팀 박차장</td><td class="mut">-</td><td><span class="pill g">완료</span></td><td class="mut">회신 없음</td><td>📎</td></tr>
+        <tr><td class="no">2026-접수-125</td><td>11.28</td><td><span class="pill n">팩스</span></td><td>○○산업</td><td>-</td><td><b>단가 조정 요청</b></td><td>영업팀 최과장</td><td>12.05</td><td><span class="pill g">완료</span></td><td><span class="pill x">에쓰엔-2026-091</span></td><td>📎</td></tr>
+      </tbody></table>
+    </div>
+    <div class="a-pane" id="a-out">
+      <div class="a-form"><h3>📤 공문 발송 <span class="mut">· 문서번호 에쓰엔-2026-095 로 붙습니다</span></h3>
+        <div class="row">
+          <label class="field">시행일<input type="date" value="2026-12-21"></label>
+          <label class="field">보내는 방법<select><option>전자문서</option><option>우편(등기)</option><option>팩스</option><option>이메일</option></select></label>
+          <label class="field" style="flex:1">수신기관<input placeholder="예: 고용노동부 부천지청"></label>
+          <label class="field" style="min-width:260px">회신하는 접수 문서<select><option>없음</option><option>● 2026-접수-127 고용노동부 부천지청 · 산업안전 자료 제출 요청</option></select></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="field" style="flex:2">제목<input placeholder="예: 산업안전 자료 제출"></label>
+          <label class="field">기안자<select><option>관리팀 이대리</option></select></label>
+          <label class="field">결재<select><option>대표이사</option><option>전무</option></select></label>
+          <label class="field">발송본<input type="file"></label>
+          <button class="btn out">발송대장에 적기</button>
+        </div>
+      </div>
+      <table class="t"><thead><tr><th>문서번호</th><th>시행일</th><th>방법</th><th>수신기관</th><th>제목</th><th>기안</th><th>결재</th><th>관련 접수</th><th>발송본</th></tr></thead><tbody>
+        <tr><td class="no">에쓰엔-2026-094</td><td>12.15</td><td><span class="pill n">전자문서</span></td><td>한국남동발전</td><td><b>11월 작업 실적 보고</b></td><td>공사팀 김과장</td><td>대표이사</td><td class="mut">-</td><td>📎</td></tr>
+        <tr><td class="no">에쓰엔-2026-093</td><td>12.09</td><td><span class="pill n">우편(등기)</span></td><td>㈜대한건설</td><td><b>하도급 대금 지급 안내</b></td><td>관리팀 이대리</td><td>대표이사</td><td class="mut">-</td><td>📎</td></tr>
+        <tr><td class="no">에쓰엔-2026-091</td><td>12.03</td><td><span class="pill n">팩스</span></td><td>○○산업</td><td><b>[회신] 단가 조정 요청에 대한 회신</b></td><td>영업팀 최과장</td><td>전무</td><td><span class="pill b">2026-접수-125</span></td><td>📎</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= B ======================= -->
+<section class="sian" id="B">
+  <div class="why"><b>B안 · 한 화면에 왼쪽 수신, 오른쪽 발송.</b> 한 대장이지만 두 줄로 나뉘어 한눈에 비교됩니다. 받은 공문을 누르면 그 <b>회신으로 보낸 공문이 오른쪽에서 노랗게</b> 표시되고, 반대도 됩니다.
+    위에 큰 <b>[📥 받음 적기] [📤 보냄 적기]</b> 버튼 두 개로 바로 입력합니다.</div>
+  <div class="hd"><div><small>01 총무관리 › 문서관리</small><h1>공문서 수발대장</h1></div><div class="sp"></div>
+    <a class="btn in">＋ 📥 받은 공문 적기</a><a class="btn out">＋ 📤 보낸 공문 적기</a><a class="btn g">⬇ 엑셀</a></div>
+  <div class="chips"><span class="chip">2026년 12월 ‹ ›</span><span class="chip">📥 이번 달 접수 <b>4건</b></span><span class="chip">📤 이번 달 발송 <b>3건</b></span><span class="chip">⏰ 회신 기다리는 접수 <b class="o">2건</b></span><span class="chip">🔎 <input style="border:0;font:inherit;width:160px" placeholder="기관·제목·번호 찾기"></span></div>
+  <div class="b-grid">
+    <div class="b-col in"><h2>📥 수신 (접수) <span class="pill" style="background:#fff3">4</span><a class="btn sm">＋ 적기</a></h2>
+      <div class="b-month">12월</div>
+      <div class="b-item" data-rel="r1"><div><div class="no">2026-접수-128</div><div class="mut">12.18 · 전자문서</div></div><div><div class="t">2027년 협력사 안전점검 협조 요청</div><div class="p">한국남동발전 · 남동-4521 → 공사팀 김과장</div><div class="rel">↪ 회신 아직 없음</div></div><div><span class="pill o">D-2</span></div></div>
+      <div class="b-item" data-rel="r2"><div><div class="no">2026-접수-127</div><div class="mut">12.10 · 우편</div></div><div><div class="t">산업안전 자료 제출 요청</div><div class="p">고용노동부 부천지청 · 부천-118 → 관리팀 이대리</div><div class="rel">↪ 회신 아직 없음</div></div><div><span class="pill r">2일 지남</span></div></div>
+      <div class="b-item"><div><div class="no">2026-접수-126</div><div class="mut">12.04 · 전자문서</div></div><div><div class="t">정비 일정 변경 알림</div><div class="p">한국서부발전 · 서부-077 → 공사팀 박차장</div></div><div><span class="pill g">완료</span></div></div>
+      <div class="b-month">11월</div>
+      <div class="b-item" data-rel="r3"><div><div class="no">2026-접수-125</div><div class="mut">11.28 · 팩스</div></div><div><div class="t">단가 조정 요청</div><div class="p">○○산업 → 영업팀 최과장</div><div class="rel">↪ 회신함: 에쓰엔-2026-091 (12.03)</div></div><div><span class="pill g">완료</span></div></div>
+    </div>
+    <div class="b-col out"><h2>📤 발신 (발송) <span class="pill" style="background:#fff3">3</span><a class="btn sm">＋ 적기</a></h2>
+      <div class="b-month">12월</div>
+      <div class="b-item"><div><div class="no">에쓰엔-2026-094</div><div class="mut">12.15 · 전자문서</div></div><div><div class="t">11월 작업 실적 보고</div><div class="p">→ 한국남동발전 · 기안 공사팀 김과장 · 결재 대표</div></div><div>📎</div></div>
+      <div class="b-item"><div><div class="no">에쓰엔-2026-093</div><div class="mut">12.09 · 등기</div></div><div><div class="t">하도급 대금 지급 안내</div><div class="p">→ ㈜대한건설 · 기안 관리팀 이대리 · 결재 대표</div></div><div>📎</div></div>
+      <div class="b-item" data-rel="r3"><div><div class="no">에쓰엔-2026-091</div><div class="mut">12.03 · 팩스</div></div><div><div class="t">[회신] 단가 조정 요청에 대한 회신</div><div class="p">→ ○○산업 · 기안 영업팀 최과장 · 결재 전무</div><div class="rel">↩ 2026-접수-125 에 대한 회신</div></div><div>📎</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= C ======================= -->
+<section class="sian" id="C">
+  <div class="why"><b>C안 · 예전 종이 「문서접수대장」「문서발송대장」 양식 그대로.</b> 화면이 곧 인쇄본입니다(A4 가로 한 장, 결재란 포함). 칸을 눌러 바로 적고, 달마다 한 장씩 넘겨 보며 그대로 인쇄해 철할 수 있습니다.
+    감사·ISO 심사 때 종이 대장을 요구하는 경우에 좋습니다.</div>
+  <div class="c-bar"><div class="seg"><button class="on in" data-c="in">📥 문서접수대장</button><button class="out" data-c="out">📤 문서발송대장</button></div>
+    <span class="chip">‹ 2026년 12월 ›</span><div class="sp"></div><a class="btn g">＋ 줄 추가</a><a class="btn">🖨 인쇄 · PDF</a></div>
+  <div class="c-pane on" id="c-in"><div class="paper">
+    <div class="top"><div style="width:240px;font-size:13px">주식회사 에쓰엔<br>2026년 12월</div><h2>문 서 접 수 대 장</h2>
+      <table class="sign"><tr><td class="v" rowspan="2">결재</td><td>담 당</td><td>팀 장</td><td>대 표</td></tr><tr><td></td><td></td><td></td></tr></table></div>
+    <table class="p"><thead><tr><th style="width:9%">접수번호</th><th style="width:7%">접수일자</th><th style="width:14%">발신기관</th><th style="width:10%">문서번호</th><th>제 목</th><th style="width:7%">접수방법</th><th style="width:9%">담당자</th><th style="width:7%">처리기한</th><th style="width:9%">처리결과</th><th style="width:6%">인수인</th></tr></thead><tbody>
+      <tr><td class="c">접수-125</td><td class="c">11.28</td><td>○○산업</td><td class="c">-</td><td>단가 조정 요청</td><td class="c">팩스</td><td class="c">최과장</td><td class="c">12.05</td><td class="c">회신 091</td><td></td></tr>
+      <tr><td class="c">접수-126</td><td class="c">12.04</td><td>한국서부발전</td><td class="c">서부-077</td><td>정비 일정 변경 알림</td><td class="c">전자</td><td class="c">박차장</td><td class="c"></td><td class="c">완료</td><td></td></tr>
+      <tr><td class="c">접수-127</td><td class="c">12.10</td><td>고용노동부 부천지청</td><td class="c">부천-118</td><td>산업안전 자료 제출 요청</td><td class="c">우편</td><td class="c">이대리</td><td class="c">12.19</td><td class="c"></td><td></td></tr>
+      <tr><td class="c">접수-128</td><td class="c">12.18</td><td>한국남동발전</td><td class="c">남동-4521</td><td>2027년 협력사 안전점검 협조 요청</td><td class="c">전자</td><td class="c">김과장</td><td class="c">12.23</td><td class="c"></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody></table>
+  </div></div>
+  <div class="c-pane" id="c-out"><div class="paper">
+    <div class="top"><div style="width:240px;font-size:13px">주식회사 에쓰엔<br>2026년 12월</div><h2>문 서 발 송 대 장</h2>
+      <table class="sign"><tr><td class="v" rowspan="2">결재</td><td>담 당</td><td>팀 장</td><td>대 표</td></tr><tr><td></td><td></td><td></td></tr></table></div>
+    <table class="p"><thead><tr><th style="width:12%">문서번호</th><th style="width:7%">시행일자</th><th style="width:15%">수신기관</th><th>제 목</th><th style="width:8%">발송방법</th><th style="width:8%">기안자</th><th style="width:8%">결재자</th><th style="width:10%">관련 접수</th><th style="width:8%">비고</th></tr></thead><tbody>
+      <tr><td class="c">에쓰엔-2026-091</td><td class="c">12.03</td><td>○○산업</td><td>[회신] 단가 조정 요청에 대한 회신</td><td class="c">팩스</td><td class="c">최과장</td><td class="c">전무</td><td class="c">접수-125</td><td></td></tr>
+      <tr><td class="c">에쓰엔-2026-093</td><td class="c">12.09</td><td>㈜대한건설</td><td>하도급 대금 지급 안내</td><td class="c">등기</td><td class="c">이대리</td><td class="c">대표</td><td class="c"></td><td>3,530원</td></tr>
+      <tr><td class="c">에쓰엔-2026-094</td><td class="c">12.15</td><td>한국남동발전</td><td>11월 작업 실적 보고</td><td class="c">전자</td><td class="c">김과장</td><td class="c">대표</td><td class="c"></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody></table>
+  </div></div>
+</section>
+
+<!-- ======================= D ======================= -->
+<section class="sian" id="D">
+  <div class="why"><b>D안 · 받은 공문은 처리 흐름 보드, 보낸 공문은 오른쪽 시간줄.</b> 받은 공문이 <b>접수 → 담당 지정 → 처리 중 → 완료(회신)</b> 칸으로 옮겨 가며 "지금 누가 무엇을 들고 있는지"가 보입니다.
+    완료 칸에서 [회신 쓰기]를 누르면 오른쪽 발송 시간줄에 이어 붙습니다. 표가 필요하면 위 [표로 보기]로 A안 표가 나옵니다.</div>
+  <div class="hd"><div><small>01 총무관리 › 문서관리</small><h1>공문서 수발대장</h1></div><div class="sp"></div><div class="seg"><button class="on in">보드</button><button>표로 보기</button></div><a class="btn in">＋ 📥 공문 접수</a></div>
+  <div class="d-grid">
+    <div class="lanes">
+      <div class="lane"><h3>📥 접수 <span class="n">1</span></h3>
+        <div class="tk"><div class="f"><b class="no">접수-129</b><span>12.21 · 전자문서</span></div><div class="t">동절기 안전사고 예방 안내</div><div class="f">한국중부발전 <span class="pill n">담당 정하기 ▾</span></div></div></div>
+      <div class="lane"><h3>👤 담당 지정 <span class="n">1</span></h3>
+        <div class="tk"><div class="f"><b class="no">접수-128</b><span>12.18</span></div><div class="t">2027년 협력사 안전점검 협조 요청</div><div class="f">한국남동발전 · 👤 공사팀 김과장 <span class="pill o">D-2</span></div></div></div>
+      <div class="lane"><h3>⏳ 처리 중 <span class="n">1</span></h3>
+        <div class="tk" style="border-left-color:var(--red)"><div class="f"><b class="no">접수-127</b><span>12.10</span></div><div class="t">산업안전 자료 제출 요청</div><div class="f">고용노동부 부천지청 · 👤 이대리 <span class="pill r">2일 지남</span></div><div class="f" style="margin-top:6px"><a class="btn sm out">회신 쓰기 →</a></div></div></div>
+      <div class="lane"><h3>✅ 완료 <span class="n">2</span></h3>
+        <div class="tk done"><div class="f"><b class="no">접수-126</b><span>12.04</span></div><div class="t">정비 일정 변경 알림</div><div class="f">한국서부발전 · 회신 없음</div></div>
+        <div class="tk done"><div class="f"><b class="no">접수-125</b><span>11.28</span></div><div class="t">단가 조정 요청</div><div class="f">○○산업 · <span class="pill x">↪ 에쓰엔-2026-091</span></div></div></div>
+    </div>
+    <div class="send"><h2>📤 발송 <a class="btn sm">＋ 발송</a></h2>
+      <ul class="tl">
+        <li><div class="mut">12.15 · 전자문서 · 에쓰엔-2026-094</div><div class="t">11월 작업 실적 보고</div><div class="mut">→ 한국남동발전 · 대표 결재</div></li>
+        <li><div class="mut">12.09 · 등기 · 에쓰엔-2026-093</div><div class="t">하도급 대금 지급 안내</div><div class="mut">→ ㈜대한건설 · 대표 결재 · 3,530원</div></li>
+        <li><div class="mut">12.03 · 팩스 · 에쓰엔-2026-091</div><div class="t">[회신] 단가 조정 요청에 대한 회신</div><div class="mut">→ ○○산업 · ↩ 접수-125</div></li>
+        <li><div class="mut">11.20 · 전자문서 · 에쓰엔-2026-088</div><div class="t">10월 작업 실적 보고</div><div class="mut">→ 한국남동발전</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  $$(".pick button").forEach((b) => b.onclick = () => {
+    $$(".pick button").forEach((x) => x.classList.toggle("on", x === b));
+    $$(".sian").forEach((s) => s.classList.toggle("on", s.id === b.dataset.s));
+    scrollTo(0, 0);
+  });
+  $$(".tabs2 button").forEach((b) => b.onclick = () => {
+    $$(".tabs2 button").forEach((x) => x.classList.toggle("on", x === b));
+    $$(".a-pane").forEach((p) => p.classList.toggle("on", p.id === "a-" + b.dataset.a));
+  });
+  $$("[data-c]").forEach((b) => b.onclick = () => {
+    $$("[data-c]").forEach((x) => x.classList.toggle("on", x === b));
+    $$(".c-pane").forEach((p) => p.classList.toggle("on", p.id === "c-" + b.dataset.c));
+  });
+  $$(".b-item").forEach((it) => it.onclick = () => {
+    const r = it.dataset.rel;
+    $$(".b-item").forEach((x) => x.classList.toggle("hl", !!r && x.dataset.rel === r));
+  });
+</script>
+</body>
+</html>
