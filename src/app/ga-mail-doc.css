@@ -83,6 +83,6 @@
 .md-board .tk.done { border-left-color: var(--ok); opacity: .85; } .md-board .tk.late { border-left-color: var(--red); }
 .md-board .tk .t { font-weight: 700; } .md-board .tk .f { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; color: var(--sub); font-size: 11.5px; }
 /* 보낸 공문 줄 */
-.md-out { display: grid; grid-template-columns: 128px 1fr; gap: 10px; padding: 11px 18px; border-bottom: 1px solid #f0f2f6; cursor: pointer; }
+.md-out { display: grid; grid-template-columns: minmax(128px, max-content) 1fr; gap: 10px; padding: 11px 18px; border-bottom: 1px solid #f0f2f6; cursor: pointer; }
 .md-out:hover { background: #fafbfd; }
 .md .check { display: flex; align-items: center; gap: 6px; font-size: 13px; padding-bottom: 8px; white-space: nowrap; }

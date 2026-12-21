@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import * as mail from "@/lib/총무/mail";
 import { readRaw } from "@/lib/excel";
 import { parseLedger } from "@/lib/총무/mailImport";
-import { type BookKey, isBookKey, MAIL_BOOKS } from "@/lib/총무/mailBooks";
+import { type BookKey, FLOW, isBookKey, isFlowBook, MAIL_BOOKS } from "@/lib/총무/mailBooks";
 import { isDateStr, nowKst } from "@/lib/time";
 import { friendlyError, loadMailConfig, sendMail } from "@/lib/mailer";
 import { loadEmployees } from "@/lib/store";
@@ -140,15 +140,16 @@ async function notifyOwner(m: mail.Mail, owner: string): Promise<string> {
   const to = emps.filter((e) => e.name === name && e.email && !e.leaveDate).map((e) => e.email);
   if (!to.length) return ` (${name || "담당자"} 메일 주소가 직원 명부에 없어 알림은 못 보냈습니다)`;
   const no = mail.mailNo(m);
+  const ft = FLOW[isFlowBook(m.book) ? m.book : "doc"];
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  const rows: [string, string][] = [["접수번호", no], ["접수일", m.day], ["발신기관", m.party], ["상대 문서번호", m.refNo], ["제목", m.title],
-    ["회신", m.needReply ? (m.due ? `필요 · 기한 ${m.due}` : "필요") : "참고만 (회신 없음)"], ["전달 메모", m.route]];
-  const html = `<div style="font-family:'Malgun Gothic',sans-serif;font-size:14px;color:#17213a"><p><b>${esc(owner)}</b>님, 받은 공문의 담당으로 지정되었습니다.</p>
+  const rows: [string, string][] = [["번호", no], [ft.dayIn, m.day], [ft.partyIn, m.party], [ft.refIn, m.refNo], [ft.titleIn, m.title],
+    ...(ft.reply ? [["회신", m.needReply ? (m.due ? `필요 · 기한 ${m.due}` : "필요") : "참고만 (회신 없음)"] as [string, string]] : []), ["전달 메모", m.route]];
+  const html = `<div style="font-family:'Malgun Gothic',sans-serif;font-size:14px;color:#17213a"><p><b>${esc(owner)}</b>님, ${ft.mailIntro}</p>
     <table style="border-collapse:collapse">${rows.filter(([, v]) => v).map(([k, v]) => `<tr><th style="text-align:left;padding:4px 12px 4px 0;color:#667085">${k}</th><td style="padding:4px 0">${esc(v)}</td></tr>`).join("")}</table>
-    <p style="color:#667085">스캔본은 통합관리시스템 › 총무관리 › 문서관리 › 공문서 수발대장에서 볼 수 있습니다.</p></div>`;
+    <p style="color:#667085">스캔본은 통합관리시스템 › 총무관리 › 문서관리 › ${MAIL_BOOKS[m.book].title}에서 볼 수 있습니다.</p></div>`;
   const text = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
   try {
-    await sendMail(cfg, `[공문 접수] ${m.party} · ${m.title}`.slice(0, 120), html, text, to, []);
+    await sendMail(cfg, `${ft.mailSubject} ${m.party} · ${m.title}`.slice(0, 120), html, text, to, []);
     return ` · ${name}님께 메일 알림을 보냈습니다`;
   } catch (e) {
     return ` (메일 알림 실패: ${friendlyError(e)})`;
@@ -160,19 +161,20 @@ export async function receiveDoc(_prev: Res, f: FormData): Promise<Res> {
   await requirePerm("update");
   await requireAdmin();
   const day = str(f, "day"), due = str(f, "due");
-  if (!isDateStr(day)) return { error: "접수일을 확인해 주세요." };
+  const fb = isFlowBook(str(f, "book")) ? (str(f, "book") as "doc" | "post") : "doc";
+  if (!isDateStr(day)) return { error: `${FLOW[fb].dayIn}을 확인해 주세요.` };
   if (due && !isDateStr(due)) return { error: "회신 기한 날짜를 확인해 주세요." };
   const party = str(f, "party"), title = str(f, "title");
-  if (!party && !title) return { error: "발신기관이나 제목 중 하나는 적어 주세요." };
+  if (!party && !title) return { error: `${FLOW[fb].partyIn}이나 ${FLOW[fb].titleIn} 중 하나는 적어 주세요.` };
   const files = filesOf(f);
   const bad = badFiles(files);
   if (bad) return { error: bad };
-  const kinds = MAIL_BOOKS.doc.kinds;
-  const owner = str(f, "owner"), needReply = str(f, "needReply") !== "0";
+  const kinds = MAIL_BOOKS[fb].kinds;
+  const owner = str(f, "owner"), needReply = FLOW[fb].reply && str(f, "needReply") !== "0";
   const id = Number(f.get("id") || 0);
   const old = id ? await mail.loadMail(id) : null;
   const base = {
-    book: "doc" as const, dir: "수신" as const, day, kind: kinds.includes(str(f, "kind")) ? str(f, "kind") : kinds[0], party, title,
+    book: fb, dir: "수신" as const, day, kind: kinds.includes(str(f, "kind")) ? str(f, "kind") : kinds[0], party, title,
     refNo: str(f, "refNo"), route: str(f, "route"), due: needReply && due ? due : null, note: str(f, "note"), replyOf: null, cost: null, pages: null,
     owner, needReply,
   };
@@ -188,8 +190,8 @@ export async function receiveDoc(_prev: Res, f: FormData): Promise<Res> {
   await saveFiles(saved.id, files);
   const notice = owner && str(f, "notify") === "1" && (!old || old.owner !== owner) ? await notifyOwner(saved, owner) : "";
   revalidatePath("/ga", "layout");
-  if (old) redirect(String(f.get("back") || "/ga/mail"));
-  return { ok: `${mail.mailNo(saved)} 로 접수했습니다${owner ? ` · 담당 ${owner}` : " · 담당은 아직 안 정함"}${files.length ? ` · 첨부 ${files.length}개` : ""}${notice}.` };
+  if (old) redirect(String(f.get("back") || MAIL_BOOKS[fb].href));
+  return { ok: `${mail.mailNo(saved)} 로 ${fb === "post" ? "적었습니다" : "접수했습니다"}${owner ? ` · ${FLOW[fb].owner} ${owner}` : ` · ${FLOW[fb].owner}은(는) 아직 안 정함`}${files.length ? ` · 첨부 ${files.length}개` : ""}${notice}.` };
 }
 
 /** 담당 정하기 (접수 → 담당) */
@@ -197,13 +199,14 @@ export async function assignDoc(_prev: Res, f: FormData): Promise<Res> {
   await requirePerm("update");
   await requireAdmin();
   const id = Number(f.get("id")), owner = str(f, "owner"), due = str(f, "due");
-  if (!id || !owner) return { error: "담당자를 적어 주세요." };
+  if (!id || !owner) return { error: "사람을 적어 주세요." };
   if (due && !isDateStr(due)) return { error: "회신 기한 날짜를 확인해 주세요." };
-  const needReply = str(f, "needReply") !== "0";
+  const cur = await mail.loadMail(id);
+  const needReply = !!cur && isFlowBook(cur.book) && FLOW[cur.book].reply && str(f, "needReply") !== "0";
   const m = await mail.setStage(id, "담당", nowKst().slice(0, 10), { owner, due: needReply && due ? due : null, needReply, ...(str(f, "route") ? { route: str(f, "route") } : {}) });
   const notice = str(f, "notify") === "1" ? await notifyOwner(m, owner) : "";
   revalidatePath("/ga", "layout");
-  return { ok: `담당 ${owner}${notice}` };
+  return { ok: `${owner}${notice}` };
 }
 
 /** 단계 넘기기·되돌리기 (처리 시작 / 회신 없이 완료 / 한 단계 뒤로) */

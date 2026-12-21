@@ -71,3 +71,48 @@ export function mailNo(m: { book: BookKey; year: number; dir: string; seq: numbe
 export const STAGES = ["접수", "담당", "처리", "완료"] as const;
 export type Stage = (typeof STAGES)[number];
 export const STAGE_LABEL: Record<Stage, string> = { 접수: "접수", 담당: "담당 지정", 처리: "처리 중", 완료: "완료" };
+
+/** 처리 흐름이 있는 대장(공문서·우편물)의 화면 말 — 같은 화면(FlowBook)을 대장마다 다른 말로 쓴다 */
+export type FlowBookKey = "doc" | "post";
+export interface FlowText {
+  noun: string; recvBtn: string; sendBtn: string; recvTitle: string; recvDone: string; sendTitle: string;
+  steps: [string, string, string];
+  dayIn: string; kindIn: string; partyIn: string; partyHint: string; refIn: string; refHint: string; titleIn: string; titleHint: string; fileIn: string;
+  owner: string; ownerHint: string; reply: boolean;
+  stage: Record<Stage, string>;            // 진행 막대·거르기 이름
+  assign: string; start: string; done: string; noOwner: string;
+  inHead: string; outHead: string; emptyIn: string; emptyOut: string;
+  mailSubject: string; mailIntro: string; desc: string;
+}
+export const FLOW: Record<FlowBookKey, FlowText> = {
+  doc: {
+    noun: "공문", recvBtn: "＋ 📥 공문 접수", sendBtn: "＋ 📤 공문 발송", recvTitle: "공문 접수", recvDone: "접수하기", sendTitle: "공문 발송",
+    steps: ["접수 정보", "담당·기한", "확인"],
+    dayIn: "접수일", kindIn: "받은 방법", partyIn: "발신기관", partyHint: "예: 한국남동발전", refIn: "상대 문서번호", refHint: "예: 남동-4521",
+    titleIn: "제목", titleHint: "예: 2027년 협력사 안전점검 협조 요청", fileIn: "스캔본",
+    owner: "담당", ownerHint: "예: 공사팀 김과장 — 비우면 나중에", reply: true,
+    stage: { 접수: "접수", 담당: "담당 지정", 처리: "처리 중", 완료: "완료" },
+    assign: "👤 담당 정하기", start: "▶ 처리 시작", done: "✓ 완료", noOwner: "담당 없음",
+    inHead: "📥 수신 (접수)", outHead: "📤 발신 (발송)", emptyIn: "받은 공문이 아직 없습니다. 위 [＋ 📥 공문 접수]로 첫 공문을 적어 보세요.", emptyOut: "보낸 공문이 아직 없습니다.",
+    mailSubject: "[공문 접수]", mailIntro: "받은 공문의 담당으로 지정되었습니다.",
+    desc: "받은 공문은 접수 → 담당 지정 → 처리 중 → 완료 순서로 챙기고, 보낸 공문은 회사 문서번호로 적습니다. 회신을 보내면 받은 공문과 이어지고 그 공문은 완료됩니다.",
+  },
+  post: {
+    noun: "우편물", recvBtn: "＋ 📥 우편물 도착", sendBtn: "＋ 📤 우편물 발송", recvTitle: "우편물 도착", recvDone: "도착 적기", sendTitle: "우편물 발송",
+    steps: ["도착 정보", "받는 사람", "확인"],
+    dayIn: "도착일", kindIn: "우편 종류", partyIn: "보낸 곳", partyHint: "예: 국민건강보험공단", refIn: "등기·송장번호", refHint: "등기번호 13자리, 송장번호",
+    titleIn: "내용", titleHint: "예: 보험료 고지서, 계약서 원본", fileIn: "사진·스캔본",
+    owner: "받는 사람", ownerHint: "예: 공사팀 김과장 — 비우면 나중에", reply: false,
+    stage: { 접수: "도착", 담당: "받는 사람", 처리: "전달함", 완료: "수령 확인" },
+    assign: "👤 받는 사람 정하기", start: "📦 전달함", done: "✓ 수령 확인", noOwner: "받는 사람 없음",
+    inHead: "📥 받은 우편물", outHead: "📤 보낸 우편물", emptyIn: "받은 우편물이 아직 없습니다. 위 [＋ 📥 우편물 도착]으로 첫 우편물을 적어 보세요.", emptyOut: "보낸 우편물이 아직 없습니다.",
+    mailSubject: "[우편물 도착]", mailIntro: "앞으로 온 우편물이 도착했습니다. 총무에서 받아 가세요.",
+    desc: "받은 우편물은 도착 → 받는 사람 지정 → 전달함 → 수령 확인 순서로 챙기고, 보낸 우편물은 등기번호·요금을 적습니다. 등기번호 13자리는 🔎로 우체국 배송 조회가 열립니다.",
+  },
+};
+export const isFlowBook = (b: unknown): b is FlowBookKey => b === "doc" || b === "post";
+/** 우체국 등기번호(13자리)면 배송 조회 주소 */
+export const epostUrl = (kind: string, refNo: string) => {
+  const n = refNo.replace(/[\s-]/g, "");
+  return ["등기", "일반", "내용증명"].includes(kind) && /^\d{13}$/.test(n) ? `https://service.epost.go.kr/trace.RetrieveDomRigiTraceList.comm?sid1=${n}` : "";
+};
