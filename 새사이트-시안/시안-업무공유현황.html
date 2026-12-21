@@ -107,6 +107,20 @@
 
   .ptitle { display: none; align-items: flex-end; border-bottom: 3px solid var(--navy); padding-bottom: 6px; margin-bottom: 10px; }
   .ptitle h2 { margin: 0; font-size: 22px; } .ptitle span { margin-left: auto; font-size: 12px; color: var(--sub); }
+  /* F 합침 */
+  .head.slim { padding: 12px 18px; } .head.slim h2 { font-size: 17px; margin-bottom: 2px; } .head.slim p { font-size: 13.5px; line-height: 1.6; }
+  .gF { display: grid; grid-template-columns: 1fr 400px; gap: 12px; align-items: start; }
+  .gF .lanes { gap: 10px; } .gF .lane { min-height: 420px; } .gF .remc { min-width: 230px; }
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .side .donut svg { flex: none; }
+  .side .hbar { grid-template-columns: 52px 1fr 30px; }
+  .dcs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dc { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; cursor: pointer; background: #fff; text-align: left; font: inherit; color: inherit; }
+  .dc:hover { border-color: #b2c8f5; } .dc.on { border-color: var(--blue); box-shadow: 0 0 0 2px #3182f633; background: #f5f9ff; }
+  .dc .top { display: flex; align-items: baseline; gap: 5px; } .dc .top em { margin-left: auto; font-style: normal; font-weight: 800; font-size: 13px; }
+  .dc b { font-size: 14.5px; } .dc .pbar { margin: 5px 0 3px; } .dc .mut { font-size: 11.5px; }
+  .dc .row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; } .dc .row .src { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .dtag { display: inline-flex; gap: 6px; align-items: center; background: #eef3fd; color: var(--navy); font-weight: 800; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
   /* 인쇄: 고른 시안만 A4 가로 한 장 */
   @page { size: A4 landscape; margin: 5mm; }
   @media print {
@@ -121,7 +135,8 @@
 <body>
 <div class="pick">
   <b>업무공유 진행상황 시안</b>
-  <button data-s="A" class="on">A · 한 장 보고서</button>
+  <button data-s="F" class="on">F · 칸반 + 대시보드 + 브리핑 (B·C·E 합침)</button>
+  <button data-s="A">A · 한 장 보고서</button>
   <button data-s="B">B · 대시보드 (도넛·막대·히트맵)</button>
   <button data-s="C">C · 통합 칸반</button>
   <button data-s="D">D · 일정 타임라인 (간트)</button>
@@ -130,7 +145,16 @@
 </div>
 <div class="wrap">
 
-<section class="sian on" id="A">
+<section class="sian on" id="F">
+  <div class="why"><b>F안 · C(칸반) 중심 + B + E.</b> 맨 위 <b>한 줄 브리핑</b>(E), 가운데 크게 <b>통합 칸반</b>(C)과 리마인더 띠, 오른쪽에 <b>상태 도넛 · 부서별 업무협조</b>(B)와 <b>부서별 현황</b>(E의 사람별 → 부서별). 부서 카드를 누르면 칸반이 그 부서 일만 보이고, 출처 버튼(협조·주간·프로젝트)과 함께 걸러집니다.</div>
+  <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span>
+    <span id="fDeptTag"></span>
+    <div class="seg" id="fF"><button class="on" data-f="">전체</button><button data-f="coop">협조</button><button data-f="week">주간</button><button data-f="proj">프로젝트</button></div><button class="btn g">📋 글로 복사</button><button class="btn" data-print>🖨 인쇄·PDF</button></div>
+  <div class="fit"><div class="head slim" id="briefF"></div>
+    <div class="gF"><div><div class="rems" id="remF"></div><div class="lanes" id="lanesF"></div></div><div class="side" id="sideF"></div></div></div>
+</section>
+
+<section class="sian" id="A">
   <div class="why"><b>A안 · 한 장 보고서.</b> 화면이 곧 A4 가로 한 장입니다. 위에 요약 숫자 5개, 가운데 <b>타부서 업무협조 · 주간업무 · 프로젝트/리마인더</b> 세 칸, 아래 <b>이번 주 완료 · 지연·위험 · 다음 주 계획</b>. 주간 회의·대표 보고용으로 그대로 인쇄·PDF 저장합니다.</div>
   <div class="bar noprint"><div><small>기타 › 업무공유 현황</small><h1>업무공유 진행상황</h1></div><span class="sp"></span>
     <div class="seg"><button class="on">이번 주</button><button>이번 달</button><button>기간 지정</button></div><button class="btn" data-print>🖨 인쇄·PDF</button></div>
@@ -305,6 +329,33 @@ document.getElementById("fitE").innerHTML = `
   </div>`;
 
 document.querySelectorAll(".fit").forEach((f) => f.insertAdjacentHTML("afterbegin", `<div class="ptitle"><h2>업무공유 진행상황</h2><span>2026년 12월 4주차 (12/21~12/25) · 작성 2026-12-21 · 관리팀</span></div>`));
+// ===== F (C 중심 + B 도넛·부서별 협조 + E 브리핑·부서별 현황)
+const DEPT_OF = { "총무·시설": "관리", "인사·노무": "관리", "회계·자금": "관리", "영업·입찰": "영업", "품질·인증": "품질", "안전·환경": "생산", 총무: "관리", 인사노무: "관리", 보안전산: "관리" };
+ITEMS.forEach((x) => x.dept = x.src === "coop" ? x.grp : DEPT_OF[x.grp] ?? "기타");
+const DEPTS = ["관리", "품질", "생산", "영업", "구매", "연구소"].filter((d) => ITEMS.some((x) => x.dept === d));
+const F = { src: "", dept: "" };
+document.getElementById("briefF").innerHTML = `<h2>12월 4주차 업무공유 브리핑</h2><p>공유된 업무 <b>${ITEMS.length}건</b> 중 <b>${ITEMS.filter((x) => x.st === "진행 중").length}건 진행 중</b>, 이번 주 <b>${doneWeek.length}건 완료</b>. 기한 지난 일 <b>${late.length}건</b>(${late.map((x) => x.title).join(", ")}), 이번 주 마감 <b>${open.filter((x) => x.left !== null && x.left >= 0 && x.due <= weekEnd).length}건</b>. 타부서 요청 <b>${COOPS.filter((c) => c.status !== "완료").length}건</b> 열림(회신 대기 ${COOPS.filter((c) => c.status === "회신 대기").length}건).</p>`;
+document.getElementById("remF").innerHTML = REMS.map((r) => `<div class="remc"><span class="src rem">📌 ${r.kind}</span> <b>${r.title}</b><span class="mut">${md(r.from)} ~ ${md(r.to)} · 읽음 ${r.read}/${r.all}명</span></div>`).join("");
+const renderF = () => {
+  const l0 = ITEMS.filter((x) => (!F.src || x.src === F.src) && (!F.dept || x.dept === F.dept));
+  document.getElementById("lanesF").innerHTML = ST.map((s, i) => { const l = l0.filter((x) => x.st === s); return `<div class="lane"><h3><i style="width:10px;height:10px;border-radius:3px;background:${SC[i]};display:inline-block"></i>${s} <span class="n">${l.length}</span></h3>
+    ${l.map((x) => `<div class="kc" style="--c:${x.late ? "var(--red)" : SRC_C[x.src]}"><div class="f"><span class="src ${x.src}">${x.srcN}</span>${x.dept}${x.prio === "긴급" ? " · 🔥긴급" : ""}<span style="margin-left:auto">${leftTxt(x)}</span></div><div class="t">${x.title}</div><div class="f">👤 ${x.who}${x.sub ? ` · ${x.sub}` : ""}</div>${x.src !== "coop" ? pbar(x.pct, SRC_C[x.src]) : ""}</div>`).join("") || `<p class="mut" style="text-align:center;margin:20px 0">없음</p>`}</div>`; }).join("");
+  document.querySelectorAll("#sideF .dc").forEach((b) => b.classList.toggle("on", b.dataset.d === F.dept));
+  document.getElementById("fDeptTag").innerHTML = F.dept ? `<span class="dtag" onclick="F.dept='';renderF()">부서: ${F.dept} ✕</span>` : "";
+};
+document.getElementById("sideF").innerHTML = `
+  <div class="card"><h3>📊 상태</h3><div class="donut"><svg width="130" height="130" viewBox="0 0 140 140">${arcs}<text x="70" y="66" text-anchor="middle" font-size="26" font-weight="800" fill="#17213a">${tot}</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#667085">공유 업무</text></svg>
+    <div class="legend">${ST.map((s, i) => `<span><i style="background:${SC[i]}"></i>${s} <b>${cnt[i]}</b></span>`).join("")}<span style="color:var(--red)"><i style="background:var(--red)"></i>기한 지남 <b>${late.length}</b></span></div></div></div>
+  <div class="card"><h3>🤝 부서별 업무협조</h3>
+    <div class="mut" style="margin:-4px 0 8px">${coopSt.map((s, i) => `<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${coopC[i]};margin:0 3px 0 6px"></i>${s}`).join("")}</div>
+    ${depts.map((d) => { const l = COOPS.filter((c) => c.dept === d); return `<div class="hbar"><b>${d}</b><div class="stack">${coopSt.map((s, i) => { const n = l.filter((c) => c.status === s).length; return n ? `<i style="width:${(n / 3) * 100}%;background:${coopC[i]}" title="${s} ${n}"></i>` : ""; }).join("")}</div><span class="mut">${l.length}건</span></div>`; }).join("")}</div>
+  <div class="card"><h3>🏢 부서별 현황 <span class="more">누르면 칸반 거르기</span></h3><div class="dcs">${DEPTS.map((d) => { const l = ITEMS.filter((x) => x.dept === d), o = l.filter((x) => x.st !== "완료"), lt = l.filter((x) => x.late).length;
+    const a = o.length ? Math.round(o.reduce((s, x) => s + x.pct, 0) / o.length) : 100;
+    return `<button class="dc" data-d="${d}"><div class="top"><b>${d}</b><span class="mut">${l.length}건</span><em style="color:${lt ? "var(--red)" : "var(--navy)"}">${a}%</em></div>${pbar(a, lt ? "var(--red)" : null)}<div class="mut">진행 ${l.filter((x) => x.st === "진행 중").length} · 완료 ${l.filter((x) => x.st === "완료").length}${lt ? ` · <span class="late">지연 ${lt}</span>` : ""}</div>
+      <div class="row">${o.slice(0, 2).map((x) => `<span class="src ${x.src}">${x.title.slice(0, 9)}${x.title.length > 9 ? "…" : ""}</span>`).join("")}</div></button>`; }).join("")}</div></div>`;
+document.querySelectorAll("#sideF .dc").forEach((b) => b.onclick = () => { F.dept = F.dept === b.dataset.d ? "" : b.dataset.d; renderF(); });
+document.querySelectorAll("#fF button").forEach((b) => b.onclick = () => { document.querySelectorAll("#fF button").forEach((x) => x.classList.toggle("on", x === b)); F.src = b.dataset.f; renderF(); });
+renderF();
 // ===== 시안 고르기 · 인쇄(고른 시안만 A4 가로 한 장에 맞춤)
 document.querySelectorAll(".pick button").forEach((b) => b.onclick = () => {
   document.querySelectorAll(".pick button").forEach((x) => x.classList.toggle("on", x === b));
