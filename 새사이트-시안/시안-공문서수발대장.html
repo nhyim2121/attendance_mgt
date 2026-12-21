@@ -100,12 +100,51 @@
   .tl li { position: relative; padding: 8px 0; border-bottom: 1px dashed #f0f2f6; }
   .tl li:before { content: ""; position: absolute; left: -15px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--out); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--out); }
   .tl .t { font-weight: 700; }
+
+  /* E: B+D 합침 */
+  .e-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+  .e-steps { display: flex; gap: 6px; padding: 10px 14px; background: #f7f9fc; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+  .e-steps button { font: inherit; font-size: 12.5px; font-weight: 800; border: 1px solid #d5dbe5; background: #fff; color: var(--sub); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .e-steps button.on { background: var(--in); border-color: var(--in); color: #fff; }
+  .e-steps button .n { margin-left: 4px; opacity: .75; }
+  .e-steps .seg2 { margin-left: auto; display: inline-flex; background: #e9eef5; border-radius: 999px; padding: 3px; }
+  .e-steps .seg2 button { border: 0; background: none; padding: 3px 10px; } .e-steps .seg2 button.on { background: #fff; color: var(--in); }
+  .flow { display: flex; align-items: center; margin-top: 8px; gap: 0; max-width: 440px; }
+  .flow .st { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; color: #a0a9b8; min-width: 46px; }
+  .flow .st i { width: 18px; height: 18px; border-radius: 50%; background: #e4e9f1; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #fff; }
+  .flow .st.done i { background: var(--in); } .flow .st.done { color: var(--in); }
+  .flow .st.cur i { background: #fff; border: 3px solid var(--amb); width: 18px; height: 18px; } .flow .st.cur { color: var(--amb); }
+  .flow .st.late i { border-color: var(--red); } .flow .st.late { color: var(--red); }
+  .flow .ln { flex: 1; height: 3px; background: #e4e9f1; margin-bottom: 14px; min-width: 18px; } .flow .ln.done { background: var(--in); }
+  .e-item { padding: 12px 16px; border-bottom: 1px solid #f0f2f6; cursor: pointer; }
+  .e-item:hover { background: #fafbfd; } .e-item.hl { background: #fffbea; }
+  .e-item .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .e-item .t { font-weight: 800; font-size: 14.5px; } .e-item .p { color: var(--sub); font-size: 12.5px; margin-top: 2px; }
+  .e-item .act { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .e-item .act .who { font-size: 12.5px; color: var(--sub); }
+  .e-item .rel { font-size: 12px; color: var(--out); margin-top: 4px; }
+  .e-board { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; background: #eef2f7; }
+  .e-board.on { display: grid; } .e-list.off { display: none; }
+  .e-board .lane { min-height: 300px; padding: 8px; border-radius: 12px; }
+  .e-board .tk { padding: 8px 10px; font-size: 12.5px; }
+  /* 접수 진행 창 */
+  .wiz { background: #fff; border-radius: 18px; margin-bottom: 16px; overflow: hidden; border: 2px solid var(--in); }
+  .wiz-h { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--in-l); }
+  .wiz-h h3 { margin: 0; font-size: 16px; color: var(--in); }
+  .wiz-steps { display: flex; gap: 0; margin-left: 20px; }
+  .wiz-steps span { font-size: 12.5px; font-weight: 800; color: #a0a9b8; padding: 5px 14px 5px 22px; background: #fff; position: relative; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%); margin-right: -6px; }
+  .wiz-steps span:first-child { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); padding-left: 14px; }
+  .wiz-steps span.on { background: var(--in); color: #fff; } .wiz-steps span.ok { background: #c9d6ee; color: var(--in); }
+  .wiz-b { padding: 14px 18px; } .wiz-p { display: none; } .wiz-p.on { display: block; }
+  .wiz-f { display: flex; gap: 8px; justify-content: flex-end; padding: 0 18px 14px; }
+  .note { font-size: 12.5px; color: var(--mut); margin: 8px 0 0; }
 </style>
 </head>
 <body>
 <div class="pick">
   <b>공문서 수발대장 시안</b>
-  <button data-s="A" class="on">A · 접수대장 / 발송대장 탭</button>
+  <button data-s="E" class="on">E · B+D 합침 ★</button>
+  <button data-s="A">A · 접수대장 / 발송대장 탭</button>
   <button data-s="B">B · 좌우 두 줄 (회신 연결)</button>
   <button data-s="C">C · 종이 대장 양식 (인쇄)</button>
   <button data-s="D">D · 처리 흐름 보드</button>
@@ -114,8 +153,98 @@
 
 <div class="wrap">
 
+
+<!-- ======================= E (B+D) ======================= -->
+<section class="sian on" id="E">
+  <div class="why"><b>E안 · B(좌우 두 줄) + D(처리 흐름) 합침.</b> 왼쪽 <b>수신</b>, 오른쪽 <b>발송</b>은 B안 그대로이고, 받은 공문은 <b>접수할 때부터 D안의 흐름(1. 접수 → 2. 담당 지정 → 3. 처리 중 → 4. 완료)</b>을 탑니다.
+    [＋ 공문 접수]를 누르면 위에 <b>접수 진행 창</b>이 열려 1. 접수 정보 → 2. 담당·기한 → 3. 확인 순서로 적고, 왼쪽 줄마다 지금 단계가 진행 막대로 보입니다. 다음 단계 버튼(담당 정하기 · 처리 시작 · 회신 쓰기/완료)을 누르면 한 칸씩 넘어가고, <b>회신 쓰기</b>는 오른쪽 발송에 이어 붙습니다. 왼쪽은 [목록 | 보드]로 바꿔 볼 수 있습니다.</div>
+  <div class="hd"><div><small>01 총무관리 › 문서관리</small><h1>공문서 수발대장</h1></div><div class="sp"></div>
+    <a class="btn in" id="e-open">＋ 📥 공문 접수</a><a class="btn out">＋ 📤 공문 발송</a><a class="btn g">⬇ 엑셀</a></div>
+  <div class="chips"><span class="chip">2026년 12월 ‹ ›</span><span class="chip">📥 이번 달 접수 <b>5건</b></span><span class="chip">📤 이번 달 발송 <b>3건</b></span>
+    <span class="chip">👤 담당 안 정함 <b class="o">1건</b></span><span class="chip">⏰ 회신 기한 지남 <b class="r">1건</b> · 3일 안 <b class="o">1건</b></span><span class="chip">🔎 <input style="border:0;font:inherit;width:150px" placeholder="기관·제목·번호 찾기"></span></div>
+
+  <!-- 접수 진행 창 -->
+  <div class="wiz" id="e-wiz">
+    <div class="wiz-h"><h3>📥 공문 접수</h3>
+      <div class="wiz-steps"><span class="on" data-w="1">1. 접수 정보</span><span data-w="2">2. 담당·기한</span><span data-w="3">3. 확인</span></div>
+      <span class="mut" style="margin-left:auto">번호 2026-접수-130 으로 붙습니다</span><button class="btn sm g" id="e-close">닫기 ✕</button></div>
+    <div class="wiz-b">
+      <div class="wiz-p on" data-w="1"><div class="row">
+        <label class="field">접수일<input type="date" value="2026-12-21"></label>
+        <label class="field">받은 방법<select><option>전자문서</option><option>우편</option><option>팩스</option><option>이메일</option><option>직접</option></select></label>
+        <label class="field" style="flex:1">발신기관<input value="한국중부발전"></label>
+        <label class="field">상대 문서번호<input value="중부-2031"></label>
+        <label class="field" style="flex:2">제목<input value="동절기 안전사고 예방 안내"></label>
+        <label class="field">스캔본<input type="file"></label></div>
+        <p class="note">스캔본 PDF를 올리면 제목·기관·문서번호를 읽어 채워 둡니다(가능한 경우).</p></div>
+      <div class="wiz-p" data-w="2"><div class="row">
+        <label class="field">담당 부서<select><option>공사팀</option><option>관리팀</option><option>영업팀</option></select></label>
+        <label class="field">담당자<select><option>김과장</option><option>박차장</option></select></label>
+        <label class="field">회신 필요<select><option>회신 필요</option><option>참고만 (회신 없음)</option></select></label>
+        <label class="field">회신 기한<input type="date" value="2026-12-29"></label>
+        <label class="field" style="flex:1">전달 메모<input placeholder="예: 현장 안전교육 때 공지"></label>
+        <label class="field">알림<select><option>담당자에게 메일 보내기</option><option>안 보냄</option></select></label></div>
+        <p class="note">담당을 나중에 정하려면 [건너뛰기] — 왼쪽 목록에 「1. 접수」 단계로 남고 칩의 '담당 안 정함'에 셉니다.</p></div>
+      <div class="wiz-p" data-w="3">
+        <table class="t"><tbody>
+          <tr><th style="width:120px">번호</th><td class="no">2026-접수-130</td><th style="width:120px">접수</th><td>12.21 · 전자문서</td></tr>
+          <tr><th>발신기관</th><td>한국중부발전 (중부-2031)</td><th>제목</th><td><b>동절기 안전사고 예방 안내</b></td></tr>
+          <tr><th>담당</th><td>공사팀 김과장 · 메일 알림</td><th>회신</th><td>필요 · 기한 12.29 <span class="pill n">D-8</span></td></tr>
+        </tbody></table>
+        <p class="note">접수하면 왼쪽 수신 목록 맨 위에 「2. 담당 지정」 단계로 들어갑니다. 담당자가 확인하면 [처리 시작]으로 3., 회신을 보내거나 [완료]를 누르면 4..</p></div>
+    </div>
+    <div class="wiz-f"><button class="btn g" id="e-prev">‹ 이전</button><button class="btn g" id="e-skip">건너뛰기</button><button class="btn in" id="e-next">다음 ›</button></div>
+  </div>
+
+  <div class="e-grid">
+    <div class="b-col in"><h2>📥 수신 (접수) <span class="pill" style="background:#fff3">5</span></h2>
+      <div class="e-steps">
+        <button class="on">전체<span class="n">5</span></button><button>1. 접수<span class="n">1</span></button><button>2. 담당 지정<span class="n">1</span></button><button>3. 처리 중<span class="n">1</span></button><button>4. 완료<span class="n">2</span></button>
+        <span class="seg2"><button class="on" data-ev="list">목록</button><button data-ev="board">보드</button></span>
+      </div>
+      <div class="e-list">
+        <div class="b-month">12월</div>
+        <div class="e-item"><div class="top"><span class="no">2026-접수-129</span><span class="mut">12.21 · 전자문서</span><span class="sp"></span><span class="pill n">담당 없음</span></div>
+          <div class="t">겨울철 화재 예방 협조 요청</div><div class="p">한국동서발전 · 동서-990</div>
+          <div class="flow"><div class="st cur"><i></i>접수</div><div class="ln"></div><div class="st"><i></i>담당</div><div class="ln"></div><div class="st"><i></i>처리 중</div><div class="ln"></div><div class="st"><i></i>완료</div></div>
+          <div class="act"><a class="btn sm in">👤 담당 정하기</a><span class="who">받은 지 0일</span></div></div>
+        <div class="e-item" data-rel="r1"><div class="top"><span class="no">2026-접수-128</span><span class="mut">12.18 · 전자문서</span><span class="sp"></span><span class="pill o">D-2</span></div>
+          <div class="t">2027년 협력사 안전점검 협조 요청</div><div class="p">한국남동발전 · 남동-4521</div>
+          <div class="flow"><div class="st done"><i>✓</i>접수</div><div class="ln done"></div><div class="st cur"><i></i>담당</div><div class="ln"></div><div class="st"><i></i>처리 중</div><div class="ln"></div><div class="st"><i></i>완료</div></div>
+          <div class="act"><span class="who">👤 공사팀 <b>김과장</b> · 12.18 전달(메일)</span><span class="sp"></span><a class="btn sm g">▶ 처리 시작</a></div></div>
+        <div class="e-item" data-rel="r2"><div class="top"><span class="no">2026-접수-127</span><span class="mut">12.10 · 우편</span><span class="sp"></span><span class="pill r">2일 지남</span></div>
+          <div class="t">산업안전 자료 제출 요청</div><div class="p">고용노동부 부천지청 · 부천-118</div>
+          <div class="flow"><div class="st done"><i>✓</i>접수</div><div class="ln done"></div><div class="st done"><i>✓</i>담당</div><div class="ln done"></div><div class="st cur late"><i></i>처리 중</div><div class="ln"></div><div class="st"><i></i>완료</div></div>
+          <div class="act"><span class="who">👤 관리팀 <b>이대리</b> · 12.12부터 처리 중</span><span class="sp"></span><a class="btn sm out">↪ 회신 쓰기</a><a class="btn sm g">✓ 회신 없이 완료</a></div></div>
+        <div class="e-item"><div class="top"><span class="no">2026-접수-126</span><span class="mut">12.04 · 전자문서</span><span class="sp"></span><span class="pill g">완료</span></div>
+          <div class="t">정비 일정 변경 알림</div><div class="p">한국서부발전 · 서부-077 · 👤 박차장 · 참고만</div>
+          <div class="flow"><div class="st done"><i>✓</i>접수</div><div class="ln done"></div><div class="st done"><i>✓</i>담당</div><div class="ln done"></div><div class="st done"><i>✓</i>처리 중</div><div class="ln done"></div><div class="st done"><i>✓</i>완료</div></div></div>
+        <div class="b-month">11월</div>
+        <div class="e-item" data-rel="r3"><div class="top"><span class="no">2026-접수-125</span><span class="mut">11.28 · 팩스</span><span class="sp"></span><span class="pill g">완료</span></div>
+          <div class="t">단가 조정 요청</div><div class="p">○○산업 · 👤 영업팀 최과장</div>
+          <div class="flow"><div class="st done"><i>✓</i>접수</div><div class="ln done"></div><div class="st done"><i>✓</i>담당</div><div class="ln done"></div><div class="st done"><i>✓</i>처리 중</div><div class="ln done"></div><div class="st done"><i>✓</i>완료</div></div>
+          <div class="rel">↪ 회신함: 에쓰엔-2026-091 (12.03) — 오른쪽에서 노랗게</div></div>
+      </div>
+      <div class="e-board">
+        <div class="lane"><h3>1. 접수 <span class="n">1</span></h3><div class="tk"><b class="no">접수-129</b><div class="t">겨울철 화재 예방 협조 요청</div><div class="f">한국동서발전 <span class="pill n">담당 ▾</span></div></div></div>
+        <div class="lane"><h3>2. 담당 <span class="n">1</span></h3><div class="tk"><b class="no">접수-128</b><div class="t">2027년 협력사 안전점검</div><div class="f">👤 김과장 <span class="pill o">D-2</span></div></div></div>
+        <div class="lane"><h3>3. 처리 중 <span class="n">1</span></h3><div class="tk" style="border-left-color:var(--red)"><b class="no">접수-127</b><div class="t">산업안전 자료 제출 요청</div><div class="f">👤 이대리 <span class="pill r">2일 지남</span></div></div></div>
+        <div class="lane"><h3>4. 완료 <span class="n">2</span></h3><div class="tk done"><b class="no">접수-126</b><div class="t">정비 일정 변경 알림</div></div><div class="tk done"><b class="no">접수-125</b><div class="t">단가 조정 요청</div><div class="f"><span class="pill x">↪ 091</span></div></div></div>
+      </div>
+    </div>
+    <div class="b-col out"><h2>📤 발신 (발송) <span class="pill" style="background:#fff3">3</span><a class="btn sm">＋ 발송</a></h2>
+      <div class="b-month">12월</div>
+      <div class="b-item"><div><div class="no">에쓰엔-2026-094</div><div class="mut">12.15 · 전자문서</div></div><div><div class="t">11월 작업 실적 보고</div><div class="p">→ 한국남동발전 · 기안 공사팀 김과장 · 결재 대표</div></div><div>📎</div></div>
+      <div class="b-item"><div><div class="no">에쓰엔-2026-093</div><div class="mut">12.09 · 등기</div></div><div><div class="t">하도급 대금 지급 안내</div><div class="p">→ ㈜대한건설 · 기안 관리팀 이대리 · 결재 대표</div></div><div>📎</div></div>
+      <div class="b-item" data-rel="r3"><div><div class="no">에쓰엔-2026-091</div><div class="mut">12.03 · 팩스</div></div><div><div class="t">[회신] 단가 조정 요청에 대한 회신</div><div class="p">→ ○○산업 · 기안 영업팀 최과장 · 결재 전무</div><div class="rel">↩ 2026-접수-125 에 대한 회신 → 그 접수 건은 완료로</div></div><div>📎</div></div>
+      <div class="b-month">11월</div>
+      <div class="b-item"><div><div class="no">에쓰엔-2026-088</div><div class="mut">11.20 · 전자문서</div></div><div><div class="t">10월 작업 실적 보고</div><div class="p">→ 한국남동발전 · 결재 대표</div></div><div>📎</div></div>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= A ======================= -->
-<section class="sian on" id="A">
+<section class="sian" id="A">
   <div class="why"><b>A안 · 두 대장을 탭으로 완전히 나눔.</b> 「📥 문서접수대장」과 「📤 문서발송대장」이 따로 있고, 칸·번호·입력 양식이 서로 다릅니다.
     접수는 <b>접수번호(2026-접수-001)</b>, 발송은 회사 <b>문서번호(에쓰엔-2026-001)</b>를 자동으로 붙입니다. 받은 공문에 회신하면 두 대장이 서로 번호로 이어집니다.</div>
   <div class="hd"><div><small>01 총무관리 › 문서관리</small><h1>공문서 수발대장</h1></div><div class="sp"></div><a class="btn g">⬇ 엑셀</a><a class="btn g">🖨 대장 인쇄</a></div>
@@ -268,10 +397,35 @@
     $$("[data-c]").forEach((x) => x.classList.toggle("on", x === b));
     $$(".c-pane").forEach((p) => p.classList.toggle("on", p.id === "c-" + b.dataset.c));
   });
-  $$(".b-item").forEach((it) => it.onclick = () => {
-    const r = it.dataset.rel;
-    $$(".b-item").forEach((x) => x.classList.toggle("hl", !!r && x.dataset.rel === r));
+  $$(".b-item, .e-item").forEach((it) => it.onclick = (e) => {
+    if (e.target.closest(".btn")) return;
+    const r = it.dataset.rel, box = it.closest(".sian");
+    box.querySelectorAll(".b-item, .e-item").forEach((x) => x.classList.toggle("hl", !!r && x.dataset.rel === r));
   });
+  // E: 목록/보드
+  $$("[data-ev]").forEach((b) => b.onclick = () => {
+    $$("[data-ev]").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelector(".e-list").classList.toggle("off", b.dataset.ev === "board");
+    document.querySelector(".e-board").classList.toggle("on", b.dataset.ev === "board");
+  });
+  $$(".e-steps > button").forEach((b) => b.onclick = () => $$(".e-steps > button").forEach((x) => x.classList.toggle("on", x === b)));
+  // E: 접수 진행 창
+  let w = 1;
+  const wiz = document.getElementById("e-wiz");
+  const showW = () => {
+    wiz.querySelectorAll(".wiz-steps span").forEach((s) => { const n = +s.dataset.w; s.className = n === w ? "on" : n < w ? "ok" : ""; });
+    wiz.querySelectorAll(".wiz-p").forEach((p) => p.classList.toggle("on", +p.dataset.w === w));
+    document.getElementById("e-next").textContent = w === 3 ? "📥 접수하기" : "다음 ›";
+    document.getElementById("e-skip").style.display = w === 2 ? "" : "none";
+    document.getElementById("e-prev").style.visibility = w === 1 ? "hidden" : "";
+  };
+  document.getElementById("e-next").onclick = () => { if (w < 3) { w++; showW(); } else { wiz.style.display = "none"; w = 1; showW(); } };
+  document.getElementById("e-prev").onclick = () => { if (w > 1) { w--; showW(); } };
+  document.getElementById("e-skip").onclick = () => { w = 3; showW(); };
+  document.getElementById("e-close").onclick = () => { wiz.style.display = "none"; };
+  document.getElementById("e-open").onclick = () => { wiz.style.display = ""; w = 1; showW(); };
+  wiz.querySelectorAll(".wiz-steps span").forEach((s) => s.onclick = () => { w = +s.dataset.w; showW(); });
+  showW();
 </script>
 </body>
 </html>
