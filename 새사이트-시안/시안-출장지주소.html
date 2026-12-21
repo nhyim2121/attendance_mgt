@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>시안 · 출장지와 주소 적기 (근태관리 › 일일근태)</title>
+<style>
+@font-face{font-family:Paperlogy;font-weight:400;src:url(../public/fonts/Paperlogy-400.ttf)}
+@font-face{font-family:Paperlogy;font-weight:700;src:url(../public/fonts/Paperlogy-700.ttf)}
+@font-face{font-family:Paperlogy;font-weight:800;src:url(../public/fonts/Paperlogy-800.ttf)}
+@font-face{font-family:Jalnan2;src:url(../public/fonts/Jalnan2.otf)}
+:root{--navy:#0c3994;--red:#d8322f;--ink:#17213a;--sub:#5c677d;--line:#d5deee;--hair:#e6ebf4;--hd:#eef3fc;--trip:#dfe8fb}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef6;color:var(--ink);font:15px/1.45 Paperlogy,"Malgun Gothic",sans-serif;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #2f62c4;outline-offset:1px}
+.pick{position:sticky;top:0;z-index:20;background:#0a2b70;color:#fff;padding:10px 22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pick b{margin-right:8px}.pick button{border:0;border-radius:99px;padding:7px 15px;background:#ffffff22;color:#fff;font-weight:700;cursor:pointer}.pick button.on{background:#fff;color:#0a2b70}
+.wrap{max-width:1640px;margin:auto;padding:16px 22px 60px}
+.why{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px}.why b{color:var(--navy)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:20px;align-items:start}
+@media(max-width:1380px){.cols{grid-template-columns:minmax(0,1fr)}}
+.h{display:flex;align-items:center;gap:10px;margin:14px 0 8px}.h:first-child{margin-top:0}
+.h b{font:19px Jalnan2,Paperlogy;color:var(--navy)}.h b:before{content:"";display:inline-block;width:5px;height:18px;border-radius:3px;background:var(--red);margin-right:9px;vertical-align:-2px}
+.h span{color:var(--sub);font-size:14px;margin-right:auto}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+table.t{width:100%;min-width:820px;border-collapse:collapse;table-layout:fixed}
+.t th{background:var(--hd);color:var(--navy);text-align:left;font-size:14px;padding:9px 8px;white-space:nowrap}
+.t td{padding:8px;border-top:1px solid var(--hair);vertical-align:top}.t tr.trip td{background:var(--trip)}.t tr.s td{background:#f6f9ff}
+.t td.mid{padding-top:16px}
+.in{width:100%;height:36px;border:1px solid #c5d0e4;border-radius:10px;background:#fff;padding:0 9px}
+.in.k{font-weight:700;padding:0 4px}.in.d{padding:0 5px;font-size:14px}
+.in.a{height:28px;font-size:12.5px;margin-top:4px;border-style:dashed;color:#44506a}
+.in.need{border-color:#d9892b;background:#fffaf2}
+.nm{font-weight:700}.lk{color:var(--navy);text-decoration:underline;text-underline-offset:3px;font-size:13.5px;border:0;background:none;padding:0;cursor:pointer}
+.x{border:0;background:none;font-size:20px;color:#7a7f87;cursor:pointer;width:30px;height:34px;padding:0}
+.stk{display:grid;gap:4px}.chk{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:5px;white-space:nowrap}
+/* B */
+.cd{background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cd.외근{border-left-color:#2f8f83}.cd.교육{border-left-color:#8a5cc2}
+.r1,.r2{display:grid;gap:10px;align-items:end}.r1{grid-template-columns:96px minmax(0,1fr) 300px 30px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--hair);margin-bottom:9px}
+.r2{grid-template-columns:1.1fr 1.7fr 1.2fr 1fr}.r2+.r2{margin-top:8px}
+.r1 .p{display:flex;gap:6px;align-items:center}.f span{display:block;font-size:12.5px;color:var(--sub);margin-bottom:3px}
+/* C */
+.sp{position:relative}.shown{border:1px solid #c5d0e4;border-radius:10px;background:#fff;min-height:36px;padding:6px 10px;width:100%;text-align:left;cursor:pointer}
+.shown small{display:block;font-size:11px;color:var(--sub);line-height:1.35}.shown .no{color:#a85a00}
+.pop{position:fixed;z-index:30;width:400px;background:#fff;border:1px solid #b9c7e2;border-radius:14px;box-shadow:0 12px 34px #17213a33;padding:12px}
+.pop ul{list-style:none;margin:8px 0;padding:0;max-height:210px;overflow:auto}.pop li button{width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;cursor:pointer}.pop li button:hover{background:var(--hd)}.pop li small{display:block;color:var(--sub);font-size:12px}
+.pop .new{border-top:1px solid var(--hair);padding-top:9px}.pop label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+/* paper */
+.paper{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.paper h4{margin:0 0 12px;font:20px Jalnan2;color:var(--navy);text-align:center}
+.paper .pt{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}.paper table{width:100%;border-collapse:collapse;font-size:14px}
+.paper th{background:var(--hd);color:var(--navy);text-align:left;padding:8px;font-size:13px;white-space:nowrap}.paper td{padding:8px;border-top:1px solid var(--hair);vertical-align:middle}
+.paper .ad{font-size:10.5px;color:#66718a;font-weight:400;line-height:1.3}.paper .ad.bl{display:block}.paper .wk{border-left:3px solid #c9d6ef;padding-left:8px;font-size:13px;color:#4b5568}.paper .me{color:#c2570c;font-size:12.5px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.find{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.find label{font-size:13px;color:var(--sub)}.find .in{display:block;margin-top:3px;color:var(--ink);width:190px}
+.hit{background:#fff3cf!important}.note{color:var(--sub);font-size:13px}
+</style></head><body>
+<div class="pick"><b>출장지·주소 시안</b><button data-tab="A">A 칸 안에 두 줄</button><button data-tab="B">B 넓은 카드</button><button data-tab="C">C 출장지 기억하기</button><button data-tab="F">＋ 과태료 찾기</button></div>
+<div class="wrap" id="app"></div>
+<script>
+// 이름·장소·주소는 모두 예시
+const DAY="2026-12-21";
+const book=[["가나전력 하남사업소","경기 하남시 예시로 12"],["다라발전본부","충남 태안군 예시면 발전로 34"],["마바교육원","충남 서산시 예시1로 56"],["사아기계","충남 당진시 예시읍 산업로 78"]];
+let F=[
+ {k:"출장",n:"김하나",f:DAY,t:DAY,s:book[0][0],a:book[0][1],w:"연구과제 협의",m:"연구과제"},
+ {k:"출장",n:"이두리, 박세찬",f:DAY,t:"2026-12-22",s:book[1][0],a:book[1][1],w:"고압전동기 설치",m:"",p:[["12/21 (월)",book[1][0],book[1][1],"고압전동기 설치"],["12/22 (화)",book[3][0],book[3][1],"모터 점검"]]},
+ {k:"외근",n:"최네온",f:DAY,t:DAY,s:"사아기계",a:"",w:"부품 수령",m:""},
+ {k:"교육",n:"정다솜",f:DAY,t:DAY,s:book[2][0],a:book[2][1],w:"산업안전 보건교육",m:""}];
+let W=[
+ {k:"휴일근무",d:"12/19 (토)",n:"이두리",s:"1공장",x:"",a:"",w:"모터 조립",u:""},
+ {k:"연장근무",d:"12/21 (월)",n:"박세찬",s:"출장지",x:book[1][0],a:book[1][1],w:"시운전",u:"20:00"}];
+const old=[["2026-12-03","이두리","출장",...book[1],"전동기 점검"],["2026-12-09","김하나","외근",...book[0],"도면 협의"],["2026-12-09","정다솜","교육",...book[2],"안전교육"],["2026-12-15","박세찬","출장",...book[3],"부품 납품"]];
+let tab="A",pop=null,fd="2026-12-09",fq="하남";
+const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inp=(p,v,ph,c="",l=ph)=>`<input class="in ${c}" data-p="${p}" value="${e(v)}" placeholder="${e(ph)}" aria-label="${e(l)}">`;
+const date=(p,v)=>`<input type="date" class="in d" data-p="${p}" value="${v}" aria-label="날짜">`;
+const sel=(p,v,o,c="",l="구분")=>`<select class="in ${c}" data-p="${p}" data-r aria-label="${l}">${o.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("")}</select>`;
+const who=n=>`<span class="nm">${e(n||"")}</span> <button class="lk" data-who>고르기</button>`;
+const KS=["출장","외근","교육"],AP="주소 (예: 경기 하남시 …)";
+const need=(s,a)=>s&&!a?" need":"";
+// 출장지 칸: ps·pa = 저장 자리
+function site(ps,pa,s,a){
+ if(tab==="C")return `<button class="shown" data-pop="${ps}|${pa}">${s?`<b>${e(s)}</b>`:"출장지 고르기"}${a?`<small>(${e(a)})</small>`:s?`<small class="no">주소 없음 · 눌러서 적기</small>`:""}</button>`;
+ return inp(ps,s,"출장지 이름")+inp(pa,a,AP,"a"+need(s,a),"주소");
+}
+const multi=g=>g.t>g.f;
+function fieldTable(){return `<div class="scroll"><table class="t"><colgroup><col style="width:88px"><col style="width:128px"><col style="width:148px"><col><col style="width:150px"><col style="width:118px"><col style="width:42px"></colgroup>
+<tr><th>구분</th><th>인원</th><th>기간</th><th>출장지 · 주소</th><th>업무</th><th>비고</th><th></th></tr>${F.map((g,i)=>`<tr class="${g.k==="출장"?"trip":""}"><td>${sel(`F.${i}.k`,g.k,KS,"k")}</td><td class="mid">${who(g.n)}</td><td><div class="stk">${date(`F.${i}.f`,g.f)}${date(`F.${i}.t`,g.t)}</div>${multi(g)?`<label class="chk"><input type="checkbox" data-plan="${i}"${g.p?" checked":""}>날마다 다름</label>`:""}</td>
+${g.p?`<td colspan="2" class="mid note">아래에 날짜마다 적습니다</td>`:`<td>${site(`F.${i}.s`,`F.${i}.a`,g.s,g.a)}</td><td>${inp(`F.${i}.w`,g.w,"업무")}</td>`}<td>${inp(`F.${i}.m`,g.m,"확인사항")}</td><td><button class="x" data-del="F.${i}" aria-label="줄 지우기">×</button></td></tr>
+${g.p?g.p.map((q,j)=>`<tr class="s"><td></td><td></td><td class="mid" style="text-align:right"><b>${q[0]}</b></td><td>${site(`F.${i}.p.${j}.1`,`F.${i}.p.${j}.2`,q[1],q[2])}</td><td>${inp(`F.${i}.p.${j}.3`,q[3],"업무")}</td><td></td><td></td></tr>`).join(""):""}`).join("")}</table></div>`}
+function fieldCards(){const r2=(a,b,c,s,ad,w,m,d)=>`<div class="r2"><label class="f"><span>${d?`<b>${d}</b> `:""}출장지</span>${inp(a,s,"출장지 이름")}</label><label class="f"><span>주소 (과태료 확인용)</span>${inp(b,ad,"도로명 주소",need(s,ad))}</label><label class="f"><span>업무</span>${inp(c,w,"업무")}</label>${m}</div>`;
+return F.map((g,i)=>`<div class="cd ${g.k}"><div class="r1">${sel(`F.${i}.k`,g.k,KS,"k")}<div>${who(g.n)}</div><div class="p">${date(`F.${i}.f`,g.f)}~${date(`F.${i}.t`,g.t)}</div><button class="x" data-del="F.${i}" aria-label="지우기">×</button></div>
+${multi(g)?`<label class="chk" style="margin:0 0 8px"><input type="checkbox" data-plan="${i}"${g.p?" checked":""}>날짜마다 출장지가 다름</label>`:""}
+${g.p?g.p.map((q,j)=>r2(`F.${i}.p.${j}.1`,`F.${i}.p.${j}.2`,`F.${i}.p.${j}.3`,q[1],q[2],q[3],j?`<i></i>`:`<label class="f"><span>비고</span>${inp(`F.${i}.m`,g.m,"확인사항")}</label>`,q[0])).join(""):r2(`F.${i}.s`,`F.${i}.a`,`F.${i}.w`,g.s,g.a,g.w,`<label class="f"><span>비고</span>${inp(`F.${i}.m`,g.m,"확인사항")}</label>`)}</div>`).join("")}
+function workTable(){return `<div class="scroll"><table class="t"><colgroup><col style="width:106px"><col style="width:96px"><col style="width:120px"><col><col style="width:150px"><col style="width:112px"><col style="width:42px"></colgroup><tr><th>구분</th><th>날짜</th><th>인원</th><th>근무지</th><th>업무</th><th>연장 시각</th><th></th></tr>${W.map((g,i)=>`<tr><td>${sel(`W.${i}.k`,g.k,["휴일근무","연장근무"],"k")}</td><td class="mid">${g.d}</td><td class="mid">${who(g.n)}</td><td>${sel(`W.${i}.s`,g.s,["고르기","1공장","2공장","출장지"],"","근무지")}${g.s==="출장지"?`<div style="margin-top:4px">${site(`W.${i}.x`,`W.${i}.a`,g.x,g.a)}</div>`:""}</td><td>${inp(`W.${i}.w`,g.w,"업무")}</td><td>${g.k==="연장근무"?sel(`W.${i}.u`,g.u||"고르기",["고르기","18:30","19:00","19:30","20:00","21:00","22:00"],"","연장 시각"):`<span class="note">–</span>`}</td><td><button class="x" data-del="W.${i}" aria-label="줄 지우기">×</button></td></tr>`).join("")}</table></div>`}
+const pl=(s,a)=>s?`<b>${e(s)}</b>${a?(tab==="B"?` <span class="ad">(${e(a)})</span>`:`<span class="ad bl">(${e(a)})</span>`):""}`:"–";
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
+function paper(){return `<h4>일일 근태현황</h4><div class="h"><b>출장·외근·교육</b></div><div class="pt"><table><tr><th>구분</th><th style="width:36%">근무지</th><th>업무내용</th><th>인원</th><th>기간</th></tr>${F.map(g=>{const q=g.p?g.p[0]:["",g.s,g.a,g.w];return `<tr><td><b style="color:var(--navy)">${g.k}</b></td><td>${pl(q[1],q[2])}</td><td><div class="wk">${e(q[3])||"–"}</div>${g.m?`<span class="me">${e(g.m)}</span>`:""}</td><td><b>${e(g.n)}</b></td><td style="white-space:nowrap">${multi(g)?md(g.f)+"~"+md(g.t):"당일"}</td></tr>`}).join("")}</table></div>
+<div class="h"><b>휴일·연장 근무</b></div><div class="pt"><table><tr><th>구분</th><th style="width:36%">근무지</th><th>업무</th><th>인원</th></tr>${W.map(g=>`<tr><td><b style="color:var(--red)">${g.k}</b><br><span class="note">${g.d}${g.k==="연장근무"&&g.u?" ~"+g.u:""}</span></td><td>${g.s==="출장지"?pl(g.x||"출장지",g.a):pl(g.s==="고르기"?"":g.s)}</td><td>${e(g.w)}</td><td><b>${e(g.n)}</b></td></tr>`).join("")}</table></div>`}
+const why={A:"<b>A · 지금 표 그대로</b>, 출장지 칸만 넓혀 이름 밑에 주소 칸을 둡니다. 기간은 위아래로 쌓아 자리를 만들었습니다. 보고서에는 이름 <b>아랫줄</b>에 작게 나옵니다.",
+B:"<b>B · 한 건이 카드 한 장</b>. 주소 칸이 가장 넓어 긴 주소도 다 보입니다. 대신 건수가 많으면 화면이 길어집니다. 보고서에는 이름 <b>바로 옆</b>에 작게 나옵니다.",
+C:"<b>C · 한 번 적은 출장지를 기억</b>합니다. 출장지를 누르면 전에 간 곳이 나오고, 고르면 주소까지 함께 들어갑니다. 새로운 곳만 이름과 주소를 적습니다.",
+F:"<b>과태료 찾기</b> · A·B·C 어느 것을 골라도 덧붙일 수 있습니다. 고지서의 위반 날짜와 지역을 넣으면 그날 그 지역에 간 사람을 노랗게 보여 줍니다."};
+function fine(){return `<div class="box"><div class="find"><label>위반 날짜<input type="date" class="in" id="fd" value="${fd}"></label><label>위반 장소 (시·군 이름)<input class="in" id="fq" value="${e(fq)}" placeholder="예: 하남"></label><span class="note">예시: 12/9 하남 · 12/3 태안 · 12/15 당진</span></div></div><div id="fr"></div>`}
+function fineRows(){const cur=F.flatMap(g=>g.p?g.p.map((q,j)=>[j?"2026-12-22":DAY,g.n,g.k,q[1],q[2],q[3]]):[[g.f,g.n,g.k,g.s,g.a,g.w]]);const r=[...old,...cur].filter(x=>x[0]===fd);const hit=x=>fq.trim()&&(x[3]+x[4]).includes(fq.trim());const n=r.filter(hit).length;
+return `<div class="h"><b>${md(fd||DAY)} 밖에 나간 사람</b><span>${r.length}건${fq.trim()?` 중 ‘${e(fq.trim())}’ ${n}건`:""}</span></div><div class="scroll"><table class="t"><tr><th style="width:150px">인원</th><th style="width:80px">구분</th><th>출장지</th><th>주소</th><th>업무</th></tr>${r.sort((a,b)=>!!hit(b)-!!hit(a)).map(x=>`<tr>${[`<b>${e(x[1])}</b>`,x[2],e(x[3]),e(x[4])||`<span style="color:#a85a00">주소 없음</span>`,e(x[5])].map(c=>`<td class="${hit(x)?"hit":""}">${c}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="5" class="note">그날 출장·외근·교육 기록이 없습니다.</td></tr>`}</table></div>`}
+function draw(){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ const y=scrollY;app.innerHTML=`<div class="why">${why[tab]}</div>`+(tab==="F"?fine():`<div class="cols"><div><div class="h"><b>출장·외근·교육</b><span>출장지와 주소를 바로 적습니다</span><button class="btn" data-add="F">＋ 줄 추가</button></div>${tab==="B"?fieldCards():fieldTable()}<div class="h"><b>휴일·연장 근무</b><span>1공장 · 2공장 · 출장지에서 고릅니다</span><button class="btn" data-add="W">＋ 줄 추가</button></div>${workTable()}<p class="note">주황 테두리(또는 ‘주소 없음’)는 주소가 비었다는 표시입니다. 비어 있어도 저장은 됩니다. 이름·장소·주소는 모두 예시입니다.</p></div><div><div class="h"><b>보고서 미리보기</b><span>적는 대로 바뀝니다</span></div><div class="paper" id="pv">${paper()}</div></div></div>`);
+ if(tab==="F")fr.innerHTML=fineRows();scrollTo(0,y)}
+const root={get F(){return F},get W(){return W}};
+function put(p,v){const k=p.split("."),l=k.pop();k.reduce((o,x)=>o[x],root)[l]=v}
+function get(p){return p.split(".").reduce((o,x)=>o[x],root)}
+function closePop(){pop?.remove();pop=null}
+function openPop(b){closePop();const [ps,pa]=b.dataset.pop.split("|"),r=b.getBoundingClientRect();pop=document.createElement("div");pop.className="pop";
+ pop.innerHTML=`<input class="in" id="pq" placeholder="전에 간 곳 찾기" aria-label="전에 간 곳 찾기"><ul></ul><div class="new"><label>출장지 이름<input class="in" id="ns" value="${e(get(ps))}"></label><label>주소<input class="in" id="na" value="${e(get(pa))}" placeholder="도로명 주소"></label><button class="btn" id="ok" style="background:var(--navy);color:#fff">넣고 기억하기</button></div>`;
+ document.body.append(pop);pop.style.left=Math.max(8,Math.min(r.left,innerWidth-410))+"px";pop.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-pop.offsetHeight-190))+"px";
+ const ul=pop.querySelector("ul"),list=()=>{const q=pop.querySelector("#pq").value.trim();ul.innerHTML=book.map((x,i)=>[x,i]).filter(([x])=>x.join().includes(q)).map(([x,i])=>`<li><button data-i="${i}"><b>${e(x[0])}</b><small>${e(x[1])}</small></button></li>`).join("")||`<li class="note">없습니다. 아래에 새로 적어 주세요.</li>`};list();
+ const r2=pop.getBoundingClientRect();if(r2.bottom>innerHeight-8)pop.style.top=Math.max(8,innerHeight-r2.height-8)+"px";
+ pop.querySelector("#pq").oninput=list;const done=(s,a)=>{put(ps,s);put(pa,a);closePop();draw()};
+ ul.onclick=v=>{const t=v.target.closest("[data-i]");if(t)done(...book[t.dataset.i])};
+ pop.querySelector("#ok").onclick=()=>{const s=pop.querySelector("#ns").value.trim(),a=pop.querySelector("#na").value.trim();if(!s)return pop.querySelector("#ns").focus();const o=book.find(x=>x[0]===s);if(o){if(a)o[1]=a}else book.unshift([s,a]);done(s,a)};pop.querySelector("#pq").focus()}
+document.addEventListener("click",v=>{const t=v.target,b=s=>t.closest(s);let x;
+ if(pop&&!b(".pop")&&!b("[data-pop]"))closePop();
+ if(x=b("[data-tab]")){tab=x.dataset.tab;draw()}
+ else if(x=b("[data-pop]"))openPop(x);
+ else if(x=b("[data-del]")){const [k,i]=x.dataset.del.split(".");root[k].splice(+i,1);draw()}
+ else if(x=b("[data-add]")){x.dataset.add==="F"?F.push({k:"출장",n:"",f:DAY,t:DAY,s:"",a:"",w:"",m:""}):W.push({k:"연장근무",d:"12/21 (월)",n:"",s:"고르기",x:"",a:"",w:"",u:""});draw()}
+ else if(b("[data-who]"))alert("인원 고르기 창은 지금 쓰시는 것 그대로입니다.")});
+document.addEventListener("keydown",v=>{if(v.key==="Escape")closePop()});
+document.addEventListener("input",v=>{const t=v.target;if(t.id==="fd"||t.id==="fq"){fd=document.getElementById("fd").value;fq=document.getElementById("fq").value;fr.innerHTML=fineRows();return}
+ if(t.dataset.p&&!(t.type==="date"&&!t.value)){put(t.dataset.p,t.value);if(/\.(a|2)$/.test(t.dataset.p))t.classList.toggle("need",!t.value);const p=document.getElementById("pv");if(p)p.innerHTML=paper()}});
+document.addEventListener("change",v=>{const t=v.target;if(t.dataset.plan!==undefined){const g=F[t.dataset.plan];if(t.checked){g.p=[];for(let d=new Date(g.f+"T00:00Z");d<=new Date(g.t+"T00:00Z")&&g.p.length<31;d.setUTCDate(d.getUTCDate()+1))g.p.push([`${d.getUTCMonth()+1}/${d.getUTCDate()} (${"일월화수목금토"[d.getUTCDay()]})`,g.s,g.a,g.w])}else{[,g.s,g.a,g.w]=g.p[0];delete g.p}draw()}
+ else if(t.dataset.p&&(t.dataset.r!==undefined||t.type==="date")){const m=/^F\.(\d+)\.[ft]$/.exec(t.dataset.p);if(m){const g=F[m[1]];if(g.t<g.f)g.t=g.f;if(g.p){[,g.s,g.a,g.w]=g.p[0];delete g.p}}draw()}});
+const app=document.getElementById("app");tab="ABCF".includes(location.hash[1]||"-")?location.hash[1]:"A";draw();
+</script></body></html>
