@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>송년회 제작물 시안 (현수막 디자인 맞춤) · 배너 · 안내문 · 공지 이미지 · 식순표 · 길 안내 · 테이블 번호 · 이름표 · 추첨권</title>
+<style>
+  @font-face { font-family: "Jalnan"; src: url("../public/fonts/Jalnan2.otf"); }
+  @font-face { font-family: "Paperlogy"; src: url("../public/fonts/Paperlogy-400.ttf"); font-weight: 400; }
+  @font-face { font-family: "Paperlogy"; src: url("../public/fonts/Paperlogy-600.ttf"); font-weight: 600; }
+  @font-face { font-family: "Paperlogy"; src: url("../public/fonts/Paperlogy-800.ttf"); font-weight: 800; }
+  :root { --navy: #17234f; --navy2: #0f173a; --gold: #e9c77b; --gold2: #c89640; --cream: #fff4d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Paperlogy", "Malgun Gothic", sans-serif; background: #e9ebf0; color: #1a1b1d; font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid #d6dae2; padding: 14px 24px 0; position: sticky; top: 0; z-index: 20; }
+  header.top h1 { margin: 0 0 3px; font-size: 19px; color: #0c3994; }
+  header.top p { margin: 0 0 8px; color: #6b7280; font-size: 13px; }
+  .sw { display: flex; gap: 2px; flex-wrap: wrap; }
+  .sw button { border: 0; background: none; padding: 8px 12px; font: inherit; font-weight: 700; color: #6b7280; cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: #0c3994; border-color: #0c3994; }
+  .wrap { display: grid; grid-template-columns: 330px 1fr; gap: 16px; padding: 16px 24px 60px; align-items: start; }
+  .side { background: #fff; border: 1px solid #d6dae2; border-radius: 14px; padding: 14px; position: sticky; top: 118px; max-height: calc(100vh - 130px); overflow: auto; }
+  .side h3 { margin: 0 0 4px; font-size: 15px; color: #0c3994; }
+  .side .muted { color: #6b7280; font-size: 12px; margin: 0 0 10px; }
+  .f { margin-bottom: 8px; } .f label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 3px; }
+  .f input, .f textarea, .f select { width: 100%; border: 1px solid #c9ced8; border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 13px; }
+  .f textarea { resize: vertical; min-height: 50px; line-height: 1.45; }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn.pri { background: #0c3994; border-color: #0c3994; color: #fff; font-weight: 700; }
+  .note { background: #fffbea; border: 1px solid #f1dd8a; border-radius: 10px; padding: 9px 14px; font-size: 13px; margin-bottom: 12px; line-height: 1.55; }
+  .stage { min-width: 0; overflow: auto; }
+  .board { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: center; }
+  .cap { text-align: center; font-size: 12.5px; color: #475569; margin-top: 6px; font-weight: 600; }
+  .art { box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+
+  /* ---------- 공통 디자인 (현수막과 같게) */
+  .bg { position: relative; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 50%, #22336b 0%, rgba(34,51,107,0) 70%),
+      radial-gradient(ellipse 45% 60% at 0% 0%, #3a2a7a 0%, rgba(58,42,122,0) 70%),
+      radial-gradient(ellipse 45% 60% at 100% 100%, #3a2a7a 0%, rgba(58,42,122,0) 70%),
+      linear-gradient(160deg, #1b2a5c, #121b45); }
+  .bg.light { color: #1b2347; background: #fffdf7; }
+  .deco { position: absolute; inset: 0; pointer-events: none; }
+  .gold { background: linear-gradient(180deg, #fff8e2 0%, #f6dc9c 35%, #d9a94f 62%, #f3d58f 82%, #b88536 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .goldS { filter: drop-shadow(0 .06em 0 #6b4a17) drop-shadow(0 .12em .1em rgba(0,0,0,.45)); }
+  .jal { font-family: "Jalnan", "Paperlogy", sans-serif; letter-spacing: -.01em; line-height: 1.05; }
+  .logo { display: inline-block; background: linear-gradient(180deg, #fff3cf, #e5bd6a 55%, #b8873a); -webkit-mask: url("../public/logo.png") center / contain no-repeat; mask: url("../public/logo.png") center / contain no-repeat; aspect-ratio: 862 / 136; }
+  .logo.navy { background: #1b2a5c; }
+  .yep { white-space: nowrap; display: flex; align-items: center; gap: .6em; justify-content: center; color: var(--gold); letter-spacing: .18em; font-weight: 600; }
+  .yep::before, .yep::after { content: ""; height: 1px; flex: 0 1 4.5em; background: linear-gradient(90deg, rgba(233,199,123,0), #e9c77b); }
+  .yep::after { transform: scaleX(-1); }
+  .info { display: grid; grid-template-columns: auto 1fr; gap: .35em .8em; align-items: baseline; }
+  .info dt { color: var(--gold); font-weight: 800; letter-spacing: .1em; }
+  .info dd { margin: 0; font-weight: 600; }
+  .light .info dt { color: #a8781f; }
+
+  /* 1. X배너 600×1800 */
+  .banner { width: 600mm; height: 1800mm; zoom: .26; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 120mm 50mm 90mm; }
+  .banner .logo { width: 330mm; }
+  .banner .yep { font-size: 34mm; margin-top: 70mm; }
+  .banner h2 { font-size: 128mm; margin: 60mm 0 0; white-space: nowrap; line-height: 1.12; }
+  .banner .sub { font-size: 33mm; margin-top: 50mm; font-weight: 600; white-space: nowrap; }
+  .banner .when { margin-top: auto; width: 100%; border-top: 2px solid rgba(233,199,123,.6); border-bottom: 2px solid rgba(233,199,123,.6); padding: 40mm 0; font-size: 38mm; }
+  .banner .when .info { justify-content: center; gap: 14mm 22mm; }
+  .banner .go { margin-top: 55mm; font-size: 50mm; font-weight: 800; position: relative; display: flex; align-items: center; gap: 22mm; }
+  .banner .go b { display: inline-grid; place-items: center; width: 110mm; height: 110mm; border-radius: 50%; background: linear-gradient(180deg, #f6dc9c, #c8963f); color: #1b2a5c; font-size: 80mm; }
+
+  /* 2. 안내문 A4 세로 */
+  .a4 { width: 210mm; height: 297mm; zoom: .62; }
+  .a4l { width: 297mm; height: 210mm; zoom: .55; }
+  .notice { display: flex; flex-direction: column; }
+  .notice .top { height: 112mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 6mm; }
+  .notice .top .logo { width: 62mm; }
+  .notice .top .yep { font-size: 4.6mm; margin-top: 7mm; }
+  .notice .top h2 { font-size: 21mm; margin: 6mm 0 0; }
+  .notice .top .sub { font-size: 6mm; margin-top: 5mm; }
+  .notice .body { flex: 1; background: #fffdf7; color: #1b2347; padding: 11mm 16mm 10mm; display: flex; flex-direction: column; border-top: 2.5mm solid #d9a94f; }
+  .notice .greet { font-size: 4.3mm; line-height: 1.75; text-align: center; margin: 0 0 8mm; white-space: pre-line; }
+  .notice .info { font-size: 4.6mm; gap: 3.2mm 6mm; padding: 6mm 8mm; border: .4mm solid #e4cf9e; border-radius: 4mm; background: #fff; }
+  .notice .info dt { min-width: 18mm; }
+  .notice h4 { margin: 8mm 0 3mm; font-size: 4.8mm; color: #1b2a5c; display: flex; gap: 2mm; align-items: center; }
+  .notice h4::before { content: ""; width: 1.4mm; height: 5mm; background: #d9a94f; border-radius: 1mm; }
+  .notice .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; font-size: 3.7mm; }
+  .notice .prog div { background: #f6f1e4; border-radius: 2.5mm; padding: 2.5mm 3mm; } .notice .prog b { display: block; color: #a8781f; font-size: 3.4mm; }
+  .notice .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 3.6mm; color: #6b7280; padding-top: 6mm; }
+  .notice .foot .logo { width: 44mm; }
+  .notice .rsvp { margin-top: 6mm; text-align: center; font-size: 4.2mm; font-weight: 800; color: #fff; background: #1b2a5c; border-radius: 3mm; padding: 3.5mm; }
+
+  /* 3. 카톡 공지 1080×1350 (4:5) */
+  .kakao { width: 1080px; height: 1350px; zoom: .42; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 120px 80px 90px; }
+  .kakao .logo { width: 420px; }
+  .kakao .yep { font-size: 34px; margin-top: 60px; }
+  .kakao h2 { white-space: nowrap; line-height: 1.12; font-size: 132px; margin: 50px 0 0; }
+  .kakao .sub { font-size: 40px; margin-top: 34px; font-weight: 600; }
+  .kakao .dday { margin-top: 70px; font-family: "Jalnan"; font-size: 64px; color: #1b2a5c; background: linear-gradient(180deg, #fbe7b4, #d6a54c); padding: 14px 56px; border-radius: 99px; }
+  .kakao .info { margin-top: 60px; font-size: 44px; gap: 22px 34px; text-align: left; }
+  .kakao .ask { margin-top: auto; font-size: 34px; color: #f3dfae; }
+
+  /* 4. 식순표 A4 세로 */
+  .prog-page { display: flex; flex-direction: column; padding: 22mm 20mm 16mm; }
+  .prog-page .head { text-align: center; }
+  .prog-page .head .logo { width: 54mm; }
+  .prog-page .head .yep { font-size: 4.4mm; margin-top: 6mm; }
+  .prog-page .head h2 { font-size: 14mm; margin: 5mm 0 2mm; }
+  .prog-page .head p { margin: 0; font-size: 4.6mm; color: #f3dfae; }
+  .tl { margin: 12mm auto 0; width: 150mm; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 33mm; top: 3mm; bottom: 3mm; width: .5mm; background: linear-gradient(#e9c77b, rgba(233,199,123,.2)); }
+  .tl .r { display: grid; grid-template-columns: 26mm 14mm 1fr; align-items: center; min-height: 19mm; }
+  .tl .t { font-family: "Jalnan"; font-size: 7mm; text-align: right; color: var(--gold); }
+  .tl .dot { justify-self: center; width: 4.4mm; height: 4.4mm; border-radius: 50%; background: radial-gradient(#fff6d6, #d9a94f); box-shadow: 0 0 0 1.6mm rgba(233,199,123,.25); }
+  .tl .w b { display: block; font-size: 6.4mm; font-weight: 800; } .tl .w small { font-size: 3.8mm; color: #cdd5f0; }
+  .tl .r.key .w b { color: #fbe7b4; }
+  .prog-page .bottom { margin-top: auto; text-align: center; font-size: 4mm; color: #cdd5f0; }
+
+  /* 5. 길 안내 A4 가로 */
+  .way { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 18mm 26mm; gap: 14mm; }
+  .way .yep { font-size: 5mm; justify-content: flex-start; } .way .yep::before { display: none; }
+  .way h2 { font-size: 26mm; margin: 6mm 0 4mm; }
+  .way p { margin: 0; font-size: 7mm; font-weight: 600; } .way p small { display: block; font-size: 5mm; color: #f3dfae; margin-top: 3mm; font-weight: 400; }
+  .way .arrow { width: 92mm; height: 92mm; border-radius: 50%; background: linear-gradient(180deg, #fbe7b4, #c8963f); display: grid; place-items: center; box-shadow: 0 3mm 0 #6b4a17, 0 6mm 10mm rgba(0,0,0,.4); }
+  .way .arrow svg { width: 60%; height: 60%; }
+  .way .logo { position: absolute; left: 26mm; bottom: 14mm; width: 52mm; height: 8.2mm; z-index: 1; }
+
+  /* 6. 테이블 번호 세움판 (A4 가로 반 접기) */
+  .tent { display: grid; grid-template-rows: 1fr 1fr; }
+  .tent .half { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tent .half.flip { transform: rotate(180deg); }
+  .tent .half + .half { border-top: .4mm dashed rgba(255,255,255,.35); }
+  .tent .yep { font-size: 4mm; }
+  .tent .no { font-size: 48mm; margin-top: 2mm; }
+  .tent .tt { font-size: 6mm; font-weight: 600; margin-top: 2mm; color: #f3dfae; }
+  .tent .fold { position: absolute; right: 5mm; top: -3mm; font-size: 3mm; color: rgba(255,255,255,.5); }
+
+  /* 7. 이름표 (A4에 90×55mm 10장) */
+  .tags { background: #fff; padding: 11mm 13mm; display: grid; grid-template-columns: 90mm 90mm; grid-auto-rows: 55mm; gap: 0 4mm; align-content: start; justify-content: center; }
+  .tag { position: relative; overflow: hidden; border: .2mm dashed #c9ced8; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .tag .yep { font-size: 2.6mm; } .tag .yep::before, .tag .yep::after { flex-basis: 8mm; }
+  .tag .nm { font-family: "Jalnan"; font-size: 12mm; margin-top: 2.5mm; }
+  .tag .dp { font-size: 3.8mm; color: #f3dfae; margin-top: 1.5mm; }
+  .tag .num { position: absolute; right: 3mm; top: 2.5mm; font-size: 2.8mm; color: #1b2a5c; background: linear-gradient(180deg, #fbe7b4, #d6a54c); border-radius: 99px; padding: .3mm 2.2mm; font-weight: 800; }
+
+  /* 8. 경품 추첨권 (A4에 2×6장, 절취선) */
+  .tix { background: #fff; padding: 10mm 12mm; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 44mm; gap: 3mm 5mm; }
+  .tk { display: grid; grid-template-columns: 1fr 26mm; border-radius: 3mm; overflow: hidden; }
+  .tk .l { padding: 4mm 5mm; display: flex; flex-direction: column; justify-content: center; }
+  .tk .l .yep { font-size: 2.6mm; justify-content: flex-start; } .tk .l .yep::before { display: none; }
+  .tk .l b { font-family: "Jalnan"; font-size: 7mm; margin-top: 2mm; }
+  .tk .l small { font-size: 3mm; color: #f3dfae; margin-top: 1.5mm; }
+  .tk .r { background: #fffdf7; color: #1b2a5c; border-left: .5mm dashed #b88536; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tk .r small { font-size: 2.6mm; color: #a8781f; font-weight: 800; letter-spacing: .1em; }
+  .tk .r b { font-family: "Jalnan"; font-size: 10mm; }
+
+  /* 인쇄: 보이는 탭 하나만, 제 크기로 */
+  @page banner { size: 600mm 1800mm; margin: 0; }
+  @page a4p { size: A4 portrait; margin: 0; }
+  @page a4l { size: A4 landscape; margin: 0; }
+  @page kakao { size: 285.75mm 357.19mm; margin: 0; }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; }
+    header.top, .side, .note, .cap { display: none !important; }
+    .wrap { display: block; padding: 0; }
+    .board { display: block; }
+    .art { zoom: 1 !important; box-shadow: none; break-after: page; }
+    .banner { page: banner; } .a4, .tags, .tix { page: a4p; } .a4l { page: a4l; } .kakao { page: kakao; }
+    .item { display: none; } .item.on { display: block; }
+    .board.all .item { display: block; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#e2b65e"/><stop offset=".75" stop-color="#b8843a"/><stop offset="1" stop-color="#f3d58f"/></linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8843a"/><stop offset=".5" stop-color="#ffe9ae"/><stop offset="1" stop-color="#c8963f"/></linearGradient>
+    <symbol id="frond" viewBox="0 0 200 200">
+      <path d="M10 190 Q90 120 190 20" fill="none" stroke="url(#g)" stroke-width="3"/>
+      <g fill="url(#g)">
+        <path d="M30 172 q-20 -30 -10 -55 q14 25 10 55z"/><path d="M30 172 q28 -10 50 4 q-28 10 -50 -4z"/>
+        <path d="M55 150 q-18 -32 -6 -58 q15 26 6 58z"/><path d="M55 150 q30 -12 54 2 q-30 12 -54 -2z"/>
+        <path d="M82 125 q-16 -32 -4 -58 q15 26 4 58z"/><path d="M82 125 q30 -12 54 2 q-30 12 -54 -2z"/>
+        <path d="M110 98 q-14 -30 -2 -54 q14 24 2 54z"/><path d="M110 98 q28 -10 50 2 q-28 12 -50 -2z"/>
+        <path d="M138 70 q-12 -26 0 -46 q12 20 0 46z"/><path d="M138 70 q24 -8 42 2 q-24 10 -42 -2z"/>
+        <path d="M165 44 q-8 -18 2 -32 q8 14 -2 32z"/>
+      </g>
+    </symbol>
+    <symbol id="ribbon" viewBox="0 0 200 200"><path d="M0 40 C60 10 90 90 140 70 S190 120 200 180" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round"/><path d="M0 52 C55 26 88 104 138 84 S186 132 194 186" fill="none" stroke="#7a5420" stroke-opacity=".35" stroke-width="2"/></symbol>
+    <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 L11.6 8.4 L20 10 L11.6 11.6 L10 20 L8.4 11.6 L0 10 L8.4 8.4 Z" fill="#fff3cf"/></symbol>
+    <symbol id="arrow" viewBox="0 0 100 100"><path d="M10 50 H72 M50 24 L80 50 L50 76" fill="none" stroke="#1b2a5c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <h1>송년회 제작물 시안 <small style="font-size:13px;color:#6b7280;font-weight:400">확정 현수막(남색 + 금색, "함께여서 빛나는 우리") 디자인 그대로</small></h1>
+  <p>왼쪽 행사 정보를 고치면 모든 제작물이 같이 바뀝니다. 탭에서 하나를 고르고 인쇄하면 그 제작물만 제 크기로 나옵니다 (배너는 600×1800mm PDF → 인쇄소).</p>
+  <div class="sw" id="sw">
+    <button class="on" data-k="all">전체 한눈에</button>
+    <button data-k="banner">① X배너</button>
+    <button data-k="notice">② 안내문</button>
+    <button data-k="kakao">③ 카톡 공지</button>
+    <button data-k="prog">④ 식순표</button>
+    <button data-k="way">⑤ 길 안내</button>
+    <button data-k="tent">⑥ 테이블 번호</button>
+    <button data-k="tags">⑦ 이름표</button>
+    <button data-k="tix">⑧ 경품 추첨권</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="side">
+    <h3>🎉 행사 정보</h3>
+    <p class="muted">실제 적용하면 사내행사 › 준비 보드의 행사 정보·일정표(식순)·참석 명단에서 자동으로 채웁니다.</p>
+    <div class="f"><label>큰 문구</label><input id="title" value="함께여서 빛나는 우리"></div>
+    <div class="f"><label>작은 문구</label><input id="sub" value="함께한 모든 순간에 감사드립니다."></div>
+    <div class="f2">
+      <div class="f"><label>날짜</label><input id="date" type="date" value="2026-12-29"></div>
+      <div class="f"><label>시작</label><input id="time" value="17:00"></div>
+    </div>
+    <div class="f"><label>장소</label><input id="place" value="2공장 사무동 3층 대강당"></div>
+    <div class="f"><label>주차</label><input id="park" value="2공장 정문 주차장 (만차 시 1공장 주차장)"></div>
+    <div class="f"><label>귀가</label><input id="home" value="20시 대전역·시청 방면 셔틀 운행"></div>
+    <div class="f"><label>복장</label><input id="dress" value="자유 복장 (포인트 컬러: 골드·네이비)"></div>
+    <div class="f2">
+      <div class="f"><label>참석 답 마감</label><input id="rsvp" value="12/24(목)"></div>
+      <div class="f"><label>문의</label><input id="ask" value="관리팀 (내선 201)"></div>
+    </div>
+    <div class="f"><label>인사 문구 (안내문)</label><textarea id="greet" rows="4">한 해 동안 현장과 사무실 곳곳에서 애써 주신 모든 임직원 여러분께 감사드립니다.
+서로 수고했다는 말을 나누는 따뜻한 저녁을 준비했습니다. 꼭 함께해 주세요.</textarea></div>
+    <div class="f"><label>길 안내 방향</label><select id="dir"><option value="0">→ 오른쪽</option><option value="180">← 왼쪽</option><option value="-90">↑ 위층·직진</option><option value="90">↓ 아래</option></select></div>
+    <div class="f2">
+      <div class="f"><label>테이블 수</label><input id="tables" type="number" min="1" max="30" value="12"></div>
+      <div class="f"><label>추첨권 시작 번호</label><input id="tix0" type="number" min="1" value="1"></div>
+    </div>
+    <div class="f"><label>이름표 명단 (이름, 부서 — 한 줄에 한 명)</label><textarea id="names" rows="5">홍길동, 대표이사
+김도아, 관리팀
+이서준, 생산1팀
+박지민, 품질팀
+최유진, 영업팀
+정하늘, 연구소
+강민호, 구매팀
+윤정아, 관리팀
+오세훈, 생산2팀
+한소희, 대전지사</textarea></div>
+    <button class="btn pri" style="width:100%" onclick="window.print()">🖨 지금 탭 인쇄·PDF</button>
+  </div>
+
+  <div class="stage">
+    <div class="note" id="note"></div>
+    <div class="board all" id="board"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const v = (id) => $(id).value;
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+let tab = location.hash.slice(1) || "all";
+
+// 프로그램 (준비 보드 기본 식순과 같음)
+const PROG = [[30, "접수·입장", "이름표 · 경품 추첨권 받기"], [10, "개회", "사회자"], [15, "대표이사 인사말", ""], [15, "장기근속·우수사원 시상", "", 1],
+  [60, "만찬·건배", "전 직원"], [20, "부서별 장기자랑", "각 부서"], [25, "경품 추첨", "참가상 → 1등", 1], [5, "폐회·단체사진", ""]];
+const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const progRows = () => { let m = (+v("time").split(":")[0] || 17) * 60 + (+v("time").split(":")[1] || 0); return PROG.map(([min, t, d, key]) => { const r = { at: hm(m), t, d, key }; m += min; return r; }); };
+const endAt = () => { const r = progRows(); const last = PROG[PROG.length - 1][0]; const [h, mi] = r[r.length - 1].at.split(":").map(Number); return hm(h * 60 + mi + last); };
+const dateKr = () => { const d = new Date(v("date") + "T00:00:00"); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. (${"일월화수목금토"[d.getDay()]})`; };
+const dateShort = () => { const d = new Date(v("date") + "T00:00:00"); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`; };
+const dday = () => { const t = new Date(); t.setHours(0, 0, 0, 0); const n = Math.round((new Date(v("date") + "T00:00:00") - t) / 864e5); return n > 0 ? `D-${n}` : n === 0 ? "D-DAY" : "끝"; };
+const timeKr = () => { const [h, m] = v("time").split(":").map(Number); return `${h >= 12 ? "오후" : "오전"} ${h > 12 ? h - 12 : h}시${m ? ` ${m}분` : ""}`; };
+
+// 장식 (현수막처럼 네 귀퉁이 금색 잎·리본 + 반짝이)
+function rnd(seed) { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function deco(w, h, unit, seed = 7, few = false) {
+  const r = rnd(seed), u = unit;
+  const leaf = (x, y, s, rot) => `<svg style="position:absolute;left:${x}${u};top:${y}${u};width:${s}${u};height:${s}${u};transform:rotate(${rot}deg);opacity:.95"><use href="#frond"/></svg>`;
+  const rib = (x, y, s, rot) => `<svg style="position:absolute;left:${x}${u};top:${y}${u};width:${s}${u};height:${s}${u};transform:rotate(${rot}deg)"><use href="#ribbon"/></svg>`;
+  const m = Math.min(w, h), L = m * .42;
+  let out = leaf(-L * .28, -L * .25, L, 95) + leaf(w - L * .72, h - L * .75, L, -85) + rib(-L * .2, h - L * .8, L * .9, 10) + rib(w - L * .7, -L * .15, L * .9, 190);
+  if (!few) out += leaf(w - L * .62, -L * .32, L * .8, 170) + leaf(-L * .3, h - L * .55, L * .8, 10);
+  for (let i = 0; i < (few ? 10 : 26); i++) {
+    const edge = r() < .75, x = edge ? (r() < .5 ? r() * w * .28 : w - r() * w * .28) : r() * w, y = r() * h, s = m * (.012 + r() * .03);
+    out += `<svg style="position:absolute;left:${x}${u};top:${y}${u};width:${s}${u};height:${s}${u};opacity:${.5 + r() * .5}"><use href="#spark"/></svg>`;
+  }
+  for (let i = 0; i < (few ? 6 : 16); i++) {
+    const x = r() * w, y = r() < .5 ? r() * h * .3 : h - r() * h * .3, s = m * (.008 + r() * .012);
+    out += `<i style="position:absolute;left:${x}${u};top:${y}${u};width:${s * 2.4}${u};height:${s}${u};background:#e2b65e;border-radius:${s}${u};transform:rotate(${r() * 180}deg);opacity:.8"></i>`;
+  }
+  return `<div class="deco">${out}</div>`;
+}
+const LOGO = (w, cls = "") => `<span class="logo ${cls}" style="width:${w}"></span>`;
+const YEP = `<div class="yep">YEAR-END PARTY</div>`;
+const title2 = (t) => esc(t).replace(/ /g, "<br>");
+
+const ITEMS = {
+  banner: { cap: "① X배너 · 600×1800mm · 입구·엘리베이터 앞 (인쇄소 주문)", note: "현수막 문구를 세로로 세 줄로 쌓고, 아래에 <b>일시·장소와 가는 방향</b>을 넣었습니다. X배너 거치대(600×1800mm) 크기 그대로 PDF로 저장해 인쇄소에 보내면 됩니다. 업체 제작 2~3일 → <b>12/24까지 주문</b>.",
+    html: () => `<div class="art bg banner">${deco(600, 1800, "mm", 3)}
+      ${LOGO("330mm")}${YEP.replace("yep", "yep")}<h2 class="jal gold goldS">${title2(v("title"))}</h2><div class="sub">${esc(v("sub"))}</div>
+      <div class="when"><dl class="info"><dt>일시</dt><dd>${dateShort()} ${timeKr()}</dd><dt>장소</dt><dd>${esc(v("place"))}</dd></dl></div>
+      <div class="go"><span>행사장 가는 길</span><b style="transform:rotate(${v("dir")}deg)">➜</b></div></div>` },
+  notice: { cap: "② 안내문 · A4 세로 · 게시판·식당·휴게실", note: "위쪽은 현수막과 같은 남색 머리, 아래는 읽기 쉬운 밝은 바탕. <b>일시·장소·주차·귀가·복장·문의</b>와 식순 요약, 참석 답 마감까지 한 장에. 사내 프린터 A4 컬러.",
+    html: () => `<div class="art a4 notice"><div class="bg top">${deco(210, 112, "mm", 11, true)}${LOGO("62mm")}<div class="yep" style="margin-top:7mm;font-size:4.6mm">YEAR-END PARTY</div><h2 class="jal gold goldS">${esc(v("title"))}</h2><div class="sub">${esc(v("sub"))}</div></div>
+      <div class="body light"><p class="greet">${esc(v("greet"))}</p>
+        <dl class="info"><dt>일시</dt><dd>${dateKr()} ${v("time")} ~ ${endAt()}</dd><dt>장소</dt><dd>${esc(v("place"))}</dd><dt>주차</dt><dd>${esc(v("park"))}</dd><dt>귀가</dt><dd>${esc(v("home"))}</dd><dt>복장</dt><dd>${esc(v("dress"))}</dd><dt>문의</dt><dd>${esc(v("ask"))}</dd></dl>
+        <h4>이날 순서</h4><div class="prog">${progRows().map((r) => `<div><b>${r.at}</b>${esc(r.t)}</div>`).join("")}</div>
+        <div class="rsvp">참석 여부는 ${esc(v("rsvp"))}까지 초대장(모바일)으로 답해 주세요</div>
+        <div class="foot"><span>경품 추첨이 있습니다 · 입장할 때 추첨권을 꼭 받아 주세요</span>${LOGO("44mm", "navy")}</div></div></div>` },
+  kakao: { cap: "③ 카톡·메신저 공지 이미지 · 1080×1350 (휴대폰 화면 4:5)", note: "단톡방·사내 메신저에 올리는 한 장 이미지. <b>D-day 배지</b>가 날짜에 따라 자동으로 바뀝니다. 실제 적용하면 '이미지로 저장' 버튼으로 PNG를 내려받습니다.",
+    html: () => `<div class="art bg kakao">${deco(1080, 1350, "px", 5)}${LOGO("420px")}<div class="yep" style="font-size:34px;margin-top:60px">YEAR-END PARTY</div><h2 class="jal gold goldS">${title2(v("title"))}</h2><div class="sub">${esc(v("sub"))}</div>
+      <div class="dday">${dday()}</div><dl class="info"><dt>일시</dt><dd>${dateShort()} ${timeKr()}</dd><dt>장소</dt><dd>${esc(v("place"))}</dd><dt>귀가</dt><dd>${esc(v("home"))}</dd></dl>
+      <div class="ask">참석 답은 ${esc(v("rsvp"))}까지 · 문의 ${esc(v("ask"))}</div></div>` },
+  prog: { cap: "④ 식순표 · A4 세로 · 무대 옆·입구 (테이블용은 A5로 줄여 인쇄)", note: "준비 보드의 <b>일정표(식순)</b>를 그대로 가져와 시간 줄로 만듭니다. 시상·경품 추첨처럼 중요한 순서는 금색으로 강조.",
+    html: () => `<div class="art bg a4 prog-page">${deco(210, 297, "mm", 21, true)}<div class="head">${LOGO("54mm")}<div class="yep" style="font-size:4.4mm;margin-top:6mm">YEAR-END PARTY · PROGRAM</div><h2 class="jal gold goldS">${esc(v("title"))}</h2><p>${dateKr()} · ${esc(v("place"))}</p></div>
+      <div class="tl">${progRows().map((r) => `<div class="r${r.key ? " key" : ""}"><span class="t">${r.at}</span><i class="dot"></i><span class="w"><b>${esc(r.t)}</b>${r.d ? `<small>${esc(r.d)}</small>` : ""}</span></div>`).join("")}</div>
+      <div class="bottom">${esc(v("sub"))}</div></div>` },
+  way: { cap: "⑤ 길 안내 · A4 가로 · 계단·복도·갈림길 (방향 골라 여러 장)", note: "주차장 → 사무동 → 3층까지 갈림길마다 붙이는 화살표. 왼쪽에서 <b>방향</b>을 바꿔 필요한 만큼 인쇄하세요.",
+    html: () => `<div class="art bg a4l way">${deco(297, 210, "mm", 31, true)}<div style="position:relative"><div class="yep">YEAR-END PARTY</div><h2 class="jal gold goldS">송년회장</h2><p>${esc(v("place"))}<small>${dateShort()} ${timeKr()} 시작</small></p></div>
+      <div class="arrow" style="position:relative"><svg style="transform:rotate(${v("dir")}deg)"><use href="#arrow"/></svg></div>${LOGO("52mm")}</div>` },
+  tent: { cap: "⑥ 테이블 번호 세움판 · A4 가로를 반 접어 세우기 (위쪽은 거꾸로 인쇄)", note: "A4 한 장을 가운데 점선에서 접으면 앞뒤 모두 번호가 보이는 세움판. 테이블 수만큼 자동으로 장이 늘어납니다 (여기엔 1번만 보기).",
+    html: () => { const n = Math.max(1, +v("tables") || 1); const one = (i) => `<div class="art bg a4l tent">${[1, 0].map((f) => `<div class="half${f ? " flip" : ""}">${deco(297, 105, "mm", 40 + i * 3 + f, true)}<div class="yep">YEAR-END PARTY</div><div class="no jal gold goldS">${i}</div><div class="tt">TABLE · ${esc(v("title"))}</div></div>`).join("")}</div>`;
+      return tab === "tent" ? Array.from({ length: n }, (_, i) => one(i + 1)).join("") : one(1); } },
+  tags: { cap: "⑦ 이름표 · 90×55mm 10장 / A4 (명찰 케이스용)", note: "참석 집계(초대장 답)에서 <b>참석한 사람만</b> 이름·부서로 자동으로 채웁니다. 오른쪽 위 번호는 경품 추첨 번호와 같게 쓸 수 있습니다.",
+    html: () => { const ppl = v("names").split("\n").map((l) => l.split(",").map((x) => x.trim())).filter((x) => x[0]);
+      const pages = []; for (let i = 0; i < Math.max(1, ppl.length); i += 10) pages.push(ppl.slice(i, i + 10));
+      return pages.map((pg, pi) => `<div class="art a4 tags">${Array.from({ length: 10 }, (_, k) => { const p = pg[k]; const no = pi * 10 + k + (+v("tix0") || 1);
+        return `<div class="tag bg">${deco(90, 55, "mm", 50 + k, true)}${p ? `<span class="num">No. ${String(no).padStart(3, "0")}</span><div class="yep">YEAR-END PARTY</div><div class="nm gold goldS">${esc(p[0])}</div><div class="dp">${esc(p[1] || "")}</div>` : `<div class="yep">YEAR-END PARTY</div><div class="nm gold goldS" style="opacity:.25">이름</div>`}</div>`; }).join("")}</div>`).join(""); } },
+  tix: { cap: "⑧ 경품 추첨권 · A4에 12장 (오른쪽 번호 떼어 추첨함에)", note: "입장할 때 나눠 주고 <b>오른쪽 번호를 떼어 추첨함</b>에 넣는 방식. 번호는 이름표 번호와 맞출 수 있습니다.",
+    html: () => `<div class="art a4 tix">${Array.from({ length: 12 }, (_, k) => { const no = String(k + (+v("tix0") || 1)).padStart(3, "0");
+      return `<div class="tk"><div class="l bg">${deco(70, 44, "mm", 70 + k, true)}<div class="yep">YEAR-END PARTY · LUCKY DRAW</div><b class="gold goldS">경품 추첨권</b><small>${dateShort()} · 추첨 ${progRows().find((r) => r.t.includes("경품"))?.at ?? ""}</small></div><div class="r"><small>NO.</small><b>${no}</b></div></div>`; }).join("")}</div>` },
+};
+
+function render() {
+  const keys = tab === "all" ? Object.keys(ITEMS) : [tab];
+  $("board").className = `board${tab === "all" ? " all" : ""}`;
+  $("note").innerHTML = tab === "all"
+    ? "<b>전체 한눈에</b>: 확정 현수막의 남색 바탕 · 금색 글씨 · 금색 잎과 리본 · 반짝이를 모든 제작물에 똑같이 썼습니다. 로고도 현수막처럼 금색으로. 탭을 눌러 하나씩 크게 보고 인쇄하세요. <br><b>순서</b>: ① 배너 12/24까지 주문 → ②③ 안내문·공지 12/23 게시 → ④~⑧ 12/28 사내 인쇄"
+    : ITEMS[tab].note;
+  $("board").innerHTML = keys.map((k) => `<div class="item on">${ITEMS[k].html()}<div class="cap">${ITEMS[k].cap}</div></div>`).join("");
+}
+document.querySelectorAll(".side input, .side textarea, .side select").forEach((el) => (el.oninput = render));
+$("sw").onclick = (e) => { const k = e.target.dataset.k; if (!k) return; tab = k; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+document.querySelectorAll("#sw button").forEach((b) => b.classList.toggle("on", b.dataset.k === tab));
+render();
+</script>
+</body>
+</html>
