@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>업무 중간 보고 시안 3 · 여러 건 한 번에 (I~M)</title>
+<style>
+  :root { --n: #0c3994; --n2: #e8eefb; --bd: #d6dae2; --mu: #6b7280; --g: #15803d; --g2: #e3f4e8; --o: #c2410c; --o2: #fdebdc; --r: #c8211f; --r2: #fde4e4; --k: #475569; --k2: #eef0f4; --ln: #b8bec9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: #f3f5f9; color: #1a1b1d; font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid var(--bd); padding: 16px 28px 0; position: sticky; top: 0; z-index: 9; }
+  header.top h1 { margin: 0 0 4px; font-size: 20px; color: var(--n); }
+  header.top p { margin: 0 0 10px; color: var(--mu); font-size: 13px; }
+  .sw { display: flex; gap: 2px; flex-wrap: wrap; }
+  .sw button { border: 0; background: none; padding: 9px 14px; font: inherit; font-weight: 700; color: var(--mu); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  main { max-width: 1560px; margin: 0 auto; padding: 18px 24px 60px; }
+  .note { background: #fffbea; border: 1px solid #f1dd8a; border-radius: 10px; padding: 9px 14px; font-size: 13px; margin-bottom: 14px; }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn.pri { background: var(--n); border-color: var(--n); color: #fff; font-weight: 700; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .sp { flex: 1; }
+  .muted { color: var(--mu); font-size: 12px; }
+  .tag { display: inline-block; border-radius: 99px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .s-g { background: var(--g2); color: var(--g); } .s-o { background: var(--o2); color: var(--o); } .s-r { background: var(--r2); color: var(--r); } .s-done { background: var(--k2); color: var(--k); }
+  .bar { height: 7px; background: #eceff4; border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--n); }
+  .up { color: var(--g); font-weight: 700; font-size: 11.5px; } .flat { color: var(--mu); font-size: 11.5px; }
+  .cat { font-size: 11px; color: var(--mu); font-weight: 700; }
+
+  .wrap { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+  .stage { overflow: auto; }
+
+  /* 왼쪽: 보고할 업무 고르기 + 고치기 */
+  .side { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 14px 14px; position: sticky; top: 112px; max-height: calc(100vh - 124px); overflow: auto; }
+  .side h3 { margin: 0 0 6px; font-size: 15px; color: var(--n); }
+  .pick { display: flex; gap: 6px; margin-bottom: 10px; } .pick button { flex: 1; border: 1px solid #c9ced8; background: #fff; border-radius: 8px; padding: 6px 4px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .pick button.on { background: var(--n); color: #fff; border-color: var(--n); font-weight: 700; }
+  .it { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: center; padding: 7px 6px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .it:hover { background: #f6f8fb; } .it.sel { background: var(--n2); } .it.off { opacity: .45; }
+  .it input { margin: 0; }
+  .ed { margin-top: 10px; border-top: 1px solid var(--bd); padding-top: 10px; }
+  .ed h4 { margin: 0 0 8px; font-size: 13.5px; }
+  .f { margin-bottom: 8px; } .f label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 3px; }
+  .f input, .f textarea, .f select { width: 100%; border: 1px solid #c9ced8; border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 12.5px; }
+  .f textarea { resize: vertical; min-height: 44px; line-height: 1.45; }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  /* 종이 */
+  .paper { background: #fff; border: 1px solid var(--bd); box-shadow: 0 4px 18px rgba(0,0,0,.06); margin: 0 auto; display: flex; flex-direction: column; }
+  .paper.port { width: 210mm; min-height: 297mm; padding: 11mm 11mm; }
+  .paper.land { width: 297mm; min-height: 210mm; padding: 9mm 10mm; zoom: .84; }
+  .ph { display: flex; gap: 10px; align-items: flex-start; }
+  .ph .t { font-size: 23px; font-weight: 800; letter-spacing: 2px; } .ph .muted { font-size: 12.5px; margin-top: 3px; }
+  table.sign { border-collapse: collapse; font-size: 11px; text-align: center; }
+  table.sign th { background: #f3f5f9; border: 1px solid #9aa1ad; padding: 2px 12px; }
+  table.sign td { border: 1px solid #9aa1ad; height: 40px; width: 58px; }
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0; }
+  .strip div { background: #f6f8fb; border: 1px solid #e6e9ef; border-radius: 9px; padding: 6px 10px; }
+  .strip span { display: block; font-size: 11px; color: var(--mu); } .strip b { font-size: 21px; }
+  .strip .need { background: #fff5f5; border-color: #f3c2c2; } .strip .need b { color: var(--r); }
+  .sec { margin-top: 12px; } .sec > h4 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .sec > h4::before { content: ""; width: 5px; height: 15px; background: var(--n); border-radius: 2px; }
+  .sec > h4 small { color: var(--mu); font-weight: 400; font-size: 12px; }
+  .box { border: 1px solid var(--ln); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
+  .memo { min-height: 60px; color: #a0a6b1; }
+  .foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--bd); display: flex; justify-content: space-between; font-size: 11px; color: var(--mu); }
+  .chk { font-size: 12px; color: #374151; white-space: nowrap; } .chk span { margin-right: 10px; }
+
+  /* I 종합표 */
+  table.tb { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.tb th { background: #f3f5f9; border: 1px solid var(--ln); padding: 5px; font-size: 12px; }
+  table.tb td { border: 1px solid var(--ln); padding: 6px 8px; vertical-align: top; line-height: 1.5; }
+  table.tb td.c { text-align: center; vertical-align: middle; white-space: nowrap; }
+  table.tb tr.need td { background: #fff8f8; } .askc { color: var(--r); font-weight: 700; }
+  table.tb tr.main { cursor: pointer; } table.tb tr.det td { background: #fafbfd; font-size: 12px; }
+  table.asks { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.asks td, table.asks th { border: 1px solid var(--ln); padding: 6px 8px; } table.asks th { background: #fff0f0; color: var(--r); }
+
+  /* J 결정 먼저 */
+  .jh { margin: 14px 0 6px; font-size: 15px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+  .jh small { font-weight: 400; color: var(--mu); font-size: 12px; }
+  .jask { border: 2px solid var(--r); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; background: #fff8f8; display: grid; grid-template-columns: 1fr 190px; gap: 12px; }
+  .jask .tt { font-size: 15px; font-weight: 800; } .jask .q { font-size: 14px; font-weight: 700; color: var(--r); margin: 5px 0 3px; }
+  .jask .why { font-size: 12.5px; line-height: 1.55; color: #374151; }
+  .jask .opt { border-left: 1px dashed #f0b4b4; padding-left: 12px; font-size: 13px; line-height: 2; }
+  .jask .opt .dl { color: var(--r); font-weight: 800; font-size: 12.5px; }
+  .jwatch { border: 1px solid var(--ln); border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; display: grid; grid-template-columns: 200px 1fr 120px; gap: 12px; align-items: center; font-size: 12.5px; }
+  .jok { display: grid; grid-template-columns: 200px 90px 1fr 70px; gap: 10px; align-items: center; padding: 6px 4px; border-bottom: 1px solid #eceff4; font-size: 12.5px; }
+  .jdone { font-size: 12.5px; line-height: 1.8; }
+
+  /* K 보드 */
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; margin-top: 6px; }
+  .col { background: #f6f8fb; border-radius: 12px; padding: 8px; }
+  .col h4 { margin: 2px 4px 8px; font-size: 14px; display: flex; justify-content: space-between; }
+  .col.r h4 { color: var(--r); } .col.o h4 { color: var(--o); } .col.g h4 { color: var(--g); } .col.done h4 { color: var(--k); }
+  .kc { background: #fff; border: 1px solid var(--bd); border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; font-size: 12px; }
+  .col.r .kc { border-left: 4px solid var(--r); } .col.o .kc { border-left: 4px solid var(--o); } .col.g .kc { border-left: 4px solid var(--g); } .col.done .kc { border-left: 4px solid #94a3b8; }
+  .kc b { font-size: 13.5px; } .kc p { margin: 5px 0; line-height: 1.45; }
+  .kc .ka { background: var(--r2); color: var(--r); border-radius: 6px; padding: 4px 7px; font-weight: 700; margin-top: 5px; }
+
+  /* L 카드 그리드 */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .mc { border: 1px solid var(--ln); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .mc .hd { padding: 7px 10px; color: #fff; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 800; }
+  .mc.g .hd { background: var(--g); } .mc.o .hd { background: var(--o); } .mc.r .hd { background: var(--r); } .mc.done .hd { background: #64748b; }
+  .mc .bd { padding: 7px 10px; font-size: 12px; line-height: 1.5; flex: 1; }
+  .mc .one { font-weight: 700; font-size: 12.5px; margin-bottom: 5px; }
+  .mc .pr { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .mc .ka { background: var(--r2); color: var(--r); padding: 5px 10px; font-size: 12px; font-weight: 700; }
+
+  /* M 간트 */
+  .gt { border: 1px solid var(--ln); border-radius: 10px; padding: 6px 10px; }
+  .gr { display: grid; grid-template-columns: 190px 1fr 70px 230px; gap: 10px; align-items: center; min-height: 40px; border-bottom: 1px solid #eef0f4; font-size: 12.5px; }
+  .gr:last-child { border-bottom: 0; }
+  .gr.hd { min-height: 22px; font-size: 11px; color: var(--mu); font-weight: 700; }
+  .track { position: relative; height: 22px; }
+  .track .pl { position: absolute; top: 4px; height: 14px; border-radius: 4px; background: #e3e7ee; overflow: hidden; }
+  .track .pl i { display: block; height: 100%; }
+  .track .pl.g i { background: var(--g); } .track .pl.o i { background: var(--o); } .track .pl.r i { background: var(--r); } .track .pl.done i { background: #94a3b8; }
+  .track .ex { position: absolute; top: 4px; height: 14px; border-left: 2px solid transparent; }
+  .track .today, .axis .today { position: absolute; top: -9px; bottom: -9px; width: 2px; background: var(--r); }
+  .axis { position: relative; height: 16px; } .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .axis .wk { position: absolute; top: 14px; bottom: -999px; border-left: 1px dashed #e3e7ee; }
+  .mile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mile div { border: 1px solid var(--ln); border-radius: 9px; padding: 7px 10px; font-size: 12px; line-height: 1.55; }
+  .mile b { color: var(--n); display: block; margin-bottom: 2px; }
+
+  @page { size: A4; margin: 0; }
+  @page land { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    header.top, .side, .note, .noprint { display: none !important; }
+    main { padding: 0; max-width: none; } .wrap { display: block; }
+    .paper { border: 0 !important; box-shadow: none !important; zoom: 1 !important; margin: 0; }
+    .paper.port { height: 297mm; padding: 8mm 9mm; }
+    .paper.land { page: land; height: 210mm; }
+    tr.det { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>업무 중간 보고 시안 3 <small style="font-size:13px;color:var(--mu);font-weight:400">여러 건을 한 번에 · 직속 차장 / 대표님 보고용</small></h1>
+  <p>왼쪽에서 이번 보고에 넣을 업무를 고르고 업무별 내용을 고치면, 다섯 시안 모두에 똑같이 들어갑니다. 업무는 주간업무일지 카드에서 불러오고, 진행률이 지난 보고(12/15) 대비 얼마나 올랐는지 자동으로 표시합니다.</p>
+  <div class="sw" id="sw">
+    <button class="on" data-p="I">I · 종합표 + 결정 모음</button>
+    <button data-p="J">J · 결정할 것부터 (중요한 순)</button>
+    <button data-p="K">K · 신호등 보드 (가로)</button>
+    <button data-p="L">L · 업무별 미니 카드</button>
+    <button data-p="M">M · 전체 일정 한눈에 (가로)</button>
+  </div>
+</header>
+
+<main>
+  <div class="note" id="note"></div>
+  <div class="wrap">
+    <div class="side">
+      <h3>📋 이번 보고에 넣을 업무</h3>
+      <div class="pick" id="toPick"><button class="on" data-v="cha">직속 차장께</button><button data-v="ceo">대표님께</button></div>
+      <div class="row" style="margin-bottom:4px"><span class="muted">주간업무일지 카드 8건 · 체크한 것만 들어감</span><span class="sp"></span><button class="btn" style="padding:3px 8px;font-size:12px">+ 업무</button></div>
+      <div id="list"></div>
+      <div class="ed" id="ed"></div>
+      <div class="row" style="margin-top:10px"><button class="btn">임시 저장</button><span class="sp"></span><button class="btn" onclick="window.print()">🖨 인쇄</button><button class="btn pri">보고 완료</button></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+// 날짜 축: 12/1 = 0, 1/31 = 61, 오늘 12/22 = 21
+const TODAY = 21, AX = 61;
+const ITEMS = [
+  { id: 1, on: true, title: "정부지원사업 신청", cat: "지원사업", due: "1/23", light: "o", pct: 60, prev: 40, plan: 65, s: 0, e: 53,
+    sum: "계획서 초안 완료, 자부담 결정 대기", done: "사업계획서 초안 작성", next: "1/9 증빙 → 1/16 접수",
+    risk: "견적이 예산보다 1,200만원 높음", ask: "자부담 30%(약 3,600만원)로 진행할지", askDue: "12/29", opts: "진행 / 범위 축소 / 보류" },
+  { id: 2, on: true, title: "ISO 14001 갱신심사", cat: "인증", due: "1/31", light: "r", pct: 30, prev: 30, plan: 50, s: 0, e: 61,
+    sum: "심사기관 일정 회신 없어 2주째 멈춤", done: "내부심사 체크리스트 정리", next: "내부심사 1/8로 미룸",
+    risk: "심사기관 1월 일정 회신 없음 → 기한 넘길 수 있음", ask: "다른 심사기관으로 바꾸는 것 검토", askDue: "12/24", opts: "변경 검토 / 1주 더 기다림" },
+  { id: 3, on: true, title: "법인차량 리스 재계약", cat: "총무", due: "1/10", light: "g", pct: 80, prev: 50, plan: 75, s: 7, e: 40,
+    sum: "3사 견적 비교 끝, 월 8만원 절감안", done: "리스 3사 견적 비교", next: "12/30 계약", risk: "", ask: "", askDue: "", opts: "" },
+  { id: 4, on: true, title: "2027 연봉계약서 준비", cat: "인사·노무", due: "1/15", light: "g", pct: 40, prev: 20, plan: 40, s: 14, e: 45,
+    sum: "최저임금 반영 기준표 작성 완료", done: "최저임금 반영 기준표", next: "1/2 차장 검토", risk: "", ask: "", askDue: "", opts: "" },
+  { id: 5, on: true, title: "공문서 수발대장 정리", cat: "총무", due: "12/31", light: "o", pct: 50, prev: 45, plan: 70, s: 0, e: 30,
+    sum: "하반기 원본 일부를 찾는 중", done: "상반기분 입력 완료", next: "하반기분 입력", risk: "하반기 원본 일부 부서에 흩어져 있음", ask: "부서장 회의 때 원본 제출 협조 한마디", askDue: "12/26", opts: "말씀해 주심 / 공지로 대신" },
+  { id: 6, on: true, title: "사내 송년회", cat: "총무", due: "12/26", light: "g", pct: 90, prev: 70, plan: 90, s: 0, e: 25,
+    sum: "경품·좌석 확정, 26일 행사", done: "경품·좌석 확정", next: "12/26 행사 진행", risk: "", ask: "", askDue: "", opts: "" },
+  { id: 7, on: true, title: "연말정산 준비", cat: "인사·노무", due: "2/10", light: "g", pct: 10, prev: 0, plan: 10, s: 20, e: 61,
+    sum: "새로 시작: 안내문 초안", done: "안내문 초안", next: "1/5 전 직원 안내", risk: "", ask: "", askDue: "", opts: "" },
+  { id: 8, on: true, title: "소방 안전점검 대응", cat: "환경안전", due: "12/18", light: "done", pct: 100, prev: 80, plan: 100, s: 0, e: 17,
+    sum: "12/18 점검 통과, 지적 0건", done: "소방 점검 통과", next: "", risk: "", ask: "", askDue: "", opts: "" },
+];
+let to = "cha", pane = "I", sel = 1;
+const LT = { g: ["s-g", "🟢 순조", "계획대로"], o: ["s-o", "🟠 주의", "주의"], r: ["s-r", "🔴 지연", "지연"], done: ["s-done", "✅ 끝남", "끝남"] };
+const on = () => ITEMS.filter((x) => x.on);
+const tag = (x) => `<span class="tag ${LT[x.light][0]}">${LT[x.light][1]}</span>`;
+const delta = (x) => (x.pct > x.prev ? `<span class="up">▲${x.pct - x.prev}</span>` : `<span class="flat">— 그대로</span>`);
+const pbar = (x) => `<div class="bar"><i style="width:${x.pct}%;${x.light === "done" ? "background:#94a3b8" : ""}"></i></div>`;
+const sign = () => { const c = to === "cha" ? ["담당", "차장"] : ["담당", "차장", "대표"]; return `<table class="sign"><tr>${c.map((x) => `<th>${x}</th>`).join("")}</tr><tr>${c.map(() => "<td></td>").join("")}</tr></table>`; };
+const head = (t = "업무 진행 중간 보고") => `<div class="ph"><div><div class="t">${t}</div><div class="muted">관리팀 김도아 → ${to === "cha" ? "직속 차장" : "대표이사"} · 2026년 12월 22일(화) · 지난 보고 12/15 이후</div></div><span class="sp"></span>${sign()}</div>`;
+const strip = () => { const L = on(), c = (k) => L.filter((x) => x.light === k).length;
+  return `<div class="strip"><div><span>보고 업무</span><b>${L.length}건</b></div><div><span>🟢 순조</span><b style="color:var(--g)">${c("g")}</b></div><div><span>🟠 주의</span><b style="color:var(--o)">${c("o")}</b></div><div><span>🔴 지연</span><b style="color:var(--r)">${c("r")}</b></div><div><span>✅ 이번에 끝남</span><b style="color:var(--k)">${c("done")}</b></div><div class="need"><span>🙋 결정 필요</span><b>${L.filter((x) => x.ask).length}건</b></div></div>`; };
+const asks = () => on().filter((x) => x.ask).sort((a, b) => a.askDue.localeCompare(b.askDue, undefined, { numeric: true }));
+const foot = () => `<div class="foot"><span>주간업무일지에서 자동 작성 · 진행률 ▲ = 지난 보고 대비</span><span>캡스 관리팀</span></div>`;
+const memo = (h = 60) => `<div class="sec"><h4>의견</h4><div class="box memo" style="min-height:${h}px">(보고 받는 분 의견)</div></div>`;
+const optChk = (x) => x.opts.split("/").map((o) => `<span>☐ ${esc(o.trim())}</span>`).join("");
+const ORDER = { r: 0, o: 1, g: 2, done: 3 };
+const sorted = () => on().slice().sort((a, b) => (!!b.ask - !!a.ask) || ORDER[a.light] - ORDER[b.light]);
+const open = new Set();
+
+const VIEWS = {
+  I: { note: "<b>종합표 + 결정 모음</b>: 위에 건수 요약, 가운데 업무 한 줄씩(결정이 필요한 줄은 빨갛게, 결정 필요 → 지연 → 주의 → 순조 순), 아래에 <b>결정 부탁드릴 것만 모아</b> ☐ 체크 칸을 둡니다. 화면에서 줄을 누르면 문제·다음 할 일이 펼쳐집니다(인쇄엔 안 나옴).",
+    html: () => `<div class="paper port">${head()}${strip()}
+      <table class="tb"><tr><th style="width:24px">No</th><th style="width:150px">업무</th><th style="width:58px">상태</th><th style="width:72px">진행률</th><th>지난 보고 이후 · 다음 할 일</th><th style="width:150px">요청</th></tr>
+      ${sorted().map((x, i) => `<tr class="main ${x.ask ? "need" : ""}" data-id="${x.id}"><td class="c">${i + 1}</td><td><b>${esc(x.title)}</b><div class="cat">${esc(x.cat)} · ~${esc(x.due)}</div></td><td class="c">${tag(x)}</td><td class="c"><b>${x.pct}%</b> ${delta(x)}${pbar(x)}</td><td>${esc(x.sum)}${x.next ? `<div class="muted">→ ${esc(x.next)}</div>` : ""}</td><td class="${x.ask ? "askc" : "muted"}">${x.ask ? `${esc(x.ask)}<div style="font-size:11.5px">⏰ ${esc(x.askDue)}까지</div>` : "없음"}</td></tr>
+        ${open.has(x.id) ? `<tr class="det"><td></td><td colspan="5">✅ 한 일: ${esc(x.done)}　${x.risk ? `⚠️ 문제: ${esc(x.risk)}　` : ""}📈 계획 ${x.plan}% 대비 ${x.pct}%</td></tr>` : ""}`).join("")}</table>
+      ${asks().length ? `<div class="sec"><h4>결정 부탁드립니다 <small>(${asks().length}건 · 기한 빠른 순)</small></h4><table class="asks"><tr><th style="width:150px">업무</th><th>정해 주실 것</th><th style="width:60px">기한</th><th style="width:210px">결정</th></tr>
+        ${asks().map((x) => `<tr><td><b>${esc(x.title)}</b></td><td>${esc(x.ask)}<div class="muted">${esc(x.risk)}</div></td><td style="text-align:center;color:var(--r);font-weight:800">${esc(x.askDue)}</td><td class="chk">${optChk(x)}</td></tr>`).join("")}</table></div>` : ""}
+      ${memo()}${foot()}</div>` },
+
+  J: { note: "<b>결정할 것부터</b>: 보고 받는 분이 할 일 순서대로 놓았습니다. ① <b>결정 부탁</b>(배경·선택지·기한 크게) → ② <b>지켜봐 주실 것</b>(주의·지연) → ③ <b>순조</b>(한 줄씩) → ④ <b>이번에 끝난 일</b>. 바쁘시면 ①만 보셔도 됩니다.",
+    html: () => { const L = on(), A = asks(), W = L.filter((x) => !x.ask && (x.light === "o" || x.light === "r")), G = L.filter((x) => !x.ask && x.light === "g"), D = L.filter((x) => x.light === "done");
+      return `<div class="paper port">${head()}${strip()}
+      ${A.length ? `<div class="jh">🙋 결정 부탁드립니다 <small>${A.length}건 · 기한 빠른 순</small></div>${A.map((x, i) => `<div class="jask"><div><div class="tt">${i + 1}. ${esc(x.title)} ${tag(x)} <span class="muted">${x.pct}%</span></div><div class="q">Q. ${esc(x.ask)}?</div><div class="why">왜: ${esc(x.risk)}<br>지금: ${esc(x.sum)}</div></div><div class="opt"><div class="dl">⏰ ${esc(x.askDue)}까지</div>${x.opts.split("/").map((o) => `<div>☐ ${esc(o.trim())}</div>`).join("")}</div></div>`).join("")}` : ""}
+      ${W.length ? `<div class="jh">⚠️ 지켜봐 주실 것 <small>결정은 필요 없지만 늦어지는 중</small></div>${W.map((x) => `<div class="jwatch"><div><b>${esc(x.title)}</b> ${tag(x)}</div><div>${esc(x.risk || x.sum)}<div class="muted">→ ${esc(x.next)}</div></div><div><b>${x.pct}%</b> <span class="muted">계획 ${x.plan}%</span>${pbar(x)}</div></div>`).join("")}` : ""}
+      ${G.length ? `<div class="jh">🟢 순조롭게 진행 중 <small>${G.length}건</small></div>${G.map((x) => `<div class="jok"><b>${esc(x.title)}</b><span><b>${x.pct}%</b> ${delta(x)}</span><span>${esc(x.sum)} <span class="muted">→ ${esc(x.next)}</span></span><span class="muted">~${esc(x.due)}</span></div>`).join("")}` : ""}
+      ${D.length ? `<div class="jh">✅ 이번에 끝난 일</div><div class="jdone">${D.map((x) => `· <b>${esc(x.title)}</b> — ${esc(x.sum)}`).join("<br>")}</div>` : ""}
+      ${memo(56)}${foot()}</div>`; } },
+
+  K: { note: "<b>신호등 보드</b>: 업무를 🔴 지연 / 🟠 주의 / 🟢 순조 / ✅ 끝남 네 칸에 나눠 붙인 모양(A4 가로). 어디에 몇 건이 몰려 있는지가 한눈에 보이고, 결정이 필요한 카드엔 빨간 띠가 붙습니다.",
+    html: () => `<div class="paper land">${head()}${strip()}
+      <div class="board">${[["r", "🔴 지연"], ["o", "🟠 주의"], ["g", "🟢 순조"], ["done", "✅ 이번에 끝남"]].map(([k, t]) => { const C = on().filter((x) => x.light === k);
+        return `<div class="col ${k}"><h4><span>${t}</span><span>${C.length}</span></h4>${C.map((x) => `<div class="kc"><div class="row"><b>${esc(x.title)}</b><span class="sp"></span><span class="cat">~${esc(x.due)}</span></div><div class="row" style="margin-top:4px"><div class="bar" style="flex:1">${""}<i style="width:${x.pct}%"></i></div><b>${x.pct}%</b>${delta(x)}</div><p>${esc(x.sum)}</p>${x.next ? `<div class="muted">→ ${esc(x.next)}</div>` : ""}${x.ask ? `<div class="ka">🙋 ${esc(x.ask)} · ${esc(x.askDue)}까지</div>` : ""}</div>`).join("") || '<p class="muted" style="text-align:center">없음</p>'}</div>`; }).join("")}</div>
+      <div class="box memo" style="margin-top:8px;min-height:38px">의견:</div>${foot()}</div>` },
+
+  L: { note: "<b>업무별 미니 카드</b>: 업무마다 작은 보고서 한 장(머리 색 = 신호등, 한 줄 요약, 진행률 ▲, 다음 할 일, 요청 빨간 띠)을 2열로 깔았습니다. 한 장에 8건까지. 업무끼리 비교하기보다 하나씩 짚어 가며 보고할 때.",
+    html: () => `<div class="paper port">${head()}${strip()}
+      <div class="grid">${sorted().map((x) => `<div class="mc ${x.light}"><div class="hd"><span>${esc(x.title)}</span><span style="font-size:11.5px;font-weight:700">${LT[x.light][2]} · ~${esc(x.due)}</span></div>
+        <div class="bd"><div class="one">${esc(x.sum)}</div><div class="pr">${pbar(x)}<span><b>${x.pct}%</b> ${delta(x)}</span></div>
+        <div>✅ ${esc(x.done)}</div>${x.next ? `<div>→ ${esc(x.next)}</div>` : ""}${x.risk ? `<div style="color:var(--o)">⚠️ ${esc(x.risk)}</div>` : ""}</div>
+        ${x.ask ? `<div class="ka">🙋 ${esc(x.ask)} · ${esc(x.askDue)}까지</div>` : ""}</div>`).join("")}</div>
+      ${memo(50)}${foot()}</div>` },
+
+  M: { note: "<b>전체 일정 한눈에</b>: 업무 전부를 한 달력 축에 막대로(막대 길이 = 기간, 색칠 = 진행률, 빨간 선 = 오늘). 오늘 선보다 색칠이 한참 뒤에 있으면 늦은 업무. 아래에 다음 보고까지 2주 동안 있을 일. A4 가로.",
+    html: () => { const pc = (d) => (d / AX) * 100;
+      const ticks = [[0, "12/1"], [14, "12/15"], [21, "오늘 12/22"], [30, "12/31"], [45, "1/15"], [61, "1/31"]];
+      return `<div class="paper land">${head()}${strip()}
+      <div class="gt"><div class="gr hd"><span>업무</span><div class="axis">${ticks.map(([d, t]) => `<span style="left:${pc(d)}%;${d === TODAY ? "color:var(--r)" : ""}">${t}</span>`).join("")}</div><span>진행</span><span>요청</span></div>
+      ${sorted().map((x) => `<div class="gr"><span><b>${esc(x.title)}</b> <span class="cat">${esc(x.cat)}</span></span>
+        <div class="track"><span class="pl ${x.light}" style="left:${pc(x.s)}%;width:${pc(x.e - x.s)}%"><i style="width:${x.pct}%"></i></span><span class="today" style="left:${pc(TODAY)}%"></span></div>
+        <span>${tag(x)}<br><b>${x.pct}%</b> ${delta(x)}</span><span class="${x.ask ? "askc" : "muted"}" style="font-size:12px">${x.ask ? `🙋 ${esc(x.ask)} · ${esc(x.askDue)}` : esc(x.sum)}</span></div>`).join("")}</div>
+      <div class="sec"><h4>다음 보고(1/5)까지 있을 일</h4><div class="mile">
+        <div><b>12/24 (목)</b>ISO 심사기관 변경 결정 기한</div><div><b>12/26 (토)</b>송년회 · 수발대장 협조 요청</div><div><b>12/29~30</b>지원사업 자부담 결정 · 차량 리스 계약</div><div><b>1/2 ~ 1/5</b>연봉계약서 차장 검토 · 연말정산 안내</div></div></div>
+      <div class="box memo" style="margin-top:8px;min-height:34px">의견:</div>${foot()}</div>`; } },
+};
+
+function renderSide() {
+  $("list").innerHTML = ITEMS.map((x) => `<div class="it ${x.id === sel ? "sel" : ""} ${x.on ? "" : "off"}" data-id="${x.id}"><input type="checkbox" ${x.on ? "checked" : ""} data-chk="${x.id}"><span><b>${esc(x.title)}</b><div class="muted">${esc(x.cat)} · ${x.pct}% ${x.ask ? '· <span style="color:var(--r)">결정 필요</span>' : ""}</div></span>${tag(x)}</div>`).join("");
+  const x = ITEMS.find((i) => i.id === sel);
+  $("ed").innerHTML = `<h4>✏️ ${esc(x.title)} 고치기</h4>
+    <div class="f2"><div class="f"><label>상태</label><select data-k="light">${Object.entries(LT).map(([k, v]) => `<option value="${k}" ${x.light === k ? "selected" : ""}>${v[1]}</option>`).join("")}</select></div>
+    <div class="f"><label>진행률 (지난 ${x.prev}%)</label><input type="number" min="0" max="100" step="5" data-k="pct" value="${x.pct}"></div></div>
+    <div class="f"><label>한 줄 요약</label><input data-k="sum" value="${esc(x.sum)}"></div>
+    <div class="f2"><div class="f"><label>한 일</label><input data-k="done" value="${esc(x.done)}"></div><div class="f"><label>다음 할 일</label><input data-k="next" value="${esc(x.next)}"></div></div>
+    <div class="f"><label>문제·위험</label><input data-k="risk" value="${esc(x.risk)}"></div>
+    <div class="f"><label>정해 주실 것 (비우면 '결정 필요' 아님)</label><input data-k="ask" value="${esc(x.ask)}"></div>
+    <div class="f2"><div class="f"><label>결정 기한</label><input data-k="askDue" value="${esc(x.askDue)}"></div><div class="f"><label>선택지 ( / 로 나눔)</label><input data-k="opts" value="${esc(x.opts)}"></div></div>`;
+}
+function render() { const V = VIEWS[pane]; $("note").innerHTML = V.note; $("stage").innerHTML = V.html(); }
+$("list").onclick = (e) => {
+  const c = e.target.dataset.chk; if (c) { ITEMS.find((x) => x.id == c).on = e.target.checked; renderSide(); render(); return; }
+  const row = e.target.closest(".it"); if (row) { sel = +row.dataset.id; renderSide(); }
+};
+$("ed").oninput = (e) => { const k = e.target.dataset.k; if (!k) return; const x = ITEMS.find((i) => i.id === sel); x[k] = k === "pct" ? Math.max(0, Math.min(100, +e.target.value || 0)) : e.target.value; render(); };
+$("ed").onchange = () => renderSide();
+$("stage").onclick = (e) => { const r = e.target.closest("tr.main"); if (!r) return; const id = +r.dataset.id; open.has(id) ? open.delete(id) : open.add(id); sel = id; renderSide(); render(); };
+$("toPick").onclick = (e) => { if (!e.target.dataset.v) return; to = e.target.dataset.v; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+$("sw").onclick = (e) => { if (!e.target.dataset.p) return; pane = e.target.dataset.p; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+renderSide(); render();
+</script>
+</body>
+</html>
