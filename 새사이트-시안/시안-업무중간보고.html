@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>업무 중간 보고 시안 A~C (내 업무 › 중간 보고)</title>
+<style>
+  :root { --n: #0c3994; --n2: #e8eefb; --bd: #d6dae2; --mu: #6b7280; --g: #15803d; --g2: #e3f4e8; --o: #c2410c; --o2: #fdebdc; --r: #c8211f; --r2: #fde4e4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: #f3f5f9; color: #1a1b1d; font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid var(--bd); padding: 16px 28px 0; position: sticky; top: 0; z-index: 9; }
+  header.top h1 { margin: 0 0 4px; font-size: 20px; color: var(--n); }
+  header.top p { margin: 0 0 10px; color: var(--mu); font-size: 13px; }
+  .sw { display: flex; gap: 4px; }
+  .sw button { border: 0; background: none; padding: 9px 18px; font: inherit; font-weight: 700; color: var(--mu); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  main { max-width: 1320px; margin: 0 auto; padding: 18px 28px 60px; }
+  .pane { display: none; } .pane.on { display: block; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .sp { flex: 1; }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn.pri { background: var(--n); border-color: var(--n); color: #fff; font-weight: 700; }
+  .muted { color: var(--mu); font-size: 12.5px; }
+  .note { background: #fffbea; border: 1px solid #f1dd8a; border-radius: 10px; padding: 9px 14px; font-size: 13px; margin-bottom: 14px; }
+  .card { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 16px 18px; }
+  .tag { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+  .s-g { background: var(--g2); color: var(--g); } .s-o { background: var(--o2); color: var(--o); } .s-r { background: var(--r2); color: var(--r); }
+  .bar { height: 8px; background: #eceff4; border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--n); }
+
+  /* ---------- A: 왼쪽 적기 / 오른쪽 보고서 */
+  .a-wrap { display: grid; grid-template-columns: 420px 1fr; gap: 16px; align-items: start; }
+  .form h3 { margin: 0 0 10px; font-size: 15px; color: var(--n); }
+  .f { margin-bottom: 11px; } .f label { display: block; font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+  .f input, .f select, .f textarea { width: 100%; border: 1px solid #c9ced8; border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 13px; }
+  .f textarea { resize: vertical; min-height: 62px; line-height: 1.5; }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .to-pick { display: flex; gap: 6px; } .to-pick button { flex: 1; border: 1px solid #c9ced8; background: #fff; border-radius: 8px; padding: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+  .to-pick button.on { background: var(--n); color: #fff; border-color: var(--n); font-weight: 700; }
+  .lights { display: flex; gap: 6px; } .lights button { flex: 1; border: 1px solid #c9ced8; background: #fff; border-radius: 8px; padding: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lights button.on[data-v=g] { background: var(--g2); border-color: var(--g); color: var(--g); font-weight: 700; }
+  .lights button.on[data-v=o] { background: var(--o2); border-color: var(--o); color: var(--o); font-weight: 700; }
+  .lights button.on[data-v=r] { background: var(--r2); border-color: var(--r); color: var(--r); font-weight: 700; }
+  .from-wk { background: var(--n2); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 12px; }
+  .from-wk b { color: var(--n); }
+
+  /* 보고서 종이 (A4) */
+  .paper { background: #fff; border: 1px solid var(--bd); box-shadow: 0 4px 18px rgba(0,0,0,.06); width: 210mm; min-height: 297mm; padding: 14mm 14mm; margin: 0 auto; display: flex; flex-direction: column; }
+  .p-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; border-bottom: 3px solid var(--n); padding-bottom: 10px; }
+  .p-head h2 { margin: 0; font-size: 26px; letter-spacing: 4px; }
+  .p-head .sub { color: var(--mu); font-size: 13px; margin-top: 4px; }
+  table.sign { border-collapse: collapse; font-size: 12px; text-align: center; }
+  table.sign th { background: #f3f5f9; border: 1px solid #9aa1ad; padding: 3px 14px; font-weight: 700; }
+  table.sign td { border: 1px solid #9aa1ad; height: 46px; width: 64px; }
+  table.meta { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  table.meta th { background: #f3f5f9; border: 1px solid #b8bec9; width: 92px; padding: 7px; text-align: center; }
+  table.meta td { border: 1px solid #b8bec9; padding: 7px 10px; }
+  .p-sec { margin-top: 12px; }
+  .p-sec h4 { margin: 0 0 6px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .p-sec h4::before { content: ""; width: 5px; height: 16px; background: var(--n); border-radius: 2px; }
+  .p-sec .box { border: 1px solid #b8bec9; padding: 9px 12px; white-space: pre-wrap; line-height: 1.65; font-size: 13.5px; min-height: 40px; }
+  .p-sec .box.ask { border: 2px solid var(--r); background: #fff8f8; }
+  .summary { background: var(--n2); border-left: 5px solid var(--n); padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.55; margin-top: 4px; }
+  .p-prog { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; }
+  .p-prog .bar { height: 14px; } .p-prog b { font-size: 20px; color: var(--n); }
+  table.steps { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.steps th { background: #f3f5f9; border: 1px solid #b8bec9; padding: 5px; }
+  table.steps td { border: 1px solid #b8bec9; padding: 5px 8px; }
+  table.steps td.c { text-align: center; white-space: nowrap; }
+  .done { color: var(--g); font-weight: 700; } .ing { color: var(--n); font-weight: 700; } .todo { color: var(--mu); }
+  .p-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--bd); display: flex; justify-content: space-between; font-size: 12px; color: var(--mu); }
+
+  /* ---------- B: 대표님용 1분 요약 카드 */
+  .b-wrap { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+  .b-card { background: #fff; border: 1px solid var(--bd); border-radius: 18px; overflow: hidden; }
+  .b-top { background: var(--n); color: #fff; padding: 18px 22px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .b-top h2 { margin: 0; font-size: 22px; } .b-top .sub { opacity: .8; font-size: 13px; margin-top: 4px; }
+  .light-big { display: flex; gap: 6px; background: rgba(255,255,255,.14); border-radius: 99px; padding: 6px 10px; }
+  .light-big i { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  .light-big i.g { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.35); }
+  .b-body { padding: 18px 22px; }
+  .one { font-size: 18px; font-weight: 800; line-height: 1.5; margin: 0 0 16px; }
+  .one small { display: block; font-size: 12px; color: var(--mu); font-weight: 700; margin-bottom: 4px; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .kpi div { background: #f6f8fb; border-radius: 12px; padding: 10px 12px; }
+  .kpi span { display: block; font-size: 12px; color: var(--mu); } .kpi b { font-size: 22px; } .kpi b small { font-size: 13px; color: var(--mu); }
+  .tl { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 6px 0 22px; }
+  .tl::before { content: ""; position: absolute; left: 10%; right: 10%; top: 11px; height: 3px; background: #dde2ea; }
+  .tl .st { text-align: center; position: relative; font-size: 12.5px; }
+  .tl .st i { display: block; width: 24px; height: 24px; margin: 0 auto 6px; border-radius: 50%; background: #fff; border: 3px solid #cfd5df; position: relative; }
+  .tl .st.d i { background: var(--g); border-color: var(--g); } .tl .st.now i { background: #fff; border-color: var(--n); box-shadow: 0 0 0 5px var(--n2); }
+  .tl .st b { display: block; } .tl .st span { color: var(--mu); font-size: 11.5px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .three > div { border: 1px solid var(--bd); border-radius: 12px; padding: 12px 14px; }
+  .three h4 { margin: 0 0 8px; font-size: 14px; }
+  .three ul { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 13px; }
+  .three .ask { border: 2px solid var(--r); background: #fff8f8; } .three .ask h4 { color: var(--r); }
+  .decide { display: flex; gap: 8px; margin-top: 10px; } .decide button { flex: 1; border-radius: 8px; padding: 6px; font: inherit; font-size: 12.5px; cursor: pointer; border: 1px solid #c9ced8; background: #fff; }
+  .side h3 { margin: 0 0 10px; font-size: 15px; }
+  .side .it { border-bottom: 1px solid #eceff4; padding: 9px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; font-size: 13px; }
+  .side .it .muted { grid-column: 1 / -1; }
+
+  /* ---------- C: 보고할 일 목록 + 메신저/메일 문장 */
+  .c-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.list th { text-align: left; color: var(--mu); font-weight: 700; padding: 8px; border-bottom: 2px solid var(--bd); font-size: 12px; }
+  table.list td { padding: 10px 8px; border-bottom: 1px solid #eceff4; vertical-align: middle; }
+  table.list tr.sel td { background: var(--n2); }
+  table.list tr { cursor: pointer; }
+  .due { font-weight: 700; } .due.soon { color: var(--r); }
+  .msg { background: #fff; border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+  .msg .tabs { display: flex; border-bottom: 1px solid var(--bd); }
+  .msg .tabs button { flex: 1; border: 0; background: #f6f8fb; padding: 10px; font: inherit; font-weight: 700; color: var(--mu); cursor: pointer; }
+  .msg .tabs button.on { background: #fff; color: var(--n); box-shadow: inset 0 -3px 0 var(--n); }
+  .msg pre { margin: 0; padding: 16px 18px; font-family: inherit; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; min-height: 360px; }
+  .msg .foot { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--bd); background: #fafbfd; }
+  .hist { margin-top: 14px; }
+  .hist .h { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #e2e6ec; font-size: 13px; }
+  .hist .h b { color: var(--n); }
+  .fb { background: #f0fdf4; border-left: 3px solid var(--g); padding: 4px 8px; margin-top: 4px; font-size: 12.5px; }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; }
+    header.top, .form, .note, .noprint { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .a-wrap { display: block; }
+    .paper { border: 0; box-shadow: none; width: 210mm; height: 297mm; padding: 10mm 11mm; }
+    .pane:not(#pA) { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>업무 중간 보고 시안 <small style="font-size:13px;color:var(--mu);font-weight:400">내 업무 › 중간 보고 · 직속 차장 / 대표님 보고용</small></h1>
+  <p>진행 중인 일을 "지금 어디까지 왔고, 무엇이 막혀 있고, 무엇을 정해 주셔야 하는지" 한 번에 정리합니다. 시안 세 가지를 비교해 보세요.</p>
+  <div class="sw">
+    <button class="on" data-p="pA">A · 적고 바로 보고서 (A4 결재 양식)</button>
+    <button data-p="pB">B · 대표님 1분 요약 카드</button>
+    <button data-p="pC">C · 보고 목록 + 메신저·메일 문장</button>
+  </div>
+</header>
+
+<main>
+<!-- ================================================================ A -->
+<section class="pane on" id="pA">
+  <div class="note">왼쪽에 적으면 오른쪽 보고서가 바로 바뀝니다. <b>보고 대상</b>을 바꾸면 결재란이 달라지고(차장: 담당·차장 / 대표님: 담당·차장·대표), 인쇄하면 A4 한 장 꽉 차게 나옵니다. 주간업무일지 카드에서 불러오기도 됩니다.</div>
+  <div class="a-wrap">
+    <div class="card form">
+      <h3>✏️ 중간 보고 적기</h3>
+      <div class="from-wk">📋 주간업무일지에서 불러오기: <b>2027 정부지원사업(스마트공장) 신청</b> · 진행률 60% · 12월 4주차 <button class="btn" style="padding:3px 9px;margin-left:4px">불러오기</button></div>
+      <div class="f"><label>보고 대상</label>
+        <div class="to-pick" id="toPick"><button class="on" data-v="cha">직속 차장</button><button data-v="ceo">대표님</button></div></div>
+      <div class="f"><label>업무명</label><input id="iTitle" value="2027 정부지원사업(스마트공장 고도화) 신청 준비"></div>
+      <div class="f2">
+        <div class="f"><label>기간</label><input id="iTerm" value="2026-12-01 ~ 2027-01-23"></div>
+        <div class="f"><label>진행률 <span id="pctV">60</span>%</label><input id="iPct" type="range" min="0" max="100" step="5" value="60"></div>
+      </div>
+      <div class="f"><label>상태</label>
+        <div class="lights" id="lights"><button data-v="g">🟢 계획대로</button><button class="on" data-v="o">🟠 주의</button><button data-v="r">🔴 지연</button></div></div>
+      <div class="f"><label>한 줄 요약 (제일 먼저 읽히는 문장)</label><textarea id="iSum" style="min-height:48px">사업계획서 초안 완료. 자부담 비율(30%) 확정만 되면 1/16 접수 가능합니다.</textarea></div>
+      <div class="f"><label>지금까지 한 일</label><textarea id="iDone">· 공고 분석 및 지원 자격 확인 (12/3)
+· 공급기업 2곳 견적 비교 → ○○시스템 선정 (12/12)
+· 사업계획서 초안 작성 (12/19)</textarea></div>
+      <div class="f"><label>앞으로 할 일</label><textarea id="iNext">· 자부담 금액 확정 → 계획서 수정 (12/30)
+· 재무제표·4대보험 증빙 준비 (1/9)
+· 온라인 접수 (1/16, 마감 1/23)</textarea></div>
+      <div class="f"><label>문제·위험</label><textarea id="iRisk">공급기업 견적이 예산보다 1,200만원 높음. 범위를 줄이거나 자부담을 늘려야 함.</textarea></div>
+      <div class="f"><label>결정·지원 요청 (보고 받는 분께 부탁할 것)</label><textarea id="iAsk">자부담 30%(약 3,600만원) 진행 여부를 12/29(화)까지 결정 부탁드립니다.</textarea></div>
+      <div class="row" style="margin-top:6px"><button class="btn">임시 저장</button><span class="sp"></span><button class="btn" onclick="window.print()">🖨 인쇄</button><button class="btn pri">보고 완료로 기록</button></div>
+    </div>
+
+    <div class="paper" id="paper">
+      <div class="p-head">
+        <div><h2>업무 중간 보고</h2><div class="sub">관리팀 · 보고일 2026년 12월 22일(화)</div></div>
+        <table class="sign" id="sign"></table>
+      </div>
+      <table class="meta">
+        <tr><th>업무명</th><td colspan="3" id="oTitle" style="font-weight:700"></td></tr>
+        <tr><th>보고자</th><td>관리팀 김도아</td><th>보고 대상</th><td id="oTo"></td></tr>
+        <tr><th>기간</th><td id="oTerm"></td><th>상태</th><td id="oLight"></td></tr>
+      </table>
+      <div class="p-sec"><h4>한 줄 요약</h4><div class="summary" id="oSum"></div></div>
+      <div class="p-sec"><h4>진행률</h4>
+        <div class="p-prog"><div class="bar"><i id="oBar"></i></div><b id="oPct"></b><span class="muted">계획 대비 <span id="oPlan">65%</span></span></div></div>
+      <div class="p-sec"><h4>단계별 진행</h4>
+        <table class="steps">
+          <tr><th style="width:40px">No</th><th>단계</th><th style="width:90px">예정</th><th style="width:90px">완료</th><th style="width:70px">상태</th></tr>
+          <tr><td class="c">1</td><td>공고 분석·자격 확인</td><td class="c">12/05</td><td class="c">12/03</td><td class="c done">완료</td></tr>
+          <tr><td class="c">2</td><td>공급기업 견적·선정</td><td class="c">12/12</td><td class="c">12/12</td><td class="c done">완료</td></tr>
+          <tr><td class="c">3</td><td>사업계획서 작성</td><td class="c">12/26</td><td class="c">초안 12/19</td><td class="c ing">진행</td></tr>
+          <tr><td class="c">4</td><td>증빙서류 준비</td><td class="c">01/09</td><td class="c">-</td><td class="c todo">예정</td></tr>
+          <tr><td class="c">5</td><td>온라인 접수</td><td class="c">01/16</td><td class="c">-</td><td class="c todo">예정</td></tr>
+        </table></div>
+      <div class="p-sec"><h4>지금까지 한 일</h4><div class="box" id="oDone"></div></div>
+      <div class="p-sec"><h4>앞으로 할 일</h4><div class="box" id="oNext"></div></div>
+      <div class="p-sec"><h4>문제·위험</h4><div class="box" id="oRisk"></div></div>
+      <div class="p-sec"><h4>결정·지원 요청</h4><div class="box ask" id="oAsk"></div></div>
+      <div class="p-sec"><h4>의견</h4><div class="box" style="min-height:58px;color:#9aa1ad">(보고 받는 분 의견 · 손글씨 칸)</div></div>
+      <div class="p-foot"><span>첨부: 사업계획서 초안 1부, 견적 비교표 1부</span><span>캡스 관리팀</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ B -->
+<section class="pane" id="pB">
+  <div class="note">대표님은 <b>한 줄 요약 → 신호등 → 정해 주실 것</b>만 보셔도 되게 만든 화면입니다. 모니터·태블릿으로 띄워서 보고하거나 그대로 인쇄합니다. 오른쪽은 지금 보고할 수 있는 진행 중 업무 목록.</div>
+  <div class="b-wrap">
+    <div class="b-card">
+      <div class="b-top">
+        <div><h2>2027 정부지원사업(스마트공장 고도화) 신청</h2><div class="sub">관리팀 김도아 · 12/1 ~ 1/23 · 2026.12.22 보고</div></div>
+        <div class="light-big" title="상태"><i></i><i class="g" style="background:#fb923c;box-shadow:0 0 0 3px rgba(251,146,60,.35)"></i><i></i></div>
+      </div>
+      <div class="b-body">
+        <p class="one"><small>한 줄 요약</small>사업계획서 초안 완료. <span style="color:var(--r)">자부담 30% 결정</span>만 되면 1/16 접수 가능합니다.</p>
+        <div class="kpi">
+          <div><span>진행률</span><b>60<small>%</small></b><div class="bar" style="margin-top:6px"><i style="width:60%"></i></div></div>
+          <div><span>마감까지</span><b>32<small>일</small></b></div>
+          <div><span>예산 차이</span><b style="color:var(--r)">+1,200<small>만원</small></b></div>
+          <div><span>결정 기한</span><b style="color:var(--r)">12/29<small> 화</small></b></div>
+        </div>
+        <div class="tl">
+          <div class="st d"><i></i><b>공고 분석</b><span>12/3 완료</span></div>
+          <div class="st d"><i></i><b>업체 선정</b><span>12/12 완료</span></div>
+          <div class="st now"><i></i><b>계획서</b><span>초안 완료</span></div>
+          <div class="st"><i></i><b>증빙 준비</b><span>~1/9</span></div>
+          <div class="st"><i></i><b>접수</b><span>1/16</span></div>
+        </div>
+        <div class="three">
+          <div><h4>✅ 한 일</h4><ul><li>지원 자격 확인</li><li>공급기업 2곳 비교 → ○○시스템</li><li>사업계획서 초안</li></ul></div>
+          <div><h4>⚠️ 걸리는 것</h4><ul><li>견적이 예산보다 1,200만원 높음</li><li>범위 축소 or 자부담 증액 필요</li></ul></div>
+          <div class="ask"><h4>🙋 정해 주실 것</h4><ul><li>자부담 30%(약 3,600만원) 진행 여부</li><li>12/29(화)까지</li></ul>
+            <div class="decide noprint"><button>진행</button><button>범위 축소</button><button>보류</button></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card side">
+      <h3>보고할 진행 중 업무</h3>
+      <div class="it"><b>정부지원사업 신청</b><span class="tag s-o">주의 60%</span><span class="muted">대표님 · 결정 필요 12/29</span></div>
+      <div class="it"><b>법인차량 리스 재계약</b><span class="tag s-g">순조 80%</span><span class="muted">차장 · 지난 보고 12/15</span></div>
+      <div class="it"><b>2027 연봉계약서 준비</b><span class="tag s-g">순조 40%</span><span class="muted">차장 · 1/2 보고 예정</span></div>
+      <div class="it"><b>ISO 14001 갱신심사</b><span class="tag s-r">지연 30%</span><span class="muted">대표님 · 심사기관 일정 미확정</span></div>
+      <div class="it"><b>사내 송년회</b><span class="tag s-g">순조 90%</span><span class="muted">차장 · 12/26 행사</span></div>
+      <p class="muted" style="margin:10px 0 0">주간업무일지 카드 중 진행률 100% 아닌 것이 자동으로 올라옵니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ C -->
+<section class="pane" id="pC">
+  <div class="note">말로·메신저로 짧게 보고할 때용입니다. 왼쪽에서 업무를 고르면 오른쪽에 <b>카톡/메신저용 짧은 문장</b>과 <b>메일용 정식 문장</b>이 만들어지고, 복사해서 바로 보내면 됩니다. 보고 받은 분 답(피드백)도 아래에 쌓아 둡니다.</div>
+  <div class="c-wrap">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><h3 style="margin:0;font-size:15px">진행 중 업무</h3><span class="sp"></span><button class="btn">+ 새 업무</button></div>
+      <table class="list">
+        <tr><th>업무</th><th>대상</th><th>진행</th><th>상태</th><th>다음 보고</th></tr>
+        <tr class="sel"><td><b>정부지원사업 신청</b></td><td>대표님</td><td style="width:110px"><div class="bar"><i style="width:60%"></i></div></td><td><span class="tag s-o">주의</span></td><td class="due soon">오늘</td></tr>
+        <tr><td><b>법인차량 리스 재계약</b></td><td>차장</td><td><div class="bar"><i style="width:80%"></i></div></td><td><span class="tag s-g">순조</span></td><td class="due">12/24</td></tr>
+        <tr><td><b>ISO 14001 갱신심사</b></td><td>대표님</td><td><div class="bar"><i style="width:30%"></i></div></td><td><span class="tag s-r">지연</span></td><td class="due soon">12/23</td></tr>
+        <tr><td><b>2027 연봉계약서 준비</b></td><td>차장</td><td><div class="bar"><i style="width:40%"></i></div></td><td><span class="tag s-g">순조</span></td><td class="due">01/02</td></tr>
+      </table>
+      <div class="hist">
+        <h3 style="margin:0 0 4px;font-size:14px">지난 보고 · 받은 의견</h3>
+        <div class="h"><b>12/15</b><div>공급기업 선정 결과 보고 (차장)<div class="fb">차장: 견적 한 곳 더 받아 보고 대표님께는 금액 확정 후 올리자.</div></div></div>
+        <div class="h"><b>12/05</b><div>지원 자격 확인 결과 보고 (차장)<div class="fb">차장: 진행 OK. 계획서는 작년 것 참고.</div></div></div>
+      </div>
+    </div>
+    <div class="msg">
+      <div class="tabs" id="mTabs"><button class="on" data-m="short">💬 메신저 (짧게)</button><button data-m="mail">✉️ 메일 (정식)</button></div>
+      <pre id="mText"></pre>
+      <div class="foot"><button class="btn pri" id="copyBtn">📋 복사</button><button class="btn">보고 완료로 기록</button><span class="sp"></span><button class="btn">받은 의견 적기</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+document.querySelectorAll(".sw button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".sw button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === b.dataset.p));
+});
+
+// ---- A: 적으면 보고서에 바로
+let to = "cha", light = "o";
+const LIGHT = { g: ['s-g', '🟢 계획대로'], o: ['s-o', '🟠 주의'], r: ['s-r', '🔴 지연'] };
+function render() {
+  $("oTitle").textContent = $("iTitle").value;
+  $("oTerm").textContent = $("iTerm").value;
+  $("oTo").textContent = to === "cha" ? "직속 차장" : "대표이사";
+  $("oLight").innerHTML = `<span class="tag ${LIGHT[light][0]}">${LIGHT[light][1]}</span>`;
+  $("oSum").textContent = $("iSum").value;
+  $("pctV").textContent = $("iPct").value;
+  $("oPct").textContent = $("iPct").value + "%";
+  $("oBar").style.width = $("iPct").value + "%";
+  for (const k of ["Done", "Next", "Risk", "Ask"]) $("o" + k).textContent = $("i" + k).value;
+  const cols = to === "cha" ? ["담당", "차장"] : ["담당", "차장", "대표"];
+  $("sign").innerHTML = `<tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr><tr>${cols.map(() => "<td></td>").join("")}</tr>`;
+}
+document.querySelectorAll(".form input, .form textarea").forEach((el) => el.oninput = render);
+$("toPick").onclick = (e) => { if (!e.target.dataset.v) return; to = e.target.dataset.v; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+$("lights").onclick = (e) => { if (!e.target.dataset.v) return; light = e.target.dataset.v; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+render();
+
+// ---- C: 메신저 / 메일 문장
+const MSG = {
+  short: `[중간보고] 정부지원사업(스마트공장) 신청 — 60% 🟠
+
+대표님, 진행 상황 보고드립니다.
+✅ 계획서 초안 완료, 공급업체 ○○시스템 선정
+⚠️ 견적이 예산보다 1,200만원 높습니다
+🙋 자부담 30%(약 3,600만원)로 진행할지
+     12/29(화)까지 결정 부탁드립니다.
+
+결정되면 1/16 접수 예정입니다(마감 1/23).`,
+  mail: `제목: [중간보고] 2027 정부지원사업(스마트공장 고도화) 신청 준비 — 진행률 60%
+
+대표님, 관리팀 김도아입니다.
+2027 정부지원사업 신청 준비 상황을 중간 보고드립니다.
+
+1. 요약
+   사업계획서 초안을 마쳤으며, 자부담 비율만 확정되면 1/16 접수가 가능합니다.
+
+2. 진행 내용
+   - 12/03 공고 분석 및 지원 자격 확인
+   - 12/12 공급기업 2곳 견적 비교 → ○○시스템 선정
+   - 12/19 사업계획서 초안 작성
+
+3. 향후 일정
+   - 12/30 자부담 금액 확정 후 계획서 수정
+   - 01/09 재무제표·4대보험 증빙 준비
+   - 01/16 온라인 접수 (마감 01/23)
+
+4. 문제점
+   공급기업 견적이 예산보다 1,200만원 높아, 범위 축소 또는 자부담 증액이 필요합니다.
+
+5. 결정 요청
+   자부담 30%(약 3,600만원) 진행 여부를 12/29(화)까지 결정 부탁드립니다.
+
+첨부: 사업계획서 초안 1부, 견적 비교표 1부
+감사합니다.`,
+};
+let mode = "short";
+const showMsg = () => $("mText").textContent = MSG[mode];
+$("mTabs").onclick = (e) => { if (!e.target.dataset.m) return; mode = e.target.dataset.m; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); showMsg(); };
+$("copyBtn").onclick = () => { navigator.clipboard?.writeText(MSG[mode]); $("copyBtn").textContent = "✔ 복사됨"; setTimeout(() => $("copyBtn").textContent = "📋 복사", 1200); };
+showMsg();
+</script>
+</body>
+</html>
