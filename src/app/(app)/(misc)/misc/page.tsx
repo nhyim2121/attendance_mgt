@@ -16,6 +16,8 @@ import { allLogs, loadCoops, loadPlans, people } from "@/lib/기타/workStore";
 import { dayView, loadDaily } from "@/lib/기타/daily";
 import { todos } from "@/lib/대시/data";
 import { TodayMini } from "./board/BoardClient";
+import { WorkGantt } from "@/components/기타/WorkGantt";
+import { myWork } from "@/lib/기타/midStore";
 
 export const metadata = { title: "기타 · 통합관리시스템" };
 
@@ -30,6 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     monthCal(me, month), getHolidays(), loadPlans(me.id), loadCoops(), allLogs(), people(), loadLinks("misc"), admin ? recentRows("misc", 6, true) : Promise.resolve([]),
     loadDaily(me.id), todos(admin),
   ]);
+  const work = await myWork(me.id, me.name, today);
   const todayBoard = dayView(daily, today, sysAll.filter((t) => t.left !== null && t.left <= 7).slice(0, 8).map((t) => ({ id: `sys:${t.href}`, text: t.title, sub: t.sub, href: t.href, left: t.left! })));
   const area = menuFor(admin).find((a) => a.key === "misc")!;
 
@@ -66,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="lay-side">
       <div className="col side">
         <TodayMini today={today} info={todayBoard} />
-        <QuickAdd items={[["/misc/board", "데일리 체크 보드"], ["/misc/weekly", "주간업무일지 쓰기"], ["/misc/coop#form", "업무협조 등록"], [`/misc/plan?d=${today}#form`, "일정 넣기"]]} />
+        <QuickAdd items={[["/misc/board", "데일리 체크 보드"], ["/misc/weekly", "주간업무일지 쓰기"], ["/misc/midrep", "업무 중간 보고"], ["/misc/coop#form", "업무협조 등록"], [`/misc/plan?d=${today}#form`, "일정 넣기"]]} />
       </div>
       <div className="col">
       <div className="u-grid">
@@ -78,6 +81,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               {next7.map((h) => <li key={`n${h.p.id}${h.day}`} style={{ ["--c" as string]: PLAN_COLOR[h.p.kind] }}><Link href={`/misc/plan?d=${h.day}&edit=${h.p.id}#form`}><em>{dayLabel(h.day)} {timeText(h.p)}</em><b>{h.p.title}</b><small>{h.p.kind}{h.p.place ? ` · ${h.p.place}` : ""}</small></Link></li>)}
             </ul>
           ) : <p className="muted">7일 안에 잡힌 일정이 없습니다. <Link href="/misc/plan#form">일정 넣기 ›</Link></p>}
+        </Win>
+
+        <Win en="TIMELINE" ko={`내 업무 일정표 · ${work.tracks.length}건 (주간업무일지 카드)`} more={["중간 보고", "/misc/midrep"]} className="s12">
+          <WorkGantt tracks={work.tracks} today={today} />
         </Win>
 
         <Win en="CALENDAR" ko="월별 캘린더 · 한 일과 잡힌 일, 주마다 업무일지" more={["크게 보기", `/misc/calendar?m=${month}`]} className="s12">

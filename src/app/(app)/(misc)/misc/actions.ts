@@ -169,3 +169,26 @@ export async function removePlan(id: string): Promise<void> {
   await savePlans(me.id, (await loadPlans(me.id)).filter((p) => p.id !== id));
   done();
 }
+
+// ---------------------------------------------------------------- 업무 중간 보고 (2026-12-22)
+export async function saveMidRep(rep: import("@/lib/기타/midrep").MidRep): Promise<Res> {
+  await requirePerm("update");
+  const me = await requireUser();
+  const { LIGHTS } = await import("@/lib/기타/midrep");
+  const { saveMidRepRow } = await import("@/lib/기타/midStore");
+  const day = String(rep?.day ?? "");
+  if (!isDay(day)) return { error: "보고일을 알 수 없습니다." };
+  const t = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+  const num = (v: unknown) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const items = (Array.isArray(rep.items) ? rep.items : []).slice(0, 80).map((i) => ({
+    key: t(i.key, 200), cardId: t(i.cardId, 24), on: !!i.on, title: t(i.title, 200), sec: t(i.sec, 30),
+    start: isDay(String(i.start)) ? String(i.start) : "", due: isDay(String(i.due)) ? String(i.due) : "",
+    pct: num(i.pct), prev: i.prev === null || i.prev === undefined ? null : num(i.prev), light: pick(String(i.light), LIGHTS, "g"),
+    sum: t(i.sum, 300), done: t(i.done, 3000), next: t(i.next, 3000), risk: t(i.risk, 1000), ask: t(i.ask, 500), askDue: t(i.askDue, 20), opts: t(i.opts, 200),
+  })).filter((i) => i.key);
+  if (!items.some((i) => i.on)) return { error: "보고에 넣을 업무를 하나 이상 골라 주세요." };
+  const savedAt = nowKst();
+  await saveMidRepRow(me.id, { day, name: me.name, to: rep.to === "ceo" ? "ceo" : "cha", items, note: t(rep.note, 3000), savedAt });
+  done();
+  return { ok: `저장했습니다 (${savedAt.slice(11, 16)}). 다음 보고 때 이 진행률과 비교합니다.` };
+}

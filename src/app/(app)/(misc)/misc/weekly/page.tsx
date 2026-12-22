@@ -13,6 +13,9 @@ import { addDays, todayKst } from "@/lib/time";
 import { logAvg, mondayOf, occurrences, weekRange, weekTitle, type WRow } from "@/lib/기타/work";
 import { allLogs, loadCoops, loadLog, loadPlans, loadWkCfg, logsOf, people } from "@/lib/기타/workStore";
 import { PrintButton, WeekPrint } from "../forms";
+import { WorkGantt } from "@/components/기타/WorkGantt";
+import { LightBoard, MiniCards } from "@/components/기타/WorkViews";
+import { myWork } from "@/lib/기타/midStore";
 
 export const metadata = { title: "주간업무일지 · 통합관리시스템" };
 const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
@@ -25,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const today = todayKst();
   const thisMon = mondayOf(today);
   const monday = sp.w && /^\d{4}-\d{2}-\d{2}$/.test(sp.w) ? mondayOf(sp.w) : thisMon;
-  const view = sp.view === "team" || sp.view === "list" ? sp.view : "me";
+  const view = sp.view === "team" || sp.view === "list" || sp.view === "lights" || sp.view === "cards" ? sp.view : "me";
   const title = weekTitle(monday), range = weekRange(monday);
   const q = (w: string, v = view) => `/misc/weekly?w=${w}${v !== "me" ? `&view=${v}` : ""}`;
 
@@ -61,11 +64,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <form id="wk-go" action="/misc/weekly">{view !== "me" && <input type="hidden" name="view" value={view} />}<button className="fd-btn sm">이동</button></form>
         <span className="sp" />
         <div className="u-tabs">
-          {([["me", "✏️ 내 일지"], ["team", "👥 팀 모아보기"], ["list", "🗂️ 지난 일지"]] as const).map(([v, t]) => <Link key={v} href={q(monday, v)} className={`tab${view === v ? " on" : ""}`}>{t}</Link>)}
+          {([["me", "✏️ 내 일지"], ["lights", "🚦 신호등 보드"], ["cards", "🗂 업무 카드"], ["team", "👥 팀 모아보기"], ["list", "🗂️ 지난 일지"]] as const).map(([v, t]) => <Link key={v} href={q(monday, v)} className={`tab${view === v ? " on" : ""}`}>{t}</Link>)}
         </div>
       </div>
 
       {view === "me" && <MyWeek me={me} monday={monday} title={title} range={range} log={log} last={last} />}
+      {(view === "me" || view === "lights" || view === "cards") && <WorkViews me={me} view={view} monday={monday} title={title} range={range} />}
 
       {view === "team" && (
         <div className="u-grid">
@@ -106,6 +110,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 }
 
 type Me = Awaited<ReturnType<typeof requireUser>>;
+
+/** 신호등 보드(시안 K) · 업무 카드(시안 L) · 업무 일정표(시안 M) — 2026-12-22. 이번 주(또는 고른 주) 내 업무 카드로 만든다 */
+async function WorkViews({ me, view, monday, title, range }: { me: Me; view: "me" | "lights" | "cards"; monday: string; title: string; range: string }) {
+  const today = todayKst();
+  // 고른 주 기준: 지난주를 보면 그 주 금요일을 '오늘'로 보고 계산
+  const base = monday === mondayOf(today) ? today : addDays(monday, 4);
+  const w = await myWork(me.id, me.name, base);
+  const head = (
+    <div className="wv-head"><div><b>{view === "lights" ? "업무 신호등 보드" : "업무 카드"}</b><small>{me.name} · {title} ({range})</small></div>
+      <span className="noprint"><PrintButton label="🖨️ 인쇄·PDF" /></span></div>
+  );
+  return (
+    <div className={`u-grid wv${view === "me" ? " noprint" : ""}`}>
+      {view === "lights" && <div className="s12 wv-wrap"><LightBoard tracks={w.tracks} cards={w.cards} today={base} head={head} /></div>}
+      {view === "cards" && <div className="s12 wv-wrap"><MiniCards tracks={w.tracks} cards={w.cards} today={base} head={head} /></div>}
+      <Win en="TIMELINE" ko={`업무 일정표 · 시작 ~ 기한, 색칠 = 진행률`} more={["중간 보고 쓰기", "/misc/midrep"]} className={`s12${view === "me" ? "" : " noprint"}`}>
+        <WorkGantt tracks={w.tracks} today={base} />
+      </Win>
+    </div>
+  );
+}
 type Log = Awaited<ReturnType<typeof loadLog>>;
 
 /** 내 일지 (2026-12-07 카드 보드): 이번 주 일지가 없으면 지난주 진행중 카드를 이어 받는다. 오른쪽 캘린더는 개인일정. */
