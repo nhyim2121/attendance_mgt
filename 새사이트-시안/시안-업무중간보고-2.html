@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>업무 중간 보고 시안 2 · A+B 합치기 (D~H)</title>
+<style>
+  :root { --n: #0c3994; --n2: #e8eefb; --bd: #d6dae2; --mu: #6b7280; --g: #15803d; --g2: #e3f4e8; --o: #c2410c; --o2: #fdebdc; --r: #c8211f; --r2: #fde4e4; --ln: #b8bec9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: #f3f5f9; color: #1a1b1d; font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid var(--bd); padding: 16px 28px 0; position: sticky; top: 0; z-index: 9; }
+  header.top h1 { margin: 0 0 4px; font-size: 20px; color: var(--n); }
+  header.top p { margin: 0 0 10px; color: var(--mu); font-size: 13px; }
+  .sw { display: flex; gap: 2px; flex-wrap: wrap; }
+  .sw button { border: 0; background: none; padding: 9px 14px; font: inherit; font-weight: 700; color: var(--mu); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  main { max-width: 1500px; margin: 0 auto; padding: 18px 24px 60px; }
+  .note { background: #fffbea; border: 1px solid #f1dd8a; border-radius: 10px; padding: 9px 14px; font-size: 13px; margin-bottom: 14px; }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn.pri { background: var(--n); border-color: var(--n); color: #fff; font-weight: 700; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .sp { flex: 1; }
+  .muted { color: var(--mu); font-size: 12.5px; }
+  .tag { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .s-g { background: var(--g2); color: var(--g); } .s-o { background: var(--o2); color: var(--o); } .s-r { background: var(--r2); color: var(--r); }
+  .bar { height: 8px; background: #eceff4; border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--n); }
+
+  .wrap { display: grid; grid-template-columns: 390px 1fr; gap: 16px; align-items: start; }
+  .wrap.nof { grid-template-columns: 1fr; } .wrap.nof .form { display: none; }
+  .stage { overflow: auto; }
+
+  /* 입력 */
+  .form { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 14px 16px; position: sticky; top: 112px; max-height: calc(100vh - 124px); overflow: auto; }
+  .form h3 { margin: 0 0 4px; font-size: 15px; color: var(--n); }
+  .form .muted { margin: 0 0 10px; }
+  .f { margin-bottom: 10px; } .f label { display: block; font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+  .f input, .f textarea { width: 100%; border: 1px solid #c9ced8; border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 13px; }
+  .f textarea { resize: vertical; min-height: 58px; line-height: 1.5; }
+  .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pick { display: flex; gap: 6px; } .pick button { flex: 1; border: 1px solid #c9ced8; background: #fff; border-radius: 8px; padding: 7px 4px; font: inherit; font-size: 13px; cursor: pointer; }
+  .pick button.on { background: var(--n); color: #fff; border-color: var(--n); font-weight: 700; }
+  #lights button.on[data-v=g] { background: var(--g2); border-color: var(--g); color: var(--g); }
+  #lights button.on[data-v=o] { background: var(--o2); border-color: var(--o); color: var(--o); }
+  #lights button.on[data-v=r] { background: var(--r2); border-color: var(--r); color: var(--r); }
+  .from-wk { background: var(--n2); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; margin-bottom: 10px; }
+
+  /* 종이 */
+  .paper { background: #fff; border: 1px solid var(--bd); box-shadow: 0 4px 18px rgba(0,0,0,.06); margin: 0 auto; display: flex; flex-direction: column; }
+  .paper.port { width: 210mm; min-height: 297mm; padding: 12mm 12mm; }
+  .paper.land { width: 297mm; min-height: 210mm; padding: 10mm 11mm; zoom: .82; }
+  .paper.slide { width: 297mm; height: 167mm; padding: 0; zoom: .82; overflow: hidden; }
+  .foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--bd); display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mu); }
+
+  /* 공통 부품 */
+  table.sign { border-collapse: collapse; font-size: 11.5px; text-align: center; }
+  table.sign th { background: #f3f5f9; border: 1px solid #9aa1ad; padding: 3px 12px; font-weight: 700; }
+  table.sign td { border: 1px solid #9aa1ad; height: 42px; width: 60px; }
+  .band { background: var(--n); color: #fff; border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .band h2 { margin: 0; font-size: 21px; line-height: 1.3; } .band .sub { opacity: .82; font-size: 12.5px; margin-top: 4px; }
+  .lamp { display: flex; gap: 6px; background: rgba(255,255,255,.14); border-radius: 99px; padding: 6px 10px; }
+  .lamp i { width: 17px; height: 17px; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .lamp i.on.g { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.35); }
+  .lamp i.on.o { background: #fb923c; box-shadow: 0 0 0 3px rgba(251,146,60,.35); }
+  .lamp i.on.r { background: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,.4); }
+  .one { font-size: 17px; font-weight: 800; line-height: 1.5; margin: 12px 0; padding: 10px 14px; background: var(--n2); border-left: 5px solid var(--n); border-radius: 0 8px 8px 0; white-space: pre-wrap; }
+  .one small { display: block; font-size: 11.5px; color: var(--mu); font-weight: 700; margin-bottom: 2px; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi div { background: #f6f8fb; border: 1px solid #e6e9ef; border-radius: 10px; padding: 8px 12px; }
+  .kpi span { display: block; font-size: 11.5px; color: var(--mu); } .kpi b { font-size: 21px; } .kpi b small { font-size: 12px; color: var(--mu); } .kpi .red { color: var(--r); }
+  .tl { position: relative; display: grid; margin: 14px 0 6px; }
+  .tl::before { content: ""; position: absolute; left: 10%; right: 10%; top: 10px; height: 3px; background: #dde2ea; }
+  .tl .st { text-align: center; position: relative; font-size: 12px; }
+  .tl .st i { display: block; width: 22px; height: 22px; margin: 0 auto 5px; border-radius: 50%; background: #fff; border: 3px solid #cfd5df; position: relative; }
+  .tl .st.d i { background: var(--g); border-color: var(--g); } .tl .st.ing i { border-color: var(--n); box-shadow: 0 0 0 5px var(--n2); }
+  .tl .st b { display: block; } .tl .st span { color: var(--mu); font-size: 11px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .three > div { border: 1px solid var(--ln); border-radius: 10px; padding: 10px 12px; }
+  .three h4 { margin: 0 0 6px; font-size: 13.5px; }
+  .three .ask { border: 2px solid var(--r); background: #fff8f8; } .three .ask h4 { color: var(--r); }
+  ul.l { margin: 0; padding-left: 17px; line-height: 1.65; font-size: 13px; }
+  .sec { margin-top: 12px; } .sec > h4 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .sec > h4::before { content: ""; width: 5px; height: 15px; background: var(--n); border-radius: 2px; }
+  table.steps { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.steps th { background: #f3f5f9; border: 1px solid var(--ln); padding: 4px; }
+  table.steps td { border: 1px solid var(--ln); padding: 4px 8px; } table.steps td.c { text-align: center; white-space: nowrap; }
+  .done { color: var(--g); font-weight: 700; } .ing { color: var(--n); font-weight: 700; } .todo { color: var(--mu); }
+  .box { border: 1px solid var(--ln); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+  .memo { min-height: 54px; color: #a0a6b1; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* 간트 */
+  .gantt { border: 1px solid var(--ln); border-radius: 8px; padding: 8px 10px 4px; font-size: 12px; }
+  .g-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; height: 26px; }
+  .g-track { position: relative; height: 100%; }
+  .g-track .p { position: absolute; top: 5px; height: 7px; background: #d7dde7; border-radius: 3px; }
+  .g-track .a { position: absolute; top: 13px; height: 8px; background: var(--g); border-radius: 3px; }
+  .g-track .a.ing { background: var(--n); }
+  .g-track .today { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--r); }
+  .g-track .end { position: absolute; top: -4px; bottom: -4px; width: 2px; border-left: 2px dashed #111; }
+  .g-axis { display: grid; grid-template-columns: 120px 1fr; font-size: 10.5px; color: var(--mu); }
+  .g-axis .ax { position: relative; height: 16px; } .g-axis .ax span { position: absolute; transform: translateX(-50%); }
+  .g-leg { display: flex; gap: 12px; font-size: 11px; color: var(--mu); margin-top: 2px; }
+  .g-leg i { display: inline-block; width: 14px; height: 7px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  /* E 가로 대시 */
+  .e-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; margin-top: 12px; flex: 1; }
+  .ask-big { border: 2px solid var(--r); background: #fff8f8; border-radius: 12px; padding: 12px 14px; }
+  .ask-big h4 { margin: 0 0 4px; color: var(--r); font-size: 14px; } .ask-big p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; white-space: pre-wrap; }
+  .ask-big .dl { margin-top: 6px; font-size: 12.5px; color: var(--r); }
+
+  /* G 질문-답 */
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .qa > div { border: 1px solid var(--ln); border-radius: 12px; padding: 12px 14px; }
+  .qa .q { font-size: 12.5px; color: var(--n); font-weight: 800; margin-bottom: 6px; }
+  .qa .a1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .qa .ask { border: 2px solid var(--r); background: #fff8f8; } .qa .ask .q { color: var(--r); }
+
+  /* H 슬라이드 */
+  .sl { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+  .sl-top { background: var(--n); color: #fff; padding: 9mm 12mm 7mm; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+  .sl-top h2 { margin: 0; font-size: 30px; } .sl-top .sub { opacity: .8; font-size: 15px; margin-top: 6px; }
+  .sl-body { padding: 7mm 12mm; display: grid; grid-template-columns: 1.1fr 1fr; gap: 10mm; }
+  .sl-body .big { font-size: 24px; font-weight: 800; line-height: 1.45; white-space: pre-wrap; }
+  .sl-body .pct { font-size: 64px; font-weight: 900; color: var(--n); line-height: 1; }
+  .sl-body ul { font-size: 17px; line-height: 1.7; margin: 6px 0 0; padding-left: 22px; }
+  .sl-ask { background: var(--r); color: #fff; padding: 5mm 12mm; font-size: 20px; font-weight: 800; display: flex; gap: 14px; align-items: center; }
+  .sl-ask small { font-size: 14px; opacity: .85; font-weight: 600; }
+
+  /* F 여러 건 종합 */
+  .f-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .f-sum div { border-radius: 10px; padding: 10px 14px; background: #f6f8fb; border: 1px solid #e6e9ef; } .f-sum b { font-size: 24px; display: block; } .f-sum span { font-size: 12px; color: var(--mu); }
+  table.multi { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.multi th { background: #f3f5f9; border: 1px solid var(--ln); padding: 6px; font-size: 12.5px; }
+  table.multi td { border: 1px solid var(--ln); padding: 7px 9px; vertical-align: top; line-height: 1.5; }
+  table.multi td.c { text-align: center; vertical-align: middle; white-space: nowrap; }
+  table.multi tr.need td { background: #fff8f8; } table.multi .askc { color: var(--r); font-weight: 700; }
+
+  @page { size: A4; margin: 0; }
+  @page land { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    header.top, .form, .note, .noprint { display: none !important; }
+    main { padding: 0; max-width: none; } .wrap { display: block; }
+    .paper { border: 0 !important; box-shadow: none !important; zoom: 1 !important; margin: 0; }
+    .paper.port { height: 297mm; padding: 9mm 10mm; }
+    .paper.land, .paper.slide { page: land; height: 210mm; }
+    .paper.slide .sl { height: 210mm; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>업무 중간 보고 시안 2 <small style="font-size:13px;color:var(--mu);font-weight:400">A(결재 양식) + B(1분 요약) 합치기 · 같은 내용, 모양 다섯 가지</small></h1>
+  <p>왼쪽에 한 번만 적으면 모든 시안에 똑같이 들어갑니다. 탭을 바꿔 가며 어떤 모양이 보고하기 좋은지 비교해 보세요. 각 시안은 인쇄하면 한 장으로 나옵니다.</p>
+  <div class="sw" id="sw">
+    <button class="on" data-p="D">D · 요약 위 + 결재 상세 아래 (A4 세로)</button>
+    <button data-p="E">E · 한 장 대시 (A4 가로 · 일정 막대)</button>
+    <button data-p="G">G · 대표님 질문 4개에 답하기</button>
+    <button data-p="H">H · 회의 화면 슬라이드 (16:9)</button>
+    <button data-p="F">F · 여러 건 한 번에 (주간·월간 종합)</button>
+  </div>
+</header>
+
+<main>
+  <div class="note" id="note"></div>
+  <div class="wrap" id="wrap">
+    <div class="form">
+      <h3>✏️ 중간 보고 적기</h3>
+      <p class="muted">한 번 적으면 D·E·G·H 모두에 들어갑니다.</p>
+      <div class="from-wk">📋 주간업무일지에서 불러옴: <b>정부지원사업 신청</b> · 60% · 단계 5개</div>
+      <div class="f"><label>보고 대상 (결재란이 바뀜)</label><div class="pick" id="toPick"><button class="on" data-v="cha">직속 차장</button><button data-v="ceo">대표님</button></div></div>
+      <div class="f"><label>업무명</label><input id="title" value="2027 정부지원사업(스마트공장 고도화) 신청 준비"></div>
+      <div class="f2">
+        <div class="f"><label>기간</label><input id="term" value="2026-12-01 ~ 2027-01-23"></div>
+        <div class="f"><label>진행률 <span id="pctV"></span>% (계획 65%)</label><input id="pct" type="range" min="0" max="100" step="5" value="60"></div>
+      </div>
+      <div class="f"><label>상태</label><div class="pick" id="lights"><button data-v="g">🟢 계획대로</button><button class="on" data-v="o">🟠 주의</button><button data-v="r">🔴 지연</button></div></div>
+      <div class="f"><label>한 줄 요약</label><textarea id="sum" style="min-height:46px">사업계획서 초안 완료. 자부담 30% 결정만 되면 1/16 접수 가능합니다.</textarea></div>
+      <div class="f"><label>지금까지 한 일 (한 줄에 하나)</label><textarea id="done">공고 분석·지원 자격 확인 (12/3)
+공급기업 2곳 견적 비교 → ○○시스템 선정 (12/12)
+사업계획서 초안 작성 (12/19)</textarea></div>
+      <div class="f"><label>앞으로 할 일</label><textarea id="next">자부담 확정 후 계획서 수정 (12/30)
+재무제표·4대보험 증빙 준비 (1/9)
+온라인 접수 (1/16, 마감 1/23)</textarea></div>
+      <div class="f"><label>문제·위험</label><textarea id="risk">견적이 예산보다 1,200만원 높음
+범위 축소 또는 자부담 증액 필요</textarea></div>
+      <div class="f"><label>결정·지원 요청</label><textarea id="ask" style="min-height:46px">자부담 30%(약 3,600만원)로 진행할지 결정 부탁드립니다.</textarea></div>
+      <div class="f2">
+        <div class="f"><label>결정 기한</label><input id="askDue" value="12/29(화)"></div>
+        <div class="f"><label>예산 차이</label><input id="gap" value="+1,200만원"></div>
+      </div>
+      <div class="row"><button class="btn">임시 저장</button><span class="sp"></span><button class="btn" onclick="window.print()">🖨 인쇄</button><button class="btn pri">보고 완료로 기록</button></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const lines = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const ul = (s) => `<ul class="l">${lines(s).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+let to = "cha", light = "o", pane = "D";
+
+// 단계: 12/1 = 0일, 마감 1/23 = 53일, 오늘 12/22 = 21일
+const TODAY = 21, END = 53;
+const STEPS = [
+  { n: "공고 분석", full: "공고 분석·자격 확인", plan: "12/05", act: "12/03", s: "d", p: [0, 4], a: [0, 2] },
+  { n: "업체 선정", full: "공급기업 견적·선정", plan: "12/12", act: "12/12", s: "d", p: [5, 11], a: [3, 11] },
+  { n: "계획서", full: "사업계획서 작성", plan: "12/26", act: "초안 12/19", s: "ing", p: [12, 25], a: [12, 21] },
+  { n: "증빙 준비", full: "증빙서류 준비", plan: "01/09", act: "-", s: "todo", p: [28, 39] },
+  { n: "접수", full: "온라인 접수", plan: "01/16", act: "-", s: "todo", p: [42, 46] },
+];
+const SLBL = { d: "완료", ing: "진행", todo: "예정" };
+const LIGHT = { g: ["s-g", "🟢 계획대로"], o: ["s-o", "🟠 주의"], r: ["s-r", "🔴 지연"] };
+
+const v = (id) => $(id).value;
+const sign = () => { const c = to === "cha" ? ["담당", "차장"] : ["담당", "차장", "대표"]; return `<table class="sign"><tr>${c.map((x) => `<th>${x}</th>`).join("")}</tr><tr>${c.map(() => "<td></td>").join("")}</tr></table>`; };
+const lamp = () => `<div class="lamp">${["r", "o", "g"].map((k) => `<i class="${k} ${k === light ? "on" : ""}"></i>`).join("")}</div>`;
+const tag = () => `<span class="tag ${LIGHT[light][0]}">${LIGHT[light][1]}</span>`;
+const toName = () => (to === "cha" ? "직속 차장" : "대표이사");
+const band = (h = "h2") => `<div class="band"><div><${h}>${esc(v("title"))}</${h}><div class="sub">관리팀 김도아 · ${esc(v("term"))} · 2026.12.22 보고 · ${toName()}께</div></div>${lamp()}</div>`;
+const one = () => `<div class="one"><small>한 줄 요약</small>${esc(v("sum"))}</div>`;
+const kpi = () => `<div class="kpi">
+  <div><span>진행률 (계획 65%)</span><b>${v("pct")}<small>%</small></b><div class="bar" style="margin-top:5px"><i style="width:${v("pct")}%"></i></div></div>
+  <div><span>마감까지</span><b>${END - TODAY}<small>일</small></b></div>
+  <div><span>예산 차이</span><b class="red">${esc(v("gap"))}</b></div>
+  <div><span>결정 기한</span><b class="red">${esc(v("askDue"))}</b></div></div>`;
+const tl = () => `<div class="tl" style="grid-template-columns:repeat(${STEPS.length},1fr)">${STEPS.map((s) => `<div class="st ${s.s}"><i></i><b>${s.n}</b><span>${s.s === "d" ? s.act + " 완료" : s.s === "ing" ? s.act : "~" + s.plan}</span></div>`).join("")}</div>`;
+const three = () => `<div class="three">
+  <div><h4>✅ 한 일</h4>${ul(v("done"))}</div>
+  <div><h4>⚠️ 걸리는 것</h4>${ul(v("risk"))}</div>
+  <div class="ask"><h4>🙋 정해 주실 것 · ${esc(v("askDue"))}까지</h4>${ul(v("ask"))}</div></div>`;
+const steps = () => `<table class="steps"><tr><th style="width:34px">No</th><th>단계</th><th style="width:80px">예정</th><th style="width:90px">완료</th><th style="width:60px">상태</th></tr>${STEPS.map((s, i) => `<tr><td class="c">${i + 1}</td><td>${s.full}</td><td class="c">${s.plan}</td><td class="c">${s.act}</td><td class="c ${s.s}">${SLBL[s.s]}</td></tr>`).join("")}</table>`;
+const pc = (d) => (d / END) * 100;
+const gantt = () => `<div class="gantt">
+  ${STEPS.map((s) => `<div class="g-row"><span>${s.full}</span><div class="g-track">
+    <span class="p" style="left:${pc(s.p[0])}%;width:${pc(s.p[1] - s.p[0] + 1)}%"></span>
+    ${s.a ? `<span class="a ${s.s === "ing" ? "ing" : ""}" style="left:${pc(s.a[0])}%;width:${pc(s.a[1] - s.a[0] + 1)}%"></span>` : ""}
+    <span class="today" style="left:${pc(TODAY)}%"></span><span class="end" style="left:${pc(END)}%"></span></div></div>`).join("")}
+  <div class="g-axis"><span></span><div class="ax">${[[0, "12/1"], [14, "12/15"], [21, "오늘"], [30, "12/31"], [45, "1/15"], [53, "마감 1/23"]].map(([d, t]) => `<span style="left:${pc(d)}%">${t}</span>`).join("")}</div></div>
+  <div class="g-leg"><span><i style="background:#d7dde7"></i>계획</span><span><i style="background:var(--g)"></i>실제(완료)</span><span><i style="background:var(--n)"></i>실제(진행)</span><span><i style="background:var(--r);width:2px"></i>오늘</span></div></div>`;
+const foot = () => `<div class="foot"><span>첨부: 사업계획서 초안 1부, 견적 비교표 1부</span><span>캡스 관리팀</span></div>`;
+
+const VIEWS = {
+  D: {
+    note: "<b>A + B를 한 장에</b>: 위 절반은 대표님이 1분 만에 보는 요약(신호등·숫자·단계·정해 주실 것), 아래 절반은 결재용 상세(단계표·할 일·의견 칸). 바쁘면 위만, 꼼꼼히 보시면 아래까지.",
+    html: () => `<div class="paper port">
+      <div class="row" style="align-items:flex-start;margin-bottom:10px"><div><div style="font-size:24px;font-weight:800;letter-spacing:3px">업무 중간 보고</div><div class="muted">관리팀 · 2026년 12월 22일(화)</div></div><span class="sp"></span>${sign()}</div>
+      ${band()}${one()}${kpi()}${tl()}${three()}
+      <div class="sec" style="margin-top:16px;border-top:2px dashed var(--bd);padding-top:10px"><h4>상세 · 단계별 진행</h4>${steps()}</div>
+      <div class="sec two"><div><h4 style="margin:0 0 6px;font-size:14px">앞으로 할 일</h4><div class="box">${esc(lines(v("next")).map((x) => "· " + x).join("\n"))}</div></div>
+        <div><h4 style="margin:0 0 6px;font-size:14px">의견</h4><div class="box memo" style="height:calc(100% - 26px)">(보고 받는 분 의견)</div></div></div>
+      ${foot()}</div>`,
+  },
+  E: {
+    note: "<b>가로 한 장 대시</b>: 왼쪽 = 요약·숫자·정해 주실 것(크게), 오른쪽 = 계획 대비 실제 일정 막대 + 한 일/할 일. 일정이 밀렸는지가 막대로 바로 보입니다. A4 가로로 인쇄.",
+    html: () => `<div class="paper land">
+      <div class="row" style="align-items:flex-start"><div style="flex:1">${band()}</div>${sign()}</div>
+      <div class="e-grid">
+        <div style="display:flex;flex-direction:column;gap:10px">${one().replace('class="one"', 'class="one" style="margin:0"')}${kpi()}
+          <div class="ask-big"><h4>🙋 정해 주실 것</h4><p>${esc(v("ask"))}</p><div class="dl">⏰ ${esc(v("askDue"))}까지 · 늦어지면 1/16 접수 어려움</div></div>
+          <div class="box"><b style="color:var(--o)">⚠️ 걸리는 것</b>\n${esc(lines(v("risk")).map((x) => "· " + x).join("\n"))}</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><div class="sec" style="margin:0"><h4>일정 · 계획 대비 실제</h4>${gantt()}</div>
+          <div class="two"><div class="box"><b style="color:var(--g)">✅ 한 일</b>\n${esc(lines(v("done")).map((x) => "· " + x).join("\n"))}</div><div class="box"><b style="color:var(--n)">▶ 앞으로 할 일</b>\n${esc(lines(v("next")).map((x) => "· " + x).join("\n"))}</div></div>
+          <div class="box memo" style="flex:1">의견:</div></div>
+      </div>${foot()}</div>`,
+  },
+  G: {
+    note: "<b>대표님이 늘 물으시는 질문 4개</b>에 큰 답 + 근거로 정리: ① 어디까지 왔나 ② 언제 끝나나 ③ 문제는 없나 ④ 뭘 정해 주면 되나. 보고할 때 순서대로 읽기만 하면 됩니다.",
+    html: () => `<div class="paper port">
+      <div class="row" style="align-items:flex-start;margin-bottom:10px"><div><div style="font-size:24px;font-weight:800;letter-spacing:3px">업무 중간 보고</div><div class="muted">관리팀 · 2026년 12월 22일(화)</div></div><span class="sp"></span>${sign()}</div>
+      ${band()}${one()}
+      <div class="qa">
+        <div><div class="q">① 어디까지 왔나요?</div><div class="a1">${v("pct")}% · ${STEPS.filter((s) => s.s === "d").length}/${STEPS.length}단계 완료</div><div class="bar" style="margin-bottom:8px"><i style="width:${v("pct")}%"></i></div>${ul(v("done"))}</div>
+        <div><div class="q">② 언제 끝나나요?</div><div class="a1">1/16 접수 <small class="muted">(마감 1/23, ${END - TODAY}일 남음)</small></div>${ul(v("next"))}</div>
+        <div><div class="q">③ 문제는 없나요?</div><div class="a1">${tag()} <span style="font-size:17px">예산 ${esc(v("gap"))}</span></div>${ul(v("risk"))}</div>
+        <div class="ask"><div class="q">④ 무엇을 정해 주시면 되나요?</div><div class="a1" style="color:var(--r)">${esc(v("askDue"))}까지 결정</div>${ul(v("ask"))}</div>
+      </div>
+      <div class="sec"><h4>단계별 진행</h4>${tl()}${steps()}</div>
+      <div class="sec"><h4>의견</h4><div class="box memo" style="min-height:70px">(보고 받는 분 의견)</div></div>
+      ${foot()}</div>`,
+  },
+  H: {
+    note: "<b>회의 화면에 띄우는 16:9 한 장</b>: 글자를 크게, 내용은 최소로. 맨 아래 빨간 줄에 '정해 주실 것'이 항상 보입니다. 화면으로 보고하고 결재 양식은 D로.",
+    html: () => `<div class="paper slide"><div class="sl">
+      <div class="sl-top"><div><h2>${esc(v("title"))}</h2><div class="sub">중간 보고 · 관리팀 김도아 · 2026.12.22</div></div>${lamp()}</div>
+      <div class="sl-body">
+        <div><div class="big">${esc(v("sum"))}</div>
+          <div style="display:flex;gap:28px;align-items:flex-end;margin-top:18px"><div><div class="pct">${v("pct")}%</div><div class="muted" style="font-size:14px">진행률 (계획 65%)</div></div>
+          <div><div class="pct" style="font-size:40px;color:#111">D-${END - TODAY}</div><div class="muted" style="font-size:14px">마감 1/23</div></div></div>
+          <div style="margin-top:16px">${tl()}</div></div>
+        <div><b style="font-size:17px;color:var(--g)">✅ 한 일</b><ul>${lines(v("done")).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <b style="font-size:17px;color:var(--o);display:block;margin-top:12px">⚠️ 걸리는 것</b><ul>${lines(v("risk")).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
+      <div class="sl-ask">🙋 ${esc(v("ask"))} <small>${esc(v("askDue"))}까지</small></div>
+    </div></div>`,
+  },
+  F: {
+    form: false,
+    note: "<b>진행 중인 일 여러 건을 한 장에</b>: 주간·월간 보고 때 대표님께 한 번에. 위에 건수 요약, 표에서 <b>결정이 필요한 줄은 빨갛게</b>. 줄을 누르면 그 업무의 D 양식이 열리는 식으로 이어집니다. 주간업무일지 카드에서 자동으로 채움.",
+    html: () => `<div class="paper port">
+      <div class="row" style="align-items:flex-start;margin-bottom:10px"><div><div style="font-size:24px;font-weight:800;letter-spacing:3px">업무 진행 종합 보고</div><div class="muted">관리팀 김도아 · 12월 4주차 (12/21 ~ 12/25)</div></div><span class="sp"></span>${sign()}</div>
+      <div class="f-sum"><div><span>진행 중</span><b>6건</b></div><div><span>🟢 계획대로</span><b style="color:var(--g)">3</b></div><div><span>🟠 주의 · 🔴 지연</span><b style="color:var(--o)">2 · <span style="color:var(--r)">1</span></b></div><div style="background:#fff8f8;border-color:#f3c2c2"><span>결정 필요</span><b style="color:var(--r)">2건</b></div></div>
+      <table class="multi">
+        <tr><th style="width:26%">업무</th><th style="width:62px">상태</th><th style="width:70px">진행</th><th>이번 주 · 다음 할 일</th><th style="width:26%">결정·지원 요청</th></tr>
+        <tr class="need"><td><b>정부지원사업 신청</b><div class="muted">~1/23</div></td><td class="c"><span class="tag s-o">주의</span></td><td class="c"><b>60%</b><div class="bar"><i style="width:60%"></i></div></td><td>계획서 초안 완료<br>→ 1/9 증빙, 1/16 접수</td><td class="askc">자부담 30%(3,600만원) 진행 여부 · 12/29까지</td></tr>
+        <tr class="need"><td><b>ISO 14001 갱신심사</b><div class="muted">~1/31</div></td><td class="c"><span class="tag s-r">지연</span></td><td class="c"><b>30%</b><div class="bar"><i style="width:30%"></i></div></td><td>심사기관 일정 미확정, 내부심사 1/8로 미룸</td><td class="askc">심사기관 변경 검토 승인 · 12/24까지</td></tr>
+        <tr><td><b>법인차량 리스 재계약</b><div class="muted">~1/10</div></td><td class="c"><span class="tag s-g">순조</span></td><td class="c"><b>80%</b><div class="bar"><i style="width:80%"></i></div></td><td>3사 견적 비교 완료<br>→ 12/30 계약</td><td class="muted">없음</td></tr>
+        <tr><td><b>2027 연봉계약서 준비</b><div class="muted">~1/15</div></td><td class="c"><span class="tag s-g">순조</span></td><td class="c"><b>40%</b><div class="bar"><i style="width:40%"></i></div></td><td>최저임금 반영 기준표 작성<br>→ 1/2 차장 검토</td><td class="muted">없음</td></tr>
+        <tr><td><b>사내 송년회</b><div class="muted">12/26</div></td><td class="c"><span class="tag s-g">순조</span></td><td class="c"><b>90%</b><div class="bar"><i style="width:90%"></i></div></td><td>경품·좌석 확정<br>→ 12/26 행사</td><td class="muted">없음</td></tr>
+        <tr><td><b>공문서 수발대장 정리</b><div class="muted">~12/31</div></td><td class="c"><span class="tag s-o">주의</span></td><td class="c"><b>50%</b><div class="bar"><i style="width:50%"></i></div></td><td>상반기분 입력 완료, 하반기 진행</td><td class="muted">없음</td></tr>
+      </table>
+      <div class="sec"><h4>지난 보고 이후 달라진 것</h4><div class="box">· 송년회 장소 확정 (12/19)\n· ISO 심사기관에서 1월 일정 회신 없음 → 🟠에서 🔴로\n· 차량 리스 견적 3사 모두 받음</div></div>
+      <div class="sec"><h4>의견</h4><div class="box memo" style="min-height:80px">(보고 받는 분 의견)</div></div>
+      ${foot()}</div>`,
+  },
+};
+
+function render() {
+  $("pctV").textContent = v("pct");
+  const V = VIEWS[pane];
+  $("note").innerHTML = V.note;
+  $("wrap").classList.toggle("nof", V.form === false);
+  $("stage").innerHTML = V.html();
+}
+document.querySelectorAll(".form input, .form textarea").forEach((el) => (el.oninput = render));
+$("toPick").onclick = (e) => { if (!e.target.dataset.v) return; to = e.target.dataset.v; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+$("lights").onclick = (e) => { if (!e.target.dataset.v) return; light = e.target.dataset.v; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+$("sw").onclick = (e) => { if (!e.target.dataset.p) return; pane = e.target.dataset.p; [...e.currentTarget.children].forEach((b) => b.classList.toggle("on", b === e.target)); render(); };
+render();
+</script>
+</body>
+</html>
