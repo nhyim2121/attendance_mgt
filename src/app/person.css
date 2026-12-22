@@ -523,3 +523,16 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .bd-o { margin: 10px 0 0; font-size: 14px; color: var(--sub); } .bd-o span { margin-right: 12px; color: var(--ink); white-space: nowrap; }
 .bd-ft { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--hair); display: flex; align-items: center; gap: 10px; padding: 12px 0; margin-top: 16px; } .bd-ft span { flex: 1; font-size: 13px; color: var(--sub); } .main .pw .bd-ft .del { color: var(--hol); }
 .rpw .rp-split.solo .rp-side.pop-paper { display: block; position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: min(980px, 100vw); max-height: none; border-radius: 0; background: #fff; overflow-y: auto; }
+
+/* 출퇴근 현황 › 이번 주 보드 (2026-12-23 시안 G): 월~토 칸, 오늘 칸 남색 */
+.wb { background: #fff; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.wb table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.wb thead th { background: var(--hd, #eef3fc); color: var(--navy); padding: 9px 6px; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb thead th:first-child { width: 92px; } .wb thead th.red { color: var(--hol, #d8322f); } .wb thead th.on { background: var(--navy); color: #fff; }
+.wb tbody th { text-align: left; padding: 10px 12px; font-size: 14px; border-top: 1px solid var(--hair); vertical-align: middle; }
+.wb td { vertical-align: top; padding: 8px 9px; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); height: 64px; }
+.wb td.on { background: #f4f7fe; } .wb td.hol { background: repeating-linear-gradient(45deg, #fafafa 0 6px, #f2f2f2 6px 12px); }
+.wb td > div { line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wb td span { font-size: 12.5px; }
+.wb .wb-lv th, .wb .wb-lv td span { color: #a87700; } .wb .wb-tr th, .wb .wb-tr td span { color: var(--navy); }
+.wb .wb-ed th, .wb .wb-ed td span { color: #6b3fc0; } .wb .wb-ot th, .wb .wb-ot td span { color: #2f62c4; }
+.wb-qc { border: 0 !important; background: none !important; padding: 0 !important; margin: 0 !important; }

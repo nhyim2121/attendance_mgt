@@ -51,27 +51,41 @@ function people(g: ReportRow[]): string {
 }
 
 /** 둥근 그래프 (메일은 donutSrc 그림으로 바꿔 넣는다) */
-export function donutSvg(pct: number, size = 76): string {
+export function donutSvg(pct: number, size = 76, fg = NAVY, track = "#e3e8f1"): string {
   const r = 29, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
-  return `<svg width="${size}" height="${size}" viewBox="0 0 74 74" style="display:block"><circle cx="37" cy="37" r="${r}" fill="none" stroke="#e3e8f1" stroke-width="11"></circle>`
-    + (p > 0 ? `<circle cx="37" cy="37" r="${r}" fill="none" stroke="${NAVY}" stroke-width="11" stroke-dasharray="${((c * p) / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 37 37)"></circle>` : "")
-    + `<text x="37" y="43" text-anchor="middle" font-family="${HFONT.replaceAll("'", "")}" font-size="17" font-weight="700" fill="${NAVY}">${pct}%</text></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 74 74" style="display:block"><circle cx="37" cy="37" r="${r}" fill="none" stroke="${track}" stroke-width="11"></circle>`
+    + (p > 0 ? `<circle cx="37" cy="37" r="${r}" fill="none" stroke="${fg}" stroke-width="11" stroke-dasharray="${((c * p) / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 37 37)"></circle>` : "")
+    + `<text x="37" y="43" text-anchor="middle" font-family="${HFONT.replaceAll("'", "")}" font-size="17" font-weight="700" fill="${fg}">${pct}%</text></svg>`;
 }
+/** 대시보드 띠 바탕 (메일 그림 바탕색과 같아야 둥근 그래프 둘레가 티 나지 않는다) */
+export const BAND = "#0c3994", BAND_TRACK = "#3d61a9";
+/** 출근율 (출근 / 재직). 출근 집계 전(future)이거나 재직 0명이면 null */
+export const presentRate = (h: ReportHome | null | undefined): number | null => (h && !h.future && h.staff ? Math.round((h.present / h.staff) * 100) : null);
 
-/** 요약 다섯 칸: 이름과 큰 숫자만, 연차 사용률은 둥근 그래프 */
-function summary(names: Record<string, Set<string>>, h: ReportHome | null | undefined, donutSrc?: string): string {
-  const n2 = (...k: string[]) => new Set(k.flatMap((x) => [...names[x]])).size;
-  const cell = (label: string, n: string | number, unit: string, color: string, inner = "") => `<td style="vertical-align:top;padding:0 5px"><div style="background:${HEAD};border:1px solid ${TILE};border-radius:${RAD};padding:12px 16px;min-height:84px;box-sizing:border-box">`
-    + `<div style="${TXT}font-size:14.5px;color:${SUB};white-space:nowrap">${label}</div>`
-    + (inner || `<div style="${TXT}white-space:nowrap"><span style="${HTXT}font-size:34px;line-height:1.2;color:${n ? color : "#b6c0d4"}">${n}</span><span style="${TXT}font-size:15px;color:${SUB};margin-left:5px">${unit}</span></div>`) + `</div></td>`;
+/** 맨 위 대시보드 띠 (2026-12-23 보고서 전체 시안 B): 남색 띠에 제목·날짜, 출근율 둥근 그래프 + 출근·자리 비움·휴가·출장·외근·교육·연차 사용률 큰 숫자.
+ *  자리 비움 = 재직 − 출근(캡스 기록), 출장·외근·교육은 사람 수. donutSrc = 메일용 출근율 그림. */
+function summary(day: DateStr, names: Record<string, Set<string>>, field: Set<string>, h: ReportHome | null | undefined, donutSrc?: string): string {
+  const W = "#ffffff", DIM = "#c3d1ef";
+  const big = (label: string, n: string | number, unit: string, color = W) => `<td style="vertical-align:bottom;padding:0 26px 0 0;white-space:nowrap">`
+    + `<div style="${TXT}font-size:13.5px;color:${DIM};white-space:nowrap">${label}</div>`
+    + `<span style="${HTXT}font-size:34px;line-height:1.15;color:${color}">${n}</span><span style="${TXT}font-size:14.5px;color:${DIM};margin-left:4px">${unit}</span></td>`;
+  const rate = presentRate(h);
+  const away = h && !h.future ? Math.max(0, h.staff - h.present) : "–";
   const tds = [
-    h ? cell("출근", h.future ? "–" : h.present, `/ ${h.staff}명`, NAVY) : "",
-    cell("휴가", n2("휴가"), "명", BLUE),
-    cell("출장·교육", n2("출장", "교육"), "명", BLUE),
-    cell("휴일·연장", n2("휴일", "연장"), "명", RED),
-    h ? `<td style="vertical-align:top;padding:0 5px"><div style="background:${HEAD};border:1px solid ${TILE};border-radius:${RAD};padding:4px 14px;min-height:84px;box-sizing:border-box"><table ${T0} style="${SEP}"><tr><td style="padding:0 10px 0 0">${donutSrc ? `<img src="${donutSrc}" width="74" height="74" alt="연차 사용률 ${h.usedRate}%" style="display:block">` : donutSvg(h.usedRate, 74)}</td><td style="${TXT}font-size:14.5px;color:${SUB};line-height:1.3">연차<br>사용률${donutSrc ? `<div style="${HTXT}font-size:20px;color:${NAVY}">${h.usedRate}%</div>` : ""}</td></tr></table></div></td>` : "",
+    // 메일 그림에는 숫자를 그릴 수 없어 옆에 '출근율 N%'를 글로 붙인다
+    rate !== null ? (donutSrc
+      ? `<td style="vertical-align:middle;padding:0 10px 0 0;width:72px"><img src="${donutSrc}" width="72" height="72" alt="출근율 ${rate}%" style="display:block"></td><td style="vertical-align:middle;padding:0 26px 0 0;white-space:nowrap"><div style="${TXT}font-size:13.5px;color:${DIM}">출근율</div><span style="${HTXT}font-size:24px;color:${W}">${rate}%</span></td>`
+      : `<td style="vertical-align:middle;padding:0 26px 0 0;width:86px">${donutSvg(rate, 86, W, BAND_TRACK)}</td>`) : "",
+    h ? big("출근", h.future ? "–" : h.present, `/ ${h.staff}명`) : "",
+    h ? big("자리 비움", away, "명", "#ffd76a") : "",
+    big("휴가", names["휴가"].size, "명"),
+    big("출장·외근·교육", field.size, "명"),
+    h ? big("연차 사용률", h.usedRate, "%") : "",
   ].filter(Boolean);
-  return `<table ${T0} style="width:calc(100% + 10px);table-layout:fixed;margin:0 -5px;${SEP}"><tr>${tds.join("")}</tr></table>`;
+  return `<table ${T0} style="width:100%;${SEP}background-color:${BAND};background-image:linear-gradient(90deg,${BAND} 0%,${BAND} 24%,#1d52bd 100%);border-radius:${RAD}" bgcolor="${BAND}"><tr><td style="padding:22px 28px 22px">`
+    + `<table ${T0} style="width:100%;${SEP}"><tr><td style="padding:0"><div style="${TXT}font-size:13px;color:${DIM}">주식회사 에쓰엔 관리팀 · 일일 근태</div><div style="${HTXT}font-size:30px;line-height:1.25;color:${W}">오늘의 근태 대시보드</div></td>`
+    + `<td style="text-align:right;vertical-align:top;padding:0"><span style="${HTXT}display:inline-block;font-size:16px;color:${W};background:#3358a8;border-radius:99px;padding:7px 18px;white-space:nowrap">${dayLabel(day, true).replace(/^\d+년\s*/, "")}</span></td></tr></table>`
+    + `<table ${T0} style="margin-top:16px;${SEP}"><tr>${tds.join("")}</tr></table></td></tr></table>`;
 }
 
 /** 작일 근무 (직전 근무일): 출장·교육 | 휴가 | 연장근무 둥근 카드 세 장 (폭·높이 같게).
@@ -388,10 +402,10 @@ export function renderReportHtml(day: DateStr, input: ReportRow[], home?: Report
   const hs = holidays ? [...holidays] : undefined; // 공휴일 날짜 (휴일·연장 구분)
   const rows = scheduleToday(day, clean(input));
   const of = (s: string) => rows.filter((r) => r.section === s);
-  const parts = [`<div style="${TXT}background:#ffffff;padding:24px 26px 30px;max-width:920px;min-width:860px;box-sizing:border-box;font-size:15px">`
-    + `<table ${T0} style="width:100%;margin-bottom:16px;${SEP}"><tr><td style="padding:0"><div style="${TXT}font-size:13.5px;color:${SUB}">주식회사 에쓰엔 관리팀</div><div style="${HTXT}font-size:31px;line-height:1.25;color:${NAVY}">근태현황<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${RED};margin-left:6px"></span></div></td>`
-      + `<td style="text-align:right;vertical-align:bottom;padding:0 0 4px"><span style="${HTXT}display:inline-block;font-size:17px;color:#ffffff;background:${NAVY};border-radius:99px;padding:8px 20px;white-space:nowrap">${dayLabel(day, true)}</span></td></tr></table>`,
-  summary(reportNames(rows, day, hs), home, donutSrc)];
+  const names = reportNames(rows, day, hs);
+  const field = new Set([...names["출장"], ...names["교육"], ...of("근태").filter((r) => splitReportTypes(r.types).includes("외근")).map((r) => r.name)]);
+  const parts = [`<div style="${TXT}background:#ffffff;padding:24px 26px 30px;max-width:920px;min-width:860px;box-sizing:border-box;font-size:15px">`,
+  summary(day, names, field, home, donutSrc)];
   // 작일 근무: 월요일 보고서에는 넣지 않는다 (2026-11-23, 12-01 다시 확인)
   if (home && weekday(day) !== 0) parts.push(yesterday(home));
   const att = of("근태");

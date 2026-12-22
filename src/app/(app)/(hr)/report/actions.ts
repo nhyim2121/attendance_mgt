@@ -7,7 +7,7 @@ import { escapeHtml, parseAttValue, parsePlan, prefillFromLeaves, type ReportRow
 import { isHoliday } from "@/lib/인사노무/analytics";
 import { getHolidays, getRule, loadBase } from "@/lib/인사노무/data";
 import { donutPng } from "@/lib/인사노무/donutPng";
-import { renderReportHtml } from "@/lib/인사노무/reportPaper";
+import { BAND, BAND_TRACK, presentRate, renderReportHtml } from "@/lib/인사노무/reportPaper";
 import { reportHome } from "@/lib/인사노무/reportHome";
 import { friendlyError, loadMailConfig, parseAddresses, sendMail } from "@/lib/mailer";
 import * as store from "@/lib/store";
@@ -79,10 +79,12 @@ export async function sendReportMail(day: string, toText: string, ccText: string
   let home;
   try { home = await reportHome(day); } catch (e) { console.error("[report] 집계", e); return { error: "출근·연차 사용률을 집계하지 못해 메일을 보내지 않았습니다. 잠시 뒤 다시 해 주세요." }; }
   // 메일에서는 SVG가 안 보이는 곳이 많아 둥근 그래프는 그림으로 넣는다
-  const images = home ? [{ cid: "leave-usage", filename: "연차사용률.png", content: donutPng(home.usedRate) }] : [];
+  // 맨 위 대시보드 띠의 출근율 그래프: 남색 띠 바탕에 흰 둘레
+  const rate = presentRate(home);
+  const images = rate !== null ? [{ cid: "present-rate", filename: "출근율.png", content: donutPng(rate, 152, { bg: BAND, fg: "#ffffff", track: BAND_TRACK }) }] : [];
   const html = greeting.split("\n").map((line) =>
     `<p style="font-family:Malgun Gothic,sans-serif;font-size:14px;margin:0 0 4px">${escapeHtml(line)}</p>`).join("")
-    + '<div style="height:12px"></div>' + renderReportHtml(day, saved, home, home ? "cid:leave-usage" : undefined, Object.keys(holidays));
+    + '<div style="height:12px"></div>' + renderReportHtml(day, saved, home, rate !== null ? "cid:present-rate" : undefined, Object.keys(holidays));
   const text = `${greeting}\n\n${saved.map((r) =>
     `- ${r.name}(${r.dept}) ${r.types || r.section} ${r.title} ${r.detail}`.trimEnd()).join("\n")}`;
   try {

@@ -14,13 +14,12 @@ import { addDays, dayLabel, isDateStr, weekday } from "@/lib/time";
 import Board from "./Board";
 import { type Group, type HGroup, isField } from "./Rows";
 import Schedule, { type Ask } from "./Schedule";
-import { carryAction, deleteReportAction, prefillAction, saveReportAction, sendReportMail } from "./actions";
+import { carryAction, deleteReportAction, prefillAction, saveReportAction } from "./actions";
 
 interface Props {
   day: string;
   strip: ReactNode; board: ReactNode; boardCount: string; startTab: string; // 캡스 올리기 줄·출퇴근 현황 탭 (서버에서 그려 넘김)
   dateBox: ReactNode; // 보고 일자 고르기
-  mailState: string; // 메일 발송 여부
   saved: ReportRow[];
   isSaved: boolean;
   canDelete: boolean;
@@ -37,7 +36,6 @@ interface Props {
   book: [place: string, addr: string][]; // 전에 간 출장지와 주소
   homeErr?: boolean; // 집계하다 오류가 났는지
   home: ReportHome | null; // 근태 홈 숫자 (맨 위 한눈에 줄·어제 근무 칸)
-  mail: { configured: boolean; sender: string; to: string; cc: string; subject: string; greeting: string };
 }
 
 type Res = { ok?: string; error?: string } | null;
@@ -121,7 +119,6 @@ export default function ReportEditor(p: Props) {
     return () => ro.disconnect();
   }, []);
   const [shot, setShot] = useState("");
-  const [mail, setMail] = useState({ to: p.mail.to, cc: p.mail.cc, subject: p.mail.subject, greeting: p.mail.greeting, ok: false });
 
   // 부서·직급을 비우면 명단의 부서, 최근 직급으로 채운다
   const final = useMemo(() => {
@@ -310,14 +307,13 @@ export default function ReportEditor(p: Props) {
     <div className="eg pw rpw">
       <div className="pw-head">
         <div className="pw-who"><span>인사노무 › 근태관리</span><h2>일일 현황</h2>
-          <small>{dayLabel(p.day, true)} · {isSaved ? "저장됨" : "새 보고서"} · {p.mailState}{loadNote ? ` · ${loadNote}` : ""}</small></div>
+          <small>{dayLabel(p.day, true)} · {isSaved ? "저장됨" : "새 보고서"}{loadNote ? ` · ${loadNote}` : ""}</small></div>
         <div className="pw-nav">
           <Link className="pw-btn" href={`/daily?day=${addDays(p.day, -1)}`}>‹ 전날</Link>
           {p.dateBox}
           <Link className="pw-btn" href={`/daily?day=${addDays(p.day, 1)}`}>다음날 ›</Link>
           <button type="button" className="pw-btn" disabled={pending} title="근태현황 파일의 이 날짜 근태와 가장 최근 보고서의 도제·휴가일정 중 화면에 아직 없는 것만 더합니다 (입력한 내용은 그대로)" onClick={() => autoLoad(false)}>다시 불러오기</button>
           <button type="button" className="pw-btn" disabled={pending || (!dirty && isSaved)} onClick={() => saveNow(true)}>저장</button>
-          <button type="button" className="pw-btn pri" onClick={() => document.getElementById("rp-mail")?.scrollIntoView({ behavior: "smooth" })}>메일 보내기</button>
         </div>
       </div>
       {p.strip}
@@ -459,29 +455,6 @@ export default function ReportEditor(p: Props) {
       </div>
 
 
-      <div className="rw-mail" id="rp-mail">
-        <b className="rw-mail-t">하이웍스 메일로 보내기</b>
-        {p.mail.configured
-          ? <p className="caption">보내는 사람: {p.mail.sender}</p>
-          : <div className="msg info">메일 발송 설정이 아직 없습니다. 서버 PC의 프로젝트 폴더에서 <code>.env.local</code>에 하이웍스 메일 계정(HIWORKS_SMTP_USER, HIWORKS_SMTP_PASSWORD)을 적은 뒤 사이트를 다시 켜 주세요. 그 전에는 위의 <b>이미지 복사</b>로 하이웍스 메일에 붙여 넣어 보낼 수 있습니다.</div>}
-        <div className="grid2">
-          <label className="field">받는 사람<input type="text" value={mail.to} placeholder="a@회사.co.kr, b@회사.co.kr"
-            onChange={(e) => setMail({ ...mail, to: e.target.value })} /></label>
-          <label className="field">참조<input type="text" value={mail.cc} onChange={(e) => setMail({ ...mail, cc: e.target.value })} /></label>
-        </div>
-        <label className="field" style={{ marginTop: 10 }}>제목<input type="text" value={mail.subject}
-          onChange={(e) => setMail({ ...mail, subject: e.target.value })} /></label>
-        <label className="field" style={{ marginTop: 10 }}>본문 인사말<textarea rows={3} value={mail.greeting}
-          onChange={(e) => setMail({ ...mail, greeting: e.target.value })} /></label>
-        {(dirty || !isSaved) && <div className="msg warn" style={{ marginTop: 10 }}>저장된 보고서만 보낼 수 있습니다. 먼저 <b>저장</b>해 주세요.</div>}
-        <label className="row" style={{ gap: 6, margin: "10px 0" }}>
-          <input type="checkbox" checked={mail.ok} onChange={(e) => setMail({ ...mail, ok: e.target.checked })} />
-          위 받는 사람·참조에게 저장된 보고서를 보냅니다.
-        </label>
-        <button type="button" className="pw-btn pri" disabled={pending || !p.mail.configured || !mail.ok || !mail.to.trim() || dirty || !isSaved}
-          onClick={() => run(() => sendReportMail(p.day, mail.to, mail.cc, mail.subject, mail.greeting))}>
-          {pending ? "보내는 중..." : "메일 보내기"}</button>
-      </div>
     </div>
   );
 }

@@ -9,7 +9,11 @@ const chunk = (type: string, data: Buffer) => {
   return Buffer.concat([len, body, crc]);
 };
 
-export function donutPng(pct: number, size = 152): Buffer {
+type RGB = [number, number, number];
+const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+/** colors: 바탕·채운 둘레·빈 둘레 (#rrggbb). 기본은 연한 바탕에 남색 */
+export function donutPng(pct: number, size = 152, colors: { bg?: string; fg?: string; track?: string } = {}): Buffer {
+  const BG = hex(colors.bg ?? "#eef3fc"), FG = hex(colors.fg ?? "#0c3994"), TR = hex(colors.track ?? "#e3e8f1");
   const S = 3; // 한 점을 9번 나눠 재서 가장자리를 부드럽게
   const c = size / 2, rOut = size * 0.466, rIn = size * 0.318, end = (Math.max(0, Math.min(100, pct)) / 100) * Math.PI * 2;
   const rows: Buffer[] = [];
@@ -20,7 +24,7 @@ export function donutPng(pct: number, size = 152): Buffer {
       for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
         const dx = x + (sx + 0.5) / S - c, dy = y + (sy + 0.5) / S - c, d = Math.hypot(dx, dy);
         const a = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2); // 12시부터 시계 방향
-        const [cr, cg, cb] = d < rIn || d > rOut ? [238, 243, 252] : a < end ? [12, 57, 148] : [227, 232, 241];
+        const [cr, cg, cb] = d < rIn || d > rOut ? BG : a < end ? FG : TR;
         r += cr; g += cg; b += cb;
       }
       const n = S * S;

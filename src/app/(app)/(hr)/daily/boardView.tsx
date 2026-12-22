@@ -1,23 +1,23 @@
-/** 일일 현황의 출퇴근 쪽: 맨 위 줄(캡스 올리기·마감 단계)과 [출퇴근 현황] 탭(인원 집계 + 부서별 출근 현황). 보고서 화면에 끼워 넣는다. */
-import FileLink from "@/components/FileLink";
-import { Table } from "@/components/ui";
+/** 일일 현황의 출퇴근 쪽: 맨 위 줄(캡스 올리기·마감 단계)과 [출퇴근 현황] 탭(인원 집계 + 이번 주 보드, 2026-12-23 시안 G). 보고서 화면에 끼워 넣는다. */
 import { Modal, Steps } from "@/components/ux/Kit";
 import { splitTypes } from "@/lib/인사노무/analytics";
-import { dayBoard, type Tone, TONE_LABEL, toneOf, toneText } from "@/lib/인사노무/dayBoard";
-import { attachmentsFor } from "@/lib/인사노무/evidence";
+import { dayBoard, type Tone, toneOf, weekBoard, WEEK_ROWS, type WeekRow } from "@/lib/인사노무/dayBoard";
 import * as store from "@/lib/store";
-import { dayLabel, hhmm, todayKst, tsHM } from "@/lib/time";
+import { dayLabel, hhmm, todayKst, tsHM, weekday, weekdayKr } from "@/lib/time";
+
+const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+const WB_CLS: Record<WeekRow, string> = { 휴가: "lv", "출장·외근": "tr", 교육: "ed", "연장·휴일": "ot" };
 import CapsDrop from "./CapsDrop";
 import QuickClock from "./QuickClock";
 
 export async function boardView(day: string) {
-  const [b, atts, info] = await Promise.all([dayBoard(day), store.loadAttachments(day, day), store.reportInfo(day).catch(() => null)]);
+  const [b, week, info] = await Promise.all([dayBoard(day), weekBoard(day), store.reportInfo(day).catch(() => null)]);
   const came = b.shown.filter((x) => x.in !== null).length;
-  const step = !b.hasDay ? 0 : !info ? 1 : !info.sent_at ? 2 : 3;
+  const step = !b.hasDay ? 0 : !info ? 1 : 2; // 메일 보내기는 뺐다 (2026-12-23)
   const strip = (
     <div className="dv-strip noprint">
       <CapsDrop day={day} note={b.lastDay ? `${dayLabel(b.lastDay)}까지 올라와 있습니다` : "아직 올린 기록이 없습니다"} />
-      <Steps steps={["캡스 기록", "보고서 작성", "발송"]} at={step} />
+      <Steps steps={["캡스 기록", "보고서 작성"]} at={step} />
     </div>
   );
   if (!b.hasDay && day > todayKst()) return { strip, label: "", noRec: [] as string[], board: <p className="rw-none">{dayLabel(day)}은 아직 오지 않은 날입니다.</p> };
@@ -38,34 +38,27 @@ export async function boardView(day: string) {
       <div className="dv-k">
         {tiles.map(([t, c, u, ps]) => (
           <Modal key={t} className="ux-plain" title={`${t} · ${dayLabel(day)}`} trigger={<span className="dv-t"><small><i className={`st-${c}`} />{t}</small><span><b className={ps.length ? (c === "late" || c === "none" ? "r" : "") : "z"}>{ps.length}</b>{u}</span></span>}>
-            {ps.length ? <table className="ux-list"><tbody>{ps.map(([n, s], i) => <tr key={i}><td><b>{n}</b></td><td>{s}</td></tr>)}</tbody></table> : <p className="ux-sub">없습니다.</p>}
+            {ps.length ? <table className="ux-list"><tbody>{ps.map(([n, s], i) => <tr key={i}><td><b>{n}</b></td><td>{s}</td>
+              {t === "기록 없음" && day <= todayKst() && <td><div className="dm none wb-qc"><QuickClock emp={n} day={day} /></div></td>}</tr>)}</tbody></table> : <p className="ux-sub">없습니다.</p>}
           </Modal>
         ))}
       </div>
-      <div className="rw-h"><b>부서별 출근 현황</b><span>{b.holiday ? `${b.holidayName} · 출근하지 않은 사람은 뺐습니다` : `재직 ${b.staff.length}명`}</span>
-        <span className="dv-lg">{(Object.keys(TONE_LABEL) as Tone[]).map((t) => <span key={t}><i className={`st-${t}`} />{TONE_LABEL[t]}</span>)}</span></div>
-      <div className="dv-g">
-        {b.depts.map((d) => {
-          const g = b.ofDept(d), n = g.filter((x) => x.in !== null).length;
-          return (
-            <section key={d} className="dv-d">
-              <header><b>{d}</b><span><b>{n}</b> / {g.length}명</span></header>
-              <span className="dv-bar">{(Object.keys(TONE_LABEL) as Tone[]).map((t) => { const c = g.filter((x) => toneOf(x) === t).length; return c ? <i key={t} className={`st-${t}`} style={{ flex: c }} title={`${TONE_LABEL[t]} ${c}명`} /> : null; })}</span>
-              <ul>{g.map((x) => {
-                const t = toneOf(x);
-                return (
-                  <li key={x.emp} className={`dm ${t}`}><i className={`st-${t}`} /><b>{x.emp}</b><span className="tm">{x.in !== null ? tsHM(x.in) : ""}{x.out !== null ? ` – ${tsHM(x.out)}` : ""}</span>
-                    <span className="st" title={toneText(x)}>{toneText(x)}</span>
-                    {attachmentsFor(atts, x.emp, day, day).map((a) => <FileLink key={a.id} a={a} />)}
-                    {t === "none" && day <= todayKst() && <QuickClock emp={x.emp} day={day} />}</li>
-                );
-              })}</ul>
-            </section>
-          );
-        })}
+      <div className="rw-h"><b>이번 주</b><span>{md(week[0].day)}({weekdayKr(week[0].day)}) ~ {md(week[5].day)}({weekdayKr(week[5].day)})</span></div>
+      <div className="wb">
+        <table>
+          <thead><tr><th />{week.map((w) => {
+            const red = !!w.holiday || weekday(w.day) === 5;
+            return <th key={w.day} className={`${w.day === day ? "on" : ""}${red ? " red" : ""}`}>{md(w.day)}({weekdayKr(w.day)}){w.day === day ? " · 오늘" : w.holiday ? ` ${w.holiday}` : ""}</th>;
+          })}</tr></thead>
+          <tbody>{WEEK_ROWS.map((r) => (
+            <tr key={r} className={`wb-${WB_CLS[r]}`}><th>{r}</th>{week.map((w) => (
+              <td key={w.day} className={`${w.day === day ? "on" : ""}${w.holiday ? " hol" : ""}`}>
+                {w.cells[r].map((c) => <div key={c.emp}><b>{c.emp}</b> <span>{c.label}</span></div>)}
+              </td>
+            ))}</tr>
+          ))}</tbody>
+        </table>
       </div>
-      <details className="fold dv-fold"><summary>표로 보기 ({b.shown.length}명)</summary>
-        <Table head={["부서", "직원", "출근", "퇴근", "상태", "근태", "근무지·사유"]} tall rows={b.shown.map((x) => [x.dept, x.emp, tsHM(x.in), tsHM(x.out), x.status, x.leave, x.leaveContent])} /></details>
     </div>
   );
   return { strip, board, label: `${came}/${b.shown.length}`, noRec: b.hasDay ? b.noRec.map((x) => x.emp) : [] };
