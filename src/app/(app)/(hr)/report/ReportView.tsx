@@ -10,6 +10,7 @@ import * as store from "@/lib/store";
 import { addDays, isDateStr, todayKst } from "@/lib/time";
 import { reportHome } from "@/lib/인사노무/reportHome";
 import { boardView } from "../daily/boardView";
+import { dojeView } from "../daily/dojeView";
 import ReportEditor from "./ReportEditor";
 
 export default async function ReportView({ sp }: { sp: SearchParams }) {
@@ -27,7 +28,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
   }
   const holidayDates = [...new Set([...weekendBefore(day),
     ...Object.keys(holidays).filter((d) => d >= addDays(day, -7) && d < day)])].sort();
-  const board = await boardView(day);
+  const [board, doje] = await Promise.all([boardView(day), dojeView(day)]);
   let homeErr = false;
   const home = await reportHome(day).catch((e) => { console.error("[report] 집계", e); homeErr = true; return null; });
   // 일학습병행(도제) 학생: 직원 관리에 직급 '도제'(또는 부서 이름에 일학습·도제)로 등록된, 보고일에 재직 중인 사람
@@ -50,7 +51,7 @@ export default async function ReportView({ sp }: { sp: SearchParams }) {
 
   return (
     <>
-      <ReportEditor key={day} day={day} strip={board.strip} board={board.board} boardCount={board.label} startTab={sp.tab === "report" ? "근태" : "출퇴근"} dateBox={<Suspense><ParamDate name="day" label="" value={day} /></Suspense>} saved={saved.map(({ day: _d, ...r }) => r)}
+      <ReportEditor key={day} day={day} strip={board.strip} board={board.board} doje={doje} boardCount={board.label} startTab={sp.tab === "report" ? "근태" : sp.tab === "doje" ? "도제" : "출퇴근"} dateBox={<Suspense><ParamDate name="day" label="" value={day} /></Suspense>} saved={saved.map(({ day: _d, ...r }) => r)}
         isSaved={!!info} canDelete={user?.role === "관리자" || info?.author === user?.loginId}
         hasPrev={written.some((d) => d < day)} names={names}
         staff={base.employees.length ? activeNames(base.employees, day, day) : names} apprentices={apprentices}        deptOf={Object.fromEntries(base.roster.map((r) => [r.name, r.dept]))} ranks={rankMap(fileLeaves, allRows)}

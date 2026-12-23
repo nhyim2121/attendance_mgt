@@ -536,3 +536,28 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 .wb .wb-lv th, .wb .wb-lv td span { color: #a87700; } .wb .wb-tr th, .wb .wb-tr td span { color: var(--navy); }
 .wb .wb-ed th, .wb .wb-ed td span { color: #6b3fc0; } .wb .wb-ot th, .wb .wb-ot td span { color: #2f62c4; }
 .wb-qc { border: 0 !important; background: none !important; padding: 0 !important; margin: 0 !important; }
+
+/* 일일 현황 › 일학습병행(도제) 대시보드·달력 (2026-12-23) */
+.dj { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+.dj-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 12px 16px; }
+.dj-h { font: 700 17px var(--font-head); color: var(--navy); } .dj-h small { font: 500 14px var(--font); color: var(--sub); margin-left: 6px; }
+.dj-prog { font-weight: 700; } .dj-prog small { color: var(--sub); font-weight: 500; } .dj-meta { color: var(--sub); font-size: 14px; } .dj-meta b { color: var(--ink); }
+.dj-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--sub); margin-left: auto; } .dj-lg i { width: 12px; height: 12px; border-radius: 4px; margin-left: 6px; border: 1.5px solid; }
+.dj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 10px; }
+.dj-card { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; }
+.dj-card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 8px; } .dj-card header > b { font: 700 18px var(--font-head); color: var(--navy); }
+.dj-k { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; } .dj-k > button { display: block; width: 100%; text-align: left; }
+.dj-t { display: block; border: 1px solid var(--rule); border-radius: 10px; padding: 6px 9px; background: #fff; } .dj-t:hover { border-color: var(--navy); }
+.dj-t small { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; } .dj-t > span { color: var(--sub); font-size: 13px; white-space: nowrap; } .dj-t b { font: 700 22px/1.2 var(--font-head); margin-right: 3px; }
+.dj-cal { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 12.5px; }
+.dj-cal th { font-size: 12.5px; color: var(--navy); padding: 2px; } .dj-cal th.red { color: var(--hol, #d8322f); } .dj-cal th.blue { color: #2f62c4; }
+.dj-cal td { vertical-align: top; height: 58px; border-radius: 8px; padding: 3px 5px; border: 1.5px solid transparent; background: #f7f9fc; }
+.dj-cal td.out { background: none; } .dj-cal td .n { display: block; font-weight: 700; color: var(--sub); } .dj-cal td .v { display: block; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dj-cal td .s { display: block; font-size: 11px; }
+.dj-cal td.sel { outline: 2px solid var(--navy); outline-offset: 1px; } .dj-cal td.today .n { color: var(--hol, #d8322f); }
+.dj-cal td .qc-btn { margin-top: 2px; font-size: 11.5px; padding: 0 5px; } .dj-cal td .qc-form { position: absolute; z-index: 5; background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 8px; box-shadow: 0 6px 18px #17213a26; width: 230px; } .dj-cal td { position: relative; }
+:is(.dj-cal td, .dj-lg i).dj-in { background: #e3ebfa; border-color: #aac0ec; color: #0c3994; } :is(.dj-cal td, .dj-lg i).dj-hw { background: #e3ebfa; border-color: #0c3994; color: #0c3994; }
+:is(.dj-cal td, .dj-lg i).dj-late { background: #ffedd5; border-color: #f0b46a; color: #c2410c; } :is(.dj-cal td, .dj-lg i).dj-abs { background: #fff; border-color: #d8322f; color: #be123c; }
+:is(.dj-cal td, .dj-lg i).dj-sch { background: #f5efe3; border-color: #d9c39a; color: #8a6d3b; } :is(.dj-cal td, .dj-lg i).dj-lv { background: #fff3bf; border-color: #ffd43b; color: #a87700; }
+:is(.dj-cal td, .dj-lg i).dj-plan { background: #fff; border-color: #c9d6ef; border-style: dashed; color: #5c677d; } .dj-cal td.dj-off { background: #f7f9fc; }
+.dj-memo { margin: 8px 0 0; font-size: 13px; color: var(--sub); } .dj-memo b { color: var(--navy); margin-right: 4px; }
+@media (max-width: 700px) { .dj-k { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dj-grid { grid-template-columns: minmax(0, 1fr); } }

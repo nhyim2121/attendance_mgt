@@ -18,7 +18,7 @@ import { carryAction, deleteReportAction, prefillAction, saveReportAction } from
 
 interface Props {
   day: string;
-  strip: ReactNode; board: ReactNode; boardCount: string; startTab: string; // 캡스 올리기 줄·출퇴근 현황 탭 (서버에서 그려 넘김)
+  strip: ReactNode; board: ReactNode; doje: ReactNode; boardCount: string; startTab: string; // 캡스 올리기 줄·출퇴근 현황 탭 (서버에서 그려 넘김)
   dateBox: ReactNode; // 보고 일자 고르기
   saved: ReportRow[];
   isSaved: boolean;
@@ -345,6 +345,7 @@ export default function ReportEditor(p: Props) {
             <Schedule day={p.day} rows={rows} setRows={setRows} blank={() => blank("휴가일정")} staff={p.staff} deptOf={p.deptOf} holidays={hset} isWorkday={isWorkday} ask={ask} onAsked={() => setAsk(null)} />
             <p className="caption" style={{ margin: "8px 2px" }}>저장하면 오늘 이후 날짜는 <b>휴가 관리</b>에도 휴가로 등록됩니다 (다시 저장하면 최신 내용으로 바뀜).</p>
           </>}
+          {tab === "도제" && p.doje}
           {tab === "도제" && (
             <div className="rg-list">
               {idx.length === 0 && <p className="caption" style={{ margin: "6px 2px" }}>아직 도제 학생 줄이 없습니다. 아래 [+ 학생 추가]를 누르거나, [전일 보고서에서 도제·휴가일정 가져오기]를 누르세요.</p>}
