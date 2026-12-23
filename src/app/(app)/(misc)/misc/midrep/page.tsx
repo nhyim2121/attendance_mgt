@@ -1,5 +1,5 @@
 /** 업무 중간 보고 (2026-12-22): 진행 중인 업무 여러 건을 한 번에 직속 차장·대표님께 보고.
- *  주간업무일지 카드에서 채우고, 종합표(A4 한 장) · 업무 일정표 · 업무별 한 장씩으로 인쇄. ?d=YYYY-MM-DD 로 지난 보고 보기. */
+ *  주간업무일지 카드에서 채우고, 대시보드(가로 A4 한 장) · 종합표(A4 한 장) · 업무 일정표 · 업무별 한 장씩으로 인쇄. ?d=YYYY-MM-DD 로 지난 보고 보기. */
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { draftReport } from "@/lib/기타/midrep";
@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <h1>업무 중간 보고 <mark>{day === today ? "오늘" : dayLabel(day)}</mark></h1>
         <p>진행 중인 업무를 한 번에 정리해 직속 차장·대표님께 보고합니다. 주간업무일지 카드에서 자동으로 채우고, 업무마다 상태·한 줄 요약·결정 요청만 더 적으면 됩니다.</p>
         <span className="u-cover" aria-hidden>📑</span>
-        <div className="u-note"><b>보고 순서</b>종합표로 전체를 보여 드리고 → 결정 부탁 → 필요한 업무만 한 장씩 펼쳐 설명{last ? <small>지난 보고 {dayLabel(last.day)}</small> : null}</div>
+        <div className="u-note"><b>보고 순서</b>대시보드 한 장으로 전체를 보여 드리고 → 결정 부탁 → 필요한 업무만 한 장씩 펼쳐 설명{last ? <small>지난 보고 {dayLabel(last.day)}</small> : null}</div>
       </header>
       <MidRepView key={day} today={today} rep0={rep} last={last} past={reps.map((r) => ({ day: r.day, n: r.items.filter((i) => i.on).length }))} daily={work.daily} />
     </div>

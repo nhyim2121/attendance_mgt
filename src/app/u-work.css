@@ -446,6 +446,30 @@ u.due { background: #e84340; } u.hit { background: #e0a100; }
 .mr-askbox b { font-size: 14px; } .mr-askbox small { display: block; color: #c8211f; font-weight: 700; margin-top: 2px; }
 .mr-paper .gtt { font-size: 11.5px; } .mr-paper .gtt-r { grid-template-columns: 160px minmax(0, 1fr) 150px; min-height: 34px; } .mr-paper .gtt.noside .gtt-r { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
 .mr-paper .gtt.noside .gtt-r .nm, .mr-paper .gtt.noside .gtt-r.hd > span:first-child { display: none; }
+/* 중간 보고 ⓪ 대시보드 + 진행 보드 (2026-12-23, 시안 4-U · 가로 A4 한 장) */
+.mr-paper.land { width: 297mm; height: 209mm; min-height: 0; padding: 5mm; overflow: hidden; display: block; }
+.mr-dash { display: flex; flex-direction: column; } .mr-dash > * { flex-shrink: 0; } .mr-dash > .grow { flex: 1 1 auto; min-height: 0; }
+.mr-dband { background: #0c3994; color: #fff; border-radius: 14px; padding: 11px 16px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.mr-dband small { opacity: .75; font-size: 11.5px; display: block; } .mr-dband > div > b { display: block; font-size: 19px; margin: 1px 0 5px; }
+.mr-dband .pill { display: inline-block; background: #ffffff26; border-radius: 99px; padding: 2px 11px; font-size: 11.5px; }
+.mr-dband .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.mr-dband .nums div { background: #ffffff14; border-radius: 10px; padding: 6px 10px; } .mr-dband .nums span { font-size: 11px; opacity: .8; display: block; } .mr-dband .nums b { font-size: 21px; }
+.mr-dband .nums b.r { color: #ffb4b4; } .mr-dband .nums .need { background: #ffd76a33; } .mr-dband .nums .need b { color: #ffd76a; }
+.mr-kb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.mr-kb .col { background: #f5f7fa; border-radius: 12px; padding: 7px; display: flex; flex-direction: column; gap: 6px; border-top: 4px solid var(--c); min-height: 100%; }
+.mr-kb .col h5 { margin: 2px 3px 1px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; } .mr-kb .col h5 b { font-size: 19px; color: var(--c); }
+.mr-kb .card { background: #fff; border: 1px solid #e3e6ec; border-radius: 9px; padding: 6px 9px; font-size: 11.5px; line-height: 1.45; cursor: pointer; }
+.mr-kb .card .tt { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; } .mr-kb .card .tt b { font-size: 12.5px; } .mr-kb .card .tt span { font-weight: 800; white-space: nowrap; }
+.mr-kb .card .meta { color: #6b7280; font-size: 10.5px; } .mr-kb .card .nx { color: #6b7280; margin-top: 1px; }
+.mr-kb .card .q { margin-top: 4px; background: #fff1f1; border-radius: 6px; padding: 3px 7px; color: #c8211f; font-weight: 700; font-size: 11px; }
+.mr-kb .none { color: #a0a6b1; font-size: 11.5px; text-align: center; padding: 8px 0; }
+.mtl { position: relative; height: 12px; background: #f0f2f6; border-radius: 4px; margin: 3px 0 4px; }
+.mtl i { position: absolute; top: 2px; height: 8px; border-radius: 3px; background: #c9d4ea; } .mtl i.p { background: var(--c); }
+.mtl .td { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #c8211f; }
+.mr-dfoot { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; align-items: stretch; }
+.mr-dfoot .mr-sec { display: flex; flex-direction: column; } .mr-dfoot .mr-sec > .mr-box { flex: 1; } .mr-dfoot .mr-sec.col > .mr-box.dl { flex: none; margin-bottom: 6px; }
+.mr-box.dl { white-space: normal; font-size: 12px; line-height: 1.7; } .mr-box.dl .r { color: #c8211f; } .mr-box.dl small { color: #6b7280; }
+.mr-box.dl b.d { color: #0c3994; display: inline-block; min-width: 64px; }
 @media (max-width: 1280px) { .mr-wrap { grid-template-columns: 1fr; } .mr-side { position: static; max-height: none; } }
 @media print {
   body:has(.mr) .ud > *:not(.mr) { display: none !important; }
@@ -453,4 +477,5 @@ u.due { background: #e84340; } u.hit { background: #e0a100; }
   .mr .prn-off { display: none !important; }
   .mr-paper { page: port; width: auto; height: 286mm; min-height: 0; margin: 0; border: 0; box-shadow: none; padding: 2mm 3mm; break-after: page; overflow: hidden; }
   .mr-tb tr, .mr-asks tr { break-inside: avoid; }
+  .mr-paper.land { page: land; width: 287mm; height: 199mm; padding: 0; }
 }
