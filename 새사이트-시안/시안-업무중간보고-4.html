@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>업무 중간 보고 시안 4 · 새 컨셉 (N~T)</title>
+<style>
+:root{--n:#0c3994;--n2:#e8eefb;--nt:#3d61a9;--bd:#d6dae2;--line:#e3e6ec;--mu:#6b7280;--g:#15803d;--g2:#e3f4e8;--o:#c2410c;--o2:#fdebdc;--r:#c8211f;--r2:#fde4e4;--k:#475569;--k2:#eef0f4;--y:#ffd76a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Malgun Gothic",sans-serif;background:#eef1f6;color:#1a1b1d;font-size:14px}
+header.top{background:#fff;border-bottom:1px solid var(--bd);padding:16px 28px 0;position:sticky;top:0;z-index:9}
+header.top h1{margin:0 0 4px;font-size:20px;color:var(--n)}
+header.top p{margin:0 0 10px;color:var(--mu);font-size:13px}
+.sw{display:flex;gap:2px;flex-wrap:wrap}
+.sw button{border:0;background:none;padding:9px 13px;font:inherit;font-weight:700;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent}
+.sw button.on{color:var(--n);border-color:var(--n)}
+main{max-width:1500px;margin:0 auto;padding:18px 24px 60px}
+.note{background:#fffbea;border:1px solid #f1dd8a;border-radius:10px;padding:9px 14px;font-size:13px;margin:0 auto 14px;max-width:900px;line-height:1.6}
+.btn{border:1px solid #c3c8d2;background:#fff;border-radius:9px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--n);border-color:var(--n);color:#fff;font-weight:700}
+.muted{color:var(--mu);font-size:12px}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.s-g{background:var(--g2);color:var(--g)}.s-o{background:var(--o2);color:var(--o)}.s-r{background:var(--r2);color:var(--r)}.s-done{background:var(--k2);color:var(--k)}
+.bar{height:7px;background:#eceff4;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--n)}
+.up{color:var(--g);font-weight:700;font-size:11.5px}.flat{color:var(--mu);font-size:11.5px}
+
+/* A4 */
+.pg{width:794px;height:1123px;background:#fff;margin:0 auto;box-shadow:0 6px 24px #17213a24;display:flex;flex-direction:column;padding:34px 38px;overflow:hidden}
+.pg.land{width:1123px;height:794px;padding:28px 32px}
+.pg>*{flex-shrink:0}.grow{flex:1 1 auto;min-height:0}
+.hd{display:flex;align-items:flex-end;gap:10px;border-bottom:2px solid var(--n);padding-bottom:8px;margin-bottom:12px}
+.hd .t{font-size:24px;font-weight:800;color:var(--n);letter-spacing:1px}.hd .s{font-size:12.5px;color:var(--mu)}.hd .sp{flex:1}
+.sec{display:flex;align-items:center;gap:7px;margin:14px 0 7px;font-size:14px;font-weight:800}
+.sec::before{content:"";width:5px;height:15px;background:var(--n);border-radius:2px}.sec i{font-style:normal;font-weight:400;color:var(--mu);font-size:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.foot{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.memo{border:1px dashed #b8bec9;border-radius:10px;padding:8px 12px;color:#9aa1ad;font-size:12px}
+
+/* 모아 보기 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:26px 18px}
+.th{cursor:pointer;text-align:center}
+.th .sc{text-align:left;width:334px;height:472px;overflow:hidden;margin:0 auto;border-radius:6px;box-shadow:0 4px 16px #17213a2e;transition:transform .15s;background:#fff}
+.th .sc.land{height:236px;width:334px}
+.th:hover .sc{transform:translateY(-3px)}
+.th .sc .pg{transform:scale(.42);transform-origin:0 0;margin:0;box-shadow:none}
+.th .sc.land .pg{transform:scale(.2975)}
+.th .sc.scr{height:236px}.th .sc.scr>div{transform:scale(.38);transform-origin:0 0;width:880px}
+.th p{margin:10px 0 0;font-weight:800;color:var(--n)}.th small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:2px}
+
+/* N 1분 브리핑 */
+.concl{background:var(--n);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:6px}
+.concl small{opacity:.75;font-size:12px}.concl b{display:block;font-size:20px;line-height:1.45;margin-top:4px}
+.ask3{display:grid;gap:8px}
+.ask3 .a{display:grid;grid-template-columns:34px 1fr 150px;gap:10px;align-items:center;border:1.5px solid #f3c2c2;background:#fff8f8;border-radius:12px;padding:10px 12px}
+.ask3 .n{width:30px;height:30px;border-radius:50%;background:var(--r);color:#fff;font-weight:800;display:grid;place-items:center}
+.ask3 .q{font-weight:800;font-size:14.5px}.ask3 .q small{display:block;font-weight:400;color:var(--mu);font-size:12px;margin-top:2px}
+.ask3 .d{text-align:right;font-size:12px}.ask3 .d b{display:block;color:var(--r);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lst{list-style:none;margin:0;padding:0}.lst li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #f0f2f5;font-size:13px}
+.lst li b{font-size:13.5px}.lst li small{display:block;color:var(--mu);font-size:12px}
+
+/* O 칸반 */
+.kb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kb .col{background:#f5f7fa;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.kb .col h5{margin:0 2px 2px;font-size:13.5px;display:flex;justify-content:space-between}
+.kb .card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:9px;padding:8px 10px;font-size:12.5px}
+.kb .card b{font-size:13.5px;display:block}.kb .card .meta{display:flex;justify-content:space-between;color:var(--mu);font-size:11.5px;margin:3px 0 5px}
+.kb .card .q{margin-top:6px;background:#fff1f1;border-radius:6px;padding:4px 7px;color:var(--r);font-weight:700;font-size:12px}
+
+/* P 약속·실행 */
+table.pv{width:100%;border-collapse:collapse;font-size:12.5px}
+table.pv th{background:#f3f5f9;border:1px solid #cfd4dd;padding:6px;font-size:12px}
+table.pv td{border:1px solid #dde1e8;padding:7px 8px;vertical-align:top}
+.arrow{display:flex;align-items:center;gap:6px;font-weight:800;justify-content:center}.arrow s{color:var(--mu);text-decoration:none;font-weight:400}
+.ok{color:var(--g);font-weight:800}.ng{color:var(--r);font-weight:800}.half{color:var(--o);font-weight:800}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.score div{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.score span{font-size:11.5px;color:var(--mu);display:block}.score b{font-size:24px}
+
+/* Q 결정 요청서 */
+.dq{border:2px solid var(--n);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.dq .top{background:var(--n2);padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+.dq .top b{color:var(--n);font-size:13px}.dq .top .due{background:var(--r);color:#fff;border-radius:99px;padding:3px 11px;font-weight:800;font-size:12.5px}
+.dq .body{padding:12px 16px}
+.dq h3{margin:0 0 8px;font-size:18px}
+.dq .why{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font-size:13px;margin-bottom:10px}.dq .why dt{color:var(--mu);font-weight:700}.dq .why dd{margin:0}
+.opts{display:grid;gap:7px}
+.opt{display:grid;grid-template-columns:26px 1fr;gap:8px;border:1px solid #cfd4dd;border-radius:10px;padding:8px 12px;font-size:13px}
+.opt .bx{width:20px;height:20px;border:2px solid #333;border-radius:4px;margin-top:1px}
+.opt b{display:block;font-size:14px}.opt.rec{border-color:var(--g);background:#f3fbf5}.opt.rec b::after{content:" · 담당 추천";color:var(--g);font-size:12px}
+.rest{font-size:12.5px;line-height:1.9}
+
+/* R 대시보드 띠 */
+.band{background:var(--n);color:#fff;border-radius:16px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.band .ttl small{opacity:.75;font-size:12px}.band .ttl b{display:block;font-size:22px;margin:2px 0 8px}
+.band .pill{display:inline-block;background:#ffffff26;border-radius:99px;padding:3px 12px;font-size:12px}
+.band .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.band .nums div{background:#ffffff14;border-radius:10px;padding:8px 10px}.band .nums span{font-size:11.5px;opacity:.8;display:block}.band .nums b{font-size:24px}
+.lane{display:grid;grid-template-columns:150px 1fr 62px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f2f5;font-size:13px}
+.lane .tl{position:relative;height:22px;background:#f4f6f9;border-radius:6px}
+.lane .tl i{position:absolute;top:4px;height:14px;border-radius:4px;background:#c9d4ea}
+.lane .tl i.p{background:var(--c)}
+.lane .tl .td{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--r)}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.week div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;min-height:70px}.week div b{display:block;color:var(--n);font-size:12.5px;margin-bottom:3px}
+.week div.today{border-color:var(--r)}.week div.today b{color:var(--r)}
+
+/* S 메시지 */
+.msg{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.phone{background:#b2c7d9;border-radius:22px;padding:18px 14px;min-height:560px}
+.bub{background:#fef01b;border-radius:14px 4px 14px 14px;padding:12px 14px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;margin-left:40px;box-shadow:0 1px 2px #0002}
+.time{text-align:right;font-size:11px;color:#45576b;margin-top:4px}
+.mail{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;font-size:13.5px;line-height:1.75}
+.mail .h{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px;font-size:12.5px;color:var(--mu)}
+.mail .h b{color:#111}
+
+/* T 묻고 답하기 작성 */
+.wiz{max-width:880px;margin:0 auto;background:#fff;border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.wiz .steps{display:flex;gap:4px;padding:12px 16px;background:#f6f8fb;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wiz .steps span{font-size:12px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);cursor:pointer}
+.wiz .steps span.on{background:var(--n);border-color:var(--n);color:#fff;font-weight:700}.wiz .steps span.dn{background:var(--g2);border-color:#bfe3c9;color:var(--g)}
+.wiz .bd{padding:20px 26px}
+.wiz h2{margin:0 0 2px;font-size:20px}.wiz .sub{color:var(--mu);font-size:13px;margin-bottom:16px}
+.qa{margin-bottom:16px}.qa .q{font-weight:800;margin-bottom:7px;font-size:14.5px}.qa .q small{font-weight:400;color:var(--mu);font-size:12px;margin-left:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid #c9ced8;background:#fff;border-radius:99px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--n);border-color:var(--n);color:#fff;font-weight:700}
+.qa textarea,.qa input[type=text]{width:100%;border:1px solid #c9ced8;border-radius:9px;padding:8px 10px;font:inherit;font-size:13.5px}
+.qa input[type=range]{width:100%}
+.hint{background:#f6f8fb;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--mu);margin-top:6px}
+.wiz .ft{display:flex;gap:8px;padding:12px 26px;border-top:1px solid var(--line);background:#fafbfc}
+.prev{max-width:880px;margin:14px auto 0;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 16px;font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>업무 중간 보고 시안 4 · 새 컨셉 (N~T)</h1>
+  <p>지금 사이트 화면은 시안 3-I(종합표·일정표·업무별 한 장)입니다. 겹치지 않게 새로 그렸고, 예시는 같은 업무 8건(12/22 보고)입니다. N~R은 A4 한 장에 자동으로 맞춥니다.</p>
+  <div class="sw" id="sw"></div>
+</header>
+<main id="main"></main>
+
+<script>
+const $=(s)=>document.querySelector(s);
+const esc=(s)=>String(s??"").replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+// s/e = 시작·기한 (12/1 기준 일수), TODAY = 12/22
+const TODAY=21,AX=61;
+const ITEMS=[
+ {id:1,title:"정부지원사업 신청",cat:"지원사업",due:"1/23",light:"o",pct:60,prev:40,s:0,e:53,
+  sum:"계획서 초안 완료, 자부담 결정 대기",done:"사업계획서 초안 작성",next:"1/9 증빙 → 1/16 접수",promised:"계획서 초안 작성",kept:"ok",
+  risk:"견적이 예산보다 1,200만원 높음",ask:"자부담 30%(약 3,600만원)로 진행할지",askDue:"12/29",opts:"진행 / 범위 축소 / 보류",rec:0,
+  late:"1/16 접수 마감을 못 맞춥니다 (증빙 준비 1주 필요)"},
+ {id:2,title:"ISO 14001 갱신심사",cat:"인증",due:"1/31",light:"r",pct:30,prev:30,s:0,e:61,
+  sum:"심사기관 일정 회신 없어 2주째 멈춤",done:"내부심사 체크리스트 정리",next:"내부심사 1/8로 미룸",promised:"심사 일정 확정",kept:"ng",
+  risk:"심사기관 1월 일정 회신 없음 → 기한 넘길 수 있음",ask:"다른 심사기관으로 바꾸는 것 검토",askDue:"12/24",opts:"변경 검토 / 1주 더 기다림",rec:0,
+  late:"1월 안에 심사를 못 받으면 인증이 끊깁니다"},
+ {id:3,title:"법인차량 리스 재계약",cat:"총무",due:"1/10",light:"g",pct:80,prev:50,s:7,e:40,
+  sum:"3사 견적 비교 끝, 월 8만원 절감안",done:"리스 3사 견적 비교",next:"12/30 계약",promised:"견적 받기",kept:"ok",risk:"",ask:"",askDue:"",opts:""},
+ {id:4,title:"2027 연봉계약서 준비",cat:"인사·노무",due:"1/15",light:"g",pct:40,prev:20,s:14,e:45,
+  sum:"최저임금 반영 기준표 작성 완료",done:"최저임금 반영 기준표",next:"1/2 차장 검토",promised:"기준표 만들기",kept:"ok",risk:"",ask:"",askDue:"",opts:""},
+ {id:5,title:"공문서 수발대장 정리",cat:"총무",due:"12/31",light:"o",pct:50,prev:45,s:0,e:30,
+  sum:"하반기 원본 일부를 찾는 중",done:"상반기분 입력 완료",next:"하반기분 입력",promised:"상·하반기 입력",kept:"half",
+  risk:"하반기 원본 일부 부서에 흩어져 있음",ask:"부서장 회의 때 원본 제출 협조 한마디",askDue:"12/26",opts:"말씀해 주심 / 공지로 대신",rec:0,
+  late:"연말까지 대장 정리를 못 끝냅니다"},
+ {id:6,title:"사내 송년회",cat:"총무",due:"12/26",light:"g",pct:90,prev:70,s:0,e:25,
+  sum:"경품·좌석 확정, 26일 행사",done:"경품·좌석 확정",next:"12/26 행사 진행",promised:"경품·좌석 정하기",kept:"ok",risk:"",ask:"",askDue:"",opts:""},
+ {id:7,title:"연말정산 준비",cat:"인사·노무",due:"2/10",light:"g",pct:10,prev:0,s:20,e:61,
+  sum:"새로 시작: 안내문 초안",done:"안내문 초안",next:"1/5 전 직원 안내",promised:"",kept:"new",risk:"",ask:"",askDue:"",opts:""},
+ {id:8,title:"소방 안전점검 대응",cat:"환경안전",due:"12/18",light:"done",pct:100,prev:80,s:0,e:17,
+  sum:"12/18 점검 통과, 지적 0건",done:"소방 점검 통과",next:"",promised:"점검 받기",kept:"ok",risk:"",ask:"",askDue:"",opts:""},
+];
+const LT={g:["s-g","🟢 순조","#15803d"],o:["s-o","🟠 주의","#c2410c"],r:["s-r","🔴 지연","#c8211f"],done:["s-done","✅ 끝남","#64748b"]};
+const ORDER={r:0,o:1,g:2,done:3};
+const tag=(x)=>`<span class="tag ${LT[x.light][0]}">${LT[x.light][1]}</span>`;
+const delta=(x)=>x.pct>x.prev?`<span class="up">▲${x.pct-x.prev}</span>`:`<span class="flat">그대로</span>`;
+const pbar=(x)=>`<div class="bar"><i style="width:${x.pct}%;background:${LT[x.light][2]}"></i></div>`;
+const asks=()=>ITEMS.filter(x=>x.ask).sort((a,b)=>a.askDue.localeCompare(b.askDue,undefined,{numeric:true}));
+const sorted=()=>ITEMS.slice().sort((a,b)=>(!!b.ask-!!a.ask)||ORDER[a.light]-ORDER[b.light]);
+const cnt=(k)=>ITEMS.filter(x=>x.light===k).length;
+const SUB="관리팀 김도아 → 직속 차장 · 2026년 12월 22일(화) · 지난 보고 12/15 이후";
+const hd=(t)=>`<div class="hd"><div><div class="t">${t}</div><div class="s">${SUB}</div></div></div>`;
+const foot=`<div class="foot"><span>주간업무일지 카드에서 자동 작성</span><span>주식회사 에쓰엔 관리팀</span></div>`;
+const avg=Math.round(ITEMS.reduce((a,x)=>a+x.pct,0)/ITEMS.length);
+
+/* ---------- N 1분 브리핑 ---------- */
+function N(){const A=asks(),good=ITEMS.filter(x=>x.light==="g"||x.light==="done"),bad=ITEMS.filter(x=>x.light==="o"||x.light==="r");
+return `<div class="pg">${hd("업무 중간 보고 · 1분 요약")}
+<div class="concl"><small>한 줄 결론</small><b>8건 중 5건은 계획대로입니다. ISO 갱신심사가 2주째 멈춰 있어, 12/24까지 심사기관 변경을 정해 주셔야 합니다.</b></div>
+<div class="sec">정해 주실 것 <i>${A.length}건 · 기한 빠른 순</i></div>
+<div class="ask3">${A.map((x,i)=>`<div class="a"><span class="n">${i+1}</span><div class="q">${esc(x.ask)}<small>${esc(x.title)} · ${esc(x.risk)}</small></div><div class="d">기한<b>${x.askDue}</b>${x.opts.split("/").map(o=>`☐ ${o.trim()}`).join(" ")}</div></div>`).join("")}</div>
+<div class="two" style="margin-top:6px">
+<div><div class="sec">잘 되고 있는 것 <i>${good.length}건</i></div><ul class="lst">${good.map(x=>`<li><span><b>${x.title}</b><small>${x.sum}</small></span><span>${tag(x)}<br><span class="muted">${x.pct}% ${delta(x)}</span></span></li>`).join("")}</ul></div>
+<div><div class="sec">걱정되는 것 <i>${bad.length}건</i></div><ul class="lst">${bad.map(x=>`<li><span><b>${x.title}</b><small>${x.risk}</small></span><span>${tag(x)}<br><span class="muted">${x.pct}% ${delta(x)}</span></span></li>`).join("")}</ul></div>
+</div>
+<div class="sec">다음 보고(12/29)까지 할 일</div>
+<div class="box" style="font-size:13px;line-height:1.9;columns:2">${ITEMS.filter(x=>x.next).map(x=>`<div>· <b>${x.title}</b> ${x.next}</div>`).join("")}</div>
+<div class="sec">의견</div><div class="memo grow">(보고 받는 분 의견)</div>${foot}</div>`}
+
+/* ---------- O 칸반 보드 ---------- */
+function O(){const cols=[["🔴 지연",ITEMS.filter(x=>x.light==="r")],["🟠 주의",ITEMS.filter(x=>x.light==="o")],["🟢 순조",ITEMS.filter(x=>x.light==="g")],["✅ 끝남",ITEMS.filter(x=>x.light==="done")]];
+return `<div class="pg land">${hd("업무 진행 보드")}
+<div class="kb grow">${cols.map(([t,L])=>`<div class="col"><h5>${t}<span class="muted">${L.length}건</span></h5>${L.map(x=>`<div class="card" style="--c:${LT[x.light][2]}"><b>${x.title}</b><div class="meta"><span>${x.cat} · ~${x.due}</span><span>${x.pct}% ${delta(x)}</span></div>${pbar(x)}<div style="margin-top:6px">${x.sum}</div>${x.next?`<div class="muted" style="margin-top:3px">→ ${x.next}</div>`:""}${x.ask?`<div class="q">Q. ${x.ask} · ${x.askDue}까지</div>`:""}</div>`).join("")}</div>`).join("")}</div>
+${foot}</div>`}
+
+/* ---------- P 약속 → 실행 ---------- */
+function P(){const K={ok:["✓ 지킴","ok"],ng:["✗ 못 함","ng"],half:["△ 일부","half"],new:["새로","flat"]};
+const c=(k)=>ITEMS.filter(x=>x.kept===k).length;
+return `<div class="pg">${hd("지난 보고 약속 → 이번 주 실행")}
+<div class="score"><div><span>지난 보고에서 말한 일</span><b>${ITEMS.filter(x=>x.kept!=="new").length}건</b></div><div><span>지킴</span><b class="ok">${c("ok")}</b></div><div><span>일부·못 함</span><b class="ng">${c("half")+c("ng")}</b></div><div><span>평균 진행률</span><b>${avg}%</b> <span class="up" style="display:inline">▲${Math.round(ITEMS.reduce((a,x)=>a+x.pct-x.prev,0)/ITEMS.length)}</span></div></div>
+<table class="pv"><thead><tr><th style="width:21%">업무</th><th style="width:22%">12/15에 말한 것</th><th style="width:10%">결과</th><th>실제로 한 일</th><th style="width:15%">진행률</th></tr></thead>
+<tbody>${sorted().map(x=>`<tr><td><b>${x.title}</b><br><span class="muted">${x.cat} · ~${x.due}</span></td><td>${x.promised||'<span class="muted">-</span>'}</td><td style="text-align:center"><span class="${K[x.kept][1]}">${K[x.kept][0]}</span></td><td>${x.done}${x.kept==="ng"||x.kept==="half"?`<br><span class="ng" style="font-weight:400;font-size:12px">왜: ${x.risk}</span>`:""}</td><td><div class="arrow"><s>${x.prev}%</s>→<span style="color:${LT[x.light][2]}">${x.pct}%</span></div>${pbar(x)}</td></tr>`).join("")}</tbody></table>
+<div class="sec">다음 주(12/29)에 하겠다고 말씀드리는 것</div>
+<table class="pv"><tbody>${ITEMS.filter(x=>x.next).map(x=>`<tr><td style="width:24%"><b>${x.title}</b></td><td>${x.next}</td><td style="width:22%" class="muted">다음 보고 때 ✓/✗ 확인</td></tr>`).join("")}</tbody></table>
+<div class="sec">의견</div><div class="memo grow">(보고 받는 분 의견)</div>${foot}</div>`}
+
+/* ---------- Q 결정 요청서 ---------- */
+function Q(){const A=asks();
+return `<div class="pg">${hd("결정 요청서")}
+<div class="muted" style="margin:-4px 0 8px">이번 주 결정이 필요한 ${A.length}건만 크게 모았습니다. ☐ 에 표시해 주시면 그대로 진행합니다.</div>
+${A.map((x,i)=>`<div class="dq"><div class="top"><b>${i+1}. ${x.title} <span class="muted">· ${x.cat} · 진행률 ${x.pct}%</span></b><span class="due">${x.askDue}까지</span></div><div class="body">
+<h3>Q. ${x.ask}</h3>
+<dl class="why"><dt>지금 상황</dt><dd>${x.sum}</dd><dt>문제</dt><dd>${x.risk}</dd><dt>안 정하면</dt><dd class="ng" style="font-weight:700">${x.late}</dd></dl>
+<div class="opts">${x.opts.split("/").map((o,k)=>`<div class="opt${k===x.rec?" rec":""}"><span class="bx"></span><div><b>${o.trim()}</b></div></div>`).join("")}</div></div></div>`).join("")}
+<div class="sec">나머지 업무 <i>결정 필요 없음 · 한 줄씩</i></div>
+<div class="rest grow">${sorted().filter(x=>!x.ask).map(x=>`<div>${tag(x)} <b>${x.title}</b> ${x.pct}% — ${x.sum}</div>`).join("")}</div>${foot}</div>`}
+
+/* ---------- R 대시보드 ---------- */
+function donut(p){const r=40,c=2*Math.PI*r;return `<svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="${r}" fill="none" stroke="#3d61a9" stroke-width="13"/><circle cx="56" cy="56" r="${r}" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 56 56)" stroke-linecap="round"/><text x="56" y="54" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">${p}%</text><text x="56" y="73" text-anchor="middle" fill="#fff" font-size="11" opacity=".8">평균 진행</text></svg>`}
+function R(){const D=[["12/22(화) 오늘",["보고서 제출"],1],["12/23(수)",[]],["12/24(목)",["🔴 ISO 결정 기한"]],["12/25(금)",["성탄절 휴무"]],["12/26(토)",["🎉 송년회","🟠 수발대장 협조 기한"]]];
+return `<div class="pg">
+<div class="band"><div>${donut(avg)}</div><div><div class="ttl"><small>주식회사 에쓰엔 관리팀 · 업무 중간 보고</small><b>이번 주 업무 대시보드</b><span class="pill">12/22 · 김도아 → 직속 차장</span></div>
+<div class="nums"><div><span>보고 업무</span><b>${ITEMS.length}</b></div><div><span>🟢 순조</span><b>${cnt("g")}</b></div><div><span>🟠 주의</span><b>${cnt("o")}</b></div><div><span>🔴 지연</span><b style="color:#ffb4b4">${cnt("r")}</b></div><div style="background:#ffd76a33"><span>🙋 결정 필요</span><b style="color:var(--y)">${asks().length}</b></div></div></div></div>
+<div class="sec">업무별 진행 <i>막대 = 일정, 진한 부분 = 진행률, 빨간 선 = 오늘</i></div>
+${sorted().map(x=>`<div class="lane"><div><b>${x.title}</b><div class="muted">${x.cat} · ~${x.due}</div></div><div class="tl"><i style="left:${x.s/AX*100}%;width:${(x.e-x.s)/AX*100}%"></i><i class="p" style="--c:${LT[x.light][2]};left:${x.s/AX*100}%;width:${(x.e-x.s)/AX*100*x.pct/100}%"></i><span class="td" style="left:${TODAY/AX*100}%"></span></div><div style="text-align:right"><b>${x.pct}%</b><br>${delta(x)}</div></div>`).join("")}
+<div class="sec">앞으로 5일 마감·일정</div>
+<div class="week">${D.map(([d,L,t])=>`<div class="${t?"today":""}"><b>${d}</b>${L.map(l=>`<span style="display:block">${l}</span>`).join("")}</div>`).join("")}</div>
+<div class="sec">결정 부탁드립니다</div>
+<div class="box" style="font-size:13px;line-height:1.9">${asks().map(x=>`<div><b style="color:var(--r)">${x.askDue}</b> · <b>${x.title}</b> — ${x.ask} <span class="muted">(${x.opts})</span></div>`).join("")}</div>
+<div class="sec">의견</div><div class="memo grow">(보고 받는 분 의견)</div>${foot}</div>`}
+
+/* ---------- S 메시지(카톡·메일) ---------- */
+function msgText(){const A=asks();return `[업무 중간 보고] 12/22 김도아
+
+■ 결론
+8건 중 5건 계획대로(끝남 1건 포함), 주의 2건, 지연 1건(ISO 갱신심사)
+
+■ 정해 주실 것 (${A.length}건)
+${A.map((x,i)=>`${i+1}) ${x.ask}\n   → ${x.askDue}까지 · ${x.opts}`).join("\n")}
+
+■ 이번 주 한 일
+${ITEMS.filter(x=>x.pct>x.prev).map(x=>`· ${x.title} ${x.prev}→${x.pct}%`).join("\n")}
+
+■ 다음 주
+${ITEMS.filter(x=>x.next).slice(0,4).map(x=>`· ${x.title}: ${x.next}`).join("\n")}
+
+자세한 내용은 첨부(A4 1장) 참고 부탁드립니다.`}
+function S(){return `<div class="note">보고서를 출력하지 않고 <b>카톡이나 메일 본문</b>으로 바로 보낼 수 있게 줄인 글입니다. [글 복사] 한 번이면 그대로 붙여 넣기. 저장한 보고 내용에서 자동으로 만듭니다.</div>
+<div class="msg"><div><div class="phone"><div class="bub">${esc(msgText())}</div><div class="time">오전 9:12</div></div></div>
+<div><div class="mail"><div class="h">받는 사람 <b>직속 차장</b><br>제목 <b>[업무 중간 보고] 12/22 · 결정 필요 ${asks().length}건</b></div>${esc(msgText()).replace(/\n/g,"<br>")}</div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" onclick="navigator.clipboard.writeText(msgText());this.textContent='✓ 복사했습니다'">📋 글 복사</button><button class="btn">📎 A4 PDF 함께 저장</button></div></div></div>`}
+
+/* ---------- T 묻고 답하기로 쓰기 ---------- */
+let step=0;const ans={};
+function T(){const x=ITEMS[step],a=ans[x.id]||(ans[x.id]={pct:x.pct,light:x.light,done:x.done,stuck:x.risk?"y":"n",risk:x.risk,ask:x.ask});
+return `<div class="note">입력 화면 시안입니다. 칸을 다 채우는 대신 <b>업무 하나씩 질문 4개</b>에 답하면 보고서(N~R 아무거나)가 만들어집니다. 주간업무일지 카드 내용이 미리 채워져 있어 고칠 것만 고칩니다.</div>
+<div class="wiz"><div class="steps">${ITEMS.map((y,i)=>`<span class="${i===step?"on":ans[y.id]?"dn":""}" onclick="step=${i};draw()">${i+1}. ${y.title}</span>`).join("")}</div>
+<div class="bd"><h2>${step+1} / ${ITEMS.length} · ${x.title}</h2><div class="sub">${x.cat} · 기한 ${x.due} · 지난 보고 ${x.prev}%</div>
+<div class="qa"><div class="q">① 지금 어디까지 왔나요? <small>지난 보고 ${x.prev}%</small></div><input type="range" min="0" max="100" step="5" value="${a.pct}" oninput="ans[${x.id}].pct=+this.value;this.nextElementSibling.textContent=this.value+'% (▲'+(this.value-${x.prev})+')'"><div style="font-weight:800;color:var(--n)">${a.pct}% (▲${a.pct-x.prev})</div></div>
+<div class="qa"><div class="q">② 지난 보고 이후 무엇을 했나요? <small>카드의 '한 일'을 가져왔습니다</small></div><textarea rows="2" oninput="ans[${x.id}].done=this.value">${esc(a.done)}</textarea>${x.promised?`<div class="hint">12/15에 "<b>${x.promised}</b>" 하겠다고 했습니다 → <span class="chips" style="display:inline-flex">${["지킴","일부","못 함"].map(c=>`<button type="button" class="${{ok:"지킴",half:"일부",ng:"못 함"}[x.kept]===c?"on":""}">${c}</button>`).join("")}</span></div>`:""}</div>
+<div class="qa"><div class="q">③ 막힌 것이 있나요?</div><div class="chips">${[["n","없음"],["y","있음"]].map(([k,t])=>`<button type="button" class="${a.stuck===k?"on":""}" onclick="ans[${x.id}].stuck='${k}';draw()">${t}</button>`).join("")}</div>${a.stuck==="y"?`<input type="text" style="margin-top:7px" value="${esc(a.risk)}" placeholder="무엇이 막혔나요?" oninput="ans[${x.id}].risk=this.value">`:""}</div>
+<div class="qa"><div class="q">④ 윗분이 정해 주셔야 할 것이 있나요? <small>있으면 결정 요청서에 들어갑니다</small></div><input type="text" value="${esc(a.ask)}" placeholder="비우면 '없음'" oninput="ans[${x.id}].ask=this.value">${a.ask?`<div class="hint">기한 <b>${x.askDue||"?"}</b> · 선택지 <b>${x.opts||"승인 / 보류"}</b></div>`:""}</div>
+</div>
+<div class="ft"><button class="btn" onclick="step=Math.max(0,step-1);draw()">‹ 이전</button><span style="flex:1"></span><span class="muted" style="align-self:center">상태는 자동: ${tag(x)}</span><button class="btn" onclick="step=Math.min(${ITEMS.length-1},step+1);draw()">건너뛰기</button><button class="btn pri" onclick="step=Math.min(${ITEMS.length-1},step+1);draw()">${step===ITEMS.length-1?"✓ 보고서 만들기":"다음 ›"}</button></div></div>
+<div class="prev"><b>미리 보기 한 줄</b> — ${tag(x)} <b>${x.title}</b> ${a.pct}% · ${esc(a.done)}${a.ask?` · <span class="ng">Q. ${esc(a.ask)}</span>`:""}</div>`}
+
+/* ---------- 탭 ---------- */
+const TABS=[["all","모아 보기"],["N","N 1분 요약"],["O","O 진행 보드"],["P","P 약속→실행"],["Q","Q 결정 요청서"],["R","R 대시보드"],["S","S 카톡·메일 글"],["T","T 묻고 답하며 쓰기"]];
+const DESC={N:"결론 한 줄 + 정해 주실 것 먼저, 나머지는 '잘 됨/걱정' 두 줄로",O:"가로 A4 칸반: 지연 · 주의 · 순조 · 끝남, 결정 필요한 카드엔 빨간 Q",P:"지난 보고에서 하겠다던 것을 했는지 ✓/✗, 진행률 40→60%",Q:"결정 필요한 건만 크게: 상황·문제·안 정하면·선택지 ☐",R:"근태 보고서와 같은 남색 띠 + 일정 막대 + 이번 주 마감",S:"출력 없이 카톡·메일 본문으로 보내는 짧은 글",T:"입력 화면: 업무마다 질문 4개에 답하면 끝"};
+const PAGE={N,O,P,Q,R,S,T};
+let pane=location.hash.slice(1)||"all";
+function draw(){
+  $("#sw").innerHTML=TABS.map(([k,t])=>`<button class="${pane===k?"on":""}" onclick="pane='${k}';draw();scrollTo(0,0)">${t}</button>`).join("");
+  if(pane==="all"){
+    $("#main").innerHTML=`<div class="grid">${"NOPQRST".split("").map(k=>{const land=k==="O",scr=k==="S"||k==="T";return `<div class="th" onclick="pane='${k}';draw();scrollTo(0,0)"><div class="sc${land?" land":""}${scr?" scr":""}">${scr?`<div>${PAGE[k]()}</div>`:PAGE[k]()}</div><p>${TABS.find(t=>t[0]===k)[1]}</p><small>${DESC[k]}</small></div>`}).join("")}</div>`;
+  } else $("#main").innerHTML=(pane==="S"||pane==="T"?"":`<div class="note">${DESC[pane]}</div>`)+PAGE[pane]();
+  document.querySelectorAll(".pg").forEach(fit);
+}
+// A4 한 장 꽉 채우기: 넘치면 줄이고, 모자라면 .grow 칸이 늘어 채운다
+function fit(pg){const W=pg.classList.contains("land")?1123:794,H=pg.classList.contains("land")?794:1123,g=pg.querySelector(".grow");let z=1;
+ for(let i=0;i<4;i++){pg.style.zoom=1;pg.style.width=(W/z)+"px";pg.style.height="auto";if(g)g.style.flex="none";const h=pg.scrollHeight;if(g)g.style.flex="";const nz=Math.min(1,H/h);if(Math.abs(nz-z)<.003){z=nz;break}z=nz}
+ pg.style.width=(W/z)+"px";pg.style.height=(H/z)+"px";pg.style.zoom=z}
+draw();
+</script>
+</body>
+</html>
