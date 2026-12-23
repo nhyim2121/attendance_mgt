@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>업무 중간 보고 시안 4 · 새 컨셉 (N~T)</title>
+<title>업무 중간 보고 시안 4 · 새 컨셉 (N~V)</title>
 <style>
 :root{--n:#0c3994;--n2:#e8eefb;--nt:#3d61a9;--bd:#d6dae2;--line:#e3e6ec;--mu:#6b7280;--g:#15803d;--g2:#e3f4e8;--o:#c2410c;--o2:#fdebdc;--r:#c8211f;--r2:#fde4e4;--k:#475569;--k2:#eef0f4;--y:#ffd76a}
 *{box-sizing:border-box}
@@ -103,6 +103,23 @@ table.pv td{border:1px solid #dde1e8;padding:7px 8px;vertical-align:top}
 .week div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;min-height:70px}.week div b{display:block;color:var(--n);font-size:12.5px;margin-bottom:3px}
 .week div.today{border-color:var(--r)}.week div.today b{color:var(--r)}
 
+
+/* R+O 합치기 */
+.band.sm{padding:12px 16px;gap:14px}.band.sm .ttl b{font-size:19px;margin:1px 0 6px}.band.sm .nums b{font-size:21px}
+.kb2{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.kb2 .col{background:#f5f7fa;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--c)}
+.kb2 .col h5{margin:2px 3px 1px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.kb2 .col h5 b{font-size:20px;color:var(--c)}
+.kb2 .card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12px}
+.kb2 .card .tt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.kb2 .card .tt b{font-size:13px}.kb2 .card .tt span{font-weight:800;white-space:nowrap}
+.kb2 .card .meta{color:var(--mu);font-size:11px;margin:1px 0 4px}
+.mtl{position:relative;height:12px;background:#f0f2f6;border-radius:4px;margin:3px 0 4px}
+.mtl i{position:absolute;top:2px;height:8px;border-radius:3px;background:#c9d4ea}.mtl i.p{background:var(--c)}
+.mtl .td{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--r)}
+.kb2 .card .q{margin-top:5px;background:#fff1f1;border-radius:6px;padding:3px 7px;color:var(--r);font-weight:700;font-size:11.5px}
+.kb2 .col.done .card{opacity:.75}
+.side3{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.dl{font-size:12.5px;line-height:1.75}.dl b.r{color:var(--r)}
 /* S 메시지 */
 .msg{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .phone{background:#b2c7d9;border-radius:22px;padding:18px 14px;min-height:560px}
@@ -131,7 +148,7 @@ table.pv td{border:1px solid #dde1e8;padding:7px 8px;vertical-align:top}
 </head>
 <body>
 <header class="top">
-  <h1>업무 중간 보고 시안 4 · 새 컨셉 (N~T)</h1>
+  <h1>업무 중간 보고 시안 4 · 새 컨셉 (N~V)</h1>
   <p>지금 사이트 화면은 시안 3-I(종합표·일정표·업무별 한 장)입니다. 겹치지 않게 새로 그렸고, 예시는 같은 업무 8건(12/22 보고)입니다. N~R은 A4 한 장에 자동으로 맞춥니다.</p>
   <div class="sw" id="sw"></div>
 </header>
@@ -235,6 +252,29 @@ ${sorted().map(x=>`<div class="lane"><div><b>${x.title}</b><div class="muted">${
 <div class="box" style="font-size:13px;line-height:1.9">${asks().map(x=>`<div><b style="color:var(--r)">${x.askDue}</b> · <b>${x.title}</b> — ${x.ask} <span class="muted">(${x.opts})</span></div>`).join("")}</div>
 <div class="sec">의견</div><div class="memo grow">(보고 받는 분 의견)</div>${foot}</div>`}
 
+
+/* ---------- U·V 대시보드 + 진행 보드 ---------- */
+const COLS=[["r","🔴 지연"],["o","🟠 주의"],["g","🟢 순조"],["done","✅ 끝남"]];
+const AXL=`<div class="muted" style="display:flex;justify-content:space-between;font-size:10.5px;margin:-2px 2px 0"><span>12/1</span><span style="color:var(--r)">오늘 12/22</span><span>1/31</span></div>`;
+const mtl=(x)=>`<div class="mtl" style="--c:${LT[x.light][2]}"><i style="left:${x.s/AX*100}%;width:${(x.e-x.s)/AX*100}%"></i><i class="p" style="left:${x.s/AX*100}%;width:${(x.e-x.s)/AX*100*x.pct/100}%"></i><span class="td" style="left:${TODAY/AX*100}%"></span></div>`;
+const card2=(x,full)=>`<div class="card"><div class="tt"><b>${x.title}</b><span style="color:${LT[x.light][2]}">${x.pct}%</span></div><div class="meta">${x.cat} · ~${x.due} · ${x.pct>x.prev?`<span class="up">▲${x.pct-x.prev}</span>`:"그대로"}</div>${mtl(x)}<div>${x.sum}</div>${full&&x.next?`<div class="muted" style="margin-top:2px">→ ${x.next}</div>`:""}${x.ask?`<div class="q">Q. ${x.ask} · ${x.askDue}까지</div>`:""}</div>`;
+const band2=(sm)=>`<div class="band${sm?" sm":""}"><div>${donut(avg)}</div><div><div class="ttl"><small>주식회사 에쓰엔 관리팀 · 업무 중간 보고</small><b>이번 주 업무 대시보드</b><span class="pill">12/22(화) · 김도아 → 직속 차장 · 지난 보고 12/15 이후</span></div>
+<div class="nums"><div><span>보고 업무</span><b>${ITEMS.length}</b></div><div><span>🟢 순조</span><b>${cnt("g")}</b></div><div><span>🟠 주의</span><b>${cnt("o")}</b></div><div><span>🔴 지연</span><b style="color:#ffb4b4">${cnt("r")}</b></div><div style="background:#ffd76a33"><span>🙋 결정 필요</span><b style="color:var(--y)">${asks().length}</b></div></div></div></div>`;
+const board2=(full)=>`<div class="kb2">${COLS.map(([k,t])=>{const L=ITEMS.filter(x=>x.light===k);return `<div class="col${k==="done"?" done":""}" style="--c:${LT[k][2]}"><h5>${t}<b>${L.length}</b></h5>${L.map(x=>card2(x,full)).join("")}</div>`}).join("")}</div>`;
+const D5=[["12/22(화)","보고서 제출 · 오늘"],["12/24(목)","🔴 ISO 심사기관 결정 기한"],["12/25(금)","성탄절 휴무"],["12/26(토)","🎉 송년회 · 🟠 수발대장 협조 기한"],["12/29(화)","정부지원사업 자부담 결정 · 다음 보고"]];
+function U(){return `<div class="pg land">${band2(1)}
+<div class="sec">진행 보드 <i>칸 = 상태 · 카드 막대 = 일정(진한 부분 진행률, 빨간 선 오늘) · 빨간 Q = 결정 필요</i></div>
+${board2(1)}
+<div class="side3 grow" style="grid-template-columns:1.3fr 1fr 1fr"><div><div class="sec">결정 부탁드립니다 <i>기한 빠른 순</i></div><div class="box dl">${asks().map(x=>`<div><b class="r">${x.askDue}</b> <b>${x.title}</b> — ${x.ask}</div>`).join("")}</div></div>
+<div><div class="sec">앞으로 마감·일정</div><div class="box dl">${D5.map(([d,t])=>`<div><b style="color:var(--n);display:inline-block;width:70px">${d}</b>${t}</div>`).join("")}</div></div>
+<div style="display:flex;flex-direction:column"><div class="sec">의견</div><div class="memo" style="flex:1">(보고 받는 분 의견)</div></div></div>
+${foot}</div>`}
+function V(){return `<div class="pg">${band2(0)}
+<div class="sec">진행 보드 <i>카드 막대 = 일정 · 빨간 선 = 오늘(12/22)</i></div>
+${board2(0)}
+<div class="side3"><div><div class="sec">결정 부탁드립니다 <i>기한 빠른 순</i></div><div class="box dl">${asks().map(x=>`<div><b class="r">${x.askDue}</b> <b>${x.title}</b><br>${x.ask} <span class="muted">(${x.opts})</span></div>`).join("")}</div></div>
+<div><div class="sec">앞으로 마감·일정</div><div class="box dl">${D5.map(([d,t])=>`<div><b style="color:var(--n);display:inline-block;width:70px">${d}</b>${t}</div>`).join("")}</div></div></div>
+<div class="sec">의견</div><div class="memo grow">(보고 받는 분 의견)</div>${foot}</div>`}
 /* ---------- S 메시지(카톡·메일) ---------- */
 function msgText(){const A=asks();return `[업무 중간 보고] 12/22 김도아
 
@@ -271,14 +311,14 @@ return `<div class="note">입력 화면 시안입니다. 칸을 다 채우는 �
 <div class="prev"><b>미리 보기 한 줄</b> — ${tag(x)} <b>${x.title}</b> ${a.pct}% · ${esc(a.done)}${a.ask?` · <span class="ng">Q. ${esc(a.ask)}</span>`:""}</div>`}
 
 /* ---------- 탭 ---------- */
-const TABS=[["all","모아 보기"],["N","N 1분 요약"],["O","O 진행 보드"],["P","P 약속→실행"],["Q","Q 결정 요청서"],["R","R 대시보드"],["S","S 카톡·메일 글"],["T","T 묻고 답하며 쓰기"]];
-const DESC={N:"결론 한 줄 + 정해 주실 것 먼저, 나머지는 '잘 됨/걱정' 두 줄로",O:"가로 A4 칸반: 지연 · 주의 · 순조 · 끝남, 결정 필요한 카드엔 빨간 Q",P:"지난 보고에서 하겠다던 것을 했는지 ✓/✗, 진행률 40→60%",Q:"결정 필요한 건만 크게: 상황·문제·안 정하면·선택지 ☐",R:"근태 보고서와 같은 남색 띠 + 일정 막대 + 이번 주 마감",S:"출력 없이 카톡·메일 본문으로 보내는 짧은 글",T:"입력 화면: 업무마다 질문 4개에 답하면 끝"};
-const PAGE={N,O,P,Q,R,S,T};
+const TABS=[["all","모아 보기"],["U","★ U 대시보드+보드 (가로)"],["V","★ V 대시보드+보드 (세로)"],["N","N 1분 요약"],["O","O 진행 보드"],["P","P 약속→실행"],["Q","Q 결정 요청서"],["R","R 대시보드"],["S","S 카톡·메일 글"],["T","T 묻고 답하며 쓰기"]];
+const DESC={U:"R 대시보드 띠 + O 진행 보드를 가로 A4 한 장에: 칸은 상태, 카드마다 일정 막대·진행률·결정 Q",V:"세로 A4: 위 남색 띠 → 상태별 보드(카드에 일정 막대) → 결정 요청·앞으로 마감 → 의견",N:"결론 한 줄 + 정해 주실 것 먼저, 나머지는 '잘 됨/걱정' 두 줄로",O:"가로 A4 칸반: 지연 · 주의 · 순조 · 끝남, 결정 필요한 카드엔 빨간 Q",P:"지난 보고에서 하겠다던 것을 했는지 ✓/✗, 진행률 40→60%",Q:"결정 필요한 건만 크게: 상황·문제·안 정하면·선택지 ☐",R:"근태 보고서와 같은 남색 띠 + 일정 막대 + 이번 주 마감",S:"출력 없이 카톡·메일 본문으로 보내는 짧은 글",T:"입력 화면: 업무마다 질문 4개에 답하면 끝"};
+const PAGE={U,V,N,O,P,Q,R,S,T};
 let pane=location.hash.slice(1)||"all";
 function draw(){
   $("#sw").innerHTML=TABS.map(([k,t])=>`<button class="${pane===k?"on":""}" onclick="pane='${k}';draw();scrollTo(0,0)">${t}</button>`).join("");
   if(pane==="all"){
-    $("#main").innerHTML=`<div class="grid">${"NOPQRST".split("").map(k=>{const land=k==="O",scr=k==="S"||k==="T";return `<div class="th" onclick="pane='${k}';draw();scrollTo(0,0)"><div class="sc${land?" land":""}${scr?" scr":""}">${scr?`<div>${PAGE[k]()}</div>`:PAGE[k]()}</div><p>${TABS.find(t=>t[0]===k)[1]}</p><small>${DESC[k]}</small></div>`}).join("")}</div>`;
+    $("#main").innerHTML=`<div class="grid">${"UVNOPQRST".split("").map(k=>{const land=k==="O"||k==="U",scr=k==="S"||k==="T";return `<div class="th" onclick="pane='${k}';draw();scrollTo(0,0)"><div class="sc${land?" land":""}${scr?" scr":""}">${scr?`<div>${PAGE[k]()}</div>`:PAGE[k]()}</div><p>${TABS.find(t=>t[0]===k)[1]}</p><small>${DESC[k]}</small></div>`}).join("")}</div>`;
   } else $("#main").innerHTML=(pane==="S"||pane==="T"?"":`<div class="note">${DESC[pane]}</div>`)+PAGE[pane]();
   document.querySelectorAll(".pg").forEach(fit);
 }
