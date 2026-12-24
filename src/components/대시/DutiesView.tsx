@@ -9,7 +9,7 @@ import { emojiOf, menuOf } from "@/lib/대시/menu";
 
 const CYCLE_TONE: Record<string, string> = { 매일: "#be123c", 매주: "#c2410c", 매월: "#b45309", 분기: "#0e7490", 반기: "#0c3994", 매년: "#4338ca", "2년마다": "#4338ca", "3년마다": "#4338ca" };
 
-export default async function DutiesView({ area }: { area: DutyArea }) {
+export default async function DutiesView({ area, top, title, buttons }: { area: DutyArea; top?: React.ReactNode; title?: string; buttons?: React.ReactNode }) {
   const m = menuOf(area);
   const groups = DUTIES[area];
   // 묶음이 가리키는 대장은 다른 영역 것일 수 있다 (예: 총무 3번 → 보안전산)
@@ -20,7 +20,9 @@ export default async function DutiesView({ area }: { area: DutyArea }) {
   return (
     <div className="ud">
       <PageHead href={DUTY_HREF[area]}
-        desc={<>{m.label} 업무를 {groups.length}개 묶음으로 나눴습니다. 묶음마다 하는 일·주기와 기록할 대장이 있습니다. 반복 업무는 <Link href={bookHref(routine)}>{routine.title}</Link> 대장에 다음 예정일을 적어 두면 대시보드에 기한으로 뜹니다.</>} />
+        {...(title ? { title } : {})}
+        desc={<>{m.label} 업무를 {groups.length}개 묶음으로 나눴습니다. 묶음마다 하는 일·주기와 기록할 대장이 있습니다. 반복 업무는 <Link href={bookHref(routine)}>{routine.title}</Link> 대장에 다음 예정일을 적어 두면 대시보드에 기한으로 뜹니다.</>}>{buttons}</PageHead>
+      {top}
       <div className="u-grid">
         {groups.map((g) => (
           <Win key={g.no} en={g.no} ko={`${g.emoji} ${g.name}`} className="s6">

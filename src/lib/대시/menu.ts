@@ -258,7 +258,9 @@ const welGroup = (): MenuGroup => ({ label: "복리후생", home: "/ga/welfare",
  *  만들 화면 + 업무분장의 세부 업무·법정 주기를 보인다. 다른 메뉴의 화면은 ?from=ehs로 걸어 위쪽 메뉴 위치가 바뀌지 않게 한다. */
 const EHS_PLAN: Record<string, [screens: string[], extra: MenuItem[]]> = {
   "4-1": [["선임 현황 (책임자·관리감독자·담당자, 보수교육 만기)", "중대재해처벌법 반기 이행 점검표"],
-    [{ href: "/hr/tech/roles?from=ehs", label: "선임 현황 (인사관리)", desc: "인사관리 › 기술자·자격증의 자리별 담당·신고·교육 만기" }]],
+    [{ href: "/ehs/system", label: "사람별 현황 (임시)", desc: "재직자 × 정기교육 시간 · 건강진단 · 보호구, 빠진 것 있는 사람" },
+      { href: "/ehs/report", label: "이행 보고 (경영책임자)", desc: "중처법 시행령 제4조 반기 점검 보고 (A4)" },
+      { href: "/hr/tech/roles?from=ehs", label: "선임 현황 (인사관리)", desc: "인사관리 › 기술자·자격증의 자리별 담당·신고·교육 만기" }]],
   "4-2": [["교육 계획·이수 현황 (사람 × 반기 시간)", "미이수자 알림", "교육일지·서명 보관"],
     [{ href: "/hr/training/record?from=ehs", label: "교육 기록·결과 보고서", desc: "인사·노무 › 교육훈련 화면 (교육 실시 대장)" }]],
   "4-3": [["유해·위험요인 목록", "개선 조치 추적 (기한·사진·완료)", "평가 회차·근로자 참여 기록"], []],
@@ -274,7 +276,9 @@ const EHS_PLAN: Record<string, [screens: string[], extra: MenuItem[]]> = {
 const EHS_GROUPS: MenuGroup[] = DUTIES.ehs.filter((g) => g.no.startsWith("4-")).map((g, i) => {
   const id = `ehs-${i + 1}`, [plan, extra] = EHS_PLAN[g.no] ?? [[], []];
   SOON[id] = { section: "ehs", title: g.name, plan, tasks: g.duties, desc: `${g.no} · ${g.desc}` };
-  return { label: g.name, home: `/soon/${id}`, items: [soonItem(id), ...extra] };
+  // 화면이 생긴 묶음은 그 화면이 첫 화면 (4-1 관리체계 = 사람별 현황, 임시)
+  const real = extra.find((x) => x.href.startsWith("/ehs/"));
+  return { label: g.name, home: real ? real.href : `/soon/${id}`, items: real ? [real, ...extra.filter((x) => x !== real), soonItem(id)] : [soonItem(id), ...extra] };
 });
 
 const FULL: MenuArea[] = [
@@ -316,9 +320,17 @@ const FULL: MenuArea[] = [
   },
   { ...MENU[0], no: "03", label: "인사·노무" },
   {
-    key: "ehs", no: "04", label: "산업안전보건", en: "SAFETY", color: "#c2410c", desc: "안전교육·점검·건강관리 (업무 구분 10개)", dash: "/ehs/duties", adminOnly: true,
-    // 2026-12-24 업무 구분 10개 (duties.ts EHS 4-1~4-10). 첫 화면(대시보드)은 시안 고르는 중이라 업무 구분 화면으로
-    groups: [{ ...dutyGroup("ehs"), label: "업무 구분" }, ...EHS_GROUPS],
+    key: "ehs", no: "04", label: "산업안전보건", en: "SAFETY", color: "#c2410c", desc: "안전교육·점검·건강관리 (업무 구분 10개)", dash: "/ehs", adminOnly: true,
+    // 2026-12-24 업무 구분 10개 (duties.ts EHS 4-1~4-10) + 대시보드(D 현황판 · E 10칸 · A 연간 일정판) · 업무 구분에 할 일(G)·보고(H)
+    groups: [
+      { label: "대시보드", items: [{ href: "/ehs", label: "대시보드", desc: "안전 현황판(무재해·오늘 점검) · 업무 구분 10칸 · 연간 일정판(등록·수정·삭제, 달별 타임라인)", exact: true }] },
+      { label: "업무 구분", home: "/ehs/duties", items: [
+        { href: "/ehs/duties", label: "업무 구분 · 할 일", desc: "매일·매주·매월·반기·매년 법정 할 일 체크, 위반 우려·법령 개정 표시, 업무 구분 10개의 하는 일·주기" },
+        { href: "/ehs/report", label: "이행 보고 (경영책임자)", desc: "중대재해처벌법 시행령 제4조 9개 의무 반기 점검 → A4 한 장 인쇄·PDF 저장" },
+        book(ROUTINE_BOOK.ehs),
+      ] },
+      ...EHS_GROUPS,
+    ],
   },
   {
     key: "env", no: "05", label: "환경관리", en: "ENVIRONMENT", color: "#15803d", desc: "대기·수질·폐기물·인허가", dash: book("wastewater").href, adminOnly: true,
@@ -342,7 +354,7 @@ const FULL: MenuArea[] = [
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
 const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "문서관리", "자산관리", "차량관리", "복리후생"],
-  ehs: ["업무 구분", ...EHS_GROUPS.map((g) => g.label)], // 2026-12-24 산업안전보건 업무 구분 10개
+  ehs: ["대시보드", "업무 구분", ...EHS_GROUPS.map((g) => g.label)], // 2026-12-24 산업안전보건 업무 구분 10개
   misc: ["업무 기록"] }; // 2026-12-22: 내 업무 › 업무 기록(업무 중간 보고 포함) 다시 보이게
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {
@@ -389,7 +401,7 @@ const EMOJI: Record<string, string> = {
   "/attendance": "⏰", "/daily": "📅", "/person": "🙋", "/calendar": "🗓️", "/hours": "📊", "/week52": "⏱️", "/monthly": "🧮",
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
-  "/ga/mail": "📨", "/ga/post": "📮", "/ga/fax": "📠", "/ga/docs": "🗂️", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
+  "/ga/mail": "📨", "/ga/post": "📮", "/ga/fax": "📠", "/ga/docs": "🗂️", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ehs": "🦺", "/ehs/report": "📑", "/ehs/system": "👥", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
   "/misc/weekly": "📓", "/misc/midrep": "📑", "/misc/coop": "🤝", "/misc/share": "📊", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",
