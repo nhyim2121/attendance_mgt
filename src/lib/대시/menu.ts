@@ -2,7 +2,7 @@
  *  대장은 books.ts에서 가져오고, 아래 GA_GROUPS에 없는 총무 대장은 '그 밖' 묶음에 들어간다. */
 import { type Area, bookHref, BOOKS, booksIn } from "../대장/books";
 import { IT_DUTIES } from "../보안전산/duties";
-import { DUTY_HREF, type DutyArea, ROUTINE_BOOK } from "./duties";
+import { type Duty, DUTIES, DUTY_HREF, type DutyArea, ROUTINE_BOOK } from "./duties";
 
 export interface MenuItem { href: string; label: string; desc?: string; also?: string[]; exact?: boolean; admin?: boolean }
 export interface MenuGroup { label: string; items: MenuItem[]; /** 대시보드가 없을 때 묶음을 누르면 바로 여는 화면 */ home?: string }
@@ -205,7 +205,7 @@ export const menuOf = (key: string) => MENU.find((a) => a.key === key)!;
  * 위쪽 1줄 = 업무분장 대분류 01~06 + 오른쪽 끝 '내 업무'. 화면 주소·권한은 그대로, 메뉴 자리만 옮긴다.
  * 보안전산 → 01 총무 안 '보안·전산' 묶음, 인증·지원사업 → 06, 환경안전보건 → 04(안전·보건)·05(폐수),
  * 02 회계·재무처럼 화면이 없는 것은 '첫 사용' 빈 화면(/soon/아이디)으로. */
-export interface Soon { section: string; title: string; plan: string[] }
+export interface Soon { section: string; title: string; plan: string[]; tasks?: Duty[]; desc?: string }
 export const SOON: Record<string, Soon> = {
   "ga-docs": { section: "ga", title: "규정·직인·명함", plan: ["문서 보존·폐기, 직인 날인 대장", "각종 규정 (제정·개정 이력, 최신본)", "명함 신청·발주, 인장 관리"] },
   "ga-welfare": { section: "ga", title: "경조사·선물·휴게실", plan: ["경조사 (대상·지원금·화환)", "임직원 선물 (명절·기념일, 수령 확인)", "휴게실·복지공간 (비치품·점검)"] },
@@ -219,8 +219,6 @@ export const SOON: Record<string, Soon> = {
   "fin-acct": { section: "fin", title: "회계", plan: ["전표·증빙 보관", "법인카드 사용 내역 확인", "거래처 미수·미지급"] },
   "fin-close": { section: "fin", title: "결산", plan: ["월 결산 일정·체크리스트", "연 결산·감사 준비 자료"] },
   "fin-tax": { section: "fin", title: "세무", plan: ["부가세·원천세 신고 일정", "세금계산서 발행·수취 확인", "법인세·지방세 납부"] },
-  "ehs-edu": { section: "ehs", title: "법정 안전보건교육", plan: ["정기·채용 시·작업내용 변경 시 교육 계획", "관리감독자 교육 이수", "교육 기록은 인사·노무 › 교육훈련과 같이 씀"] },
-  "ehs-risk": { section: "ehs", title: "위험성평가", plan: ["정기·수시 위험성평가 일정", "유해·위험요인 목록과 개선 조치", "근로자 참여·공유 기록"] },
   "env-air": { section: "env", title: "대기", plan: ["배출시설 자가측정 일정·결과", "방지시설 운영일지"] },
   "env-waste": { section: "env", title: "폐기물", plan: ["폐기물 처리 실적 (올바로)", "위탁 업체 계약·허가 만기"] },
   "env-permit": { section: "env", title: "인허가", plan: ["배출시설 설치 허가·신고 사항", "변경 신고·만기 일정"] },
@@ -255,6 +253,29 @@ const welGroup = (): MenuGroup => ({ label: "복리후생", home: "/ga/welfare",
   { href: "/ga/welfare/dorm", label: "기숙사·사택", desc: "호실·침대 배치도, 빈 침대, 계약 만료, 월세·관리비", also: ["/ga/b/dorm"] },
   soonItem("ga-gift"), soonItem("ga-perk"),
 ] });
+
+/** 04 산업안전보건 업무 구분 10개 → 메뉴 묶음 (2026-12-24). 아직 화면이 없어 묶음마다 '첫 사용' 화면(/soon/ehs-1~10)에
+ *  만들 화면 + 업무분장의 세부 업무·법정 주기를 보인다. 다른 메뉴의 화면은 ?from=ehs로 걸어 위쪽 메뉴 위치가 바뀌지 않게 한다. */
+const EHS_PLAN: Record<string, [screens: string[], extra: MenuItem[]]> = {
+  "4-1": [["선임 현황 (책임자·관리감독자·담당자, 보수교육 만기)", "중대재해처벌법 반기 이행 점검표"],
+    [{ href: "/hr/tech/roles?from=ehs", label: "선임 현황 (인사관리)", desc: "인사관리 › 기술자·자격증의 자리별 담당·신고·교육 만기" }]],
+  "4-2": [["교육 계획·이수 현황 (사람 × 반기 시간)", "미이수자 알림", "교육일지·서명 보관"],
+    [{ href: "/hr/training/record?from=ehs", label: "교육 기록·결과 보고서", desc: "인사·노무 › 교육훈련 화면 (교육 실시 대장)" }]],
+  "4-3": [["유해·위험요인 목록", "개선 조치 추적 (기한·사진·완료)", "평가 회차·근로자 참여 기록"], []],
+  "4-4": [["조사 회차·다음 조사 연도", "증상조사 결과·개선 대상 작업"], []],
+  "4-5": [["직원별 검진 대상·수검 여부·다음 연도", "미수검자 안내", "사후관리 (요관찰·유소견)"], [book("checkup")]],
+  "4-6": [["화학물질 목록 (MSDS 파일·개정일)", "작업환경측정 결과"], []],
+  "4-7": [["설비 목록·안전검사 만기", "작업 전 점검표 (휴대폰 체크)", "소방·전기 점검 기록"], [book("inspections")]],
+  "4-8": [["재해·아차사고 기록", "산업재해조사표 기한", "무재해 일수"], [book("injuries")]],
+  "4-9": [["월별 방문 보고서 보관", "지적사항 → 조치 → 확인", "위탁 계약 기간"], []],
+  "4-10": [["총무 › 복리후생의 보호구·피복 관리를 같이 씀"],
+    [{ href: "/ga/ppe?from=ehs", label: "보호구·피복 관리", desc: "총무 › 복리후생: 지급 현황·직원 현황표, 지급·교체·반납" }]],
+};
+const EHS_GROUPS: MenuGroup[] = DUTIES.ehs.filter((g) => g.no.startsWith("4-")).map((g, i) => {
+  const id = `ehs-${i + 1}`, [plan, extra] = EHS_PLAN[g.no] ?? [[], []];
+  SOON[id] = { section: "ehs", title: g.name, plan, tasks: g.duties, desc: `${g.no} · ${g.desc}` };
+  return { label: g.name, home: `/soon/${id}`, items: [soonItem(id), ...extra] };
+});
 
 const FULL: MenuArea[] = [
   {
@@ -295,14 +316,9 @@ const FULL: MenuArea[] = [
   },
   { ...MENU[0], no: "03", label: "인사·노무" },
   {
-    key: "ehs", no: "04", label: "산업안전보건", en: "SAFETY", color: "#c2410c", desc: "안전교육·점검·건강관리", dash: "/ehs", adminOnly: true,
-    groups: [
-      dutyGroup("ehs"),
-      { label: "안전교육", items: [soonItem("ehs-edu"), { href: "/hr/training/record", label: "교육 기록·결과 보고서", desc: "인사·노무 › 교육훈련 화면 (교육 실시 대장)" }], home: "/soon/ehs-edu" },
-      { label: "점검", items: [book("inspections"), soonItem("ehs-risk")] },
-      { label: "건강관리", items: [book("checkup")] },
-      { label: "사고", items: [book("injuries")] },
-    ],
+    key: "ehs", no: "04", label: "산업안전보건", en: "SAFETY", color: "#c2410c", desc: "안전교육·점검·건강관리 (업무 구분 10개)", dash: "/ehs/duties", adminOnly: true,
+    // 2026-12-24 업무 구분 10개 (duties.ts EHS 4-1~4-10). 첫 화면(대시보드)은 시안 고르는 중이라 업무 구분 화면으로
+    groups: [{ ...dutyGroup("ehs"), label: "업무 구분" }, ...EHS_GROUPS],
   },
   {
     key: "env", no: "05", label: "환경관리", en: "ENVIRONMENT", color: "#15803d", desc: "대기·수질·폐기물·인허가", dash: book("wastewater").href, adminOnly: true,
@@ -326,6 +342,7 @@ const FULL: MenuArea[] = [
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
 const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "문서관리", "자산관리", "차량관리", "복리후생"],
+  ehs: ["업무 구분", ...EHS_GROUPS.map((g) => g.label)], // 2026-12-24 산업안전보건 업무 구분 10개
   misc: ["업무 기록"] }; // 2026-12-22: 내 업무 › 업무 기록(업무 중간 보고 포함) 다시 보이게
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
 function reset(s: MenuArea, g: MenuGroup, gi: number): MenuGroup {

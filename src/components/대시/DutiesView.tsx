@@ -7,7 +7,7 @@ import { bookStats } from "@/lib/대시/data";
 import { DUTIES, DUTY_HREF, type DutyArea, ROUTINE_BOOK } from "@/lib/대시/duties";
 import { emojiOf, menuOf } from "@/lib/대시/menu";
 
-const CYCLE_TONE: Record<string, string> = { 매일: "#be123c", 매주: "#c2410c", 매월: "#b45309", 분기: "#0e7490", 반기: "#0c3994", 매년: "#4338ca" };
+const CYCLE_TONE: Record<string, string> = { 매일: "#be123c", 매주: "#c2410c", 매월: "#b45309", 분기: "#0e7490", 반기: "#0c3994", 매년: "#4338ca", "2년마다": "#4338ca", "3년마다": "#4338ca" };
 
 export default async function DutiesView({ area }: { area: DutyArea }) {
   const m = menuOf(area);

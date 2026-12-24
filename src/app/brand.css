@@ -155,3 +155,10 @@
   background: #3182f6; color: #fff !important; font-weight: 700; font-size: 15px; text-decoration: none; margin-top: 4px; }
 .fu-btn:hover { background: #1b64da; }
 .fu-btn:focus-visible { outline: 3px solid #a9c8fb; outline-offset: 2px; }
+/* 첫 사용 화면의 하는 일·법정 주기 표 (2026-12-24, 산업안전보건 업무 구분) */
+.fu-tasks { width: 100%; max-width: 620px; border-collapse: collapse; font-size: 14px; text-align: left; margin: 4px 0; }
+.fu-tasks caption { text-align: left; font-weight: 700; color: #333d4b; font-size: 14px; padding-bottom: 6px; }
+.fu-tasks th { font-size: 12.5px; color: #8b95a1; font-weight: 600; padding: 6px 10px; border-bottom: 1px solid #e5e8eb; }
+.fu-tasks td { padding: 8px 10px; border-bottom: 1px solid #f2f4f6; color: #333d4b; vertical-align: top; }
+.fu-tasks td small { display: block; color: #8b95a1; font-size: 12.5px; margin-top: 2px; }
+.fu-tasks td.cy { white-space: nowrap; font-weight: 700; color: #c2410c; width: 1%; }

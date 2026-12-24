@@ -28,7 +28,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <path d="M6.5 3.5h11a1 1 0 0 1 1 1v15.2a.5.5 0 0 1-.8.4L12 16l-5.7 4.1a.5.5 0 0 1-.8-.4V4.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
         </svg>
         <strong>아직 {s.title} 화면이 없어요</strong>
+        {s.desc && <p className="fu-note" style={{ marginTop: -4 }}>{s.desc}</p>}
         <ul className="fu-plan">{s.plan.map((x) => <li key={x}>{x}</li>)}</ul>
+        {s.tasks && s.tasks.length > 0 && (
+          <table className="fu-tasks">
+            <caption>하는 일 · 법정 주기</caption>
+            <thead><tr><th>하는 일</th><th>주기</th></tr></thead>
+            <tbody>{s.tasks.map((d) => (
+              <tr key={d.task}><td>{d.task}{d.note && <small>{d.note}</small>}</td><td className="cy">{d.cycle}</td></tr>
+            ))}</tbody>
+          </table>
+        )}
         <p className="fu-note">쓰시던 엑셀·양식을 주시면 그 칸에 맞춰 만들어 드려요</p>
         <Link href={back} className="fu-btn">{own ? "다른 업무" : sec.label} 둘러보기</Link>
       </section>
