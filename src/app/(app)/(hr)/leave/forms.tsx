@@ -22,6 +22,10 @@ export function VacationForm({ names, types, rangeTypes, today }: {
   const [start, setStart] = useState(today);
   const [reason, setReason] = useState("개인사정"); // 공가 말고는 '개인사정'
   const [times, setTimes] = useState<[string, string]>(["", ""]);
+  // 반차·반반차와 외출을 한 번에 (2026-12-24, 고르지 않아도 됨)
+  const [withOut, setWithOut] = useState(false);
+  const [outTimes, setOutTimes] = useState<[string, string]>(["", ""]);
+  const half = type === "반차" || type === "반반차";
   const range = rangeTypes.includes(type);
   const timed = !range;
   return (
@@ -35,7 +39,7 @@ export function VacationForm({ names, types, rangeTypes, today }: {
           </select>
         </label>
         <label className="field">유형
-          <select name="type" value={type} onChange={(e) => { const t = e.target.value; setReason((r) => (r === "" || r === (type === "공가" ? "" : "개인사정") ? (t === "공가" ? "" : "개인사정") : r)); setType(t); setTimes(["", ""]); }}>
+          <select name="type" value={type} onChange={(e) => { const t = e.target.value; setReason((r) => (r === "" || r === (type === "공가" ? "" : "개인사정") ? (t === "공가" ? "" : "개인사정") : r)); setType(t); setTimes(["", ""]); setWithOut(false); setOutTimes(["", ""]); }}>
             {types.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
@@ -55,6 +59,22 @@ export function VacationForm({ names, types, rangeTypes, today }: {
           </>
         )}
       </div>
+      {half && (
+        <div className="row end">
+          <label className="row" style={{ gap: 6 }}>
+            <input type="checkbox" name="withOuting" checked={withOut} onChange={(e) => setWithOut(e.target.checked)} />외출도 함께
+          </label>
+          {withOut && (
+            <>
+              <label className="field">외출 시작<input type="text" name="outStart" placeholder="13:00" size={6} required value={outTimes[0]}
+                onChange={(e) => setOutTimes([e.target.value, outTimes[1]])} /></label>
+              <label className="field">외출 종료<input type="text" name="outEnd" placeholder="13:30" size={6} required value={outTimes[1]}
+                onChange={(e) => setOutTimes([outTimes[0], e.target.value])} /></label>
+              <span className="caption">{type}와 따로 외출 시간만큼 더 뺍니다 (4시간 미만, {type} 시간과 겹치지 않게).</span>
+            </>
+          )}
+        </div>
+      )}
       <div className="row end">
         <label className="field" style={{ flex: 2, minWidth: 220 }}>사유<input type="text" name="reason" placeholder="개인사정, 병원 등" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
         <label className="field" style={{ flex: 1, minWidth: 160 }}>비고<input type="text" name="note" placeholder="하이웍스 결재번호 등" /></label>

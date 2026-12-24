@@ -86,18 +86,20 @@ function LeaveEditor({ name, join, init, env, off, pending, title, label, onSave
   const shownTypes = young ? types.filter((t) => t !== "연차") : types;
   const [reason, setReason] = useState(init.reason);
   const [days, setDays] = useState(init.days);
-  const range = ranges.includes(type), out = type === "외출";
+  // 반차·반반차와 외출을 한 번에 (2026-12-24, 고르지 않아도 됨)
+  const [outH, setOutH] = useState(0);
+  const range = ranges.includes(type), out = type === "외출", half = type in FIXED;
   const step = out ? 0.5 / hoursPerDay : 1;
   const end = range ? nthWorkday(start, days, off) : start;
   const changeType = (t: string) => {
-    setType(t); onDirty();
+    setType(t); onDirty(); setOutH(0);
     // 사유를 손대지 않았으면 종류에 맞춰 바꾼다
     setReason((r) => (r === "" || r === defaultReason(type) ? defaultReason(t) : r));
     if (t === "외출") setDays((d) => (d > 0 && d < 4 / hoursPerDay ? d : 1 / hoursPerDay));
     else if (ranges.includes(t)) setDays((d) => (d >= 1 ? Math.round(d) : 1));
   };
   return (
-    <form className="lw-f" onSubmit={(e) => { e.preventDefault(); onSave({ name, type, start, end, startTime: "", endTime: "", reason, hours: out ? Math.round(days * hoursPerDay * 2) / 2 : undefined }); }}>
+    <form className="lw-f" onSubmit={(e) => { e.preventDefault(); onSave({ name, type, start, end, startTime: "", endTime: "", reason, hours: out ? Math.round(days * hoursPerDay * 2) / 2 : undefined, outHours: half && outH ? outH : undefined }); }}>
       <h3>{title}</h3>
       <fieldset><legend>종류</legend>
         <div className="lw-types">{shownTypes.map((t) => <button key={t} type="button" aria-pressed={t === type} className={t === type ? "on" : ""} style={t === type ? { background: leaveBg(t), color: leaveFg(t), borderColor: leaveFg(t) } : undefined} onClick={() => changeType(t)}>{t}</button>)}</div></fieldset>
@@ -107,8 +109,14 @@ function LeaveEditor({ name, join, init, env, off, pending, title, label, onSave
           {out ? <Stepper label="시간" value={Math.round(days * hoursPerDay * 2) / 2} step={0.5} min={0.5} max={3.5} onChange={(h) => { setDays(h / hoursPerDay); onDirty(); }} />
             : <Stepper label="일수" value={FIXED[type] ?? days} step={step} disabled={type in FIXED} min={1} max={60} onChange={(n) => { setDays(n); onDirty(); }} />}</div>
       </div>
+      {half && (
+        <div className="lw-two">
+          <label className="lw-chk"><input type="checkbox" checked={outH > 0} onChange={(e) => { setOutH(e.target.checked ? 0.5 : 0); onDirty(); }} /> 외출도 함께</label>
+          {outH > 0 && <div><span>외출 시간</span><Stepper label="외출 시간" value={outH} step={0.5} min={0.5} max={3.5} onChange={(h) => { setOutH(h); onDirty(); }} /></div>}
+        </div>
+      )}
       {young && <p className="lw-hint">입사 1년 미만이라 연차 대신 <b>월차</b>로 씁니다. 월차를 넘겨 쓰면 다음 해 연차에서 뺍니다.</p>}
-      <p className="lw-hint">{out ? `${n4(days)}일 차감` : range && days > 1 ? `${dayText(start)} ~ ${dayText(end)} · 쉬는 날은 빼고 셉니다` : type in FIXED ? `${type}는 ${FIXED[type]}일로 정해져 있습니다` : off.has(start) ? "쉬는 날입니다. 날짜를 확인해 주세요." : `${dayText(start)} 하루`}</p>
+      <p className="lw-hint">{out ? `${n4(days)}일 차감` : range && days > 1 ? `${dayText(start)} ~ ${dayText(end)} · 쉬는 날은 빼고 셉니다` : type in FIXED ? `${type}는 ${FIXED[type]}일로 정해져 있습니다${outH ? ` + 외출 ${outH}시간 ${n4(outH / hoursPerDay)}일` : ""}` : off.has(start) ? "쉬는 날입니다. 날짜를 확인해 주세요." : `${dayText(start)} 하루`}</p>
       <label>비고<input type="text" placeholder="사유 (개인사정, 병원 등)" value={reason} onChange={(e) => { setReason(e.target.value); onDirty(); }} /></label>
       <div className="lw-act"><button type="submit" className="lw-b pri" disabled={pending || !start}>{pending ? "저장 중" : label}</button>{children}</div>
     </form>
@@ -219,7 +227,7 @@ function Grant({ r, env, pending, run, setDirty }: Pane) {
 }
 
 const USE_TYPES = ["연차", "포상", "월차", "반차", "반반차", "외출", "공가", "경조휴가", "병가"];
-const DEDUCT = ["연차", "포상", "월차", "반차", "반반차", "외출"];
+const DEDUCT = ["연차", "포상", "월차", "반차", "반반차", "외출", "병가"];
 function Hw({ r, env, pending, run, setDirty }: Pane) {
   const init = r.hw!;
   const str = (x: number | undefined) => (x ? n4(x) : "");
@@ -241,7 +249,7 @@ function Hw({ r, env, pending, run, setDirty }: Pane) {
     }}>
       <p className="lw-hint">{init.isNew ? "하이웍스 파일에 없는 직원입니다. 근태 기록으로 센 숫자를 채워 두었으니 고쳐 저장하세요." : "하이웍스 파일에서 온 숫자를 고칩니다."} 모두 일 단위입니다(외출 1시간 = {n4(1 / env.hoursPerDay)}일). 새 파일을 올리면 파일 숫자로 바뀝니다.{init.edited && ` 마지막 수정: ${init.edited}`}</p>
       <fieldset><legend>생성 <b>{n4(granted)}일</b></legend><div className="lw-nums">{(["정기", "포상", "기타"] as const).map((k) => box(k, g[k], (s) => setG((x) => ({ ...x, [k]: s }))))}</div></fieldset>
-      <fieldset><legend>사용 <b>{n4(used)}일</b> <small>공가·경조휴가·병가는 잔여에서 빼지 않습니다</small></legend>
+      <fieldset><legend>사용 <b>{n4(used)}일</b> <small>공가·경조휴가는 잔여에서 빼지 않습니다 (병가는 뺌)</small></legend>
         <div className="lw-nums">{USE_TYPES.map((t) => box(t === "외출" && num(u[t]) ? `외출 (${n4(num(u[t]) * env.hoursPerDay)}시간)` : t, u[t], (s) => setU((x) => ({ ...x, [t]: s }))))}</div></fieldset>
       <fieldset><legend>잔여 <small>비워 두면 생성 − 사용</small></legend><div className="lw-nums">{box("잔여 일수", remain, setRemain, n4(auto))}</div></fieldset>
       {bad && <p className="lw-m err" role="alert">숫자만 넣어 주세요.</p>}

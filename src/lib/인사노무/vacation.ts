@@ -18,7 +18,7 @@ export const VACATION_TYPES = ["연차", "월차", "반차", "반반차", "외�
 /** 기간으로 등록하는 유형 (나머지는 하루) */
 export const RANGE_TYPES = new Set(["연차", "월차", "공가", "경조휴가", "병가"]);
 /** 잔여 연차에서 빼는 유형 */
-export const DEDUCT_TYPES = new Set(["연차", "월차", "반차", "반반차"]);
+export const DEDUCT_TYPES = new Set(["연차", "월차", "반차", "반반차", "병가"]); // 병가 차감 (2026-12-24 사용자 결정)
 
 export interface LeavePolicy {
   fyStartMonth: number; // 회계연도 시작 월 (1~12)

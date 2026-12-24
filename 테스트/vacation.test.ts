@@ -208,3 +208,37 @@ describe("휴가 근무형태 표시 (leaveMark)", () => {
     expect(leaveMark([{ type: "연차", content: "개인사유" }], S, E)).toEqual({ inType: "", outType: "", reason: "개인사유" });
   });
 });
+
+describe("병가 차감 · 반차와 함께 낸 외출 (2026-12-24)", () => {
+  const e = [emp({ name: "가나다", joinDate: "2020-01-01" })];
+  const vs = (rows: Partial<Vacation>[]): Vacation[] => rows.map((r, i) => ({
+    id: i, name: "가나다", type: "연차", startDay: "2026-12-01", endDay: "2026-12-01", startTime: "", endTime: "",
+    reason: "개인사정", note: "", createdBy: "", createdAt: "", ...r,
+  }));
+  const isWork = () => true;
+
+  it("병가는 하루 1일씩 잔여에서 뺀다", () => {
+    const lv = expandVacations(vs([{ type: "병가", startDay: "2026-12-01", endDay: "2026-12-02" }]), isWork);
+    const [b] = leaveBalances(e, lv, [], 2026, "2026-12-24", P);
+    expect(b.used).toBe(2);
+    expect(b.typeDays.병가).toBe(2);
+  });
+
+  it("반차 + 외출을 함께 내면 반차 0.5일 + 외출 시간만큼", () => {
+    const lv = expandVacations(vs([
+      { type: "반차", startTime: "13:30", endTime: "17:30" },
+      { type: "외출", startTime: "13:00", endTime: "13:30" },
+    ]), isWork);
+    const [b] = leaveBalances(e, lv, [], 2026, "2026-12-24", { ...P, outingDeduct: true });
+    expect(b.counts).toMatchObject({ 반차: 1, 외출: 1 });
+    expect(b.outingHours).toBe(0.5);
+    expect(b.used).toBe(0.5 + 0.5 / 8);
+  });
+
+  it("연차 현황 창에서 시간으로 넣은 외출(사유 '(1.5시간)')도 따로 센다", () => {
+    const lv = expandVacations(vs([{ type: "반반차" }, { type: "외출", reason: "개인사정 (1.5시간)" }]), isWork);
+    const [b] = leaveBalances(e, lv, [], 2026, "2026-12-24", { ...P, outingDeduct: true });
+    expect(b.counts).toMatchObject({ 반반차: 1, 외출: 1 });
+    expect(b.used).toBe(0.25 + 1.5 / 8);
+  });
+});

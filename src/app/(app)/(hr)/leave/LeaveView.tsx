@@ -322,7 +322,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
     days: Object.fromEntries(types.filter((t) => b.counts[t]).map((t) => [t, b.typeDays[t] ?? 0])),
     tips: Object.fromEntries(types.filter((t) => b.counts[t]).map((t) => [t, `${t} ${b.counts[t]}건${t === "외출" ? ` · ${n4(b.outingHours)}시간` : ""}`])),
     mark: b.hw?.edited ? ["✎", `연차 현황에서 직접 고친 숫자 (${b.hw.edited})`]
-      : b.hw && hwRemainDiffers(b.hw) ? ["*", `하이웍스 파일의 잔여 칸은 ${n4(b.hw.remain)}일입니다 (입사 1년 미만 연차 선사용을 빼지 않음). 여기서는 생성 − 사용으로 적습니다.`] : null,
+      : b.hw && hwRemainDiffers(b.hw) ? ["*", `하이웍스 파일의 잔여 칸은 ${n4(b.hw.remain)}일입니다 (입사 1년 미만 연차 선사용·병가를 빼지 않음). 여기서는 생성 − 사용으로 적습니다.`] : null,
     note: b.hw ? b.annualNote : `연차 ${n4(b.annual)}일 (${b.annualNote})${b.monthlyItems.length ? ` · 월차 ${b.monthlyItems.map(([d, n]) => `${+d.slice(5, 7)}/${+d.slice(8)} +${n}`).join(", ")}` : ""}${b.expired ? ` · 월차 만료 ${n4(b.expired)}일 (${b.expireDay}, 사용에 포함)` : ""}`,
     // 휴가만 (출장·교육·휴일근무·연장근무 제외), 최근 것이 위
     items: b.items.filter((it) => LEAVE_ONLY.includes(it.type)).map((it) => ({ day: it.day, type: it.type, applied: it.applied, days: it.days, hours: it.hours, content: it.content, src: it.src })).reverse(),
@@ -374,7 +374,7 @@ export default async function LeaveView({ sp, tab: page }: { sp: SearchParams; t
         env={{ fy, range: `${fs} ~ ${fe}`, today, types: VACATION_TYPES, ranges: [...RANGE_TYPES], offDays, hoursPerDay: policy.outingHoursPerDay, asOf, hwAt }} />
       <details className="lv-note noprint"><summary>숫자 보는 법{useHw ? ` · 하이웍스 ${hwAt} 기준` : ""}</summary>
         <p>{useHw ? <>부여·사용·잔여·유형별 일수는 하이웍스 휴가현황({hwAt} 내려받음) 숫자이고, 사용에는 결재가 끝난 앞날 휴가도 들어 있습니다.{past && <> 기준일({asOf})이 하이웍스 날짜보다 앞이라 기준일 뒤 사용분과 월차를 뺀 값입니다.</>}{notInHw.length > 0 && <> 파일에 없는 직원은 근태 기록으로 셉니다: {notInHw.join(", ")}.</>} <Link href="/leave/register">새 파일 올리기</Link></> : "잔여는 기준일까지 쓴 휴가만 뺍니다."}</p>
-        <p>총 부여 − 사용 = 잔여. 연차·월차 1일, 반차 0.5일, 반반차 0.25일{policy.outingDeduct ? `, 외출은 30분 단위로 ${policy.outingHoursPerDay}시간 = 1일 (점심 12~13시 제외)` : " (외출은 차감 안 함)"}. 공가·경조휴가·병가는 차감하지 않습니다. 외출과 반차를 한 번에 냈으면 반차 + 나머지 외출로, 외출만 4시간 이상이면 반차 + 나머지 외출로 셉니다. 입사 1년이 되기 전에 쓴 휴가는 연차로 신청했어도 월차로 셉니다. 숫자에 마우스를 올리면 근거가 보입니다.</p></details>
+        <p>총 부여 − 사용 = 잔여. 연차·월차·병가 1일, 반차 0.5일, 반반차 0.25일{policy.outingDeduct ? `, 외출은 30분 단위로 ${policy.outingHoursPerDay}시간 = 1일 (점심 12~13시 제외)` : " (외출은 차감 안 함)"}. 공가·경조휴가는 차감하지 않습니다. 반차·반반차를 낼 때 &apos;외출도 함께&apos;를 고르면 반차 + 외출 시간을 따로 뺍니다. 하이웍스에서 외출과 반차를 한 번에 냈으면 반차 + 나머지 외출로, 외출만 4시간 이상이면 반차 + 나머지 외출로 셉니다. 입사 1년이 되기 전에 쓴 휴가는 연차로 신청했어도 월차로 셉니다. 숫자에 마우스를 올리면 근거가 보입니다.</p></details>
     </div>
   );
 }

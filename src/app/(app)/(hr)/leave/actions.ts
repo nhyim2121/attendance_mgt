@@ -9,7 +9,7 @@ import * as store from "@/lib/store";
 import { addDays, dayLabel, isDateStr, parseHM, todayKst } from "@/lib/time";
 import { leaveKey } from "@/lib/인사노무/leave";
 import { autoMonthly, HW_DEDUCT, hwRemain } from "@/lib/인사노무/leaveStatus";
-import { DEFAULT_POLICY, fyRange, leaveBalances, type LeavePolicy, leaveTypeOn, RANGE_TYPES, VACATION_TYPES, vacationDays } from "@/lib/인사노무/vacation";
+import { DEFAULT_POLICY, fyRange, leaveBalances, type LeavePolicy, leaveTypeOn, outingHours, RANGE_TYPES, VACATION_TYPES, vacationDays } from "@/lib/인사노무/vacation";
 
 /** 1년 미만 직원은 연차 대신 월차로 (입사일 기준) */
 async function typeFor(name: string, type: string, day: string) {
@@ -20,6 +20,18 @@ async function typeFor(name: string, type: string, day: string) {
 
 type Res = { ok?: string; error?: string } | null;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+/** 외출을 함께 낼 수 있는 유형 */
+const HALF_TYPES = new Set(["반차", "반반차"]);
+/** 반차와 함께 내는 외출 시각 확인: 4시간 미만, 반차 시간과 겹치지 않게 */
+function checkOuting(a: string, b: string, halfA: string, halfB: string): string | null {
+  const x = parseHM(a), y = parseHM(b);
+  if (x === null || y === null || b <= a) return "외출 시각은 13:00 ~ 13:30 처럼 시작이 종료보다 빠르게 적어 주세요.";
+  const h = outingHours(`${a}~${b}`);
+  if (h <= 0 || h >= 4) return "함께 내는 외출은 4시간 미만이어야 합니다 (4시간 이상이면 연차로 넣어 주세요).";
+  if (halfA && halfB && a < halfB && b > halfA) return `외출 시각이 반차 시간(${halfA}~${halfB})과 겹칩니다.`;
+  return null;
+}
 
 export async function addVacationAction(_prev: Res, f: FormData): Promise<Res> {
   await requirePerm("create");
@@ -34,6 +46,13 @@ export async function addVacationAction(_prev: Res, f: FormData): Promise<Res> {
     return { error: "시각은 09:00 ~ 11:00 처럼 시작이 종료보다 빠르게 적어 주세요." };
   }
   if (type === "외출" && !(startTime && endTime)) return { error: "외출은 시작·종료 시각을 적어 주세요." };
+  // 반차·반반차와 외출을 한 번에 (2026-12-24): 같은 날 외출 한 건을 따로 넣어 반차 + 외출 시간으로 센다
+  const withOut = HALF_TYPES.has(type) && f.get("withOuting") === "on";
+  const outStart = str(f, "outStart"), outEnd = str(f, "outEnd");
+  if (withOut) {
+    const err = checkOuting(outStart, outEnd, startTime, endTime);
+    if (err) return { error: err };
+  }
   const [rule, holidays, policy] = await Promise.all([getRule(), getHolidays(), getLeavePolicy()]);
   const isWorkday = (d: string) => !isHoliday(d, rule, holidays);
   if (startDay !== endDay) {
@@ -44,10 +63,17 @@ export async function addVacationAction(_prev: Res, f: FormData): Promise<Res> {
   await store.addVacation({
     name, type, startDay, endDay, startTime, endTime, reason: str(f, "reason"), note: str(f, "note"), createdBy: user.loginId,
   });
+  if (withOut) {
+    await store.addVacation({
+      name, type: "외출", startDay, endDay: startDay, startTime: outStart, endTime: outEnd, reason: str(f, "reason"), note: str(f, "note"), createdBy: user.loginId,
+    });
+  }
   revalidatePath("/", "layout");
-  const n = vacationDays({ type, startDay, endDay }, isWorkday, policy, `${startTime}~${endTime}`);
+  const outH = withOut ? outingHours(`${outStart}~${outEnd}`) : 0;
+  const n = vacationDays({ type, startDay, endDay }, isWorkday, policy, `${startTime}~${endTime}`)
+    + (withOut ? vacationDays({ type: "외출", startDay, endDay: startDay }, isWorkday, policy, `${outStart}~${outEnd}`) : 0);
   const span = startDay === endDay ? dayLabel(startDay) : `${dayLabel(startDay)} ~ ${dayLabel(endDay)}`;
-  return { ok: `${name} ${type} ${span} 등록했습니다.${n ? ` (연차 ${n}일 차감)` : ""}` };
+  return { ok: `${name} ${type}${withOut ? ` + 외출 ${outH}시간` : ""} ${span} 등록했습니다.${n ? ` (연차 ${Math.round(n * 10000) / 10000}일 차감)` : ""}` };
 }
 
 export async function deleteVacationAction(id: number): Promise<Res> {
@@ -106,6 +132,7 @@ export interface LeaveRef { name: string; day: string; type: string; content: st
 export interface LeaveInput {
   name: string; type: string; start: string; end: string; startTime: string; endTime: string; reason: string;
   hours?: number; // 외출 시간 (시각 대신 일수로 넣을 때, 0.5시간 단위)
+  outHours?: number; // 반차·반반차와 함께 내는 외출 시간 (0.5시간 단위, 2026-12-24)
 }
 /** 사유에 적힌 시간 글자 ('(1.5시간)', '30분') — 외출 시간은 새로 붙인다 */
 const HOURS_TEXT = /\(?\s*(외출\s*)?\d+(\.\d+)?\s*시간(\s*\d+\s*분)?\s*\)?|\(?\s*\d+\s*분\s*\)?/g;
@@ -162,6 +189,10 @@ export async function saveLeaveAction(old: LeaveRef | null, v: LeaveInput): Prom
     // 시간은 사유 끝에 '(1.5시간)'으로 적는다 (외출 차감 계산이 이 글자를 읽음)
     reason = `${reason.replace(HOURS_TEXT, "").replace(/\s+/g, " ").trim()} (${h}시간)`.trim();
   }
+  const outH = HALF_TYPES.has(type) ? Number(v.outHours ?? 0) : 0;
+  if (outH && (!Number.isFinite(outH) || outH <= 0 || outH >= 4 || Math.round(outH * 2) !== outH * 2)) {
+    return { error: "함께 내는 외출은 0.5시간 단위로 4시간 미만이어야 합니다." };
+  }
   if (startDay !== endDay) {
     const [rule, holidays] = await Promise.all([getRule(), getHolidays()]);
     let any = false;
@@ -176,9 +207,16 @@ export async function saveLeaveAction(old: LeaveRef | null, v: LeaveInput): Prom
     name: v.name, type, startDay, endDay, startTime, endTime, reason, note: old ? "연차 현황에서 수정" : "연차 현황에서 추가",
     createdBy: user.loginId,
   });
+  if (outH) {
+    const base = reason.replace(HOURS_TEXT, "").replace(/\s+/g, " ").trim();
+    await store.addVacation({
+      name: v.name, type: "외출", startDay, endDay: startDay, startTime: "", endTime: "", reason: `${base} (${outH}시간)`.trim(),
+      note: old ? "연차 현황에서 수정" : "연차 현황에서 추가", createdBy: user.loginId,
+    });
+  }
   revalidatePath("/", "layout");
   const span = startDay === endDay ? dayLabel(startDay) : `${dayLabel(startDay)} ~ ${dayLabel(endDay)}`;
-  return { ok: `${v.name} ${type} ${span} ${old ? "고쳤습니다" : "추가했습니다"}.` };
+  return { ok: `${v.name} ${type}${outH ? ` + 외출 ${outH}시간` : ""} ${span} ${old ? "고쳤습니다" : "추가했습니다"}.` };
 }
 
 /** 지운 기록 되살리기 */

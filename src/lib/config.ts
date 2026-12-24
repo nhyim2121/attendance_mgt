@@ -26,7 +26,7 @@ export const WEEKDAYS_KR = ["월", "화", "수", "목", "금", "토", "일"];
 export const ALARM_MODES = new Set(["해제", "세트"]);
 
 // 하이웍스 근태 유형
-export const LEAVE_DAY_VALUE: Record<string, number> = { 연차: 1, 월차: 1, 반차: 0.5, 반반차: 0.25 }; // 휴가 사용일수
+export const LEAVE_DAY_VALUE: Record<string, number> = { 연차: 1, 월차: 1, 반차: 0.5, 반반차: 0.25, 병가: 1 }; // 휴가 사용일수 (병가도 연차에서 뺀다, 2026-12-24)
 export const FULL_DAY_TYPES = new Set(["연차", "월차", "공가", "경조휴가", "병가"]); // 하루 종일 부재
 export const EXCUSED_TYPES = new Set([
   "연차", "월차", "반차", "반반차", "외출", "공가", "경조휴가", "병가", "출장", "교육", "외근",

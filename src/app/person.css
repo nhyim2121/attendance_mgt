@@ -561,3 +561,6 @@ table.pw-month tbody tr.trip:not(.wsum) td { border-right-color: #ccd8f0; border
 :is(.dj-cal td, .dj-lg i).dj-plan { background: #fff; border-color: #c9d6ef; border-style: dashed; color: #5c677d; } .dj-cal td.dj-off { background: #f7f9fc; }
 .dj-memo { margin: 8px 0 0; font-size: 13px; color: var(--sub); } .dj-memo b { color: var(--navy); margin-right: 4px; }
 @media (max-width: 700px) { .dj-k { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dj-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* 반차 + 외출 함께 (2026-12-24) */
+.lw label.lw-chk { flex-direction: row; align-items: center; gap: 6px; align-self: end; padding-bottom: 8px; color: #1f2a44; }
