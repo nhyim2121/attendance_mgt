@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>산업안전보건 대시보드 시안 D~I</title>
-<meta name="claude:search" content="04 산업안전보건 첫 화면(대시보드) 시안 6가지: D 안전 현황판, E 업무 구분 10칸 타일, F 기한 타임라인, G 할 일 받은편지함, H 경영책임자 이행 보고(중대재해처벌법 시행령 제4조), I 사람별 현황. 위쪽 탭으로 바꿔 보는 업무 사이트 목업, 가상 데이터.">
+<title>산업안전보건 대시보드 시안 A~I</title>
+<meta name="claude:search" content="04 산업안전보건 첫 화면(대시보드) 시안 9가지를 한 페이지에: A 연간 일정판, B 대시보드, C 법정 의무 점검표, D 안전 현황판, E 업무 구분 10칸 타일, F 기한 타임라인, G 할 일 받은편지함, H 경영책임자 이행 보고(중대재해처벌법 시행령 제4조), I 사람별 현황. 위쪽 탭으로 바꿔 보는 업무 사이트 목업, 가상 데이터.">
 <style>
 @font-face{font-family:Jalnan2;src:url("../public/fonts/Jalnan2.otf")}
 @font-face{font-family:Paperlogy;font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
@@ -154,28 +154,176 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
 .q li{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 48px;position:relative}
 .q li::before{counter-increment:q;content:counter(q);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--sf);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .q b{display:block}.q small{color:var(--mut);font-size:13.5px}
+
+/* A~I 한 번에 (2026-12-24) */
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+.jump{position:sticky;top:0;z-index:10;background:#fffffff2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px);padding:8px max(4vw,16px)}
+.jump .in{display:flex;gap:6px;flex-wrap:wrap}
+.jump a{font-size:13.5px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--pan);border-radius:99px;padding:5px 12px;white-space:nowrap}
+.jump a b{font-family:Jalnan2,sans-serif;font-weight:400;color:var(--sf);margin-right:5px}
+.jump a:hover,.jump a:focus-visible{border-color:var(--navy);outline:none;box-shadow:0 0 0 2px var(--navy) inset}
+.all .in{display:flex;flex-direction:column;gap:34px}
+.all .site{margin-top:0}
+.sh{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.sh>b{font-family:Jalnan2,sans-serif;font-weight:400;font-size:26px;color:#fff;background:var(--sf);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.sh span{flex:1;font-family:Jalnan2,sans-serif;font-size:21px}.sh span small{display:block;font-family:Paperlogy;font-size:13px;color:var(--mut)}
+.sh a{font-size:13px;color:var(--blue);text-decoration:none}
+.scr{min-height:0}
+/* A 연간 일정판 */
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+.yr{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:860px;width:100%}
+.yr th,.yr td{padding:7px 5px;text-align:center;border-bottom:1px solid var(--line)}
+.yr th{background:var(--sub);font-size:12.5px;color:var(--mut)}
+.yr th:first-child,.yr td:first-child{text-align:left;padding-left:12px;white-space:nowrap;position:sticky;left:0;background:var(--pan);z-index:1}
+.yr th:first-child{background:var(--sub)}
+.yr td:first-child small{display:block;color:var(--mut);font-size:12px}
+.yr .now{background:#fff7ed}.yr th.now{color:var(--sf);font-weight:800}
+.yr .grp td{background:var(--sub);font-weight:800;font-size:12.5px;color:var(--mut);text-align:left;padding:5px 12px}
+.c{display:inline-flex;width:26px;height:26px;border-radius:7px;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;font-style:normal}
+.c.d{background:#22a05a;color:#fff}.c.p{border:2px dashed #9aa4b8;color:var(--mut)}.c.x{background:var(--red);color:#fff}.c.s{background:#f59e0b;color:#fff}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend .c{width:18px;height:18px;font-size:10px}
+/* B 대시보드 */
+.heroB{display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:12px}
+.heroB small{display:block;color:#c9d6f2;font-size:13.5px}
+.heroB .n{font-family:Jalnan2,sans-serif;font-size:54px;line-height:1}.heroB .n span{font-size:20px;margin-left:4px}
+.heroB .mini{display:flex;gap:24px;flex-wrap:wrap}.heroB .mini b{font-family:Jalnan2,sans-serif;font-weight:400;font-size:24px;display:block}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi>div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi small{color:var(--mut);font-size:13px;display:block}.kpi b{font-family:Jalnan2,sans-serif;font-weight:400;font-size:28px;line-height:1.3}.kpi b span{font-family:Paperlogy;font-size:13.5px;color:var(--mut);margin-left:3px}
+/* C 의무 점검표 */
+.seg{display:inline-flex;background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13.5px;border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--navy);color:#fff;font-weight:800}
+.duty{width:100%;border-collapse:collapse;background:var(--pan);font-size:14px}
+.duty th,.duty td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.duty th{background:var(--sub);font-size:12.5px;color:var(--mut);white-space:nowrap}
+.duty td:first-child{font-weight:800}.duty td small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.duty .ev{font-size:12.5px;color:var(--blue)}
 </style>
 </head>
 <body>
 
-<section class="band"><div class="in">
-  <h1>04 산업안전보건 — 첫 화면(대시보드) 시안 D~I</h1>
-  <p class="lead">앞 시안의 A 연간 일정판 · B 대시보드 · C 법정 의무 점검표에 이어, 서로 다른 생각으로 여섯 가지를 더 그렸습니다. 아래 단추를 눌러 바꿔 보세요. 위쪽 남색 줄은 오늘 적용한 업무 구분 10개입니다. 숫자와 사람은 모두 가상입니다(오늘 = 2026년 12월 24일).</p>
-  <div class="pick" role="tablist" aria-label="대시보드 시안">
-    <button role="tab" class="on" aria-selected="true" data-v="d"><b>D</b>안전 현황판<small>무재해를 크게, 공장별 오늘 점검</small></button>
-    <button role="tab" aria-selected="false" data-v="e"><b>E</b>업무 구분 10칸 타일<small>구분마다 신호등과 다음 기한</small></button>
-    <button role="tab" aria-selected="false" data-v="f"><b>F</b>기한 타임라인<small>앞으로 3달 기한을 한 줄로</small></button>
-    <button role="tab" aria-selected="false" data-v="g"><b>G</b>할 일 받은편지함<small>체크하며 지워 나가기</small></button>
-    <button role="tab" aria-selected="false" data-v="h"><b>H</b>경영책임자 이행 보고<small>중처법 9개 의무, A4 한 장</small></button>
-    <button role="tab" aria-selected="false" data-v="i"><b>I</b>사람별 현황<small>누가 무엇을 빠뜨렸나</small></button>
-  </div>
-
-  <div class="site">
-    <div class="r1"><span class="logo">SNCO</span><span><b>01</b>총무관리</span><span><b>02</b>회계·재무</span><span><b>03</b>인사·노무</span><span class="on"><b>04</b>산업안전보건</span><span><b>05</b>환경관리</span><span><b>06</b>경영기획·지원</span></div>
+<section class="band" id="top"><div class="in">
+  <h1>04 산업안전보건 — 첫 화면(대시보드) 시안 A~I 한 번에</h1>
+  <p class="lead">앞에서 따로 보여 드린 A·B·C와 D~I 아홉 개를 한 페이지에 차례로 놓았습니다. 아래 줄을 누르면 그 시안으로 바로 갑니다(위에 붙어 따라옵니다). 숫자와 사람은 모두 가상입니다(오늘 = 2026년 12월 24일).</p>
+</div></section>
+<nav class="jump" aria-label="시안 바로 가기"><div class="in"><a href="#v-a"><b>A</b>연간 일정판</a><a href="#v-b"><b>B</b>대시보드</a><a href="#v-c"><b>C</b>법정 의무 점검표</a><a href="#v-d"><b>D</b>안전 현황판</a><a href="#v-e"><b>E</b>업무 구분 10칸 타일</a><a href="#v-f"><b>F</b>기한 타임라인</a><a href="#v-g"><b>G</b>할 일 받은편지함</a><a href="#v-h"><b>H</b>경영책임자 이행 보고</a><a href="#v-i"><b>I</b>사람별 현황</a></div></nav>
+<section class="band all"><div class="in">
+  <article class="site" id="v-a">
+    <div class="sh"><b>A</b><span>연간 일정판<small>업무 × 12개월, 완료·놓침 표시</small></span><a href="#top">↑ 맨 위</a></div>
     <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
-
-    <!-- D -->
-    <div class="scr" data-p="d">
+    <div class="scr">
+      <div class="hd"><h3>2026 안전보건 연간 일정<small>업무 × 12개월. 칸을 누르면 그 일의 기록·증빙이 옆에 열립니다</small></h3><span class="tag">A</span></div>
+      <div class="g2">
+        <div class="box" style="padding:0;overflow:auto">
+          <table class="yr">
+            <thead><tr><th>업무</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th class="now">12</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="13">교육</td></tr>
+              <tr><td>근로자 정기교육<small>반기 6·12시간</small></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td><i class="c d">✓</i></td><td class="now"><i class="c s">!</i></td></tr>
+              <tr><td>관리감독자 교육<small>연 16시간</small></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="now"><i class="c x">✕</i></td></tr>
+              <tr><td>채용 시 교육<small>입사자마다 8시간</small></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td class="now"></td></tr>
+              <tr class="grp"><td colspan="13">평가·조사</td></tr>
+              <tr><td>위험성평가<small>정기 매년</small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td></td><td class="now"><i class="c s">3</i></td></tr>
+              <tr><td>근골격계 유해요인조사<small>3년마다 · 다음 2029</small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td></td><td></td><td class="now"></td></tr>
+              <tr class="grp"><td colspan="13">건강·위탁</td></tr>
+              <tr><td>일반·특수 건강진단<small>연 1회 (사무직 2년)</small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td class="now"><i class="c s">3</i></td></tr>
+              <tr><td>보건관리 위탁 방문<small>매월</small></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c d">✓</i></td><td><i class="c x">✕</i></td><td class="now"><i class="c p">○</i></td></tr>
+              <tr class="grp"><td colspan="13">점검·검사·관리체계</td></tr>
+              <tr><td>소방 작동·종합점검<small>연 1회 이상</small></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td class="now"></td></tr>
+              <tr><td>안전검사 (크레인 2대)<small>2년마다</small></td><td></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td></td><td></td><td></td><td class="now"></td></tr>
+              <tr><td>중처법 이행 점검<small>반기 1회</small></td><td></td><td></td><td></td><td></td><td></td><td><i class="c d">✓</i></td><td></td><td></td><td></td><td></td><td></td><td class="now"><i class="c p">○</i></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box">
+          <h4>12월에 남은 일 <a href="#">전체 보기</a></h4>
+          <div class="li"><span>관리감독자 정기교육 8시간 더<em>생산팀 반장 2명</em></span><span class="dd r">D-7</span></div>
+          <div class="li"><span>하반기 정기교육 미이수<em>4명 · 3시간 모자람</em></span><span class="dd r">D-7</span></div>
+          <div class="li"><span>하반기 중처법 이행 점검<em>점검표 9항목</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>건강진단 미수검 3명<em>연말 지나면 과태료 대상</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>위험성평가 개선 조치 3건<em>프레스 방호덮개 외</em></span><span class="dd n">1.15</span></div>
+          <div class="li"><span>11월 보건 방문 보고서 없음<em>미래보건환경에 요청</em></span><span class="dd o">확인</span></div>
+          <div class="legend"><span><i class="c d">✓</i>완료</span><span><i class="c p">○</i>예정</span><span><i class="c s">!</i>진행 중</span><span><i class="c x">✕</i>놓침</span></div>
+        </div>
+      </div>
+      <div class="why"><span><b>좋은 점</b> 1년 흐름과 놓친 달이 한 장에 보입니다. 연초 계획을 세울 때 좋습니다.</span><span><b>아쉬운 점</b> 칸이 많아 휴대폰에서는 옆으로 밀어 봐야 합니다.</span></div>
+    </div>
+  </article>
+<article class="site" id="v-b">
+    <div class="sh"><b>B</b><span>대시보드<small>무재해 + 숫자 4개 + 기한·기록</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
+      <div class="hd"><h3>산업안전보건 대시보드<small>오늘 기준 숫자와 다가오는 기한</small></h3><span class="tag">B</span></div>
+      <div class="heroB">
+        <div><small>무재해</small><div class="n">419<span>일째</span></div><small>마지막 재해 2025.10.31 · 올해 0건 · 아차사고 7건</small></div>
+        <div style="flex:1"></div>
+        <div class="mini"><div><small>이번 달 남은 일</small><b>6건</b></div><div><small>놓친 일</small><b style="color:#ffb4b2">2건</b></div><div><small>개선 조치</small><b>5 / 8</b></div></div>
+      </div>
+      <div class="kpi">
+        <div><small>하반기 정기교육 이수</small><b>87<span>%</span></b><div class="bar"><i style="width:87%"></i></div></div>
+        <div><small>관리감독자 교육 (연 16시간)</small><b>50<span>%</span></b><div class="bar"><i class="o" style="width:50%"></i></div></div>
+        <div><small>올해 건강진단 수검</small><b>27<span>/ 30명</span></b><div class="bar"><i class="g" style="width:90%"></i></div></div>
+        <div><small>위험성평가 개선 조치</small><b>5<span>/ 8건</span></b><div class="bar"><i class="o" style="width:62%"></i></div></div>
+      </div>
+      <div class="g2">
+        <div class="box"><h4>다가오는 기한 <a href="#">연간 일정</a></h4>
+          <div class="li"><span>관리감독자 정기교육 8시간 더<em>4-2 안전보건교육</em></span><span class="dd r">D-7</span></div>
+          <div class="li"><span>하반기 중처법 이행 점검<em>4-1 관리체계</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>건강진단 미수검 3명<em>4-5 건강관리</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>위험성평가 개선 조치 3건<em>4-3 위험성평가</em></span><span class="dd n">D-22</span></div>
+          <div class="li"><span>천장크레인 안전검사<em>4-7 점검·검사</em></span><span class="dd n">2028.6</span></div>
+        </div>
+        <div class="box"><h4>최근 기록 <a href="#">더 보기</a></h4>
+          <div class="li"><span>보건관리 위탁 10월 방문 보고서<em>지적 2건 · 조치 1건 완료</em></span><em>11.06</em></div>
+          <div class="li"><span>아차사고 — 지게차 후진 중 보행자<em>생산팀 · 통로 표시 개선</em></span><em>11.02</em></div>
+          <div class="li"><span>하반기 정기교육 3차 (2시간)<em>26명 참석</em></span><em>10.28</em></div>
+          <div class="li"><span>위험성평가 정기평가 완료<em>위험요인 24건 · 개선 8건</em></span><em>10.15</em></div>
+        </div>
+      </div>
+      <div class="why"><span><b>좋은 점</b> 다른 분류(총무·근태)의 대시보드와 모양이 같아 익숙합니다.</span><span><b>아쉬운 점</b> 숫자는 많지만 '무엇부터 할지'는 직접 골라야 합니다.</span></div>
+    </div>
+  </article>
+<article class="site" id="v-c">
+    <div class="sh"><b>C</b><span>법정 의무 점검표<small>의무 16개, 증빙·상태</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
+      <div class="hd"><h3>법정 의무 점검표<small>근로감독·중처법 점검 때 이 표 한 장과 증빙 묶음으로 답합니다</small></h3><span class="tag">C</span></div>
+      <div class="hd" style="margin-bottom:10px">
+        <div class="seg" role="group" aria-label="상태 거르기"><button class="on" data-f="all">전체 16</button><button data-f="no">미이행 2</button><button data-f="soon">임박 4</button><button data-f="ok">이행 8</button><button data-f="na">해당 없음 2</button></div>
+        <span><button class="chipb" type="button">인쇄 (A4 한 장)</button> <button class="chipb on" type="button">증빙 묶음 내려받기</button></span>
+      </div>
+      <div class="box" style="padding:0;overflow:auto">
+        <table class="duty">
+          <thead><tr><th>의무</th><th>주기</th><th>마지막 이행</th><th>다음 기한</th><th>증빙</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr data-s="ok"><td>안전보건관리담당자 선임<small>산안법 제19조</small></td><td>변경 때</td><td>2025.03.02</td><td>보수교육 2027.03</td><td class="ev">선임서 · 이수증</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="soon"><td>안전보건관리체계 이행 점검<small>중대재해처벌법 시행령 제4조</small></td><td>반기 1회</td><td>2026.06.26</td><td>2026.12.31</td><td class="ev">상반기 점검표</td><td><span class="dd o">임박</span></td></tr>
+            <tr data-s="soon"><td>근로자 정기교육 (하반기)<small>시행규칙 별표4</small></td><td>반기 6·12시간</td><td>2026.10.28</td><td>2026.12.31</td><td class="ev">교육일지 3건 · 서명</td><td><span class="dd o">임박 · 4명</span></td></tr>
+            <tr data-s="no"><td>관리감독자 정기교육<small>시행규칙 별표4</small></td><td>연 16시간</td><td>2026.05.20</td><td>2026.12.31</td><td class="ev">이수증 1장</td><td><span class="dd r">미이행 · 8시간</span></td></tr>
+            <tr data-s="ok"><td>채용 시 교육<small>산안법 제29조</small></td><td>입사자마다 8시간</td><td>2026.09.01</td><td>입사 때</td><td class="ev">교육일지 3건</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="ok"><td>위험성평가 정기평가<small>위험성평가 지침</small></td><td>매년</td><td>2026.10.15</td><td>2027.10</td><td class="ev">평가표 · 참여 서명</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="soon"><td>위험성평가 개선 조치<small>위험성평가 지침</small></td><td>평가 후</td><td>5 / 8건</td><td>2027.01.15</td><td class="ev">조치 사진 5장</td><td><span class="dd o">임박 · 3건</span></td></tr>
+            <tr data-s="ok"><td>근골격계 유해요인조사<small>안전보건규칙 제657조</small></td><td>3년마다</td><td>2026.09.04</td><td>2029.09</td><td class="ev">증상조사표</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="soon"><td>일반·특수 건강진단<small>산안법 제129~130조</small></td><td>연 1회</td><td>27 / 30명</td><td>2026.12.31</td><td class="ev">수검 명단</td><td><span class="dd o">임박 · 3명</span></td></tr>
+            <tr data-s="na"><td>작업환경측정<small>산안법 제125조</small></td><td>6개월 1회</td><td>—</td><td>—</td><td class="ev">대상 유해인자 없음</td><td><span class="dd n">해당 없음?</span></td></tr>
+            <tr data-s="ok"><td>MSDS 게시·교육<small>산안법 제114조</small></td><td>새 물질·배치 때</td><td>2026.04.10</td><td>변경 때</td><td class="ev">물질 12종 · 교육일지</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="ok"><td>안전검사 (천장크레인 2대)<small>산안법 제93조</small></td><td>2년마다</td><td>2026.06.12</td><td>2028.06</td><td class="ev">합격증명서 2장</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="ok"><td>소방시설 자체점검<small>소방시설법 제22조</small></td><td>연 1회 이상</td><td>2026.10.08</td><td>2027.04</td><td class="ev">점검 결과 보고서</td><td><span class="dd g">이행</span></td></tr>
+            <tr data-s="no"><td>보건관리 위탁 방문 보고<small>위탁계약</small></td><td>매월</td><td>2026.10</td><td>11월분</td><td class="ev">10월 보고서</td><td><span class="dd r">11월 없음</span></td></tr>
+            <tr data-s="na"><td>산업안전보건위원회<small>산안법 제24조</small></td><td>분기 1회</td><td>—</td><td>—</td><td class="ev">100명 미만</td><td><span class="dd n">해당 없음</span></td></tr>
+            <tr data-s="ok"><td>산업재해조사표<small>시행규칙 제73조</small></td><td>재해 후 1개월 안</td><td>2025.11.20</td><td>재해 때</td><td class="ev">조사표 · 접수증</td><td><span class="dd g">이행</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="why"><span><b>좋은 점</b> 감독·점검 때 바로 꺼내 쓰는 표입니다. 무엇이 빠졌는지 법 기준으로 보입니다.</span><span><b>아쉬운 점</b> 줄이 16개라 길고, 숫자·흐름은 안 보입니다.</span></div>
+    </div>
+  </article>
+<article class="site" id="v-d">
+    <div class="sh"><b>D</b><span>안전 현황판<small>무재해 큰 숫자판, 공장별 오늘 점검</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
       <div class="hd"><h3>안전 현황판<small>현장에 붙여 두는 현황판처럼, 오늘 상태를 크게 보여 줍니다</small></h3><span class="tag">D</span></div>
       <div class="board">
         <div class="big">
@@ -202,9 +350,11 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
       </div>
       <div class="why"><span><b>좋은 점</b> 한눈에 '오늘 안전한가'만 봅니다. 사무실 TV나 현장 모니터에 띄워 두기 좋습니다.</span><span><b>아쉬운 점</b> 법정 기한 관리는 한 칸으로 줄어듭니다. 담당자 화면은 따로 필요합니다.</span></div>
     </div>
-
-    <!-- E -->
-    <div class="scr" data-p="e" hidden>
+  </article>
+<article class="site" id="v-e">
+    <div class="sh"><b>E</b><span>업무 구분 10칸 타일<small>구분마다 신호등·다음 기한</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
       <div class="hd"><h3>업무 구분 10칸<small>칸 하나 = 업무 구분 하나. 칸을 누르면 아래에 할 일과 기록이 열립니다</small></h3><span class="tag">E</span></div>
       <div class="sum"><span><span class="dot r"></span> 지연 2</span><span><span class="dot o"></span> 임박 3</span><span><span class="dot g"></span> 정상 4</span><span><span class="dot n"></span> 해당 없음 1</span><span>무재해 <b>419일</b></span></div>
       <div class="tiles">
@@ -233,9 +383,11 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
       </div>
       <div class="why"><span><b>좋은 점</b> 메뉴의 업무 구분과 칸이 똑같아, 어디가 빨간지 보고 바로 그 업무로 들어갑니다.</span><span><b>아쉬운 점</b> 칸이 10개라 작은 화면에서는 길어집니다. 날짜순 흐름은 잘 안 보입니다.</span></div>
     </div>
-
-    <!-- F -->
-    <div class="scr" data-p="f" hidden>
+  </article>
+<article class="site" id="v-f">
+    <div class="sh"><b>F</b><span>기한 타임라인<small>앞으로 3달 기한 한 줄씩</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
       <div class="hd"><h3>기한 타임라인<small>오늘부터 3달, 업무 구분별 기한을 한 줄씩. 막대를 누르면 그 일로 갑니다</small></h3><span class="tag">F</span></div>
       <div class="tl"><div class="tl-in">
         <div class="tl-hd"><div>업무 구분</div><div class="m">12월 4주</div><div>5주</div><div class="m">1월 1주</div><div>2주</div><div>3주</div><div>4주</div><div class="m">2월 1주</div><div>2주</div><div>3주</div><div>4주</div><div class="m">3월 1주</div><div>2주</div><div>3주</div></div>
@@ -258,9 +410,11 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
       </div>
       <div class="why"><span><b>좋은 점</b> 연말·반기 말처럼 기한이 몰리는 때가 미리 보입니다. 일정을 나눠 잡기 좋습니다.</span><span><b>아쉬운 점</b> 지금 '정상인지'는 색으로만 압니다. 숫자(이수율·수검률)는 들어가 봐야 보입니다.</span></div>
     </div>
-
-    <!-- G -->
-    <div class="scr" data-p="g" hidden>
+  </article>
+<article class="site" id="v-g">
+    <div class="sh"><b>G</b><span>할 일 받은편지함<small>체크하며 지워 나가기</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
       <div class="hd"><h3>할 일 받은편지함<small>법정 주기·대장 기한에서 할 일이 자동으로 들어옵니다. 끝내면 체크, 안 되면 미루기</small></h3><span class="tag">G</span></div>
       <div class="strip"><div>놓침<b style="color:var(--red)">2</b></div><div>이번 주<b>3</b></div><div>다음 달<b>4</b></div><div>이번 달 끝낸 일<b style="color:var(--ok)">11</b></div><div>무재해<b>419일</b></div></div>
       <div class="inbox">
@@ -291,9 +445,11 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
       </div>
       <div class="why"><span><b>좋은 점</b> 담당자 한 명이 매일 열어 위에서부터 지우면 끝납니다. 다른 메뉴의 '내 업무'와도 잘 이어집니다.</span><span><b>아쉬운 점</b> 보고용으로는 밋밋합니다. 윗분께 보여 드릴 화면은 H처럼 따로 둡니다.</span></div>
     </div>
-
-    <!-- H -->
-    <div class="scr" data-p="h" hidden>
+  </article>
+<article class="site" id="v-h">
+    <div class="sh"><b>H</b><span>경영책임자 이행 보고<small>중처법 9개 의무, A4 한 장</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
       <div class="hd"><h3>경영책임자 이행 보고<small>중대재해처벌법 시행령 제4조 9개 의무를 반기마다 점검해 대표님께 올리는 한 장 (A4 인쇄)</small></h3><span class="tag">H</span></div>
       <div class="paper">
         <div class="ph"><div><h3>2026년 하반기 안전보건 이행 점검</h3><small>점검일 2026.12.24 · 상시근로자 30명 · 작성 관리팀</small></div>
@@ -323,9 +479,11 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
       </div>
       <div class="why"><span><b>좋은 점</b> 중처법이 요구하는 '반기 점검'을 이 화면 하나로 남깁니다. 인쇄하면 결재 서류가 됩니다.</span><span><b>아쉬운 점</b> 반기에 한 번 쓰는 화면이라 매일 여는 첫 화면으로는 무겁습니다. '보고' 탭으로 두는 게 맞을 수 있습니다.</span></div>
     </div>
-
-    <!-- I -->
-    <div class="scr" data-p="i" hidden>
+  </article>
+<article class="site" id="v-i">
+    <div class="sh"><b>I</b><span>사람별 현황<small>누가 무엇을 빠뜨렸나</small></span><a href="#top">↑ 맨 위</a></div>
+    <nav class="r2" aria-label="업무 구분"><a class="on" href="#">대시보드</a><a href="#">업무 구분</a><a href="#">관리체계</a><a href="#">안전보건교육</a><a href="#">위험성평가</a><a href="#">근골격계</a><a href="#">건강관리</a><a href="#">작업환경·MSDS</a><a href="#">점검·검사</a><a href="#">사고·재해</a><a href="#">보건관리 위탁</a><a href="#">보호구</a></nav>
+    <div class="scr">
       <div class="hd"><h3>사람별 현황<small>직원 30명 × 교육·검진·보호구. 빠진 칸이 빨갛게 보입니다</small></h3><span class="tag">I</span></div>
       <div class="ptool"><button class="chipb on" type="button">빠진 것 있는 사람 6</button><button class="chipb" type="button">전체 30</button><button class="chipb" type="button">생산팀</button><button class="chipb" type="button">관리감독자</button><span style="flex:1"></span><span style="font-size:13px;color:var(--mut)">이름은 가상</span></div>
       <div class="box" style="padding:0;overflow:auto">
@@ -343,7 +501,7 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
       </div>
       <div class="why"><span><b>좋은 점</b> "누구에게 연락해야 하나"가 바로 나옵니다. 30명 회사라 한 화면에 다 들어옵니다.</span><span><b>아쉬운 점</b> 위험성평가·점검처럼 사람과 상관없는 업무는 안 보입니다. 다른 화면과 같이 써야 합니다.</span></div>
     </div>
-  </div>
+  </article>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
@@ -351,15 +509,16 @@ h2{font:400 24px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0 0 6px}
   <ol class="q">
     <li><b>추천: G 받은편지함을 첫 화면으로 + E의 10칸을 오른쪽 신호등 대신 작은 타일로</b><small>담당자가 매일 열어 할 일을 지우는 화면이 첫 화면에 맞습니다. H 이행 보고는 '관리체계' 묶음 안의 반기 보고 화면으로, I 사람별은 교육·건강관리 화면 안의 보기로 넣는 것을 제안합니다.</small></li>
     <li><b>D 현황판을 현장 모니터용으로 따로 둘지</b><small>사무실·공장 TV에 띄울 거라면 D를 로그인 없이 보는 화면으로 따로 만들 수 있습니다.</small></li>
-    <li><b>앞 시안 A·B·C와 섞어도 됩니다</b><small>예) "G에 A 연간 일정판을 탭으로", "C 점검표 위에 D의 무재해 숫자"처럼 말씀해 주시면 그대로 합쳐 다시 그립니다.</small></li>
+    <li><b>여러 시안을 섞어도 됩니다</b><small>예) "G에 A 연간 일정판을 탭으로", "C 점검표 위에 D의 무재해 숫자"처럼 말씀해 주시면 그대로 합쳐 다시 그립니다.</small></li>
   </ol>
 </div></section>
 
 <script>
-const tabs = document.querySelectorAll(".pick button"), panes = document.querySelectorAll("[data-p]");
-tabs.forEach((b) => b.addEventListener("click", () => {
-  tabs.forEach((t) => { const on = t === b; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
-  panes.forEach((p) => (p.hidden = p.dataset.p !== b.dataset.v));
+// C: 상태 거르기
+const segs = document.querySelectorAll(".seg button");
+segs.forEach((b) => b.addEventListener("click", () => {
+  segs.forEach((s) => s.classList.toggle("on", s === b));
+  document.querySelectorAll(".duty tbody tr").forEach((r) => (r.hidden = b.dataset.f !== "all" && r.dataset.s !== b.dataset.f));
 }));
 // E: 칸 고르기 (시안이라 4-2 내용만 바뀌지 않고 강조만)
 document.querySelectorAll(".tile").forEach((t) => t.addEventListener("click", () => {
