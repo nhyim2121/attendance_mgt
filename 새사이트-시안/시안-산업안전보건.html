@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산업안전보건 시안</title>
+<meta name="claude:search" content="04 산업안전보건 메뉴를 10개 업무 구분(관리체계·안전보건교육·위험성평가·근골격계·건강관리·작업환경·점검검사·사고재해·보건관리 위탁·보호구)으로 나누고, 법정 주기와 만들 화면, 이어 쓸 자료를 표로 정리한 시안. 홈 화면 A 연간 일정판, B 대시보드, C 법정 의무 점검표를 위쪽 탭으로 바꿔 본다. 가상 데이터.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0f1420);--pan:light-dark(#fff,#171e2d);--sub:light-dark(#f4f6f9,#1d2535);--ink:light-dark(#17213a,#e8ecf4);--mut:light-dark(#5b6476,#9aa4b8);--line:light-dark(#dfe4ec,#2a3449);--navy:#0c3994;--nv2:light-dark(#0c3994,#8fb0ff);--red:#e84340;--blue:#3182f6;--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#c2410c,#fb923c);--sf:#c2410c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,44px) max(4vw,16px)}
+.in{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.1;margin:0 0 10px;font-weight:900}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:0 0 6px;font-weight:900}
+.lead{font-size:16.5px;max-width:76ch;margin:0;color:var(--mut)}
+.top{background:var(--navy);color:#fff}.top .lead{color:#c9d6f2}
+.basis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:20px}
+.basis div{background:#ffffff14;border:1px solid #ffffff2a;border-radius:12px;padding:12px 14px;font-size:14px;color:#dbe5fa}
+.basis b{display:block;color:#fff;font-size:17px;margin-bottom:2px}
+.scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line);margin-top:14px}
+table{border-collapse:collapse;width:100%;background:var(--pan);font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sub);font-size:13.5px;color:var(--mut);font-weight:700;white-space:nowrap}
+.tk td:first-child{font-weight:700;white-space:nowrap}
+.tk td:first-child small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.tk ul{margin:0;padding-left:18px}.tk li{margin:1px 0}
+.law{color:var(--mut);font-size:12.5px}
+.cy{display:inline-block;font-size:12px;font-weight:700;padding:0 6px;border-radius:5px;background:light-dark(#fff1e6,#3a2312);color:var(--warn);margin-left:4px;white-space:nowrap}
+.chip{display:inline-block;font-size:12.5px;padding:1px 7px;border-radius:5px;margin:2px 3px 2px 0;background:var(--sub);white-space:nowrap}
+.chip.old{background:light-dark(#e6edf9,#1f2c48);color:var(--nv2);font-weight:700}
+.chip.rec{background:light-dark(#fde8e7,#3a1a1a);color:light-dark(#b42318,#ff9d97);font-weight:700}
+.chip.lnk{background:light-dark(#e7f6ec,#163023);color:var(--ok);font-weight:700}
+.note{font-size:13.5px;color:var(--mut);margin:10px 2px 0}
+/* 사이트 목업 */
+.site{background:var(--pan);border-radius:14px;overflow:hidden;margin-top:20px;box-shadow:0 12px 40px #0c399422}
+.r1{display:flex;align-items:center;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:14.5px}
+.r1 .logo{font-weight:900;color:var(--nv2);margin-right:14px;font-size:17px}
+.r1 span{padding:8px 10px;color:var(--mut)}.r1 span b{font-size:11.5px;margin-right:4px;opacity:.7}
+.r1 span.on{color:var(--sf);font-weight:700}.r1 span.on b{color:var(--red);opacity:1}
+.r2{display:flex;background:var(--navy);padding:0 10px;flex-wrap:wrap}
+.r2 button{font:inherit;font-size:14px;color:#cdd9f2;background:none;border:0;padding:0 12px;min-height:44px;cursor:pointer}
+.r2 button.on{color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 var(--red)}
+.r2 button:focus-visible,.seg button:focus-visible{outline:3px solid #a9c8fb;outline-offset:-3px}
+.scr{padding:20px;min-height:460px;background:var(--bg)}
+.hd{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.hd h3{margin:0;font-size:24px;font-weight:900;line-height:1.2}.hd small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.lay{font-size:13px;color:#fff;background:var(--red);border-radius:6px;padding:3px 9px;font-weight:700}
+.btn{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:700;border:0;font-family:inherit}
+.btn.gh{background:var(--pan);color:var(--nv2);border:1px solid var(--line)}
+.box{background:var(--pan);border-radius:12px;padding:14px;border:1px solid var(--line)}
+.box h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.box h4 a{font-size:13px;font-weight:500;color:var(--blue);text-decoration:none}
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+@media(max-width:820px){.g2{grid-template-columns:minmax(0,1fr)}}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.li:last-child{border-bottom:0}.li em{font-style:normal;color:var(--mut);font-size:13px}
+.dd{font-weight:700;font-size:13px;white-space:nowrap;border-radius:6px;padding:1px 7px}
+.dd.r{color:#fff;background:var(--red)}.dd.o{color:var(--warn);background:light-dark(#fff1e6,#3a2312)}.dd.g{color:var(--ok);background:light-dark(#e7f6ec,#163023)}.dd.n{color:var(--mut);background:var(--sub)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi small{color:var(--mut);font-size:13px;display:block}.kpi b{font-size:28px;font-weight:900;line-height:1.2}.kpi b span{font-size:14px;color:var(--mut);font-weight:500;margin-left:2px}
+.bar{height:8px;background:var(--sub);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
+.bar i.w{background:var(--warn)}.bar i.g{background:var(--ok)}
+.hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:12px}
+.hero .n{font-size:56px;font-weight:900;line-height:1}.hero .n span{font-size:20px;margin-left:4px}
+.hero small{display:block;color:#c9d6f2;font-size:13.5px}
+.hero .sep{flex:1}
+.hero .mini{display:flex;gap:22px;flex-wrap:wrap}.hero .mini b{font-size:24px;font-weight:900;display:block;line-height:1.2}
+/* A 연간 일정판 */
+.yr{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:900px}
+.yr th,.yr td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.yr th:first-child,.yr td:first-child{text-align:left;padding-left:12px;white-space:nowrap;position:sticky;left:0;background:var(--pan);z-index:1}
+.yr th:first-child{background:var(--sub)}
+.yr td:first-child small{display:block;color:var(--mut);font-size:12px}
+.yr .now{background:light-dark(#fff7ed,#2a1c10)}
+.yr th.now{color:var(--sf);font-weight:900}
+.yr .grp td{background:var(--sub);font-weight:700;font-size:12.5px;color:var(--mut);text-align:left;padding:5px 12px}
+.c{display:inline-flex;width:26px;height:26px;border-radius:7px;align-items:center;justify-content:center;font-size:12.5px;font-weight:900}
+.c.d{background:var(--ok);color:#fff}.c.p{border:2px dashed var(--mut);color:var(--mut)}.c.x{background:var(--red);color:#fff}.c.s{background:var(--warn);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend .c{width:18px;height:18px;font-size:10px}
+/* C 의무 점검표 */
+.seg{display:inline-flex;background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:13.5px;border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--navy);color:#fff;font-weight:700}
+.ck td{vertical-align:middle}
+.ck td:first-child{font-weight:700}
+.ck .law{display:block}
+.st{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st.ok{background:light-dark(#e7f6ec,#163023);color:var(--ok)}.st.soon{background:light-dark(#fff1e6,#3a2312);color:var(--warn)}.st.no{background:light-dark(#fde8e7,#3a1a1a);color:light-dark(#b42318,#ff9d97)}.st.na{background:var(--sub);color:var(--mut)}
+.ev{font-size:12.5px;color:var(--blue)}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cnt div{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13.5px}.cnt b{font-size:20px;margin-left:6px}
+.q{counter-reset:q;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.q li{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 48px;position:relative}
+.q li::before{counter-increment:q;content:counter(q);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--sf);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.q b{display:block}.q small{color:var(--mut);font-size:13.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section class="band top"><div class="in">
+  <h1>04 산업안전보건 — 업무 구분과 홈 시안</h1>
+  <p class="lead">법으로 정해진 주기가 있는 일을 놓치지 않는 것이 목표입니다. 업무를 10개로 나누고 구분마다 만들 화면과 이어 쓸 자료를 적었습니다. 아래에서 홈 화면 A·B·C를 바꿔 볼 수 있습니다. 숫자와 이름은 모두 가상입니다.</p>
+  <div class="basis">
+    <div><b>상시근로자 30명</b>직원 명부 재직자 기준 (생산 11 · 연구소 7 · 품질 4 · 영업 3 · 관리 2 · 대전 2 · 일학습 1)</div>
+    <div><b>안전보건관리담당자 선임</b>제조업 20~49명 사업장 (산안법 제19조) · 안전·보건관리자 선임 의무는 50명부터</div>
+    <div><b>중대재해처벌법 적용</b>50명 미만도 2024.1.27부터 · 안전보건관리체계 반기 1회 이상 점검</div>
+    <div><b>산업안전보건위원회 대상 아님</b>제조업은 100명 이상부터 · 대신 정기교육·위험성평가에 근로자 참여 기록</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>업무 구분과 만들 화면</h2>
+  <p class="lead">주황 글자는 법정 주기입니다. <span class="chip old">파란 칩</span>은 이미 있는 자료나 화면, <span class="chip lnk">초록 칩</span>은 다른 메뉴에 이미 있어 링크만 거는 화면, <span class="chip rec">빨간 칩</span>은 새로 만들 화면입니다.</p>
+  <div class="scroll"><table class="tk">
+    <thead><tr><th>업무 구분</th><th>세부 업무 · 법정 주기</th><th>만들 화면</th><th>이어 쓸 자료</th></tr></thead>
+    <tbody>
+    <tr><td>4-1 관리체계<small>누가 책임지나</small></td>
+      <td><ul><li>안전보건관리책임자·관리감독자·안전보건관리담당자 지정 <span class="cy">변경 때</span></li><li>담당자 보수교육 <span class="cy">2년마다</span></li><li>중대재해처벌법 안전보건관리체계 이행 점검 <span class="cy">반기 1회</span></li><li>안전보건 경영방침·목표, 예산</li></ul></td>
+      <td><span class="chip rec">선임 현황</span><span class="chip rec">반기 이행 점검표</span><span class="chip lnk">인사관리 › 선임 현황</span></td>
+      <td><span class="chip old">보건관리위탁계약서·선임보고서</span></td></tr>
+    <tr><td>4-2 안전보건교육<small>시간을 채웠나</small></td>
+      <td><ul><li>근로자 정기교육 — 사무직 <span class="cy">반기 6시간</span>, 그 밖 <span class="cy">반기 12시간</span></li><li>채용 시 교육 <span class="cy">8시간</span> · 작업내용 변경 시 <span class="cy">2시간</span></li><li>특별교육 (해당 작업) <span class="cy">16시간</span></li><li>관리감독자 정기교육 <span class="cy">연 16시간</span></li></ul><span class="law">산안법 제29조 · 시행규칙 별표4</span></td>
+      <td><span class="chip rec">교육 계획·이수 현황 (사람 × 반기 시간)</span><span class="chip rec">미이수자 알림</span></td>
+      <td><span class="chip lnk">교육훈련 › 교육 기록</span><span class="chip old">안전보건교육일지 엑셀</span></td></tr>
+    <tr><td>4-3 위험성평가<small>위험을 찾고 줄였나</small></td>
+      <td><ul><li>최초평가 · 정기평가 <span class="cy">매년</span> · 수시평가 <span class="cy">설비·공정 바뀔 때</span></li><li>유해·위험요인 → 개선 조치 → 완료 확인</li><li>근로자 참여·결과 공유 기록</li></ul><span class="law">고용노동부 고시 「사업장 위험성평가에 관한 지침」</span></td>
+      <td><span class="chip rec">위험요인 목록·개선 조치 추적</span><span class="chip rec">평가 회차</span></td>
+      <td><span class="chip old">위험성평가 실시규정 (hwp)</span></td></tr>
+    <tr><td>4-4 근골격계<small>유해요인조사</small></td>
+      <td><ul><li>유해요인조사 <span class="cy">3년마다</span> · 신설 작업은 1년 안</li><li>증상조사 → 개선 대상 작업 → 조치</li></ul><span class="law">안전보건규칙 제657조</span></td>
+      <td><span class="chip rec">조사 회차·다음 조사 연도</span></td>
+      <td><span class="chip old">2026.8.31~9.4 증상조사표</span></td></tr>
+    <tr><td>4-5 건강관리<small>검진 받았나</small></td>
+      <td><ul><li>일반건강진단 — 사무직 <span class="cy">2년 1회</span>, 그 밖 <span class="cy">1년 1회</span></li><li>특수·배치전 건강진단 <span class="cy">유해인자별</span></li><li>결과 사후관리 (요관찰·유소견)</li></ul><span class="law">산안법 제129~130조</span></td>
+      <td><span class="chip rec">직원별 대상·수검 여부·다음 연도</span></td>
+      <td><span class="chip old">건강검진수검현황.xlsm</span><span class="chip old">2019~2026 폴더</span><span class="chip old">대장 건강검진 관리 (0건)</span></td></tr>
+    <tr><td>4-6 작업환경·MSDS<small>물질과 노출</small></td>
+      <td><ul><li>작업환경측정 <span class="cy">6개월 1회</span> (대상 유해인자가 있으면)</li><li>MSDS 게시·비치, 취급 근로자 교육 <span class="cy">새 물질·배치 때</span></li></ul><span class="law">산안법 제110·114·125조</span></td>
+      <td><span class="chip rec">화학물질 목록 (MSDS 파일·개정일)</span><span class="chip rec">측정 결과</span></td>
+      <td>없음 (새로)</td></tr>
+    <tr><td>4-7 점검·검사<small>설비가 안전한가</small></td>
+      <td><ul><li>작업 전 점검 <span class="cy">매일</span></li><li>안전검사 (크레인·리프트·압력용기 등) — 설치 후 3년 안, 이후 <span class="cy">2년마다</span></li><li>소방시설 작동·종합점검 <span class="cy">연 1회 이상</span> · 전기 안전점검</li></ul><span class="law">산안법 제93조 · 시행규칙 제126조 · 소방시설법</span></td>
+      <td><span class="chip rec">설비 목록·검사 만기</span><span class="chip rec">점검표 (휴대폰 체크)</span></td>
+      <td><span class="chip old">대장 안전·시설 점검 (0건)</span><span class="chip old">2024 안전보건 기술지원 보고서 3회</span></td></tr>
+    <tr><td>4-8 사고·재해<small>일어났을 때</small></td>
+      <td><ul><li>산업재해조사표 제출 — 사망·3일 이상 휴업 <span class="cy">1개월 안</span></li><li>중대재해 <span class="cy">즉시 보고</span></li><li>아차사고 기록·재발 방지</li></ul><span class="law">산안법 제57조 · 시행규칙 제73조</span></td>
+      <td><span class="chip rec">재해·아차사고 기록</span><span class="chip old">무재해 일수 (지금 /ehs)</span></td>
+      <td><span class="chip old">대장 산재 처리 (0건)</span></td></tr>
+    <tr><td>4-9 보건관리 위탁<small>외부 기관</small></td>
+      <td><ul><li>위탁 기관 월 방문·보고서 <span class="cy">매월</span></li><li>지적사항 → 조치 → 다음 방문 때 확인</li><li>계약 기간·갱신</li></ul></td>
+      <td><span class="chip rec">월별 방문 보고서 보관·지적사항 조치</span></td>
+      <td><span class="chip old">미래보건환경 보고서 25.10~26.10</span></td></tr>
+    <tr><td>4-10 보호구<small>지급·교체</small></td>
+      <td><ul><li>작업별 보호구 지급·교체·착용 확인</li></ul></td>
+      <td><span class="chip lnk">총무 › 보호구·피복 관리</span></td>
+      <td><span class="chip old">/ga/ppe 그대로</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">법 조항과 주기는 화면을 만들 때 최신 법령으로 한 번 더 확인합니다. 우리 회사에 해당하지 않는 항목(예: 대상 유해인자가 없으면 작업환경측정)은 점검표에서 '해당 없음'으로 둡니다.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>홈 화면 미리보기</h2>
+  <p class="lead">메뉴 04 산업안전보건의 첫 화면입니다. 아래 남색 줄의 A·B·C를 눌러 비교해 보세요.</p>
+  <div class="site">
+    <div class="r1"><span class="logo">SNCO</span><span><b>01</b>총무관리</span><span><b>02</b>회계·재무</span><span><b>03</b>인사·노무</span><span class="on"><b>04</b>산업안전보건</span><span><b>05</b>환경관리</span><span><b>06</b>경영기획·지원</span></div>
+    <div class="r2" role="tablist" aria-label="홈 시안">
+      <button role="tab" class="on" aria-selected="true" data-v="a">A 연간 일정판</button>
+      <button role="tab" aria-selected="false" data-v="b">B 대시보드</button>
+      <button role="tab" aria-selected="false" data-v="c">C 법정 의무 점검표</button>
+    </div>
+
+    <!-- A 연간 일정판 -->
+    <div class="scr" data-p="a">
+      <div class="hd"><h3>2026 안전보건 연간 일정<small>업무 × 12개월. 칸을 누르면 그 일의 기록·증빙이 옆에 열립니다.</small></h3><span class="lay">A · 연간 일정판</span></div>
+      <div class="g2">
+        <div class="box" style="padding:0;overflow:auto">
+          <table class="yr">
+            <thead><tr><th>업무</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th class="now">12</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="13">교육</td></tr>
+              <tr><td>근로자 정기교육<small>반기 6·12시간</small></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td><span class="c d">✓</span></td><td class="now"><span class="c s">!</span></td></tr>
+              <tr><td>관리감독자 교육<small>연 16시간</small></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="now"><span class="c x">✕</span></td></tr>
+              <tr><td>채용 시 교육<small>입사자마다 8시간</small></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td class="now"></td></tr>
+              <tr class="grp"><td colspan="13">평가·조사</td></tr>
+              <tr><td>위험성평가<small>정기 매년</small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td></td><td class="now"><span class="c s">3</span></td></tr>
+              <tr><td>근골격계 유해요인조사<small>3년마다 · 다음 2029</small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td></td><td></td><td class="now"></td></tr>
+              <tr class="grp"><td colspan="13">건강·환경</td></tr>
+              <tr><td>일반·특수 건강진단<small>연 1회 (사무직 2년)</small></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td class="now"><span class="c s">3</span></td></tr>
+              <tr><td>보건관리 위탁 방문<small>매월</small></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c d">✓</span></td><td><span class="c x">✕</span></td><td class="now"><span class="c p">○</span></td></tr>
+              <tr class="grp"><td colspan="13">점검·검사</td></tr>
+              <tr><td>소방 작동·종합점검<small>연 1회 이상</small></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td class="now"></td></tr>
+              <tr><td>안전검사 (크레인 2대)<small>2년마다</small></td><td></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td></td><td></td><td></td><td class="now"></td></tr>
+              <tr><td>중처법 이행 점검<small>반기 1회</small></td><td></td><td></td><td></td><td></td><td></td><td><span class="c d">✓</span></td><td></td><td></td><td></td><td></td><td></td><td class="now"><span class="c p">○</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box">
+          <h4>12월에 남은 일 <a href="#">전체 보기</a></h4>
+          <div class="li"><span>관리감독자 정기교육 (16시간 중 8시간)<br><em>생산팀 반장 2명</em></span><span class="dd r">D-7</span></div>
+          <div class="li"><span>하반기 근로자 정기교육 미이수<br><em>4명 · 3시간 모자람</em></span><span class="dd r">D-7</span></div>
+          <div class="li"><span>하반기 중처법 이행 점검<br><em>점검표 12항목</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>건강진단 미수검 3명<br><em>연말 지나면 과태료 대상</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>위험성평가 개선 조치 3건<br><em>프레스 방호덮개 외</em></span><span class="dd n">1월 15일</span></div>
+          <div class="li"><span>11월 보건 방문 보고서 없음<br><em>미래보건환경에 요청</em></span><span class="dd o">확인</span></div>
+          <div class="legend"><span><i class="c d">✓</i>완료</span><span><i class="c p">○</i>예정</span><span><i class="c s">!</i>진행 중·남음</span><span><i class="c x">✕</i>놓침</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B 대시보드 -->
+    <div class="scr" data-p="b" hidden>
+      <div class="hd"><h3>산업안전보건 대시보드<small>오늘 기준 숫자와 다가오는 기한</small></h3><span class="lay">B · 대시보드</span></div>
+      <div class="hero">
+        <div><small>무재해</small><div class="n">418<span>일째</span></div><small>마지막 재해 2025.10.31 · 올해 0건 · 아차사고 2건</small></div>
+        <div class="sep"></div>
+        <div class="mini">
+          <div><small>이번 달 남은 일</small><b>6건</b></div>
+          <div><small>놓친 일</small><b style="color:#ffb4b2">2건</b></div>
+          <div><small>개선 조치 진행</small><b>5 / 8</b></div>
+        </div>
+      </div>
+      <div class="kpi">
+        <div><small>하반기 정기교육 이수</small><b>87<span>%</span></b><div class="bar"><i style="width:87%"></i></div></div>
+        <div><small>관리감독자 교육 (연 16시간)</small><b>50<span>%</span></b><div class="bar"><i class="w" style="width:50%"></i></div></div>
+        <div><small>올해 건강진단 수검</small><b>27<span>/ 30명</span></b><div class="bar"><i class="g" style="width:90%"></i></div></div>
+        <div><small>위험성평가 개선 조치</small><b>5<span>/ 8건</span></b><div class="bar"><i class="w" style="width:62%"></i></div></div>
+      </div>
+      <div class="g2">
+        <div class="box">
+          <h4>다가오는 기한 <a href="#">연간 일정판</a></h4>
+          <div class="li"><span>관리감독자 정기교육 8시간 더<br><em>4-2 안전보건교육</em></span><span class="dd r">D-7</span></div>
+          <div class="li"><span>하반기 중처법 이행 점검<br><em>4-1 관리체계</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>건강진단 미수검 3명<br><em>4-5 건강관리</em></span><span class="dd o">D-7</span></div>
+          <div class="li"><span>위험성평가 개선 조치 3건<br><em>4-3 위험성평가</em></span><span class="dd n">D-22</span></div>
+          <div class="li"><span>소방 작동점검<br><em>4-7 점검·검사</em></span><span class="dd n">4월</span></div>
+          <div class="li"><span>천장크레인 안전검사<br><em>4-7 점검·검사</em></span><span class="dd n">2028.6</span></div>
+        </div>
+        <div class="box">
+          <h4>최근 기록 <a href="#">더 보기</a></h4>
+          <div class="li"><span>보건관리 위탁 10월 방문 보고서<br><em>지적 2건 · 조치 1건 완료</em></span><em>11.06</em></div>
+          <div class="li"><span>아차사고 — 지게차 후진 중 보행자<br><em>생산팀 · 통로 표시 개선</em></span><em>11.02</em></div>
+          <div class="li"><span>하반기 정기교육 3차 (2시간)<br><em>26명 참석</em></span><em>10.28</em></div>
+          <div class="li"><span>위험성평가 정기평가 완료<br><em>위험요인 24건 · 개선 8건</em></span><em>10.15</em></div>
+          <div class="li"><span>근골격계 증상조사<br><em>실시 19명</em></span><em>09.04</em></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C 법정 의무 점검표 -->
+    <div class="scr" data-p="c" hidden>
+      <div class="hd"><h3>법정 의무 점검표<small>근로감독·중처법 점검 때 이 표 한 장과 증빙 묶음으로 답합니다.</small></h3><span class="lay">C · 의무 점검표</span></div>
+      <div class="hd" style="margin-bottom:10px">
+        <div class="seg" role="group" aria-label="상태 거르기"><button class="on" data-f="all">전체 16</button><button data-f="no">미이행 2</button><button data-f="soon">임박 4</button><button data-f="ok">이행 8</button><button data-f="na">해당 없음 2</button></div>
+        <span><button class="btn gh">인쇄 (A4 한 장)</button> <button class="btn">증빙 묶음 내려받기</button></span>
+      </div>
+      <div class="box" style="padding:0;overflow:auto">
+        <table class="ck">
+          <thead><tr><th>의무</th><th>주기</th><th>마지막 이행</th><th>다음 기한</th><th>증빙</th><th>상태</th></tr></thead>
+          <tbody>
+            <tr data-s="ok"><td>안전보건관리담당자 선임<span class="law">산안법 제19조</span></td><td>변경 때</td><td>2025.03.02</td><td>보수교육 2027.03</td><td class="ev">선임서 · 이수증</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="soon"><td>안전보건관리체계 이행 점검<span class="law">중대재해처벌법 시행령 제4조</span></td><td>반기 1회</td><td>2026.06.26</td><td>2026.12.31</td><td class="ev">상반기 점검표</td><td><span class="st soon">임박</span></td></tr>
+            <tr data-s="soon"><td>근로자 정기교육 (하반기)<span class="law">시행규칙 별표4</span></td><td>반기 6·12시간</td><td>2026.10.28</td><td>2026.12.31</td><td class="ev">교육일지 3건 · 서명</td><td><span class="st soon">임박 · 4명</span></td></tr>
+            <tr data-s="no"><td>관리감독자 정기교육<span class="law">시행규칙 별표4</span></td><td>연 16시간</td><td>2026.05.20</td><td>2026.12.31</td><td class="ev">이수증 1장</td><td><span class="st no">미이행 · 8시간</span></td></tr>
+            <tr data-s="ok"><td>채용 시 교육<span class="law">산안법 제29조</span></td><td>입사자마다 8시간</td><td>2026.09.01</td><td>입사 때</td><td class="ev">교육일지 3건</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="ok"><td>위험성평가 정기평가<span class="law">위험성평가 지침</span></td><td>매년</td><td>2026.10.15</td><td>2027.10</td><td class="ev">평가표 · 참여 서명</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="soon"><td>위험성평가 개선 조치<span class="law">위험성평가 지침</span></td><td>평가 후</td><td>5 / 8건</td><td>2027.01.15</td><td class="ev">조치 사진 5장</td><td><span class="st soon">임박 · 3건</span></td></tr>
+            <tr data-s="ok"><td>근골격계 유해요인조사<span class="law">안전보건규칙 제657조</span></td><td>3년마다</td><td>2026.09.04</td><td>2029.09</td><td class="ev">증상조사표</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="soon"><td>일반·특수 건강진단<span class="law">산안법 제129~130조</span></td><td>연 1회</td><td>27 / 30명</td><td>2026.12.31</td><td class="ev">수검 명단</td><td><span class="st soon">임박 · 3명</span></td></tr>
+            <tr data-s="na"><td>작업환경측정<span class="law">산안법 제125조</span></td><td>6개월 1회</td><td>—</td><td>—</td><td class="ev">대상 유해인자 없음 확인서</td><td><span class="st na">해당 없음?</span></td></tr>
+            <tr data-s="ok"><td>MSDS 게시·교육<span class="law">산안법 제114조</span></td><td>새 물질·배치 때</td><td>2026.04.10</td><td>변경 때</td><td class="ev">물질 12종 · 교육일지</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="ok"><td>안전검사 (천장크레인 2대)<span class="law">산안법 제93조</span></td><td>2년마다</td><td>2026.06.12</td><td>2028.06</td><td class="ev">합격증명서 2장</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="ok"><td>소방시설 자체점검<span class="law">소방시설법 제22조</span></td><td>연 1회 이상</td><td>2026.10.08</td><td>2027.04</td><td class="ev">점검 결과 보고서</td><td><span class="st ok">이행</span></td></tr>
+            <tr data-s="no"><td>보건관리 위탁 방문 보고<span class="law">위탁계약</span></td><td>매월</td><td>2026.10</td><td>11월분</td><td class="ev">10월 보고서</td><td><span class="st no">11월 없음</span></td></tr>
+            <tr data-s="na"><td>산업안전보건위원회<span class="law">산안법 제24조</span></td><td>분기 1회</td><td>—</td><td>—</td><td class="ev">100명 미만</td><td><span class="st na">해당 없음</span></td></tr>
+            <tr data-s="ok"><td>산업재해조사표<span class="law">시행규칙 제73조</span></td><td>재해 후 1개월 안</td><td>2025.11.20</td><td>재해 때</td><td class="ev">조사표 · 접수증</td><td><span class="st ok">이행</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="note">추천: <b>C 점검표를 홈으로</b> 두고, 위쪽에 B의 무재해·남은 일 띠를 얹는 조합입니다. A 연간 일정판은 '일정' 탭으로 두는 것을 제안합니다. 감독이나 점검 때는 C가 바로 쓰이고, 평소에는 남은 일이 먼저 보입니다.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>정해 주셔야 할 것</h2>
+  <ol class="q">
+    <li><b>홈 화면: A · B · C 중 어느 것인지, 아니면 추천 조합(C + B의 띠)인지</b><small>고르신 것으로 나머지 묶음 화면도 같은 모양으로 맞춥니다.</small></li>
+    <li><b>상시근로자 수와 보건관리 위탁</b><small>명부로는 30명인데, 보건관리를 미래보건환경에 위탁하고 선임보고서도 있습니다. 위탁이 의무 때문인지(예전에 50명 이상이었거나 다른 인원 포함) 자율인지에 따라 점검표 항목이 달라집니다.</small></li>
+    <li><b>안전검사 대상 설비</b><small>천장크레인·호이스트·리프트·압력용기·지게차 중 공장에 있는 것과 대수를 알려 주시면 설비 목록과 검사 만기를 넣습니다.</small></li>
+    <li><b>특수건강진단·작업환경측정 대상 유해인자</b><small>소음, 용접흄, 유기용제(도장·세척), 분진 같은 것이 있는지 알려 주세요. 없으면 '해당 없음'으로 둡니다. 보건관리 위탁 보고서에 적혀 있을 수 있습니다.</small></li>
+    <li><b>건강검진수검현황.xlsm</b><small>인터넷디스크(X:)에서는 권한 문제로 열리지 않습니다. 환경안전보건\자료 폴더에 복사해 주시면 직원별 수검 현황을 실제 자료로 채웁니다.</small></li>
+  </ol>
+</div></section>
+
+<script>
+const tabs = document.querySelectorAll(".r2 button"), panes = document.querySelectorAll("[data-p]");
+tabs.forEach((b) => b.addEventListener("click", () => {
+  tabs.forEach((t) => { const on = t === b; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
+  panes.forEach((p) => (p.hidden = p.dataset.p !== b.dataset.v));
+}));
+const segs = document.querySelectorAll(".seg button");
+segs.forEach((b) => b.addEventListener("click", () => {
+  segs.forEach((s) => s.classList.toggle("on", s === b));
+  document.querySelectorAll(".ck tbody tr").forEach((r) => (r.hidden = b.dataset.f !== "all" && r.dataset.s !== b.dataset.f));
+}));
+</script>
+</body>
+</html>
