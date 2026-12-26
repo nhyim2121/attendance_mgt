@@ -3,50 +3,45 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--ink:#17213a;--mut:#7a7068;--line:#e8e1d8;--wine:#7a1730;--wine2:#4a0c1c;--gold:#d8b25a;--red:#d92d20}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#f7f3ee;color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif}
+__CSS__
+:root{--ink:#1b2347;--mut:#4d5470;--line:#e4dcc8;--gold:#d8b25a;--red:#c5221f}
+html{background:#e9e4d8}
+body{color:var(--ink);font-size:16px;line-height:1.55}
+body.lock{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:460px;margin:0 auto;padding:12px 0 10px}
-.card{margin:0 14px;background:linear-gradient(160deg,var(--wine),var(--wine2));color:#fff;border-radius:24px;padding:30px 22px 26px;position:relative;overflow:hidden;text-align:center}
-.card:before,.card:after{content:"";position:absolute;border-radius:50%;background:#d8b25a22}
-.card:before{width:230px;height:230px;right:-90px;top:-100px}
-.card:after{width:170px;height:170px;left:-80px;bottom:-70px}
-.card .lg{height:24px;filter:brightness(0) invert(1);opacity:.92;position:relative}
-.yr{font-weight:700;font-size:13px;color:var(--gold);letter-spacing:5px;margin-top:16px}
-h1{font:800 31px/1.3 "Nanum Myeongjo",serif;margin:8px 0 10px;position:relative}
-.sn{font:800 24px "Nanum Myeongjo",serif;letter-spacing:8px;color:var(--gold)}
-.card p{margin:12px 0 0;font-size:14px;color:#f6e9ec;line-height:1.8;position:relative}
-.fam{margin:14px 14px 0;background:#fff7e0;border:2px dashed var(--gold);border-radius:18px;padding:14px 16px;text-align:center}
-.fam b{display:block;font-size:21px;font-weight:900;color:var(--wine)}
-.fam span{font-size:13px;color:#7a5a12}
-.info{margin:14px 14px 0;background:#fff;border-radius:18px;padding:4px 18px}
-.info div{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #f0ebe4;align-items:flex-start}
-.info div:last-child{border:0}
-.info i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
-.info p{margin:0}
-.info small{display:block;font-size:12px;color:var(--mut);font-weight:500}
-.info strong{font-weight:700}
-.info .sub{font-size:13px;color:var(--mut)}
-.info a{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#03a94f;border:1px solid #03c75a;border-radius:8px;padding:2px 9px;text-decoration:none}
-.dl{margin:14px 14px 0;background:#fff1f0;border:2px solid #f5c2bd;border-radius:18px;padding:14px 16px}
-.dl b{display:block;color:var(--red);font-size:16px;font-weight:900}
-.dl span{font-size:13.5px;color:#7a271a}
-.dl em{font-style:normal;font-weight:700}
+.wrap{max-width:460px;margin:0 auto;background:#fffdf7;min-height:100vh}
+.hero{min-height:min(640px,92vh);display:flex;flex-direction:column;align-items:center;text-align:center;padding:76px 20px 44px}
+.hero .logo{width:190px}
+.hero .jal{font-size:min(58px,15vw);margin-top:56px}
+.hero .sub{margin:24px 0 0;font-weight:700}
+.hero .day{margin:auto 0 0;padding-top:36px;font-size:18px;font-weight:700;line-height:1.6;color:#f3dfae}
+.blk{padding:38px 28px 4px}
+.blk h2{font-size:22px;margin:0 0 16px;color:#1b2a5c}
+.blk .greet{font-size:17px;line-height:1.9}
+.map{display:block;text-align:center;margin-top:20px;background:#1b2a5c;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:14px}
+.foot{padding:44px 28px 52px;text-align:center;font-size:15px;color:var(--mut)}
+.foot .logo{width:190px;margin:0 auto 14px}
+.env{position:fixed;inset:0;z-index:5;border:0;padding:0;width:100%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.env.open{transform:translateY(-101%);visibility:hidden;transition:transform .7s cubic-bezier(.7,0,.2,1),visibility 0s .7s}
+.env .in{position:absolute;inset:0;width:100%;max-width:460px;margin:0 auto}
+.env .logo{width:210px;margin-bottom:44px}
+.env .letter{width:min(290px,76vw);height:auto}
+.env b{font-size:19px;margin-top:34px}.env small{font-size:16px;margin-top:10px;color:#f3dfae}
+.env:focus-visible{outline:3px solid #e9c77b;outline-offset:-8px}
+@media(prefers-reduced-motion:reduce){.env,.env.open{transition:none}}
 .frm{margin:14px;background:#fff;border-radius:18px;padding:20px 18px}
-.frm h2{margin:0 0 2px;font:800 20px "Nanum Myeongjo",serif}
+.frm h2{margin:0 0 2px;font:400 20px "InvHead","InvBody"}
 .frm .d{font-size:13px;color:var(--mut);margin-bottom:6px}
 .q{margin:16px 0}
 .q .t{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
 .q .t em{color:var(--red);font-style:normal}
 .q input[type=text],.q select,.q textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fcfbf9;outline:none}
-.q input:focus,.q select:focus,.q textarea:focus{border-color:var(--wine);background:#fff}
+.q input:focus,.q select:focus,.q textarea:focus{border-color:#1b2a5c;background:#fff}
 .chips{display:flex;gap:8px}
 .chips button{flex:1;border:1.5px solid var(--line);background:#fcfbf9;border-radius:12px;padding:11px 4px;font-weight:700;color:#5b524b;cursor:pointer}
-.chips button.on{border-color:var(--wine);background:#fbeef1;color:var(--wine)}
+.chips button.on{border-color:#1b2a5c;background:#eef1fa;color:#1b2a5c}
 .chips.big button{padding:15px 4px;font-size:17px}
 .chips.big button.on.no{border-color:#98a2b3;background:#f2f4f7;color:#344054}
 .step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;width:max-content;overflow:hidden}
@@ -55,48 +50,31 @@ h1{font:800 31px/1.3 "Nanum Myeongjo",serif;margin:8px 0 10px;position:relative}
 .comp{display:grid;grid-template-columns:1fr 104px;gap:6px;margin-top:8px}
 .comp input,.comp select{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fcfbf9;width:100%}
 .sum{background:#fbf6ea;border-radius:12px;padding:11px 14px;font-weight:700;color:#7a5a12;font-size:14px;margin-top:4px}
-.go{width:100%;border:0;background:var(--wine);color:#fff;font-weight:900;font-size:17px;border-radius:14px;padding:16px;margin-top:6px;cursor:pointer}
+.go{width:100%;border:0;background:#1b2a5c;color:#fff;font-weight:900;font-size:17px;border-radius:14px;padding:16px;margin-top:6px;cursor:pointer}
 .go:disabled{opacity:.6}
 .err{color:var(--red);font-weight:700;font-size:14px;margin-top:8px;min-height:1em}
 .box{margin:14px;background:#fff;border-radius:18px;padding:36px 20px;text-align:center}
 .box .big{font-size:56px;line-height:1}
-.box h2{font:800 22px "Nanum Myeongjo",serif;margin:12px 0 8px}
+.box h2{font:400 22px "InvHead","InvBody";margin:12px 0 8px}
 .box p{color:#5b524b;margin:4px 0}
 .box button{margin-top:18px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer}
-.foot{text-align:center;color:#a39a92;font-size:12px;padding:4px 0 24px}
 .hid{display:none!important}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="card">
-    <img class="lg" src="__LOGO__" alt="">
-    <div class="yr">2026 YEAR-END PARTY</div>
-    <h1>함께한 한 해,<br>고맙습니다</h1>
-    <div class="sn">✦ 송 년 회 ✦</div>
-    <p>올 한 해 애써 주신 모든 분들을 모시고<br>작은 자리를 마련했습니다.<br>소중한 가족과 함께 오셔서<br>즐거운 시간 보내세요.</p>
-  </div>
+<body class="lock">
+__DEFS__
+<button class="env bg" id="env" type="button">__DECO_ENV__
+  __LOGO__
+  <svg class="letter" viewBox="0 0 290 196" aria-hidden="true"><rect x="1" y="1" width="288" height="194" rx="8" fill="#fff8e6" stroke="#d9a94f" stroke-width="2"/><path d="M2 192 L112 92 M288 192 L178 92" stroke="#d9a94f" stroke-width="1.5"/><path d="M3 5 L145 122 L287 5" fill="#fffdf7" stroke="#d9a94f" stroke-width="2"/><circle cx="145" cy="116" r="25" fill="url(#g)"/><use href="#spark" x="131" y="102" width="28" height="28"/></svg>
+  <b>__TO__께</b><small>눌러서 초대장 열기</small>
+</button>
+<div class="wrap paper">
+  <header class="bg hero">__DECO_HERO____LOGO__<h1 class="jal gold">__TITLE__</h1><p class="sub">__SUB__</p><p class="day">__WHEN__<br>__PLACE__</p></header>
+  <section class="blk"><h2 class="jal">초대합니다</h2><p class="greet">__GREET__</p></section>
+  <section class="blk"><h2 class="jal">오시는 길</h2>__INFO__<a class="map" href="__MAP__" target="_blank" rel="noopener">네이버 지도로 길찾기</a></section>
+  __PROG__
 
-  <div class="fam"><b>👨‍👩‍👧‍👦 가족 동반 환영!</b><span>배우자·자녀·부모님 누구든 함께 오세요</span></div>
-
-  <div class="info">
-    <div><i>📅</i><p><small>일시</small><strong>2026년 12월 29일 (화) 오후 5시</strong></p></div>
-    <div><i>📍</i><p><small>장소</small><strong>2공장 사무동 3층 대강당</strong><br><span class="sub">충남 서산시 성연면 성연3로 231</span><br><a href="https://map.naver.com/p/search/%EC%84%9C%EC%82%B0%EC%8B%9C%20%EC%84%B1%EC%97%B0%EB%A9%B4%20%EC%84%B1%EC%97%B03%EB%A1%9C%20231" target="_blank">네이버 지도로 길찾기</a></p></div>
-    <div><i>💌</i><p><small>모시는 분</small><strong>에쓰엔 임직원 일동</strong></p></div>
-  </div>
-
-  <div class="dl">
-    <b>⏰ 12월 18일(금) 오후 5시 30분 마감</b>
-    <span>자리와 식사를 준비해야 해서 마감을 꼭 지켜 주세요.<br><em>마감까지 답하지 않으면 예외 없이 불참으로 처리합니다.</em></span>
-  </div>
-
-  <div class="box hid" id="closed">
-    <div class="big">🔒</div>
-    <h2>참석 조사가 마감되었습니다</h2>
-    <p>12월 18일(금) 오후 5시 30분에 마감했습니다.</p>
-    <p>답하지 않은 분은 불참으로 처리되었습니다.</p>
-  </div>
-
+  <div class="box hid" id="closed"><h2>참석 조사가 마감되었습니다</h2><p>문의할 내용이 있으면 아래로 연락해 주세요.</p></div>
   <div class="frm" id="frm">
     <h2>참석 여부를 알려 주세요</h2>
     <div class="d">한 사람(가족 대표)이 한 번만 보내면 됩니다. 이미 보냈어도 같은 이름으로 다시 보내면 고쳐집니다.</div>
@@ -122,10 +100,10 @@ h1{font:800 31px/1.3 "Nanum Myeongjo",serif;margin:8px 0 10px;position:relative}
     <div class="big">🎉</div>
     <h2>답해 주셔서 고맙습니다</h2>
     <p id="thxT"></p>
-    <p style="font-size:13px;color:#a39a92;margin-top:10px">12월 29일(화) 오후 5시, 3층 대강당에서 뵙겠습니다.</p>
+    <p style="font-size:13px;color:#a39a92;margin-top:10px">__WHEN__, __PLACE__에서 뵙겠습니다.</p>
     <button type="button" id="again">답 고치기</button>
   </div>
-  <div class="foot">문의 · 관리팀</div>
+  <div class="foot">__LOGO_DEEP____ASK__</div>
 </div>
 
 <script>
@@ -177,7 +155,10 @@ try {
 sync();
 
 function closeNow() { $("#frm").classList.add("hid"); $("#thx").classList.add("hid"); $("#closed").classList.remove("hid"); }
-if (CLOSED || Date.now() > DEADLINE) closeNow();
+// 마감 뒤에 열면 참석 조사 칸 없이 초대장만 보인다
+if (CLOSED || Date.now() > DEADLINE) $("#frm").classList.add("hid");
+
+$("#env").onclick = function () { this.classList.add("open"); document.body.classList.remove("lock"); };
 
 $("#send").onclick = function () {
   if (Date.now() > DEADLINE) { closeNow(); return; }

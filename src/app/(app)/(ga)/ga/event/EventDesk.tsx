@@ -201,7 +201,7 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
     <div className="ge">
       <div className="ge-top">
         <div><small>01 총무관리 › 일반행정 › 사내 행사</small><h1>🎉 2026 송년회 · 참석 집계</h1></div>
-        <nav className="gp-tabs noprint"><Link href="/ga/event" className="on">📊 참석 집계</Link><Link href="/ga/event/prep">✅ 준비 보드</Link></nav>
+        <nav className="gp-tabs noprint"><Link href="/ga/event" className="on">📊 참석 집계</Link><Link href="/ga/event/prep">✅ 준비 보드</Link><Link href="/ga/event/card">💌 초대장</Link></nav>
         {status}
         <span className="sp" />
         <button className="ge-btn g" onClick={() => router.refresh()} disabled={busy}>↻ 새로 불러오기</button>

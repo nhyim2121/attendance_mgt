@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requirePerm } from "@/lib/auth";
 import { loadEventCfg, loadEventFixes, saveEventCfg, saveEventFixes } from "@/lib/총무/party";
+import { INVITE_KEY, normInvite, type InviteText } from "@/lib/총무/invite";
 import { getSetting, setSetting } from "@/lib/store";
 import { KINDS, normPrep, PREP_KEY, PST, templateCheck, templateProg, type Prep, type PrepEvent, type PrepType } from "@/lib/총무/partyPrep";
 
@@ -34,6 +35,17 @@ export async function setEventAnswer(name: string, a: "참석" | "불참" | null
   return { ok: a === null ? `${n}: 시트 답으로 되돌렸습니다` : `${n}: ${a}${a === "참석" && f !== null ? ` · 가족 ${f}명` : ""}(으)로 고쳤습니다` };
 }
 
+/** 초대장 문구 저장 (모바일 초대장·접이 카드) */
+export async function saveInvite(text: InviteText): Promise<{ ok?: string; error?: string }> {
+  await requirePerm("update");
+  await requireAdmin();
+  const t = normInvite(text);
+  if (!t.to || !t.title) return { error: "받는 분과 큰 문구를 적어 주세요" };
+  await setSetting(INVITE_KEY, t);
+  revalidatePath("/ga/event/card");
+  return { ok: "저장했습니다. 접이 카드에는 바로 반영됩니다" };
+}
+
 // ---------------------------------------------------------------- 준비 보드: 체크리스트 · 식순 · 경품 (2026-12-21 시안 C)
 
 type Res = { ok?: string; error?: string };
@@ -45,7 +57,7 @@ const int = (v: unknown, lo: number, hi: number) => { const n = Math.round(Numbe
 const pick = (v: unknown, list: readonly string[], def: string) => (list.includes(String(v)) ? String(v) : def);
 
 async function loadPrep(): Promise<Prep> { return normPrep(await getSetting<Partial<Prep> | null>(PREP_KEY, null)); }
-async function savePrep(p: Prep) { await setSetting(PREP_KEY, p); revalidatePath("/ga/event/prep"); }
+async function savePrep(p: Prep) { await setSetting(PREP_KEY, p); revalidatePath("/ga/event/prep"); revalidatePath("/ga/event/card"); }
 async function guard() { await requirePerm("update"); await requireAdmin(); }
 
 /** 한 줄 등록·고치기 (id 없으면 새로) */

@@ -1,0 +1,13 @@
+/* 01 총무관리 › 일반행정 › 사내 행사 › 초대장 (/ga/event/card, 2026-12-26). 이름은 gc- 로 시작 */
+.gc-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+.gc-grid h3 { margin: 0 0 4px; font-size: 17px; }
+.gc-grid p { margin: 0 0 10px; color: var(--mut); font-size: 14px; }
+.gc-box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.gc-box label { display: block; font-weight: 700; font-size: 13.5px; margin: 10px 0; }
+.gc-box input, .gc-box textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 400; font-size: 14px; border: 1px solid #c9ced8; border-radius: 8px; padding: 7px 9px; }
+.gc-box textarea { resize: vertical; line-height: 1.55; }
+.gc-box p { margin: 12px 0 0; }
+.gc-card { width: 100%; height: 1070px; border: 0; }
+.gc-phone { width: 390px; max-width: 100%; height: 780px; border: 8px solid #14161c; border-radius: 30px; background: #fffdf7; }
+@media (max-width: 1400px) { .gc-grid { grid-template-columns: 260px minmax(0, 1fr); } }
+@media (max-width: 800px) { .gc-grid { grid-template-columns: minmax(0, 1fr); } }

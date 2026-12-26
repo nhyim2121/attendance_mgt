@@ -145,7 +145,7 @@ dt{color:#e9c77b;font-weight:800}dd{margin:0;font-weight:600}
 const $=(id)=>document.getElementById(id);
 const esc=(s)=>String(s).replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const v=(id)=>esc($(id).value);
-const PROG=[["17:00","접수·입장"],["17:30","개회"],["17:40","대표이사 인사말"],["17:55","장기근속·우수사원 시상"],["18:10","만찬·건배"],["19:10","부서별 장기자랑"],["19:30","경품 추첨"],["19:55","폐회·단체사진"]];
+const PROG=[["17:00","접수·입장"],["17:30","개회"],["17:40","대표이사 인사말"],["17:55","우수사원 시상"],["18:10","만찬·건배"],["19:10","레크리에이션(개인전/단체전)"],["19:30","경품 추첨"],["19:55","폐회·단체사진"]];
 const MAP="https://map.naver.com/p/search/"+encodeURIComponent("서산시 성연면 성연3로 231");
 function rnd(seed) { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
 function deco(w, h, unit, seed = 7, few = false) {

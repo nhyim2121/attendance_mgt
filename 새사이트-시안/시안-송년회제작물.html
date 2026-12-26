@@ -258,8 +258,8 @@ const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt
 let tab = location.hash.slice(1) || "all";
 
 // 프로그램 (준비 보드 기본 식순과 같음)
-const PROG = [[30, "접수·입장", "이름표 · 경품 추첨권 받기"], [10, "개회", "사회자"], [15, "대표이사 인사말", ""], [15, "장기근속·우수사원 시상", "", 1],
-  [60, "만찬·건배", "전 직원"], [20, "부서별 장기자랑", "각 부서"], [25, "경품 추첨", "참가상 → 1등", 1], [5, "폐회·단체사진", ""]];
+const PROG = [[30, "접수·입장", "이름표 · 경품 추첨권 받기"], [10, "개회", "사회자"], [15, "대표이사 인사말", ""], [15, "우수사원 시상", "", 1],
+  [60, "만찬·건배", "전 직원"], [20, "레크리에이션(개인전/단체전)", "각 부서"], [25, "경품 추첨", "참가상 → 1등", 1], [5, "폐회·단체사진", ""]];
 const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const progRows = () => { let m = (+v("time").split(":")[0] || 17) * 60 + (+v("time").split(":")[1] || 0); return PROG.map(([min, t, d, key]) => { const r = { at: hm(m), t, d, key }; m += min; return r; }); };
 const endAt = () => { const r = progRows(); const last = PROG[PROG.length - 1][0]; const [h, mi] = r[r.length - 1].at.split(":").map(Number); return hm(h * 60 + mi + last); };

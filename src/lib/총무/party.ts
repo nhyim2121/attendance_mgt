@@ -6,6 +6,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { getSetting, setSetting } from "@/lib/store";
+import { fillMobile, INVITE_KEY, normInvite, type InviteData } from "./invite";
+import { normPrep, PREP_KEY, type Prep } from "./partyPrep";
 
 export const EVENT_KEY = "ga_event";
 export interface EventCfg { url: string; key: string; deadline: string } // deadline 'YYYY-MM-DDTHH:mm' (한국 시각)
@@ -59,19 +61,29 @@ export async function fetchEvent(cfg: EventCfg): Promise<EventData> {
   }
 }
 
+/** 초대장 내용: 문구(ga_event_invite) + 준비 보드의 일시·장소·식순 */
+export async function loadInvite(): Promise<InviteData> {
+  const [t, p] = await Promise.all([getSetting<unknown>(INVITE_KEY, null), getSetting<Partial<Prep> | null>(PREP_KEY, null)]);
+  const { event: e, prog } = normPrep(p);
+  return { text: normInvite(t), date: e.date, time: e.time, place: e.place, prog: prog.map((x) => ({ start: x.start, title: x.title })) };
+}
+export const inviteTemplate = () => readFile(path.join(process.cwd(), "src", "lib", "총무", "party-script", "Index.html"), "utf8");
+
 /** 앱스 스크립트 파일 2개 — 열쇠·마감·부서·로고를 채운 그대로 복사해 붙여 넣게 */
 export async function eventScripts(cfg: EventCfg): Promise<{ code: string; html: string }> {
   const dir = path.join(process.cwd(), "src", "lib", "총무", "party-script");
-  const [code, html, logo] = await Promise.all([
-    readFile(path.join(dir, "Code.gs"), "utf8"),
-    readFile(path.join(dir, "Index.html"), "utf8"),
-    readFile(path.join(process.cwd(), "public", "logo.png")).catch(() => null),
+  const woff = async (f: string) => `url("data:font/woff2;base64,${(await readFile(path.join(dir, f))).toString("base64")}") format("woff2")`;
+  const png = async (f: string) => `data:image/png;base64,${(await readFile(path.join(process.cwd(), "public", f))).toString("base64")}`;
+  const [code, html, invite, head, r400, r700, light, deep] = await Promise.all([
+    readFile(path.join(dir, "Code.gs"), "utf8"), inviteTemplate(), loadInvite(),
+    woff("Jalnan.woff2"), woff("Paperlogy-400.woff2"), woff("Paperlogy-700.woff2"), // 한글 2,350자만 담은 작은 글꼴
+    png("logo-gold.png"), png("logo-gold-deep.png"),
   ]);
+  const fonts = `@font-face{font-family:"InvHead";src:${head}}@font-face{font-family:"InvBody";src:${r400};font-weight:400}@font-face{font-family:"InvBody";src:${r700};font-weight:700}`;
   const fill = (s: string) => s.replaceAll("__KEY__", cfg.key).replaceAll("__DEADLINE__", cfg.deadline);
   return {
     code: fill(code),
-    html: fill(html)
-      .replace("__DEPTS__", DEPTS.map((d) => `<option>${d}</option>`).join(""))
-      .replace("__LOGO__", logo ? `data:image/png;base64,${logo.toString("base64")}` : ""),
+    html: fillMobile(fill(html), invite, fonts, { light, deep })
+      .replace("__DEPTS__", DEPTS.map((d) => `<option>${d}</option>`).join("")),
   };
 }
