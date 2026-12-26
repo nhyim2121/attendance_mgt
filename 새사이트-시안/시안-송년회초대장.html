@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>송년회 초대장 시안 · A 카톡 이미지 · B 모바일 초대장 · C 접이 카드</title>
+<style>
+@font-face{font-family:"Jalnan";src:url("../public/fonts/Jalnan2.otf")}
+@font-face{font-family:"Paperlogy";src:url("../public/fonts/Paperlogy-400.ttf");font-weight:400}
+@font-face{font-family:"Paperlogy";src:url("../public/fonts/Paperlogy-600.ttf");font-weight:600}
+@font-face{font-family:"Paperlogy";src:url("../public/fonts/Paperlogy-800.ttf");font-weight:800}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Paperlogy","Malgun Gothic",sans-serif;background:#e9ebf0;color:#1a1b1d;font-size:14px;word-break:keep-all}
+header.top{background:#fff;border-bottom:1px solid #d6dae2;padding:16px 24px}
+header.top h1{margin:0 0 4px;font-size:20px;color:#0c3994}
+header.top p{margin:0;color:#4b5563;line-height:1.6}
+.page{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;padding:20px 24px 60px;align-items:start}
+.side{background:#fff;border:1px solid #d6dae2;border-radius:12px;padding:16px;position:sticky;top:16px}
+.side h2{margin:0 0 10px;font-size:15px;color:#0c3994}
+.side label{display:block;font-size:12.5px;font-weight:600;margin-bottom:10px}
+.side input,.side textarea{width:100%;margin-top:4px;border:1px solid #c9ced8;border-radius:7px;padding:7px 9px;font:inherit;font-weight:400;font-size:13px}
+.side textarea{min-height:150px;resize:vertical;line-height:1.55}
+.btn{border:1px solid #c3c8d2;background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.sec{margin-bottom:40px}
+.sec>h2{margin:0 0 4px;font-size:18px}
+.sec>p{margin:0 0 14px;color:#4b5563;line-height:1.6}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:24px}
+.art{box-shadow:0 6px 24px rgba(0,0,0,.18)}
+
+.bg{position:relative;overflow:hidden;color:#fff;background:radial-gradient(ellipse 60% 55% at 50% 50%,#22336b 0%,rgba(34,51,107,0) 70%),radial-gradient(ellipse 45% 60% at 0% 0%,#3a2a7a 0%,rgba(58,42,122,0) 70%),radial-gradient(ellipse 45% 60% at 100% 100%,#3a2a7a 0%,rgba(58,42,122,0) 70%),linear-gradient(160deg,#1b2a5c,#121b45)}
+.bg>*:not(.deco){position:relative}
+.deco{position:absolute;inset:0;pointer-events:none}
+.gold{background:linear-gradient(180deg,#fff8e2 0%,#f6dc9c 35%,#d9a94f 62%,#f3d58f 82%,#b88536 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .05em 0 #6b4a17)}
+.jal{font-family:"Jalnan","Paperlogy",sans-serif;font-weight:400;line-height:1.16;margin:0;white-space:nowrap}
+.logo{display:block;background:linear-gradient(180deg,#fff3cf,#e5bd6a 55%,#b8873a);-webkit-mask:url("../public/logo.png") center/contain no-repeat;mask:url("../public/logo.png") center/contain no-repeat;aspect-ratio:862/136}
+.logo.navy{background:#1b2a5c}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.55em 1em;align-items:baseline}
+dt{color:#e9c77b;font-weight:800}dd{margin:0;font-weight:600}
+.cream dt{color:#8f651a}
+
+/* A 카톡 이미지 1080x1920 */
+.ka{width:1080px;height:1920px;zoom:.4;display:flex;flex-direction:column;align-items:center;text-align:center;padding:130px 80px 100px}
+.ka .logo{width:380px}
+.ka .to{font-size:42px;margin:80px 0 0;color:#f3dfae;font-weight:600}
+.ka .jal{font-size:150px;margin-top:36px}
+.ka .gr{font-size:40px;line-height:1.55;margin:52px 0 0;white-space:pre-line}
+.ka dl{margin-top:auto;font-size:46px;text-align:left;background:#142050;border:2px solid #e9c77b;border-radius:24px;padding:44px 48px}
+.ka .end{font-size:36px;margin:40px 0 0;color:#f3dfae}
+
+/* B 접이 카드: A4 가로 반접이 */
+.sheet{width:297mm;height:210mm;zoom:.6;display:grid;grid-template-columns:1fr 1fr;background:#fffdf7;color:#1b2347}
+.half{position:relative;overflow:hidden;height:210mm;display:flex;flex-direction:column}
+.cover{align-items:center;text-align:center;padding:32mm 12mm 22mm}
+.cover .jal{font-size:19mm;margin-top:26mm}
+.cover .sub{font-size:5.2mm;font-weight:600;margin:9mm 0 0}
+.cover .day{margin:auto 0 0;font-size:6mm;font-weight:600;color:#f3dfae}
+.back{align-items:center;justify-content:flex-end;padding-bottom:24mm}
+.in{padding:22mm 17mm 18mm}
+.in+.in{border-left:.3mm solid #eadfc4}
+.in h3{font-family:"Jalnan";font-weight:400;font-size:8mm;margin:0 0 9mm;color:#1b2a5c;line-height:1.35}
+.in .gr{font-size:4.9mm;line-height:2;margin:0;white-space:pre-line}
+.in .sign{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:4.6mm;font-weight:600}
+.in dl{font-size:4.8mm}
+.in h4{font-size:5.4mm;margin:12mm 0 4mm;color:#1b2a5c}
+.pr{list-style:none;margin:0;padding:0}
+.pr li{display:grid;grid-template-columns:4em 1fr;padding:.62em 0;border-bottom:1px solid #eadfc4}
+.pr li span{font-weight:800;color:#8f651a;font-variant-numeric:tabular-nums}
+.in .pr{font-size:4.5mm}
+.in .ask{margin:auto 0 0;font-size:4mm;color:#4d5470}
+.cap{margin:12px 0 22px;font-weight:600;color:#475569}
+
+/* C 모바일 */
+.phone{width:390px;height:780px;border-radius:32px;border:9px solid #14161c;overflow:hidden;position:relative;background:#fffdf7}
+.scroll{height:100%;overflow-y:auto;scrollbar-width:none;color:#1b2347}
+.hero{min-height:600px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:78px 20px 40px}
+.hero .logo{width:150px}.hero .jal{font-size:55px;margin-top:64px}
+.hero .sub{margin:24px 0 0;font-size:16px;font-weight:600}
+.hero .day{margin:auto 0 0;font-size:17px;font-weight:600;line-height:1.6;color:#f3dfae}
+.blk{padding:38px 28px 4px}
+.blk h3{font-family:"Jalnan";font-weight:400;font-size:21px;margin:0 0 16px;color:#1b2a5c}
+.blk .gr{margin:0;font-size:16px;line-height:1.9;white-space:pre-line}
+.blk dl,.blk .pr{font-size:16px}
+.map{display:block;text-align:center;margin-top:20px;background:#1b2a5c;color:#fff;text-decoration:none;font-weight:600;font-size:16px;border-radius:10px;padding:14px}
+.mfoot{padding:40px 28px 44px;font-size:14px;color:#4d5470}.mfoot .logo{width:120px;margin-bottom:12px}
+.env{position:absolute;inset:0;z-index:5;border:0;width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.env.open{transform:translateY(-101%);visibility:hidden;transition:transform .7s cubic-bezier(.7,0,.2,1),visibility 0s .7s}
+.letter{width:290px;height:196px}
+.env b{font-size:19px;margin-top:34px}.env small{font-size:15px;margin-top:10px;color:#f3dfae}
+.env:focus-visible{outline:3px solid #e9c77b;outline-offset:-8px}
+@media(prefers-reduced-motion:reduce){.env,.env.open{transition:none}}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}.side{position:static}.two{grid-template-columns:minmax(0,1fr)}.sec{overflow-x:auto}}
+@page{size:A4 landscape;margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header.top,.side,.cap,.sec>h2,.sec>p,.two{display:none!important}
+ body{background:#fff}.page{display:block;padding:0}.sec{margin:0}
+ .sheet{zoom:1;box-shadow:none;break-inside:avoid}.sheet.inner{break-before:page}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#e2b65e"/><stop offset=".75" stop-color="#b8843a"/><stop offset="1" stop-color="#f3d58f"/></linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8843a"/><stop offset=".5" stop-color="#ffe9ae"/><stop offset="1" stop-color="#c8963f"/></linearGradient>
+    <symbol id="frond" viewBox="0 0 200 200">
+      <path d="M10 190 Q90 120 190 20" fill="none" stroke="url(#g)" stroke-width="3"/>
+      <g fill="url(#g)">
+        <path d="M30 172 q-20 -30 -10 -55 q14 25 10 55z"/><path d="M30 172 q28 -10 50 4 q-28 10 -50 -4z"/>
+        <path d="M55 150 q-18 -32 -6 -58 q15 26 6 58z"/><path d="M55 150 q30 -12 54 2 q-30 12 -54 -2z"/>
+        <path d="M82 125 q-16 -32 -4 -58 q15 26 4 58z"/><path d="M82 125 q30 -12 54 2 q-30 12 -54 -2z"/>
+        <path d="M110 98 q-14 -30 -2 -54 q14 24 2 54z"/><path d="M110 98 q28 -10 50 2 q-28 12 -50 -2z"/>
+        <path d="M138 70 q-12 -26 0 -46 q12 20 0 46z"/><path d="M138 70 q24 -8 42 2 q-24 10 -42 -2z"/>
+        <path d="M165 44 q-8 -18 2 -32 q8 14 -2 32z"/>
+      </g>
+    </symbol>
+    <symbol id="ribbon" viewBox="0 0 200 200"><path d="M0 40 C60 10 90 90 140 70 S190 120 200 180" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round"/><path d="M0 52 C55 26 88 104 138 84 S186 132 194 186" fill="none" stroke="#7a5420" stroke-opacity=".35" stroke-width="2"/></symbol>
+    <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 L11.6 8.4 L20 10 L11.6 11.6 L10 20 L8.4 11.6 L0 10 L8.4 8.4 Z" fill="#fff3cf"/></symbol>
+    <symbol id="arrow" viewBox="0 0 100 100"><path d="M10 50 H72 M50 24 L80 50 L50 76" fill="none" stroke="#1b2a5c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+<h1>송년회 초대장 시안</h1>
+<p>확정 현수막(남색·금색, "함께여서 빛나는 우리")에 맞췄습니다. 일시·장소·식순은 준비 보드에 저장된 내용입니다. 왼쪽 문구를 고치면 세 시안이 같이 바뀝니다.</p>
+</header>
+<main class="page">
+<aside class="side">
+<h2>초대장 문구</h2>
+<label>받는 분<input id="to" value="에쓰엔 임직원과 가족 여러분"></label>
+<label>큰 문구<input id="title" value="함께여서 빛나는 우리"></label>
+<label>작은 문구<input id="sub" value="함께한 모든 순간에 감사드립니다."></label>
+<label>인사말<textarea id="greet">올 한 해 현장과 사무실에서
+애써 주신 모든 분께 감사드립니다.
+
+한 해를 함께 마무리하는
+저녁 자리를 마련했습니다.
+소중한 가족과 함께 오셔서
+즐거운 시간 보내시기 바랍니다.</textarea></label>
+<label>문의<input id="ask" value="관리팀"></label>
+<button class="btn" onclick="print()">C 접이 카드 인쇄</button>
+</aside>
+<div id="out"></div>
+</main>
+<script>
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s).replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const v=(id)=>esc($(id).value);
+const PROG=[["17:00","접수·입장"],["17:30","개회"],["17:40","대표이사 인사말"],["17:55","장기근속·우수사원 시상"],["18:10","만찬·건배"],["19:10","부서별 장기자랑"],["19:30","경품 추첨"],["19:55","폐회·단체사진"]];
+const MAP="https://map.naver.com/p/search/"+encodeURIComponent("서산시 성연면 성연3로 231");
+function rnd(seed) { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function deco(w, h, unit, seed = 7, few = false) {
+  const r = rnd(seed), u = unit;
+  const leaf = (x, y, s, rot) => `<svg style="position:absolute;left:${x}${u};top:${y}${u};width:${s}${u};height:${s}${u};transform:rotate(${rot}deg);opacity:.95"><use href="#frond"/></svg>`;
+  const rib = (x, y, s, rot) => `<svg style="position:absolute;left:${x}${u};top:${y}${u};width:${s}${u};height:${s}${u};transform:rotate(${rot}deg)"><use href="#ribbon"/></svg>`;
+  const m = Math.min(w, h), L = m * .31;
+  let out = leaf(-L * .28, -L * .25, L, 95) + leaf(w - L * .72, h - L * .75, L, -85) + rib(-L * .2, h - L * .8, L * .9, 10) + rib(w - L * .7, -L * .15, L * .9, 190);
+  if (!few) out += leaf(w - L * .62, -L * .32, L * .8, 170) + leaf(-L * .3, h - L * .55, L * .8, 10);
+  for (let i = 0; i < (few ? 10 : 26); i++) {
+    const edge = r() < .75, x = r() < .5 ? r() * w * .13 : w - r() * w * .13, y = r() * h, s = m * (.012 + r() * .03);
+    out += `<svg style="position:absolute;left:${x}${u};top:${y}${u};width:${s}${u};height:${s}${u};opacity:${.5 + r() * .5}"><use href="#spark"/></svg>`;
+  }
+  for (let i = 0; i < (few ? 6 : 16); i++) {
+    const x = (r() < .5 ? r() * .1 : .9 + r() * .08) * w, y = r() < .5 ? r() * h * .3 : h - r() * h * .3, s = m * (.008 + r() * .012);
+    out += `<i style="position:absolute;left:${x}${u};top:${y}${u};width:${s * 2.4}${u};height:${s}${u};background:#e2b65e;border-radius:${s}${u};transform:rotate(${r() * 180}deg);opacity:.8"></i>`;
+  }
+  return `<div class="deco">${out}</div>`;
+}
+
+const LOGO=(c="",w="")=>`<span class="logo ${c}" style="${w?`width:${w}`:""}"></span>`;
+const big=()=>v("title").replace(/ /g,"<br>");
+const INFO=(addr=true)=>`<dl><dt>일시</dt><dd>2026년 12월 29일(화) 오후 5시</dd><dt>장소</dt><dd>2공장 사무동 3층 대강당${addr?`<br><span style="font-weight:400;font-size:.88em">충남 서산시 성연면 성연3로 231</span>`:""}</dd></dl>`;
+const PR=()=>`<ul class="pr">${PROG.map(([t,n])=>`<li><span>${t}</span>${n}</li>`).join("")}</ul>`;
+let opened=/^#(open|end)$/.test(location.hash);
+function render(){
+$("out").innerHTML=`
+<div class="two">
+<section class="sec"><h2>A. 카톡 이미지</h2><p>단톡방에 사진 한 장으로 올립니다. 휴대폰 화면을 꽉 채우는 1080×1920 크기입니다.</p>
+<div class="art bg ka" style="width:1080px">${deco(1080,1920,"px",5)}${LOGO()}<p class="to">${v("to")}을 초대합니다</p><h3 class="jal gold">${big()}</h3><p class="gr">${v("greet")}</p>${INFO()}<p class="end">가족 동반 환영 · 문의 ${v("ask")}</p></div></section>
+<section class="sec"><h2>B. 모바일 초대장</h2><p>링크를 누르면 봉투가 열리고, 아래로 내리면 식순과 길찾기가 나옵니다. 이미 보낸 초대장 주소와 QR을 그대로 쓸 수 있습니다.</p>
+<div class="art phone"><button class="env bg ${opened?"open":""}" id="env">${deco(372,762,"px",9)}
+<svg class="letter" viewBox="0 0 290 196" aria-hidden="true"><rect x="1" y="1" width="288" height="194" rx="8" fill="#fff8e6" stroke="#d9a94f" stroke-width="2"/><path d="M2 192 L112 92 M288 192 L178 92" stroke="#d9a94f" stroke-width="1.5"/><path d="M3 5 L145 122 L287 5" fill="#fffdf7" stroke="#d9a94f" stroke-width="2"/><circle cx="145" cy="116" r="25" fill="url(#g)"/><use href="#spark" x="131" y="102" width="28" height="28"/></svg>
+<b>${v("to")}께</b><small>눌러서 초대장 열기</small></button>
+<div class="scroll" tabindex="0"><div class="bg hero">${deco(372,600,"px",5)}${LOGO()}<h3 class="jal gold">${big()}</h3><p class="sub">${v("sub")}</p><p class="day">12월 29일(화) 오후 5시<br>2공장 사무동 3층 대강당</p></div>
+<div class="blk"><h3>초대합니다</h3><p class="gr">${v("greet")}</p></div>
+<div class="blk cream"><h3>오시는 길</h3>${INFO()}<a class="map" href="${MAP}" target="_blank" rel="noopener">네이버 지도로 길찾기</a></div>
+<div class="blk"><h3>이날 순서</h3>${PR()}</div>
+<div class="mfoot">${LOGO("navy")}문의 ${v("ask")}</div></div></div>
+<p class="cap"><button class="btn" id="again">봉투 다시 닫기</button></p></section>
+</div>
+<section class="sec"><h2>C. 접이 카드</h2><p>A4 가로 한 장을 양면 인쇄해 반으로 접으면 A5 카드가 됩니다. 인쇄할 때 '양면, 짧은 쪽 넘김'을 고르세요.</p>
+<div class="art sheet"><div class="half back">${LOGO("navy","46mm")}</div><div class="half bg cover">${deco(148.5,210,"mm",5)}${LOGO("","46mm")}<h3 class="jal gold">${big()}</h3><p class="sub">${v("sub")}</p><p class="day">2026. 12. 29. (화) 오후 5시</p></div></div><p class="cap">바깥면 (왼쪽 뒤표지, 오른쪽 앞표지)</p>
+<div class="art sheet inner cream"><div class="half in"><h3>${v("to")}을<br>초대합니다</h3><p class="gr">${v("greet")}</p><div class="sign"><span>2026년 12월</span>${LOGO("navy","38mm")}</div></div><div class="half in">${INFO()}<h4>이날 순서</h4>${PR()}<p class="ask">가족 동반 환영 · 문의 ${v("ask")}</p></div></div><p class="cap">안쪽 면</p></section>`;
+$("env").onclick=()=>{opened=true;$("env").classList.add("open")};
+$("again").onclick=()=>{opened=false;$("env").classList.remove("open")};
+}
+document.querySelectorAll(".side input,.side textarea").forEach((e)=>e.oninput=render);
+render();
+if(location.hash==="#end")document.querySelector(".scroll").scrollTop=9999;
+</script>
+</body>
+</html>
