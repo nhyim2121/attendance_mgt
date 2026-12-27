@@ -227,7 +227,7 @@ function Grant({ r, env, pending, run, setDirty }: Pane) {
 }
 
 const USE_TYPES = ["연차", "포상", "월차", "반차", "반반차", "외출", "공가", "경조휴가", "병가"];
-const DEDUCT = ["연차", "포상", "월차", "반차", "반반차", "외출", "병가"];
+const DEDUCT = ["연차", "포상", "월차", "반차", "반반차", "외출"];
 function Hw({ r, env, pending, run, setDirty }: Pane) {
   const init = r.hw!;
   const str = (x: number | undefined) => (x ? n4(x) : "");
@@ -249,7 +249,7 @@ function Hw({ r, env, pending, run, setDirty }: Pane) {
     }}>
       <p className="lw-hint">{init.isNew ? "하이웍스 파일에 없는 직원입니다. 근태 기록으로 센 숫자를 채워 두었으니 고쳐 저장하세요." : "하이웍스 파일에서 온 숫자를 고칩니다."} 모두 일 단위입니다(외출 1시간 = {n4(1 / env.hoursPerDay)}일). 새 파일을 올리면 파일 숫자로 바뀝니다.{init.edited && ` 마지막 수정: ${init.edited}`}</p>
       <fieldset><legend>생성 <b>{n4(granted)}일</b></legend><div className="lw-nums">{(["정기", "포상", "기타"] as const).map((k) => box(k, g[k], (s) => setG((x) => ({ ...x, [k]: s }))))}</div></fieldset>
-      <fieldset><legend>사용 <b>{n4(used)}일</b> <small>공가·경조휴가는 잔여에서 빼지 않습니다 (병가는 뺌)</small></legend>
+      <fieldset><legend>사용 <b>{n4(used)}일</b> <small>공가·경조휴가·병가는 잔여에서 빼지 않습니다</small></legend>
         <div className="lw-nums">{USE_TYPES.map((t) => box(t === "외출" && num(u[t]) ? `외출 (${n4(num(u[t]) * env.hoursPerDay)}시간)` : t, u[t], (s) => setU((x) => ({ ...x, [t]: s }))))}</div></fieldset>
       <fieldset><legend>잔여 <small>비워 두면 생성 − 사용</small></legend><div className="lw-nums">{box("잔여 일수", remain, setRemain, n4(auto))}</div></fieldset>
       {bad && <p className="lw-m err" role="alert">숫자만 넣어 주세요.</p>}

@@ -209,7 +209,7 @@ describe("휴가 근무형태 표시 (leaveMark)", () => {
   });
 });
 
-describe("병가 차감 · 반차와 함께 낸 외출 (2026-12-24)", () => {
+describe("병가는 차감 안 함 (2026-12-28) · 반차와 함께 낸 외출 (2026-12-24)", () => {
   const e = [emp({ name: "가나다", joinDate: "2020-01-01" })];
   const vs = (rows: Partial<Vacation>[]): Vacation[] => rows.map((r, i) => ({
     id: i, name: "가나다", type: "연차", startDay: "2026-12-01", endDay: "2026-12-01", startTime: "", endTime: "",
@@ -217,10 +217,10 @@ describe("병가 차감 · 반차와 함께 낸 외출 (2026-12-24)", () => {
   }));
   const isWork = () => true;
 
-  it("병가는 하루 1일씩 잔여에서 뺀다", () => {
+  it("병가는 잔여에서 빼지 않고 일수만 센다", () => {
     const lv = expandVacations(vs([{ type: "병가", startDay: "2026-12-01", endDay: "2026-12-02" }]), isWork);
     const [b] = leaveBalances(e, lv, [], 2026, "2026-12-24", P);
-    expect(b.used).toBe(2);
+    expect(b.used).toBe(0);
     expect(b.typeDays.병가).toBe(2);
   });
 
