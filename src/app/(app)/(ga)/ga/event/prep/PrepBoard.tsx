@@ -175,7 +175,7 @@ export default function PrepBoard({ prep, today, people }: { prep: Prep; today: 
               return (
                 <div key={x.id} className="it" style={{ ["--c" as string]: KD_C[x.kind] }}>
                   <b className="tm">{x.start}</b>
-                  <span className="tx"><b>{x.title}</b> <small>{x.min}분{x.who ? ` · ${x.who}` : ""}{x.desc ? ` · ${x.desc}` : ""}</small>{gap && <small className="gp-late"> · 앞 순서와 시간이 안 이어짐</small>}</span>
+                  <span className="tx"><b>{x.title}</b> <small>{[x.min ? `${x.start} ~ ${toT(toM(x.start) + x.min)} (${x.min}분)` : "", x.who, x.desc].filter(Boolean).join(" · ")}</small>{gap && <small className="gp-late"> · 앞 순서와 시간이 안 이어짐</small>}</span>
                   <span className="gp-chip" style={{ background: `${KD_C[x.kind]}22`, color: KD_C[x.kind] }}>{x.kind}</span>
                   <Acts type="prog" row={x} name={x.title} />
                 </div>

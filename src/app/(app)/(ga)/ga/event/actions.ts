@@ -74,7 +74,7 @@ export async function prepUpsert(type: PrepType, raw: Record<string, unknown>): 
   } else if (type === "prog") {
     const title = str(raw.title); if (!title) return { error: "순서 이름을 적어 주세요" };
     const start = hm(raw.start); if (!start) return { error: "시작 시각을 골라 주세요" };
-    const x = { id, start, min: int(raw.min, 1, 600), title, desc: str(raw.desc, 300), who: str(raw.who, 60), kind: pick(raw.kind, KINDS, "본행사") };
+    const x = { id, start, min: int(raw.min, 0, 600), title, desc: str(raw.desc, 300), who: str(raw.who, 60), kind: pick(raw.kind, KINDS, "본행사") };
     p.prog = p.prog.some((c) => c.id === id) ? p.prog.map((c) => (c.id === id ? x : c)) : [...p.prog, x];
   } else if (type === "prize") {
     const item = str(raw.item); if (!item) return { error: "품목을 적어 주세요" };
