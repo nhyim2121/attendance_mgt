@@ -26,6 +26,9 @@ const dlLabel = (d: string) => {
   return `${t.getMonth() + 1}/${t.getDate()}(${"일월화수목금토"[t.getDay()]}) ${d.slice(11)}`;
 };
 
+/** 직원에게 보내는 초대장 주소 (GitHub Pages). 구글 웹 앱 주소는 구글 계정이 여럿이면 안 열려서 집계(cfg.url)에만 쓴다 */
+const INVITE_URL = "https://nhyim2121.github.io/party-2026/";
+
 export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: { url: string; deadline: string }; data: EventData; scripts: { code: string; html: string }; staff: Staff[]; fixes: EventFixes }) {
   const router = useRouter();
   const [busy, start] = useTransition();
@@ -208,8 +211,8 @@ export default function EventDesk({ cfg, data, scripts, staff, fixes }: { cfg: {
         <button className="ge-btn" onClick={printRoster} title="아래 표에서 고른 칸(전체·참석·불참·소속)대로 A4 한 장에 맞춰 인쇄 — 인쇄 창에서 'PDF로 저장'을 고르면 파일로 저장">🖨 명단 인쇄·PDF ({fltName} {roster.length}명)</button>
         <button className="ge-btn g" onClick={csv} title="아래 표에서 고른 칸대로, 소속·부서·이름 순">명단 엑셀(CSV)</button>
         <button className="ge-btn g" onClick={printDash}>화면 인쇄</button>
-        {cfg.url && <a className="ge-btn g" href={cfg.url} target="_blank" rel="noreferrer">초대장 열기</a>}
-        {cfg.url && <button className="ge-btn" onClick={() => copy(cfg.url, "초대장 링크를")}>초대장 링크 복사</button>}
+        {cfg.url && <a className="ge-btn g" href={INVITE_URL} target="_blank" rel="noreferrer">초대장 열기</a>}
+        {cfg.url && <button className="ge-btn" onClick={() => copy(INVITE_URL, "초대장 링크를")}>초대장 링크 복사</button>}
         <button className="ge-btn g" onClick={() => setSetup(!setup)}>⚙ 연결 설정</button>
       </div>
       {msg && <div className="ge-msg">{msg}</div>}
