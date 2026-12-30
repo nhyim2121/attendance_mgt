@@ -337,7 +337,7 @@ const FULL: MenuArea[] = [
     groups: [{ label: "수질", items: [book("wastewater")] }, ...["env-air", "env-waste", "env-permit"].map(soonGroup)],
   },
   {
-    key: "plan", no: "06", label: "경영기획·지원", en: "PLANNING", color: "#be123c", desc: "예산·성과·보고·정부지원·인증", dash: "/ga/grants", adminOnly: true,
+    key: "plan", no: "06", label: "경영기획·지원", en: "PLANNING", color: "#be123c", desc: "예산·성과·보고·정부지원·인증", dash: "/plan/biz", adminOnly: true,
     groups: [
       { label: "정부지원", items: [{ href: "/ga/grants", label: "지원사업 관리", desc: "신청중·선정·완료 폴더별 정리, 사업 기간·다음 할 일, 지원사업 사이트 바로가기", also: ["/ga/b/grants"] }] },
       { label: "인증", home: "/cert/home", items: [
@@ -345,6 +345,7 @@ const FULL: MenuArea[] = [
         ...flat("cert"),
       ] },
       soonGroup("plan-budget"), soonGroup("plan-report"),
+      { label: "사업계획", items: [{ href: "/plan/biz", label: "2027년 사업계획서", desc: "종합·6개 분야 내용 쓰기 → 시안 골라 인쇄·PDF·PPT 저장", admin: true }] },
     ],
   },
   { ...MENU[MENU.length - 1], label: "내 업무" },
@@ -353,7 +354,7 @@ const FULL: MenuArea[] = [
 /** 2026-12-15 사용자 결정: 근태·휴가(잔업·수당 계산 포함)만 남기고 모든 메뉴를 '첫 사용' 화면으로 되돌림.
  *  메뉴마다 화면 구성을 새로 다르게 만들 예정. 예전 화면·자료(DB)는 지우지 않았고 주소로는 열린다.
  *  빈 화면의 '만들 화면' 목록 = 그 묶음에 있던 화면 이름. 새로 만든 묶음은 FULL의 것을 KEEP에 넣으면 다시 보인다. */
-const KEEP: Record<string, string[]> = { hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "문서관리", "자산관리", "차량관리", "복리후생"],
+const KEEP: Record<string, string[]> = { plan: ["사업계획"], hr: ["근태관리", "3-2. 휴가관리", "관리"], ga: ["총무 홈", "일반행정", "문서관리", "자산관리", "차량관리", "복리후생"],
   ehs: ["대시보드", "업무 구분", ...EHS_GROUPS.map((g) => g.label)], // 2026-12-24 산업안전보건 업무 구분 10개
   misc: ["업무 기록"] }; // 2026-12-22: 내 업무 › 업무 기록(업무 중간 보고 포함) 다시 보이게
 const clean = (label: string) => label.replace(/^[\dA-Z]+(-\d+)?\.\s*/, "");
@@ -402,7 +403,7 @@ const EMOJI: Record<string, string> = {
   "/leave": "🏖️", "/leave/status": "📈", "/leave/calendar": "🌴", "/leave/evidence": "📎", "/leave/register": "✍️",
   "/company": "🏢", "/employees": "🪪", "/hr/people/status": "📋", "/hr/people/monthly": "🗓️", "/hr/people/pivot": "🧮", "/org": "🌳", "/jobs": "📑", "/upload": "💾", "/settings": "⚙️",
   "/ga/mail": "📨", "/ga/post": "📮", "/ga/fax": "📠", "/ga/docs": "🗂️", "/ga/issue": "🧾", "/ga/certs": "🔑", "/ga/grants": "🎯", "/ga/ppe": "🦺", "/ga/guest": "🤝", "/ga/event": "🎉", "/ga/welfare": "💝", "/ga/welfare/family": "💐", "/ga/welfare/dorm": "🏠", "/ga/showcase": "🏷️", showcase: "🏷️", "/ehs": "🦺", "/ehs/report": "📑", "/ehs/system": "👥", "/ga/car": "🚗", "/ga/car/fleet": "🗂️", vehpay: "🛡️", vehfix: "🔧", "/bid": "⚖️", "/cert?from=ga": "🏅", "/cert": "🏅", "/cert#add": "➕", "/cert/iso": "🛡️", "/cert/iso/year": "🗓️", "/cert/iso/guide": "📘", "/hr/qual": "🧰", "/hr/tech": "🛠️", "/hr/tech/certs": "📜", "/hr/tech/roles": "🪧", "/hr/tech/grade": "🏗️", "/users": "⚙️",
-  "/misc/weekly": "📓", "/misc/midrep": "📑", "/misc/coop": "🤝", "/misc/share": "📊", "/misc/checks": "☑️", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
+  "/misc/weekly": "📓", "/misc/midrep": "📑", "/misc/coop": "🤝", "/misc/share": "📊", "/misc/checks": "☑️", "/plan/biz": "📈", "/misc/plan": "🧭", "/misc/calendar": "🗓️",
   training: "🎓", licenses: "📜", recruit: "🧲", onoff: "🔁", contracts: "✒️", holidaywork: "🛠️", flex: "🕘", reserve: "🎖️", leavepromo: "📣", absence: "🍼", labor: "⚖️", revisions: "📐", certificates: "📃", foreign: "🌏", programs: "🧑‍🎓", applicants: "📇", appointments: "📢", evaluations: "📝", awards: "🏆", trainplan: "🗓️", council: "🤝", discipline: "🚨", injuries: "🩹", agreements: "✍️", compliance: "✅", meetings: "💬", fixtures: "📦", vehicles: "🚗", drivelog: "🛣️", software: "💿",
   itassets: "🖥️", helpdesk: "🛠️", itdispose: "🗑️", itcontracts: "🌐", accounts: "🔐", accessreview: "🔎", seccheck: "🛡️", incidents: "🚨", pledges: "✍️", media: "💽", privacy: "🔏", privdestroy: "🧯", itedu: "🎓", backups: "💾", cctv: "📹", idcards: "🪪", itroutine: "🔁",
   visitors: "🚪", ppe: "🦺", dorm: "🏠", grants: "🎯", bids: "⚖️", checkup: "🩺", wastewater: "💧", inspections: "🔍", tasks: "📝",
@@ -416,7 +417,7 @@ export const emojiOf = (k: string) => (k.startsWith("/ga/soon") ? "🚧" : k.sta
 const under = (path: string, p: string) => path === p || path.startsWith(`${p}/`);
 /** 이 주소가 속한 영역. 통합 대시보드(/)·사용자 관리는 영역 없음, 나머지 근태 화면은 인사노무. */
 export function areaOfPath(path: string): string {
-  if (path === "/" || under(path, "/users") || under(path, "/company") || under(path, "/soon")) return "";
+  if (path === "/" || under(path, "/users") || under(path, "/company") || under(path, "/soon") || under(path, "/plan")) return "";
   if (path.startsWith("/g/")) return path.split("/")[2] ?? "hr"; // 묶음 안내 화면 (SiteNav)
   for (const a of MENU) if (a.key !== "hr" && (under(path, a.dash) || a.groups.some((g) => g.items.some((i) => under(path, i.href.split("#")[0]))))) return a.key;
   return "hr";

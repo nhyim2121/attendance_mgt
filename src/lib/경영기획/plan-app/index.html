@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027년 관리팀 사업계획서 시안</title>
+<style>
+@font-face{font-family:Jalnan2;src:url(../public/fonts/Jalnan2.otf)}
+@font-face{font-family:Paperlogy;font-weight:400;src:url(../public/fonts/Paperlogy-400.ttf)}
+@font-face{font-family:Paperlogy;font-weight:700;src:url(../public/fonts/Paperlogy-700.ttf)}
+:root{--n:#0c3994;--r:#c8211f;--g:#15803d;--o:#b45309;--mu:#5f6877;--l:#dde2ea;--s:#f3f6fb}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf3;color:#1b2333;font:14px/1.6 Paperlogy,"Malgun Gothic",sans-serif;word-break:keep-all}
+.top{max-width:1240px;margin:0 auto;padding:28px 20px 8px}
+.top h1{font:26px/1.3 Jalnan2,"Malgun Gothic";color:var(--n);margin:0 0 6px}.top p{margin:0 0 12px;color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.steps li{background:#fff;border:1px solid var(--l);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.steps b{display:block;color:var(--n);font-size:14px}
+.row{max-width:1240px;margin:0 auto 26px;padding:0 20px;display:grid;grid-template-columns:210mm 1fr;gap:20px;align-items:start}
+.pg{width:210mm;height:297mm;background:#fff;padding:9mm 9mm 7mm;display:flex;flex-direction:column;gap:12px;overflow:hidden;box-shadow:0 2px 10px #1b233322}
+.pg h2{font:24px/1.3 Jalnan2,"Malgun Gothic";color:var(--n);margin:0;padding-bottom:9px;border-bottom:3px solid var(--n)}
+.pg h3{font-size:16px;margin:8px 0 0;color:var(--n)}
+.pg .ft{margin-top:auto;display:flex;justify-content:space-between;color:var(--mu);font-size:11.5px;border-top:1px solid var(--l);padding-top:6px}
+.lead{background:var(--s);border-left:4px solid var(--n);padding:11px 14px;font-size:15.5px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{background:var(--s);color:var(--n);text-align:left}th,td{border-bottom:1px solid var(--l);padding:var(--td,9px) 8px;vertical-align:top}.bd{display:flex;flex-direction:column;gap:var(--gap,12px)}.nw{white-space:nowrap}
+.num{text-align:right;white-space:nowrap}tfoot td{font-weight:700;border-top:2px solid var(--n)}
+.t{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;white-space:nowrap}
+.re{background:#e3f4e8;color:var(--g)}.pp{background:#e6ecfa;color:var(--n)}.ex{background:#fdefd9;color:var(--o)}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.k div{border:1px solid var(--l);border-radius:10px;padding:12px}
+.k b{display:block;font:25px/1.3 Jalnan2,"Malgun Gothic";color:var(--n)}.k small{color:var(--mu);display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{border:1px solid var(--l);border-radius:10px;padding:12px 14px}.box h4{margin:0 0 6px;font-size:15px}.box ul{margin:0;padding-left:18px}
+.tip{position:sticky;top:14px;background:#fff;border-radius:12px;padding:16px 18px;font-size:14px}
+.tip h3{margin:0 0 8px;font-size:16px;color:var(--n)}.tip dt{font-weight:700;margin-top:10px}.tip dd{margin:0;color:#3b4557}
+.cover{justify-content:center;text-align:center;gap:20px}.cover h2{border:0;font-size:42px}.cover .bar{height:6px;background:linear-gradient(90deg,var(--n) 70%,var(--r) 70%)}
+.cover table{width:70%;margin:40px auto 0}.cover .ft{margin-top:60px}
+.gt td{padding:0;height:46px;border-right:1px solid var(--l)}.gt td:first-child{padding:6px 8px;width:31%;vertical-align:middle}.gt th{text-align:center}
+.gt i{display:block;background:var(--n);color:#fff;font-style:normal;font-size:12px;padding:4px 6px;margin:9px 2px;border-radius:4px}
+.hb{display:grid;grid-template-columns:84px 1fr 60px;gap:8px;align-items:center;margin:5px 0}.hb span{height:18px;background:var(--n);border-radius:3px}
+@media(max-width:1150px){.row{grid-template-columns:1fr;overflow-x:auto}.tip{position:static}.steps{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}.top,.tip{display:none}.row{display:block;padding:0;margin:0;max-width:none}.pg{box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.row:last-of-type .pg{break-after:auto}}
+
+.tabs{position:sticky;top:0;z-index:5;background:#e9edf3;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;align-items:center}
+.tabs button{border:1px solid var(--l);background:#fff;color:#1b2333;border-radius:8px;padding:9px 14px;font:700 14px Paperlogy,"Malgun Gothic";cursor:pointer}
+.tabs button.on{background:var(--n);border-color:var(--n);color:#fff}.tabs button:focus-visible{outline:3px solid #7ea2ee}.tabs .sp{flex:1}
+.bar2{max-width:1240px;margin:0 auto 14px;padding:0 20px;position:sticky;top:0;z-index:5;background:#e9edf3}
+.tip{top:74px}.mo{font-size:12px}.mo td{border-right:1px solid var(--l)}.mo .fx{background:#e6ecfa}.mo th{white-space:nowrap}
+[data-k]{border-radius:3px;outline:0;cursor:text}[data-k]:hover{background:#fff6d8}[data-k]:focus{background:#fff6d8;box-shadow:0 0 0 2px #e5b93c}
+[data-s=ex]{color:#8f5200}[data-s=in]{color:#0c3994}[data-k]:empty::before{content:"(입력)";color:#9aa3b2}
+.pg ul{margin:0;padding-left:20px}
+@media print{[data-k]:empty::before{content:""}.bar2{display:none}[data-s=in]{color:inherit}}
+.tabs .save{background:var(--r);border-color:var(--r);color:#fff}.tabs button:disabled{opacity:.6}
+.pg .h{font-size:16px;font-weight:700;color:var(--n);margin-top:8px}.pg .bx{border:1px solid var(--l);border-radius:10px;padding:10px 14px}.pg .bx p{margin:0}.pg .sec{background:var(--s);color:var(--n);font-weight:700}.pg .sum td{font-weight:700;border-top:2px solid var(--n)}.pg .tb{table-layout:fixed}.pg .num{white-space:normal}
+[data-k]{white-space:pre-wrap}[data-k][data-ex]:empty::before{content:attr(data-ex);color:#69717f;font-style:italic;font-weight:400}.exv{color:#69717f!important;font-style:italic}.rt{margin-top:14px;border-top:1px solid var(--l);padding-top:10px}.rt div{display:flex;gap:6px;align-items:center;margin:6px 0}.rt span{flex:1}.rt button{width:36px;height:32px;border:1px solid var(--l);border-radius:8px;background:#fff;font-size:17px;cursor:pointer}.rt button:disabled{opacity:.4}.rt small{color:var(--mu)}
+#sv{color:var(--mu);font-size:14px}#sv.bad{color:var(--r);font-weight:700}
+</style><style id="pgsize"></style></head><body>
+<header class="top"><h1>2027년 관리팀 사업계획서</h1>
+<p id="lead"></p></header>
+<nav class="bar2"><div class="go" id="go"></div><div class="tabs" id="tabs"></div></nav><div class="picks" id="pk" role="group" aria-label="시안 고르기"></div><main id="m"></main>
+<script src="lib/pptxgen.bundle.js"></script><script src="lib/plan-logo.js"></script><script src="lib/plan-ppt.js"></script><script src="lib/plan-form.js"></script><script src="lib/plan-example.js"></script><script src="lib/plan-visual.js"></script><script src="lib/plan-design.js"></script>
+<script>
+// kind: r=사이트 자료, p=계획서 PDF(주간업무보고 기준), x=제안, n=확인 필요
+const A=[
+{id:"ga",n:"총무",sc:"비품·피복·차량·보안·홈페이지, 입찰·계약, 제2공장",who:"김도아 (입찰·계약: 윤정아)",w:20,src:"투찰 내역, 보안업체 견적(에스원·캡스), 백신 견적, 계약 만료일 목록",ask:"“올해 만료되는 계약과 라이선스가 한 표에 다 있나?”",
+ did:[["제2공장 산업단지 입주변경 승인을 받고 사무실·서버·네트워크를 옮겼습니다. (12/8~9)","p"],["발전소와 한국수자원공사의 계약·변경계약·준공금 처리를 지원했습니다.","p"],["법인차량 9대를 관리하고 보험료 757만원을 냈습니다.","r"],["V3를 쓸 수 없다는 것을 10월에 확인했지만 12월에도 대체 제품 견적 단계입니다.","p"]],
+ goal:[["제2공장 행정 전환을 마친다","행정 전환","사무실 이전 완료","p","상반기 완료","신고·계약 변경 목록의 완료 건수 ÷ 전체",40],["입찰 결과를 다음 투찰에 활용한다","투찰 내역 분석","정리 전","p","1월 분석 완료","낙찰·탈락 사유와 투찰률 정리 여부",30],["만료를 놓치지 않는다","만료 60일 전 알림","백신 교체 지연","p","대상 전부 알림","알림 건수 ÷ 만료 대상 건수",30]],
+ task:[["제2공장 행정 전환","정보통신설비 관리자 선임(~1/7)·신고(~2/6), 출입통제·CCTV 설치, 연구소·병역지정업체 소재지 변경, 화재보험 변경","1~6월",["선임·신고, CCTV","소재지·보험 변경","",""]],["입찰·계약 관리 강화","공고 확인부터 적격심사·계약·보증·준공금까지 진행표로 관리","1~12월",["투찰 내역 분석","진행표 운영","진행표 운영","진행표 운영"]],["만료·갱신 대장 통합","라이선스·보험·인증·통신 약정을 한 대장에서 관리","1~12월",["백신 교체","갱신 알림 적용","비품 실사","KT·AutoCAD 갱신"]]],
+ bud:[["제2공장 출입통제·CCTV","1분기, 견적 검토"],["PC·서버 백신","1월, 견적 비교"],["정보통신설비 유지보수","1월, 선임 예정"],["홈페이지 유지보수","1/31 계약 만료"],["피복·복리후생·행사","규정 개정안 검토 중"],["AutoCAD 등 소프트웨어","12월 재구매"],["차량 보험료","9대, 갱신 견적 필요",757]],
+ risk:[["보안업체 결정이 늦어짐","1월에 견적 비교표 보고","임시 출입 관리 방법 시행"],["납기 변경 때 보증서 변경 누락","진행표에서 보증 항목 확인","바로 보증서 변경 신청"]]},
+{id:"hr",n:"인사노무",sc:"채용·입퇴사·근태·교육, 급여·4대보험, 기술자 선임, 병역지정업체",who:"김도아 (급여·4대보험: 윤정아)",w:25,src:"직원 명부, 퇴사 사유, 교육 이수표, 입사 서류 목록, 기술자 선임 현황",ask:"“나간 사람은 언제, 왜 나갔나?”",
+ did:[["인원이 25명에서 30명으로 늘었습니다. (입사 15명, 퇴사 10명)","r"],["퇴사자 중 3명은 입사 1개월 안에 나갔고, 입사 포기도 2명 있었습니다.","p"],["입·퇴사 서류를 여러 주에 걸쳐 독촉했습니다.","p"],["연차사용촉진은 전원 제출했고, 2027년 산업기능요원 배정을 신청했습니다.","p"]],
+ goal:[["신입이 한 달 안에 나가지 않게 한다","1개월 내 퇴사","3명","p","1명 이하","입사 1개월 안에 퇴사한 인원",30],["입사 서류를 제때 받는다","서류 수취","늦은 제출 반복","p","7일 안에 전원","입사 7일 안 제출자 ÷ 입사자",20],["법정의무교육을 기한 안에 마친다","법정교육 수료","하반기 4명 재수강","p","기한 내 전원","기한 내 수료자 ÷ 대상자",25],["직원이 오래 일하게 한다","연간 퇴사율","36.4%","r","20% 이하","퇴사자 ÷ 평균 재직자",25]],
+ task:[["입사 1개월 정착 절차","입사 전 서류 목록 발송, 직무·근무조건 안내, 1주·1개월 면담","1~12월",["절차 확정","시행","시행","결과 정리"]],["채용 경로 넓히기","산업기능요원, 직업계고 채용연계, 신성대 계약학과(2명 입학 예정) 활용","1~12월",["계약학과 시작","신청 준비","산업기능요원 신청","자가점검"]],["교육·선임 기한 대장","전기·소방·정보통신 기술자의 선임·해임·교육 기한 관리, 마감 2주 전 통보","1~12월",["소방 보조인력 교육","상반기 법정교육","병역업체 평가","하반기 법정교육"]]],
+ bud:[["법정교육·기술자 교육","인원 확정 후 산정"],["채용 공고·면접","2026년 지출 확인"]],
+ risk:[["급여·인사 담당자가 자리를 비움","백업 담당 지정, 분기마다 인수인계서 갱신","백업 담당이 급여·신고부터 처리"],["선임된 기술자가 퇴사함","선임 현황과 대체 가능자 확인","해임·선임 신고, 대체 인력 확보"]]},
+{id:"env",n:"환경",sc:"대기·폐수 배출시설, 운영일지, 자가측정, 환경 인허가",who:"김도아 (백업: 윤정아)",w:10,src:"대기·폐수 운영일지, 자가측정 결과, 폐수 위탁처리 실적, 배출시설 허가증",ask:"“오늘 점검을 나와도 운영일지를 바로 보여 줄 수 있나?”",
+ did:[["10월 시청 불시점검 뒤 의견서를 제출해 과태료를 면제받았습니다.","p"],["대기배출시설 운영일지 작성과 확인을 누가 할지 나눌 필요가 드러났습니다.","p"],["폐수배출량 변경허가를 받았습니다. (0.5톤 → 1톤)","p"]],
+ goal:[["운영일지를 매달 점검한다","환경 점검 지적","10월 불시점검 1회","p","0건","관공서 점검에서 받은 지적 건수",50],["제2공장 인허가를 확인한다","배출시설 인허가","확인 전","p","상반기 확인","대기·폐수 대상 여부 확인 완료",30],["자가측정을 제때 한다","대기 자가측정","확인 필요","n","상·하반기 각 1회","기한 내 측정 횟수",20]],
+ task:[["운영일지 월 점검","생산팀이 작성하고 관리팀이 매월 1회 확인","1~12월",["역할 확정","매월 점검","매월 점검","매월 점검"]],["제2공장 인허가 확인","대기·폐수 배출시설 대상인지 확인하고 필요하면 신고","1~6월",["대상 확인","필요 시 신고","",""]],["자가측정·실적 보고","6월·9월 측정, 7월 결과 제출, 폐수 처리 실적 정리","6~12월",["","상반기 측정","제출, 하반기 측정","폐수 실적 정리"]]],
+ bud:[["대기 자가측정","6월·9월"],["폐수 위탁처리","2026년 지출 확인"]],
+ risk:[["운영일지 누락","월말에 관리팀이 확인","사유를 기록하고 관할 기관에 문의"],["제2공장이 허가 대상으로 확인됨","1분기에 관할 기관에 문의","가동 전 허가·신고 일정 조정"]]},
+{id:"ehs",n:"안전보건",sc:"안전보건관리체계, 위험성평가, 안전교육, 건강검진, 작업환경측정",who:"김도아 (백업: 윤정아)",w:20,src:"컨설팅 개선사항 목록, 위험성평가표, 관리감독자 교육 이수증, 검진·측정 결과",ask:"“컨설팅에서 고치라고 한 것 중 아직 안 고친 것은?”",
+ did:[["안전보건관리체계 컨설팅을 5회 받았습니다.","p"],["작업환경측정, 건강검진, 근골격계 유해요인조사를 했습니다.","p"],["관리감독자 교육 미이수가 3~6월에 반복됐습니다.","p"]],
+ goal:[["컨설팅 개선사항을 마무리한다","개선 완료율","집계 전","n","100%","개선 완료 ÷ 개선 대상",40],["관리감독자 교육을 제때 마친다","관리감독자 교육","미이수 반복","p","기한 내 전원","기한 내 이수자 ÷ 대상자",30],["안전·보건 관리자 선임 방식을 정한다","선임 방식 결정","적용 여부 확인 전","p","1분기 결정","적용 확인, 채용·위탁 비교, 결정 완료",30]],
+ task:[["위험성평가 재실시","위험성평가를 다시 하고 컨설팅 개선사항을 함께 처리","1~12월",["평가 실시","개선","개선","완료 확인"]],["안전·보건 관리자 선임 검토","겸직 불가 규정 적용 여부 확인, 전담 채용과 외부 위탁 비교","1~3월",["확인·결정","선임 또는 위탁","",""]],["측정·검진 일정 운영","작업환경측정, 크레인 검사, 건강검진, 소방작동점검을 일정표로 관리","3~10월",["작업환경측정","크레인 검사","건강검진","소방작동점검"]]],
+ bud:[["안전·보건 관리자 선임 또는 위탁","적용 여부 확인 필요"],["건강검진·작업환경측정","2026년 지출 기준"],["스마트안전장비 자부담","2월 재신청"]],
+ risk:[["전담 선임이 필요하다고 확인됨","1월에 비용 두 가지로 산정","외부 위탁부터 검토"],["교육 미이수 발생","연초 일정 확정, 마감 2주 전 통보","바로 보충 교육 신청"]]},
+{id:"plan",n:"경영기획 및 지원",sc:"사업계획, 지원사업, ISO·AEO·가족친화·ESG, 업무 자동화, 규정",who:"김도아 (지원사업 정산: 윤정아)",w:10,src:"지원사업 신청·중단 목록, 인증서 만기, 심사 지적사항, 자동화 목록",ask:"“중단된 지원사업은 신청 전에 알 수 있었나?”",
+ did:[["ISO 27001 심사를 마치고 AEO 정기자율평가 승인을 받았습니다.","p"],["청년일자리 강소기업, AX, 기술보호, ESG, 산업일자리전환 사업을 수행했습니다.","p"],["자격 미달이나 참여자 부재로 중단된 지원사업이 있었습니다.","p"],["근태관리와 자금사용계획서를 자동화했습니다.","p"]],
+ goal:[["반복 업무 자동화를 넓힌다","자동화 업무","근태, 자금계획","p","입찰·인증·총무·수주 추가","실무에 적용한 업무 수",40],["될 만한 지원사업에 신청한다","신청 전 사전 검토","중단 사업 발생","p","신청 건 모두","사전 검토 건수 ÷ 신청 건수",30],["ISO 50001 취득을 준비한다","추진 일정·담당","미정","p","상반기 확정","일정과 담당 확정 여부",30]],
+ task:[["업무 자동화 확대","급여·입찰금액·신고 자료는 자동화 뒤에도 담당자가 최종 확인","1~12월",["입찰·갱신 알림","수주현황 관리","총무 통합관리","주간업무일지"]],["인증 상시 관리","ISO·AEO·가족친화 실적을 분기마다 모으기","1~12월",["실적 모으기","ISO 27001 심사","ISO 사후심사","AEO 자율평가"]],["지원사업 사전 검토","자격, 필요 인력, 자부담을 한 장으로 확인하고 신청","1~12월",["검토표 확정","사전 검토","사전 검토","정산·결과 정리"]]],
+ bud:[["ISO 유지심사","5월·7월"],["ISO 50001 신규 취득","추진 일정 확정 필요"],["지원사업 자부담","신청 건별 산정"]],
+ risk:[["심사 직전에 일이 몰림","분기마다 실적 정리","심사기관과 일정 협의"],["자동화 결과에 오류가 있음","담당자가 최종 확인","기존 방식으로 처리하고 원인 수정"]]},
+{id:"fin",n:"재무회계",sc:"자금·회계·세무·외부감사, 대출·이차보전, 연구비 정산",who:"윤정아 (백업: 김도아)",w:15,src:"더존 결산 자료, 재고 확인 자료, 미수금·미지급금 잔액, 대출 만기표",ask:"“감사인이 달라고 할 자료 중 아직 없는 것은?”",
+ did:[["외부감사 대상으로 확정되어 1차 점검에 대응했습니다. (10/29)","p"],["더존을 도입하고 1~6월 가결산을 이중으로 검증했습니다.","p"],["운전자금 이차보전(3%)과 경영안정자금 승인을 받았습니다.","p"],["11월분부터 다음 달 중순에 가결산을 보고했습니다.","p"]],
+ goal:[["외부감사를 기한 안에 마친다","외부감사","1차 점검 완료","p","4월 보고서 완료","2월 감사 대응, 4월 감사보고서",40],["월 결산을 자리 잡게 한다","월 가결산 보고","다음 달 중순","p","매월 15일까지","15일까지 보고한 횟수 ÷ 12",40],["대출과 자금을 한 표로 본다","자금 관리표","매월 자금계획 보고","p","만기·이차보전 포함","통합표 매월 갱신 횟수",20]],
+ task:[["외부감사 대응","결산 분개, 재고 확인 자료, 미수금·미지급금 잔액 정리","1~4월, 9~10월",["감사 대응","감사보고서","점검 준비","중간점검"]],["월 결산 정착","더존 전표를 매월 입력하고 다음 달 15일까지 보고","1~12월",["매월 보고","매월 보고","매월 보고","매월 보고"]],["세무·대출 일정 관리","부가세·법인세 신고, 대출 만기와 이차보전 확인","1~12월",["부가세·법인세","부가세, 만기 확인","부가세·중간예납","부가세, 대출 연장"]]],
+ bud:[["외부감사·세무기장","연중, 2월 감사 예정"],["제1공장 화재보험","5월"],["제2공장 화재보험","12월"]],
+ risk:[["감사 자료가 늦어짐","1월에 제출 목록과 담당 확정","빠진 자료부터 감사인과 일정 협의"],["대출 연장이 안 됨","만기 2개월 전 은행 협의","다른 정책자금 검토"]]}];
+const DUTY=[["ga","입찰·계약·보증","윤정아","김도아","공고 확인, 참가신청"],["ga","비품·피복·차량·보안·홈페이지","김도아","윤정아","발주·결제"],["hr","채용·입퇴사·근태·교육","김도아","윤정아","근로계약, 입사 안내"],["hr","기술자 선임·병역지정업체","김도아","윤정아","기한 확인, 실태조사 대응"],["hr","급여·4대보험·퇴직연금","윤정아","김도아","근태자료 확정, 취득·상실 신고"],["env","대기·폐수·환경 인허가","김도아","윤정아","관공서 제출 기한 확인"],["ehs","안전·보건","김도아","윤정아","관공서 제출 기한 확인"],["plan","ISO·AEO·가족친화·ESG","김도아","윤정아","심사 대응"],["plan","지원사업","공동","공동","신청은 김도아, 정산은 윤정아"],["fin","자금·회계·세무·외부감사","윤정아","김도아","계산서 확인, 자료 제출"],["fin","연구비 정산·일학습병행·고용장려금","윤정아","김도아","증빙 취합"]];
+// 월별: 총무 / 인사노무 / 환경 / 안전보건 / 경영기획 / 재무회계. *는 날짜가 확인된 일정
+const MON=[["투찰 분석, *정보통신 선임(~1/7), *홈페이지 만료(1/31)","연말정산, *소방 보조인력 교육(1/18~19)","","","","4분기 부가세, 결산 자료"],["*정보통신설비 신고(~2/6), 건설업 실적신고","병역업체 자가점검, *도제 종료(2/28)","","스마트안전장비 재신청","","*외부감사"],["","신성대 계약학과 시작","","작업환경측정, 크레인 검사 신청","","법인세, 결산 확정"],["","연봉 조정 근로계약","","","ISO 27001 준비, 중소기업확인서","*감사보고서, 1분기 부가세, 고용·산재보험료"],["","상반기 법정교육, 병역업체 자가점검","","","ISO 27001 심사","제1공장 화재보험"],["","산업기능요원 신청 준비","상반기 대기측정","","","신용·기술평가, 대출 만기"],["","연차사용촉진, 산업기능요원 신청","측정결과 제출","건강검진","ISO 사후심사","2분기 부가세"],["비품 실사","하계휴가, 병역업체 자가점검","","","","법인세 중간예납"],["춘추복 지급","병역업체 가점평가","하반기 대기측정","","","외부감사 중간점검 준비"],["","하반기 법정교육","","소방작동점검","","3분기 부가세, 외부감사 중간점검"],["동복 지급, *KT 약정 만료","병역업체 자가점검","","","AEO 자율평가","대출 연장 3건"],["AutoCAD, 송년회","교육 실적 정리","","","2028년 계획","연간 자금 마감, 제2공장 화재보험"]];
+const DEC=["안전·보건 관리자: 겸직 불가 규정이 적용되면 전담 채용과 외부 위탁 중 선택 (적용 여부 1월 보고)","제2공장 보안업체: 에스원과 캡스 중 선택","백신 프로그램: V3를 대체할 제품 구매 승인","사내규정: 복리후생·피복 규정 개정안 확정"];
+const KEY="plan2027-v2",ls=window.PLAN_SITE?{get:()=>({...PLAN_SITE.v}),set:()=>queueSave()}:{get(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}}};
+/* ── 사이트 저장: 마지막으로 저장된 값과 달라진 칸만 보낸다 ── */
+let sent={...window.PLAN_SITE?.v},saveT=0,busy=false;
+const saveMsg=(t,bad)=>{saveMsg.t=t;saveMsg.bad=bad;const e=document.getElementById("sv");if(e){e.textContent=t;e.className=bad?"bad":""}};
+const patchOf=()=>{const p={};for(const k in V)if(V[k]!==sent[k])p[k]=V[k];for(const k in sent)if(!(k in V))p[k]=null;return p};
+const queueSave=(ms=600)=>{clearTimeout(saveT);saveMsg("저장 중");saveT=setTimeout(pushSave,ms)};
+async function pushSave(){if(busy)return queueSave(300);const p=patchOf();if(!Object.keys(p).length)return saveMsg("저장됨");busy=true;let retry=false;
+ try{const r=await fetch("/api/plan/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
+  if(r.redirected||r.status==401)saveMsg("로그인이 풀려 저장하지 못했습니다. 다른 창에서 로그인하면 이어서 저장합니다",retry=true);
+  else if(!r.ok)saveMsg("저장하지 못했습니다: "+((await r.json().catch(()=>({}))).error||r.status),retry=true);
+  else{for(const k in p)if(p[k]===null)delete sent[k];else sent[k]=p[k];saveMsg("저장됨")}}
+ catch{saveMsg("사이트에 연결되지 않아 저장하지 못했습니다. 다시 시도합니다",retry=true)}
+ busy=false;if(retry){clearTimeout(saveT);saveT=setTimeout(pushSave,5000)}else if(Object.keys(patchOf()).length)queueSave()}
+if(window.PLAN_SITE){addEventListener("pagehide",()=>{const p=patchOf();if(Object.keys(p).length)fetch("/api/plan/save",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(p)})});
+ addEventListener("beforeunload",e=>{if(saveMsg.bad&&Object.keys(patchOf()).length)e.preventDefault()})}
+
+let V=ls.get(),cur=location.hash.slice(1)||"sum";
+const h=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const raw=(k,d)=>k in V?V[k]:d,isEx=(k,d)=>exOn&&String(raw(k,d)??"")===""&&!!EX[k],val=(k,d)=>isEx(k,d)?EX[k]:raw(k,d);
+const T=(k,d,s="x")=>{const st=k in V?"in":{r:"re",p:"re",x:"ex",n:"ex"}[s];return `<span contenteditable="plaintext-only" spellcheck="false" data-k="${k}" data-s="${st}"${isEx(k,d)?` data-ex="예) ${h(EX[k])}"`:""}>${h(raw(k,d))}</span>${k in V?"":s=="r"?' <span class="t re">사이트</span>':s=="p"?' <span class="t pp">보고</span>':""}`};
+const num=(k,d)=>{const n=parseInt(String(val(k,d)).replace(/[^\d-]/g,""),10);return isNaN(n)?null:n};
+const won=n=>n.toLocaleString("ko-KR"),sg=n=>n>0?"+"+won(n):won(n),pct=(a,b)=>a?((b-a)/a*100).toFixed(1)+"%":"-";
+const amt=(a,i,j)=>num(`${a.id}.b${i}.${j}`,j==0&&a.bud[i][2]?won(a.bud[i][2]):"");
+const add=L=>L.every(x=>x==null)?null:L.reduce((s,x)=>s+(x||0),0);
+const tot=a=>[0,1].map(j=>add(a.bud.map((_,i)=>amt(a,i,j)))),W=n=>n==null?"-":won(n),DF=(a,b)=>a==null||b==null?"-":sg(b-a);
+const full=a=>a.bud.every((_,i)=>amt(a,i,0)!=null&&amt(a,i,1)!=null);
+const noAmt=(a,i)=>!/\d/.test(String(raw(`${a.id}.b${i}.1`,""))),exNote=()=>exOn?" (예시 포함)":"",miss=()=>A.reduce((s,a)=>s+a.bud.filter((_,i)=>noAmt(a,i)).length,0),cntN=()=>A.reduce((s,a)=>s+a.bud.length,0);
+const wsum=()=>A.reduce((s,a)=>s+(num(a.id+".w",a.w)||0),0);
+const gantt=(rows)=>`<table class="gt"><tr><th>과제</th><th>1분기</th><th>2분기</th><th>3분기</th><th>4분기</th></tr>${rows.join("")}</table>`;
+const gr=(a,i)=>{const t=a.task[i];return `<tr><td><b>${T(`${a.id}.t${i}.0`,t[0])}</b></td>${t[3].map((x,q)=>{const k=`${a.id}.t${i}.q${q}`;return `<td>${val(k,x)?`<i>${h(val(k,x))}</i>`:""}</td>`}).join("")}</tr>`};
+const tipH=(t,q)=>`<h3>${t}</h3><dl>${q.map((x,j)=>j%2?`<dd>${x}</dd>`:`<dt>${x}</dt>`).join("")}</dl>`;
+function sumPages(){const S=A.map(tot),a=add(S.map(x=>x[0])),b=add(S.map(x=>x[1])),wt=wsum(),nm=id=>A.find(x=>x.id==id).n;return[
+[`<div class="bar"></div><h2>2027년 관리팀<br>사업계획서</h2><div>${T("c.slogan","제2공장 전환, 외부감사 대응, 반복 업무 자동화")}</div><table><tr><th>회사</th><td>주식회사 에쓰엔</td></tr><tr><th>작성 부서</th><td>관리팀</td></tr><tr><th>분야</th><td>${A.map(x=>x.n).join(" · ")}</td></tr><tr><th>작성일</th><td>${T("c.day","2027년 1월 ○일")}</td></tr><tr><th>결재</th><td>${T("c.sign","담당 ○○○ / 차장 ○○○ / 대표이사 ○○○")}</td></tr></table>`,tipH("표지",["무엇을 쓰나","제목, 분야, 작성일, 결재란만 둡니다.","묶는 방법","종합 9쪽을 앞에 두고 분야별 내용을 뒤에 붙입니다."]),"cover"],
+[`<h2>1. 종합 요약</h2><div class="lead">${T("s.lead","2027년 관리팀은 제2공장 행정 전환을 상반기에 마치고, 외부감사와 법정 의무를 기한 안에 처리하며, 반복 업무를 자동화합니다.")}</div><h3>분야별 대표 목표</h3><table><tr><th>분야</th><th>할 일</th><th>2025년</th><th>2026년</th><th>2027년 목표(안)</th></tr>${A.map(x=>{const g=x.goal[0],k=x.id+".g0.";return `<tr><td class="nw"><b>${x.n}</b></td><td>${T(k+0,g[0])}</td><td>${T(k+"p",G25[x.id]?.[0]||"",G25[x.id]?.[0]?"r":"x")}</td><td>${T(k+2,g[2],g[3])}</td><td><b>${T(k+4,g[4])}</b></td></tr>`}).join("")}</table><h3>대표님 결정이 필요한 사항</h3><div class="box"><ul>${DEC.map((d,i)=>`<li>${T("s.dec"+i,d)}</li>`).join("")}</ul></div><h3>예산과 인력</h3><div class="box">예산: ${b==null?"금액을 넣기 전입니다.":won(b)+"만원"+exNote()}${miss()?` (항목 ${cntN()}개 중 ${miss()}개 금액 미정)`:""}<br>인력: ${T("s.man","현 인원 2명, 업무마다 백업 담당 지정")}</div>`,tipH("종합 요약",["자동으로 모입니다","각 분야의 첫 번째 목표와 예산 합계가 그대로 나옵니다.","출처","목표와 결정 요청은 다운로드 폴더의 계획서 PDF에서 가져왔습니다. 목표 수치는 관리팀 제안이라 대표님 검토가 필요합니다."])],
+[`<h2>2. 분야별 과제와 비중</h2><table><tr><th>분야</th><th>맡는 일</th><th>중점 과제</th><th class="num">비중(%)</th></tr>${A.map(x=>`<tr><td class="nw"><b>${x.n}</b></td><td>${x.sc}</td><td>${x.task.map((t,i)=>`<div>${i+1}. ${T(`${x.id}.t${i}.0`,t[0])}</div>`).join("")}</td><td class="num">${T(x.id+".w",x.w)}</td></tr>`).join("")}<tfoot><tr><td colspan="3">합계${wt!=100?' <span style="color:var(--r)">100이 되게 맞춰 주세요</span>':""}</td><td class="num">${wt}</td></tr></tfoot></table>`,tipH("분야별 비중",["비중은 제안입니다","PDF에 없는 값이라 제가 임의로 나눴습니다. 대표님이 중요하게 보시는 분야를 높여 100으로 맞추세요."])],
+[`<h2>3. 업무분장(안)</h2>${B.duty()}<div class="box">두 사람이 서로 다른 핵심 업무를 단독으로 맡고 있습니다. 업무마다 백업을 정하고 분기마다 인수인계서를 갱신합니다.</div>`,tipH("업무분장",["출처","주담당은 2026년에 실제로 맡은 업무이고, 백업은 PDF에서 새로 제안한 내용입니다.","확인할 것","백업 범위는 윤정아 차장님과 먼저 합의한 뒤 보고하세요."])],
+[`<h2>4. 2025년과 2026년 비교</h2>${B.allCmp()}`,CMPTIP],
+[`<h2>5. 업무별 실적과 문제점</h2>${B.allSt()}`,STTIP],
+[`<h2>6. 분기별 일정</h2>${gantt(A.flatMap(x=>[`<tr><th colspan="5" style="text-align:left">${x.n}</th></tr>`,...x.task.map((_,i)=>gr(x,i))]))}`,tipH("분기별 일정",["자동으로 모입니다","분야별 과제를 한곳에 모았습니다. 분야별 계획에서 고치면 여기도 바뀝니다."])],
+[`<h2>7. 월별 일정</h2><table class="mo"><tr><th>월</th>${A.map(x=>`<th>${x.n}</th>`).join("")}</tr>${MON.map((m,i)=>`<tr><td class="nw"><b>${i+1}월</b></td>${m.map((x,j)=>{const k=`m${i}.${j}`;return `<td class="${x.includes("*")&&!(k in V)?"fx":""}">${x||k in V?T(k,x.replace(/\*/g,"")):""}</td>`}).join("")}</tr>`).join("")}</table><div class="box">파란 칸은 2027년 날짜가 확인된 일정이 있는 달입니다. 나머지는 2026년 처리 시기로 잡았습니다.<br>매월: 계산서 마감(10일), 급여(15일 전후), 가결산 보고(15일), 근태 확정, 운영일지 점검, 보건관리 방문검진</div>`,tipH("월별 일정",["출처","PDF의 월별 일정을 6개 분야로 다시 나눴습니다.","볼 것","1~4월에 외부감사, 결산, 제2공장 신고가 겹칩니다. 새 과제는 5월 뒤로 두는 편이 안전합니다."])],
+[`<h2>8. 종합 예산</h2><table><tr><th>분야 (단위: 만원)${exNote()}</th><th class="num">2026년 지출</th><th class="num">2027년 예산</th><th class="num">증감</th><th class="num">미정 항목</th></tr>${A.map((x,i)=>`<tr><td><b>${x.n}</b></td><td class="num">${W(S[i][0])}</td><td class="num">${W(S[i][1])}</td><td class="num">${full(x)?DF(...S[i]):"-"}</td><td class="num">${x.bud.filter((_,q)=>noAmt(x,q)).length} / ${x.bud.length}</td></tr>`).join("")}<tfoot><tr><td>합계</td><td class="num">${W(a)}</td><td class="num">${W(b)}</td><td class="num">${A.every(full)?DF(a,b):"-"}</td><td class="num">${miss()} / ${cntN()}</td></tr></tfoot></table><h3>금액을 정해야 할 항목</h3><table><tr><th style="width:24%">분야</th><th>항목</th></tr>${A.map(x=>{const L=x.bud.map((y,q)=>noAmt(x,q)?h(val(`${x.id}.b${q}.n`,y[0])):"").filter(Boolean);return `<tr><td><b>${x.n}</b></td><td>${L.join(", ")||"모두 입력"}</td></tr>`}).join("")}</table>`,tipH("종합 예산",["금액은 비워 두었습니다","주간업무보고에 금액이 없습니다. 2026년 지출은 더존에서, 2027년 금액은 견적으로 채웁니다. 차량 보험료 757만원만 사이트 자료에 있습니다.","주의","합계는 금액을 넣은 항목만 더합니다. 미정 항목이 0이 될 때까지는 합계를 보고하지 마세요."])]]}
+const TABS=[["sum","종합"],...A.map(a=>[a.id,a.n]),["all","전체 보기"]];if(!TABS.some(t=>t[0]==cur))cur="sum";
+function fit(){let bad=0;document.querySelectorAll(".pg:not(.cover)").forEach(p=>{const b=p.querySelector(".bd"),ok=()=>p.scrollHeight<=p.clientHeight&&b.scrollWidth<=b.clientWidth+1;let z=1.18;b.style.setProperty("--td","9px");b.style.setProperty("--gap","12px");for(;z>.6;z-=.02){b.style.zoom=z;if(ok())break}
+let d=9;const set=d=>{b.style.setProperty("--td",d+"px");b.style.setProperty("--gap",12+(d-9)*.7+"px")};while(d<24){set(d+1);if(!ok()){set(d);break}d++}const o=!ok();p.classList.toggle("over",o);if(o)bad++});document.body.dataset.bad=bad}
+const LEAD={write:`분야를 고르고 글자를 눌러 고치세요. 칸 안에서 줄을 바꾸려면 Shift+Enter를 누릅니다. 쓴 내용은 사이트에 자동으로 저장되고, 디자인은 다음 화면에서 고릅니다.<br><span class="t re">사이트</span> 직원 명부·차량 대장 · <span class="t pp">보고</span> 계획서 PDF(주간업무보고 기준) · <b style="color:#8f5200">갈색 글자</b> 제안이거나 확인할 내용 · <b style="color:#0c3994">파란 글자</b> 직접 고친 내용 · <i style="color:#69717f">회색 예)</i> 가짜 예시 값. 칸에 쓰면 사라지고 출력에는 나오지 않습니다.`,out:`시안을 누르면 쓴 내용에 바로 적용됩니다. 아래에 보이는 그대로 인쇄되고 저장됩니다. 고칠 글자가 있으면 그 글자를 누르세요. 쓰는 화면의 그 칸으로 갑니다.`};
+/* ── 내용 파일로 저장·불러오기 (시안 화면에서 쓴 내용을 사이트로 옮길 때도 쓴다) ── */
+function saveData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({plan2027:V})],{type:"application/json"}));a.download="사업계획서 쓴 내용.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function loadData(){const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=async()=>{try{const v=JSON.parse(await i.files[0].text()).plan2027;if(!v||typeof v!="object"||Array.isArray(v))throw 0;const n=Object.keys(v).length;if(!n)return alert("이 파일에는 직접 쓴 내용이 없습니다.");if(!confirm(`${n}칸을 불러옵니다. 같은 칸에 이미 쓴 내용은 파일 내용으로 바뀝니다.`))return;Object.assign(V,v);ls.set(V);draw()}catch{alert("사업계획서 내용 파일이 아닙니다.")}};i.click()}
+function drawTabs(nm){if(cur=="all")nm="전체";const o=view=="out",p=o&&design!="W",b=(d,t,on)=>`<button ${d} class="${on?"on":""}" aria-pressed="${on}">${t}</button>`;
+document.getElementById("pgsize").textContent=`@page{size:A4 ${p?"landscape":"portrait"};margin:0}`;document.getElementById("lead").innerHTML=LEAD[view];
+document.getElementById("go").innerHTML=b('data-v="write"',"1. 내용 쓰기",!o)+b('data-v="out"',"2. 시안 골라 출력",o)+`<span class="sp"></span><span id="sv" role="status" class="${saveMsg.bad?"bad":""}">${saveMsg.t||""}</span>`+(o?`<button data-act="print" class="save">${nm} 인쇄 / PDF 저장</button>${p?`<button data-act="ppt" class="save">${nm} PPT 저장</button>`:""}`:"");
+document.getElementById("tabs").innerHTML=TABS.map(t=>b(`data-t="${t[0]}"`,t[1],t[0]==cur)).join("")+`<span class="sp"></span>`+b('data-act="ex"',o?`빈칸에 예시 ${exOn?"빼기":"넣기"}`:`예시 ${exOn?"끄기":"보기"}`,exOn)+(o?"":`<button data-act="save">내용 파일로 저장</button><button data-act="load">내용 파일 불러오기</button><button data-act="reset">처음 내용으로</button>`);drawPicks()}
+function draw(){syncRows();document.body.className=view;if(view=="out"&&design!="W")return drawPpt();const y=scrollY,W=view=="write",L=cur=="sum"?sumPages():cur=="all"?[...sumPages(),...A.flatMap(areaPages)]:areaPages(A.find(a=>a.id==cur)),nm=TABS.find(t=>t[0]==cur)[1];
+if(W&&L[0][2])L[0][0]+=`<table><tr><th style="width:18%">월</th><th>표지에 넣을 주요 일정 (D·F·합본 시안 표지에 나옵니다)</th></tr>${CM.map((m,i)=>`<tr><td><b>${i+1}월</b></td><td>${T("c.m"+i,m)}</td></tr>`).join("")}</table>`;
+drawTabs(nm);
+document.getElementById("m").innerHTML=L.map(([c,t,k],i)=>{const ft=`<div class="ft"><span>주식회사 에쓰엔 관리팀 · 2027년 사업계획서</span><span>${i+1} / ${L.length}</span></div>`;return `<section class="row a4"><article class="pg ${k||""}">${k?c:`<div class="bd">${c}</div>`}${ft}</article><aside class="tip">${W?t:""}</aside></section>`}).join("");if(!W)fit();document.querySelectorAll("#m .pg.over").forEach(e=>e.nextElementSibling.insertAdjacentHTML("afterbegin",'<p class="warn">글이 많아 한 쪽을 넘칩니다. 조금 줄여 주세요.</p>'));
+if(!W)document.querySelectorAll("#m [data-k]").forEach(x=>x.removeAttribute("contenteditable"));scrollTo(0,y)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t){cur=b.dataset.t;draw();scrollTo(0,0);try{history.replaceState(null,"","#"+cur)}catch{}}else if(b.dataset.v){setView(b.dataset.v);draw();scrollTo(0,0)}else if(b.dataset.act=="ex")setEx(!exOn);else if(b.dataset.act=="ppt")savePpt(b);else if(b.dataset.act=="print")print();else if(b.dataset.act=="save")saveData();else if(b.dataset.act=="load")loadData();else if(b.dataset.act=="reset"&&confirm("직접 쓴 내용을 모두 지우고 처음 내용으로 되돌릴까요?")){V={};ls.set(V);draw()}});
+document.addEventListener("input",e=>{const x=e.target;if(!x.dataset?.k)return;V[x.dataset.k]=x.innerText.trim();ls.set(V);x.dataset.dirty=1});
+document.addEventListener("focusout",e=>{if(e.target.dataset?.dirty)setTimeout(()=>{const k=document.activeElement?.dataset?.k;draw();if(k)document.querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})},150)});
+document.addEventListener("keydown",e=>{if(e.target.dataset?.k&&e.key=="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.blur()}});
+document.fonts.ready.then(draw);draw();
+</script></body></html>
