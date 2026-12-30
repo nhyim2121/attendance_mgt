@@ -54,18 +54,18 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-row]");if(
 // "36.4%"·"1,234만원"처럼 숫자+단위인 값만 계산한다
 const unit=t=>{const m=String(t).trim().match(/^(-?[\d,]+(?:\.\d+)?)\s*([^\d]*)$/);return m?[parseFloat(m[1].replace(/,/g,"")),m[2].trim()]:null};
 const diff=(x,y)=>{const a=unit(x),b=unit(y);if(!a||!b||a[1]!=b[1])return "-";const d=Math.round((b[0]-a[0])*10)/10,s=(d>0?"+":"")+d.toLocaleString("ko-KR")+(a[1]=="%"?"%p":a[1]);return d==0?"같음":a[1]=="%"||!a[0]?s:`${s} (${d>0?"+":""}${(d/a[0]*100).toFixed(1)}%)`};
-const cmpRow=(a,i)=>{const c=a.cmp[i],k=`${a.id}.c${i}.`;return [pB(T(k+"n",c[0])),pN(T(k+"a",c[1],c[2])),pN(T(k+"b",c[3],c[4])),pN(diff(val(k+"a",c[1]),val(k+"b",c[3]))),T(k+"y",c[5])]};
+const cmpRow=(a,i)=>{const c=a.cmp[i],k=`${a.id}.c${i}.`;return [pB(T(k+"n",c[0])),pN(T(k+"a",c[1],c[2])),pN(T(k+"b",c[3],c[4])),pN(exw(isEx(k+"a",c[1])||isEx(k+"b",c[3]),diff(val(k+"a",c[1]),val(k+"b",c[3])))),T(k+"y",c[5])]};
 const CMPH=["항목",pN("2025년"),pN("2026년"),pN("증감"),"변화 원인·비고"];
 const stRow=(a,x)=>{const s=ST[x.i]||[[],"",[],"","",""],from=(L,t)=>[...L.map(n=>val(`${a.id}.d${n}`,a.did[n][0])),t].filter(Boolean).join("\n"),k=x.k+".s",r=L=>L.some(n=>a.did[n][1]=="r")&&L.length==1?"r":"p",f=from(s[0],s[1]),p=from(s[2],s[3]);
- return [pB(T(x.k+".1",x.d[1]))+`<div>${T(x.k+".2",x.d[2])}</div>`,T(k+0,f,f?r(s[0]):"x"),T(k+1,p,p?"p":"x"),T(k+2,s[4]),T(k+3,s[5])]};
-const STH=["업무 / 담당","2026년 실적","문제점","원인","개선 방향"];
+ return [pB(T(x.k+".1",x.d[1]))+`<div>${T(x.k+".2",x.d[2])}</div>`,T(k+0,f,f?r(s[0]):"x"),T(k+1,p,p?"p":"x"),T(k+2,s[4]),T(k+3,s[5]),T(k+4,"")]};
+const STH=["업무 / 담당","2026년 실적","문제점","원인","개선 방향","2027년 목표"];
 const B={
  cmp:a=>pTable([1.7,1.1,1.1,1.5,3],CMPH,a.cmp.map((_,i)=>cmpRow(a,i))),
- st:a=>pTable([2,2.9,2.5,1.5,2.3],STH,dutyOf(a).map(x=>stRow(a,x))),
+ st:a=>pTable([1.7,2.6,2.4,1.5,2,1.6],STH,dutyOf(a).map(x=>stRow(a,x))),
  goal:a=>{const w=a.goal.reduce((s,g,i)=>s+(num(`${a.id}.g${i}.6`,g[6])||0),0);return pTable([2.3,1.5,2.3,1,1.4,1.5,.7],["목표","지표","계산식","2025년","2026년","2027년 목표",pN("비중")],[...a.goal.map((g,i)=>{const k=`${a.id}.g${i}.`,p=G25[a.id]?.[i];return [pB(T(k+0,g[0])),T(k+1,g[1]),T(k+5,g[5]),T(k+"p",p||"",p?"r":"x"),T(k+2,g[2],g[3]),pB(T(k+4,g[4])),pN(T(k+6,g[6]))]}),pSum([{h:"합계"+(w!=100?" (100이 되게 맞춰 주세요)":""),s:6},pN(w)])])},
  task:a=>pTable([1.7,2.1,3,.9,.9,1.7],["과제","추진 배경","할 일","기간","담당","완료 기준"],a.task.map((t,i)=>{const k=`${a.id}.t${i}.`,x=TK[a.id][i]||["","",""];return [pB(T(k+0,t[0])),T(k+"w",x[0]),T(k+1,t[1]),T(k+2,t[2]),T(k+"h",x[1]),T(k+"e",x[2])]})),
- qtr:(a,qs)=>pTable([.75,1.5,2.7,1.7,1.9,.8,1.7],["분기","계획","세부 실행 내용","목표 성과","실제 성과","달성률","미달 사유·보완"],a.task.flatMap((t,i)=>{const k=`${a.id}.t${i}.`,x=TK[a.id][i]?.[3]||[];return [[{h:`과제 ${i+1}. ${T(k+0,t[0])}`,c:"sec",s:7}],...qs.map(q=>[pB(q+1+"분기"),T(k+"q"+q,t[3][q]),T(k+"d"+q,x[q]?.[0]||""),T(k+"o"+q,x[q]?.[1]||""),T(k+"r"+q,""),T(k+"p"+q,""),T(k+"c"+q,"")])]})),
- bud:a=>{const S=tot(a),S25=add(a.bud.map((_,i)=>amt25(a,i)));return pTable([2.4,1,1,1,1.1,2.8],["항목",pN("2025년"),pN("2026년"),pN("2027년"),pN("27년 증감"),"산출 근거·시기"],[...a.bud.map((x,i)=>{const k=`${a.id}.b${i}.`;return [T(k+"n",x[0]),pN(T(k+"p",x[3]?won(x[3]):"",x[3]?"r":"x")),pN(T(k+0,x[2]?won(x[2]):"",x[2]?"r":"x")),pN(T(k+1,"")),pN(DF(amt(a,i,0),amt(a,i,1))),T(k+"y",x[1])]}),pSum(["합계",pN(W(S25)),pN(W(S[0])),pN(W(S[1])),pN(full(a)?DF(...S):"-"),"넣은 금액만 합산"])])},
+ qtr:(a,qs)=>pTable([.75,1.5,2.7,1.7,1.9,.8,1.7],["분기","계획","세부 실행 내용","목표 성과","실제 성과","달성률","미달 사유·보완"],a.task.flatMap((t,i)=>{const k=`${a.id}.t${i}.`,x=TK[a.id][i]?.[3]||[];return [[{h:`과제 ${i+1}. ${T(k+0,t[0])}`,c:"sec",s:7}],...qs.map(q=>[pB(q+1+"분기"),T(k+"q"+q,t[3][q])+(ms(a,i,q)||V[k+"m"+q]?`<div>◆ ${T(k+"m"+q,ms(a,i,q))}</div>`:""),T(k+"d"+q,x[q]?.[0]||""),T(k+"o"+q,x[q]?.[1]||""),T(k+"r"+q,""),T(k+"p"+q,""),T(k+"c"+q,"")])]})),
+ bud:a=>{const S=tot(a),S25=add(a.bud.map((_,i)=>amt25(a,i)));return pTable([2.4,1,1,1,1.1,2.8],["항목",pN("2025년"),pN("2026년"),pN("2027년"),pN("27년 증감"),"산출 근거·시기"],[...a.bud.map((x,i)=>{const k=`${a.id}.b${i}.`;return [T(k+"n",x[0]),pN(T(k+"p",x[3]?won(x[3]):"",x[3]?"r":"x")),pN(T(k+0,x[2]?won(x[2]):"",x[2]?"r":"x")),pN(T(k+1,"")),pN(DF(amt(a,i,0),amt(a,i,1))),T(k+"y",x[1])]}),pSum(["합계"+exNote(),pN(W(S25)),pN(W(S[0])),pN(W(S[1])),pN(full(a)?DF(...S):"-"),"넣은 금액만 합산"])])},
  risk:a=>pTable([1,1,1],["생길 수 있는 일","미리 할 일","생기면 할 일"],a.risk.map((r,i)=>r.map((x,j)=>T(`${a.id}.r${i}.${j}`,x)))),
  duty:()=>pTable([1.5,3.3,1,1,3],["분야","업무","주담당","백업","백업 범위"],A.flatMap(a=>dutyOf(a).map(x=>[pB(a.n),...[1,2,3,4].map(j=>T(`${x.k}.${j}`,x.d[j]))]))),
  allCmp:()=>pTable([1.4,1.8,1.1,1.1,1.5,2.8],["분야",...CMPH],A.flatMap(a=>a.cmp.slice(0,2).map((_,i)=>[pB(a.n),...cmpRow(a,i)]))),
@@ -81,9 +81,6 @@ const HELP={
  task:()=>tipH("중점 과제",["추진 배경","앞 장의 문제점과 이어지게 적습니다.","완료 기준","끝났는지 아닌지 바로 판단할 수 있는 결과물이나 숫자로 적습니다."]),
  qtr:()=>tipH("분기별 계획과 성과",["지금 쓸 칸","계획, 세부 실행 내용, 목표 성과를 적습니다. 계획은 종합 일정표에 나오니 짧게 씁니다.","분기가 끝난 뒤 쓸 칸","실제 성과, 달성률, 미달 사유·보완을 적습니다. 달성률은 종합 일정표에도 나옵니다."]),
  bud:()=>tipH("예산과 리스크",["예산","숫자를 고치면 합계와 종합 예산이 바뀝니다. 2025·2026년은 더존 지출, 2027년은 견적으로 채웁니다.","리스크","생기면 바로 할 수 있는 일을 적습니다."])};
-function areaSlides(a){const s=(t,k,html,rows)=>({sec:a.n,title:`${a.n}: ${t}`,tip:HELP[k](a)+rowTools(a,rows),html:pCols([1],html)});return[
- s("2025년과 2026년 비교","cmp",pWho(a)+B.cmp(a),["cmp"]),s("업무별 실적과 문제점","st",B.st(a),["st"]),s("2027년 목표와 KPI","goal",B.goal(a),["goal"]),s("중점 과제","task",B.task(a),["task"]),
- s("상반기 계획과 성과","qtr",B.qtr(a,[0,1]),["task"]),s("하반기 계획과 성과","qtr",B.qtr(a,[2,3]),["task"]),s("예산과 리스크","bud",pH("예산 (단위: 만원)")+B.bud(a)+pH("리스크")+B.risk(a),["bud","risk"])]}
 function areaPages(a){const p=(n,html,ks,rows)=>[`<h2>${a.n} 사업계획 (${n}/4)</h2>${html}`,ks.map(k=>HELP[k](a)).join("")+rowTools(a,rows)];return[
  p(1,pWho(a)+pH("2025년과 2026년 비교")+B.cmp(a)+pH("업무별 실적과 문제점")+B.st(a),["cmp","st"],["cmp","st"]),p(2,pH("2027년 목표와 KPI")+B.goal(a)+pH("중점 과제")+B.task(a),["goal","task"],["goal","task"]),
  p(3,pH("분기별 계획과 성과")+B.qtr(a,[0,1,2,3]),["qtr"],["task"]),p(4,pH("예산 (단위: 만원)")+B.bud(a)+pH("리스크")+B.risk(a),["bud"],["bud","risk"])]}
