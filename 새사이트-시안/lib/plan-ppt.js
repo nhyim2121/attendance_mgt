@@ -33,6 +33,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 
 /* ── 슬라이드 내용 ── */
+function tipH2(t,q){return `<h3>${t}</h3><dl>${q.map((x,j)=>j%2?`<dd>${x}</dd>`:`<dt>${x}</dt>`).join("")}</dl>`}
 // 표: w = 칸 너비 비율, rows = [칸…]. 칸은 HTML 글자 또는 {h,c(클래스),s(합칠 칸 수)}
 const pTable=(w,head,rows)=>{const S=w.reduce((a,b)=>a+b,0),cell=(c,g)=>{const o=typeof c=="object"?c:{h:c};return `<${g}${o.c?` class="${o.c}"`:""}${o.s?` colspan="${o.s}"`:""}>${o.h}</${g}>`};
 return `<table class="tb" data-b><colgroup>${w.map(x=>`<col style="width:${x/S*100}%">`).join("")}</colgroup>${head?`<tr>${head.map(c=>cell(c,"th")).join("")}</tr>`:""}${rows.map(r=>`<tr${r.sum?' class="sum"':""}>${r.map(c=>cell(c,"td")).join("")}</tr>`).join("")}</table>`};
@@ -40,28 +41,26 @@ const pB=x=>`<b>${x}</b>`,pN=x=>({h:x,c:"num"}),pH=x=>`<div class="h" data-b>${x
 const pBox=(L,c="")=>`<div class="bx ${c}" data-b>${L.join("")}</div>`,pLi=x=>`<p class="li">${x}</p>`,pP=x=>`<p>${x}</p>`;
 const pCols=(w,...c)=>`<div class="bdy" style="grid-template-columns:${w.map(x=>`minmax(0,${x}fr)`).join(" ")}">${c.map(x=>`<div class="col">${x}</div>`).join("")}</div>`;
 const pSum=L=>Object.assign(L,{sum:1});
-function sumSlides(){const P=sumPages(),tip=i=>P[i][1],S=A.map(tot),a=add(S.map(x=>x[0])),b=add(S.map(x=>x[1])),nm=id=>A.find(x=>x.id==id).n,wt=wsum(),
- qt=L=>pTable([3,2.2,2.2,2.2,2.2],["과제","1분기","2분기","3분기","4분기"],L.flatMap(x=>[[{h:x.n,c:"sec",s:5}],...x.task.map((t,i)=>[T(`${x.id}.t${i}.0`,t[0]),...t[3].map((v,q)=>{const k=`${x.id}.t${i}.q${q}`;return {h:T(k,v),c:val(k,v)?"fx":""}})])])),
+function sumSlides(){const P=sumPages(),tip=i=>P[i][1],S=A.map(tot),S5=A.map(x=>add(x.bud.map((_,i)=>amt25(x,i)))),a=add(S.map(x=>x[0])),b=add(S.map(x=>x[1])),nm=id=>A.find(x=>x.id==id).n,wt=wsum(),
+ qt=L=>pTable([3,2.2,2.2,2.2,2.2],["과제","1분기","2분기","3분기","4분기"],L.flatMap(x=>[[{h:x.n,c:"sec",s:5}],...x.task.map((t,i)=>[T(`${x.id}.t${i}.0`,t[0]),...t[3].map((v,q)=>{const k=`${x.id}.t${i}.q${q}`;const pr=val(`${x.id}.t${i}.p${q}`,"");return {h:T(k,v)+(pr?` (${h(pr)})`:""),c:val(k,v)?"fx":""}})])])),
  mo=(s,e)=>pTable([.75,...A.map(()=>2)],["월",...A.map(x=>x.n)],MON.slice(s,e).map((m,n)=>{const i=s+n;return [pB(i+1+"월"),...m.map((x,j)=>{const k=`m${i}.${j}`;return {h:T(k,x.replace(/\*/g,"")),c:x.includes("*")&&!(k in V)?"fx":""}})]}));
 return[
-{sec:"종합",cover:1,title:"2027년 관리팀 사업계획서",tip:tipH("표지",["묶는 방법","‘전체 보기’에서 저장하면 종합 9장 뒤에 분야별 3장씩, 모두 27장이 됩니다."])},
-{title:"1. 종합 요약",tip:tip(1),html:pCols([1],pBox([pP(T("s.lead","2027년 관리팀은 제2공장 행정 전환을 상반기에 마치고, 외부감사와 법정 의무를 기한 안에 처리하며, 반복 업무를 자동화합니다."))],"key")+`<div style="display:grid;grid-template-columns:1.75fr 1fr;gap:24px;align-items:start"><div class="col">${pH("분야별 대표 목표")}${pTable([1.35,2.9,1.7,1.9],["분야","할 일","2026년","2027년 목표(안)"],A.map(x=>{const g=x.goal[0],k=x.id+".g0.";return [pB(x.n),T(k+0,g[0]),T(k+2,g[2],g[3]),pB(T(k+4,g[4]))]}))}</div><div class="col">${pH("대표님 결정이 필요한 사항")}${pBox(DEC.map((d,i)=>pLi(T("s.dec"+i,d))))}${pH("예산과 인력")}${pBox([pP(`예산: ${b==null?"금액을 넣기 전입니다.":won(b)+"만원"}${miss()?` (항목 ${cnt}개 중 ${miss()}개 미정)`:""}`),pP(`인력: ${T("s.man","현 인원 2명, 업무마다 백업 담당 지정")}`)])}</div></div>`)},
+{sec:"종합",cover:1,title:"2027년 관리팀 사업계획서",tip:tipH("표지",["묶는 방법","‘전체 보기’에서 저장하면 종합 뒤에 분야별 7장씩 붙습니다. 글이 많은 표는 다음 장으로 자동으로 이어집니다."])},
+{title:"1. 종합 요약",tip:tip(1),html:pCols([1],pBox([pP(T("s.lead","2027년 관리팀은 제2공장 행정 전환을 상반기에 마치고, 외부감사와 법정 의무를 기한 안에 처리하며, 반복 업무를 자동화합니다."))],"key")+`<div style="display:grid;grid-template-columns:1.75fr 1fr;gap:24px;align-items:start"><div class="col">${pH("분야별 대표 목표")}${pTable([1.35,2.6,1,1.6,1.8],["분야","할 일","2025년","2026년","2027년 목표(안)"],A.map(x=>{const g=x.goal[0],k=x.id+".g0.";return [pB(x.n),T(k+0,g[0]),T(k+"p",G25[x.id]?.[0]||"",G25[x.id]?.[0]?"r":"x"),T(k+2,g[2],g[3]),pB(T(k+4,g[4]))]}))}</div><div class="col">${pH("대표님 결정이 필요한 사항")}${pBox(DEC.map((d,i)=>pLi(T("s.dec"+i,d))))}${pH("예산과 인력")}${pBox([pP(`예산: ${b==null?"금액을 넣기 전입니다.":won(b)+"만원"}${miss()?` (항목 ${cntN()}개 중 ${miss()}개 미정)`:""}`),pP(`인력: ${T("s.man","현 인원 2명, 업무마다 백업 담당 지정")}`)])}</div></div>`)},
 {title:"2. 분야별 과제와 비중",tip:tip(2),html:pCols([2.5,1],pTable([1.4,2.9,2.9,.8],["분야","맡는 일","중점 과제",pN("비중(%)")],[...A.map(x=>[pB(x.n),x.sc,x.task.map((t,i)=>`<div>${i+1}. ${T(`${x.id}.t${i}.0`,t[0])}</div>`).join(""),pN(T(x.id+".w",x.w))]),pSum([{h:"합계",s:3},pN(wt)])]),
  pH("분야별 비중(%)")+`<div class="ch" data-b>${A.map(x=>{const w=num(x.id+".w",x.w)||0;return `<div data-n="${x.n}" data-v="${w}"><span>${x.n}</span><span><i style="display:block;width:${w/Math.max(1,...A.map(y=>num(y.id+".w",y.w)||0))*100}%"></i></span><span>${w}</span></div>`}).join("")}</div>`+(wt!=100?pBox([pP("비중 합계가 "+wt+"입니다. 100이 되게 맞춰 주세요.")]):""))},
-{title:"3. 업무분장(안)",tip:tip(3),html:pCols([1],pTable([1.5,3.3,1,1,3],["분야","업무","주담당","백업","백업 범위"],DUTY.map((d,i)=>[pB(nm(d[0])),...[1,2,3,4].map(j=>T(`u${i}.${j}`,d[j]))]))+pBox([pP("두 사람이 서로 다른 핵심 업무를 단독으로 맡고 있습니다. 업무마다 백업을 정하고 분기마다 인수인계서를 갱신합니다.")]))},
-{title:"4. 분기별 일정 (1/2)",tip:tip(4),html:pCols([1],qt(A.slice(0,3)))},
-{title:"4. 분기별 일정 (2/2)",tip:tip(4),html:pCols([1],qt(A.slice(3)))},
-{title:"5. 월별 일정 (상반기)",tip:tip(5),html:pCols([1],mo(0,6)+pBox([pP("파란 칸은 2027년 날짜가 확인된 일정이 있는 달입니다. 나머지는 2026년 처리 시기로 잡았습니다.")]))},
-{title:"5. 월별 일정 (하반기)",tip:tip(5),html:pCols([1],mo(6,12)+pBox([pP("매월: 계산서 마감(10일), 급여(15일 전후), 가결산 보고(15일), 근태 확정, 운영일지 점검, 보건관리 방문검진")]))},
-{title:"6. 종합 예산",tip:tip(6),html:pCols([1.25,1],pH("분야별 예산 (단위: 만원)")+pTable([2,1.3,1.3,1,1],["분야",pN("2026년"),pN("2027년"),pN("증감"),pN("미정")],[...A.map((x,i)=>[pB(x.n),pN(W(S[i][0])),pN(W(S[i][1])),pN(full(x)?DF(...S[i]):"-"),pN(x.bud.filter((_,q)=>amt(x,q,1)==null).length+" / "+x.bud.length)]),pSum(["합계",pN(W(a)),pN(W(b)),pN(A.every(full)?DF(a,b):"-"),pN(miss()+" / "+cnt)])]),
+{title:"3. 업무분장(안)",tip:tip(3),html:pCols([1],B.duty()+pBox([pP("두 사람이 서로 다른 핵심 업무를 단독으로 맡고 있습니다. 업무마다 백업을 정하고 분기마다 인수인계서를 갱신합니다.")]))},
+{title:"4. 2025년과 2026년 비교",tip:CMPTIP,html:pCols([1],B.allCmp())},
+{title:"5. 업무별 실적과 문제점",tip:STTIP,html:pCols([1],B.allSt())},
+{title:"6. 분기별 일정 (1/2)",tip:tip(6),html:pCols([1],qt(A.slice(0,3)))},
+{title:"6. 분기별 일정 (2/2)",tip:tip(6),html:pCols([1],qt(A.slice(3)))},
+{title:"7. 월별 일정 (상반기)",tip:tip(7),html:pCols([1],mo(0,6)+pBox([pP("파란 칸은 2027년 날짜가 확인된 일정이 있는 달입니다. 나머지는 2026년 처리 시기로 잡았습니다.")]))},
+{title:"7. 월별 일정 (하반기)",tip:tip(7),html:pCols([1],mo(6,12)+pBox([pP("매월: 계산서 마감(10일), 급여(15일 전후), 가결산 보고(15일), 근태 확정, 운영일지 점검, 보건관리 방문검진")]))},
+{title:"8. 종합 예산",tip:tip(8),html:pCols([1.25,1],pH("분야별 예산 (단위: 만원)")+pTable([2,1.1,1.1,1.1,1,1.1],["분야",pN("2025년"),pN("2026년"),pN("2027년"),pN("증감"),pN("미정")],[...A.map((x,i)=>[pB(x.n),pN(W(S5[i])),pN(W(S[i][0])),pN(W(S[i][1])),pN(full(x)?DF(...S[i]):"-"),pN(x.bud.filter((_,q)=>amt(x,q,1)==null).length+" / "+x.bud.length)]),pSum(["합계",pN(W(add(S5))),pN(W(a)),pN(W(b)),pN(A.every(full)?DF(a,b):"-"),pN(miss()+" / "+cntN())])]),
  pH("금액을 정해야 할 항목")+pTable([1,2.6],["분야","항목"],A.map(x=>[pB(x.n),x.bud.map((y,q)=>amt(x,q,1)==null?h(val(`${x.id}.b${q}.n`,y[0])):"").filter(Boolean).join(", ")||"모두 입력"])))}
 ].map(s=>({sec:"종합",...s}))}
-function areaSlides(a){const I=a.id+".",S=tot(a),P=areaPages(a);return[
-{title:`${a.n}: 2026년 돌아보기와 2027년 목표`,tip:P[0][1],html:pCols([1,1.55],pH("맡는 일과 담당")+pBox([pP(a.sc),pP("담당: "+T(I+"who",a.who))])+pH("2026년 돌아보기")+pBox(a.did.map((d,i)=>pLi(T(I+"d"+i,d[0],d[1])))),pH("2027년 목표")+pTable([2.4,1.6,1.5,1.6],["목표","지표","2026년","2027년"],a.goal.map((g,i)=>{const k=`${I}g${i}.`;return [pB(T(k+0,g[0])),T(k+1,g[1]),T(k+2,g[2],g[3]),pB(T(k+4,g[4]))]})))},
-{title:`${a.n}: 중점 과제와 리스크`,tip:P[0][1],html:pCols([1],pH("중점 과제와 분기별 일정")+pTable([1.9,3.6,1,1.4,1.4,1.4,1.4],["과제","할 일","기간","1분기","2분기","3분기","4분기"],a.task.map((t,i)=>[pB(T(`${I}t${i}.0`,t[0])),T(`${I}t${i}.1`,t[1]),T(`${I}t${i}.2`,t[2]),...t[3].map((v,q)=>{const k=`${I}t${i}.q${q}`;return {h:T(k,v),c:val(k,v)?"fx":""}})]))+pH("리스크")+pTable([1,1,1],["생길 수 있는 일","미리 할 일","생기면 할 일"],a.risk.map((r,i)=>r.map((x,j)=>T(`${I}r${i}.${j}`,x)))))},
-{title:`${a.n}: KPI와 예산`,tip:P[1][1],html:pCols([1,1.15],pH("KPI (비중: %)")+pTable([1.5,2.2,1.5,.8],["지표","계산식","2027년 목표",pN("비중")],a.goal.map((g,i)=>{const k=`${I}g${i}.`;return [T(k+1,g[1]),T(k+5,g[5]),pB(T(k+4,g[4])),pN(T(k+6,g[6]))]})),pH("예산 (단위: 만원)")+pTable([2.3,1,1,.9,2],["항목",pN("2026년"),pN("2027년"),pN("증감"),"시기·상태"],[...a.bud.map((x,i)=>{const k=`${I}b${i}.`;return [T(k+"n",x[0]),pN(T(k+0,x[2]?won(x[2]):"",x[2]?"r":"x")),pN(T(k+1,"")),pN(DF(amt(a,i,0),amt(a,i,1))),T(k+"y",x[1])]}),pSum(["합계",pN(W(S[0])),pN(W(S[1])),pN(full(a)?DF(...S):"-"),"넣은 금액만 합산"])]))}
-].map(s=>({sec:a.n,...s}))}
-const slidesOf=t=>t=="sum"?sumSlides():t=="all"?[...sumSlides(),...A.flatMap(areaSlides)]:areaSlides(A.find(a=>a.id==t));
+const CMPTIP=tipH2("2025년과 2026년 비교",["자동으로 모입니다","분야마다 비교 항목의 앞 두 줄이 나옵니다. 중요한 항목을 분야별 표의 앞에 두세요."]),STTIP=tipH2("업무별 실적과 문제점",["자동으로 모입니다","분야별로 쓴 실적, 문제점, 개선 방향이 나옵니다. 여기서 고쳐도 분야별 표에 반영됩니다."]);
+const slidesOf=t=>(syncRows(),t=="sum"?sumSlides():t=="all"?[...sumSlides(),...A.flatMap(areaSlides)]:areaSlides(A.find(a=>a.id==t)));
 const FOOT="주식회사 에쓰엔 관리팀 · 2027년 사업계획서";
 const slideHtml=(s,i)=>s.cover?`<article class="sl cv"><img src="${PLAN_LOGO}" alt="회사 로고"><div class="cvp"></div><div class="cvl">${A.map(x=>`<div>${x.n}</div>`).join("")}</div><div class="cvt">2027년 관리팀<br>사업계획서</div><div class="cvs">${T("c.slogan","제2공장 전환, 외부감사 대응, 반복 업무 자동화")}</div>${pTable([1,4],null,[["작성 부서","주식회사 에쓰엔 관리팀"],["작성일",T("c.day","2027년 1월 ○일")],["결재",T("c.sign","담당 ○○○ / 차장 ○○○ / 대표이사 ○○○")]].map(r=>[{h:r[0],c:"sec"},r[1]]))}</article>`
  :`<article class="sl"><div class="ti">${s.title}</div>${s.html}<div class="fo"><span>${FOOT}</span><span>${i+1}</span></div></article>`;
@@ -71,21 +70,27 @@ function fitSlide(el){const b=el.querySelector(".bdy");if(!b)return true;const H
  ok=()=>[...b.children].every(c=>c.scrollHeight<=H)&&[...b.querySelectorAll("td,th,.bx")].every(c=>c.scrollWidth<=c.clientWidth+1),set=(f,p)=>{el.style.setProperty("--fs",f+"pt");el.style.setProperty("--pd",p+"px")};
  let f=14;for(;f>=10;f-=.5){set(f,5);if(ok())break}if(f<10){set(10,3);const r=ok();el.classList.toggle("over",!r);return r}
  let p=5;while(p<16){set(f,p+1);if(!ok()){set(f,p);break}p++}return true}
-function drawPpt(){const y=scrollY,L=slidesOf(cur),nm=TABS.find(t=>t[0]==cur)[1],z=Math.max(.45,Math.min(1,(document.documentElement.clientWidth-(innerWidth>1150?350:40))/1280));
- drawTabs(nm);
- document.getElementById("m").innerHTML=L.map((s,i)=>`<section class="row ppt">${slideHtml(s,i)}<aside class="tip">${s.tip}</aside></section>`).join("");
- let bad=0;document.querySelectorAll("#m .sl").forEach(el=>{if(!fitSlide(el)){bad++;el.nextElementSibling.insertAdjacentHTML("afterbegin",'<p class="warn">글이 많아 한 장을 넘칩니다. 조금 줄여 주세요.</p>')}});
- document.querySelectorAll("#m .sl").forEach(el=>el.style.zoom=z);document.body.dataset.bad=bad;scrollTo(0,y)}
+// 11pt보다 작아져야 들어가면 가장 긴 표에서 12pt로 들어가지 않는 줄을 다음 장으로 넘긴다
+function splitSlide(el){const T0=[...el.querySelectorAll(".bdy table.tb")],body=t=>[...t.rows].filter(r=>!r.querySelector("th")),n=T0.reduce((b,t,i)=>body(t).length>1&&(b<0||t.offsetHeight>T0[b].offsetHeight)?i:b,-1);if(n<0)return null;
+ const c=el.cloneNode(true),t2=c.querySelectorAll(".bdy table.tb")[n];c.querySelectorAll(".bdy [data-b]").forEach(x=>{if(x!=t2)x.remove()});
+ const R1=body(T0[n]),R2=body(t2),sec=r=>!!r.querySelector("td.sec");el.style.setProperty("--fs","12pt");el.style.setProperty("--pd","5px");const bd=el.querySelector(".bdy"),over=bd.children[0].scrollHeight-(bd.clientHeight-10);let at=R1.length,cut=0;while(at>1&&cut<over)cut+=R1[--at].offsetHeight;if(at==R1.length)at--;for(let i=at;i>0;i--)if(sec(R1[i])){at=i;break}
+ if(sec(R1[at-1]))at--;if(at<1)return null;R1.slice(at).forEach(r=>r.remove());R2.slice(0,at).forEach(r=>r.remove());const h2=c.querySelector(".ti");if(!h2.textContent.endsWith("(계속)"))h2.textContent+=" (계속)";el.after(c);return c}
+function layoutSlides(L){const box=document.createElement("div");box.style.cssText="position:absolute;left:-20000px;top:0;width:1280px";document.body.append(box);box.innerHTML=L.map(slideHtml).join("");
+ const Q=[...box.children].map((el,i)=>({s:L[i],el})),out=[];while(Q.length){const x=Q.shift();x.ok=fitSlide(x.el);if(!x.s.cover&&(!x.ok||parseFloat(x.el.style.getPropertyValue("--fs"))<11)){const c=splitSlide(x.el);if(c){Q.unshift(x,{s:{...x.s,title:c.querySelector(".ti").textContent},el:c});continue}}out.push(x)}
+ out.forEach((x,i)=>{const f=x.el.querySelector(".fo span:last-child");if(f)f.textContent=i+1});return{box,out}}
+function drawPpt(){const y=scrollY,{box,out}=layoutSlides(slidesOf(cur)),nm=TABS.find(t=>t[0]==cur)[1],z=Math.max(.45,Math.min(1,(document.documentElement.clientWidth-(innerWidth>1150?350:40))/1280)),m=document.getElementById("m");
+ drawTabs(nm);m.innerHTML=out.map(x=>`<section class="row ppt"><aside class="tip">${x.ok?"":'<p class="warn">글이 많아 한 장을 넘칩니다. 조금 줄여 주세요.</p>'}${x.s.tip}</aside></section>`).join("");
+ out.forEach((x,i)=>{x.el.style.zoom=z;m.children[i].prepend(x.el)});box.remove();document.body.dataset.bad=out.filter(x=>!x.ok).length;scrollTo(0,y)}
 
 /* ── .pptx 만들기 ── */
 async function buildPptx(tab){
- const box=document.createElement("div");box.style.cssText="position:absolute;left:-20000px;top:0;width:1280px";document.body.append(box);
- try{const L=slidesOf(tab);box.innerHTML=L.map(slideHtml).join("");const E=[...box.children];const over=E.map((e,i)=>fitSlide(e)?0:i+1).filter(Boolean);
+ const{box,out}=layoutSlides(slidesOf(tab));
+ try{const L=out.map(x=>x.s),E=out.map(x=>x.el),over=out.map((x,i)=>x.ok?0:i+1).filter(Boolean);
  const X=new PptxGenJS(),C=X.SchemeColor;X.layout="LAYOUT_WIDE";X.lang="ko-KR";X.theme={headFontFace:PPT_FONT,bodyFontFace:PPT_FONT};X.title="2027년 관리팀 사업계획서";X.author="관리팀";X.company="주식회사 에쓰엔";
  const K="ko-KR",ph=(x,y,w,h2,size,extra)=>({placeholder:{options:{name:"title",type:"title",x,y,w,h:h2,margin:0,fontSize:size,bold:true,color:C.text2,align:"left",valign:"middle",...extra},text:"제목"}});
  X.defineSlideMaster({title:"표지",background:{color:C.background1},objects:[{rect:{x:845/96,y:0,w:435/96,h:7.5,fill:{color:C.text2}}},{image:{x:64/96,y:64/96,w:237/96,h:44/96,data:PLAN_LOGO}},ph(64/96,210/96,740/96,150/96,44)]});
  X.defineSlideMaster({title:"내용",background:{color:C.background1},objects:[ph(.5,30/96,1184/96,58/96,26),{text:{text:FOOT,options:{x:.5,y:684/96,w:8,h:.25,margin:0,fontSize:10,color:C.accent5,isTextBox:true,lang:K}}}],slideNumber:{x:11.83,y:684/96,w:1,h:.25,margin:0,fontSize:10,color:C.accent5,align:"right"}});
- const secs=new Set(),clean=n=>{const c=n.cloneNode(true);c.querySelectorAll(".t").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").trim()};
+ const secs=new Set(),clean=n=>{const c=n.cloneNode(true);c.querySelectorAll(".t").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").trim()},lines=n=>{const c=n.cloneNode(true);c.querySelectorAll(".t").forEach(x=>x.remove());const L=c.textContent.split("\n").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);return L.length?L:[""]};
  L.forEach((s,i)=>{if(!secs.has(s.sec)){secs.add(s.sec);X.addSection({title:s.sec})}
   const el=E[i],o=el.getBoundingClientRect(),R=n=>{const r=n.getBoundingClientRect();return{x:(r.left-o.left)/96,y:(r.top-o.top)/96,w:r.width/96,h:r.height/96}},pt=n=>Math.round(parseFloat(getComputedStyle(n).fontSize)*.75*10)/10;
   const sl=X.addSlide({masterName:s.cover?"표지":"내용",sectionTitle:s.sec});sl.addText(s.cover?[{text:"2027년 관리팀",options:{breakLine:true,lang:K}},{text:"사업계획서",options:{lang:K}}]:[{text:s.title,options:{lang:K}}],{placeholder:"title"});
@@ -96,8 +101,8 @@ async function buildPptx(tab){
    else if(b.matches(".bx")){const key=b.matches(".key"),P=[...b.children];sl.addText(P.map((p,n)=>({text:clean(p),options:{lang:K,breakLine:n<P.length-1,paraSpaceAfter:n<P.length-1?4:0,...(p.matches(".li")?{bullet:{indent:13}}:{})}})),{shape:X.ShapeType.roundRect,rectRadius:.1,...r,margin:[9,12,9,12],fontSize:fs,bold:key,color:key?C.background1:C.text1,fill:{color:key?C.text2:C.background2},align:"left",valign:"middle",objectName:"글상자 "+no})}
    else if(b.matches(".ch")){const D=[...b.children];sl.addChart(X.ChartType.bar,[{name:"비중(%)",labels:D.map(d=>d.dataset.n),values:D.map(d=>+d.dataset.v)}],{...r,h:Math.max(r.h,3.2),barDir:"bar",barGapWidthPct:45,chartColors:[PPT_COL.dk2],showValue:true,dataLabelPosition:"outEnd",dataLabelFormatCode:"0",dataLabelFontFace:"+mn-lt",dataLabelFontSize:12,dataLabelColor:C.text1,catAxisOrientation:"maxMin",catAxisLabelFontFace:"+mn-lt",catAxisLabelFontSize:12,catAxisLabelColor:C.text1,valAxisHidden:true,valAxisMinVal:0,valGridLine:{style:"none"},catGridLine:{style:"none"},showLegend:false,altText:"분야별 비중 막대그래프",objectName:"비중 그래프"})}
    else{const tr=[...b.rows],W1=[...tr.find(t=>[...t.cells].every(c=>c.colSpan==1)).cells].map(c=>R(c).w),pd=parseFloat(getComputedStyle(b.rows[0].cells[0]).paddingTop)/96;
-    sl.addTable(tr.map(t=>[...t.cells].map(c=>{const hd=c.tagName=="TH"||c.matches(".sec"),sum=t.matches(".sum"),dv=c.querySelectorAll(":scope>div"),ln=dv.length?[...dv].map(clean):[clean(c)],bold=hd||sum||!!c.querySelector("b");
-     return{text:ln.map((x,n)=>({text:x,options:{lang:K,bold,fontSize:fs,color:hd?C.text2:C.text1,breakLine:n<ln.length-1}})),options:{fontSize:fs,bold,color:hd?C.text2:C.text1,align:c.matches(".num")?"right":"left",valign:"middle",margin:[Math.min(pd,.05),.083,Math.min(pd,.05),.083],...(c.colSpan>1?{colspan:c.colSpan}:{}),...(hd||sum?{fill:{color:C.background2}}:c.matches(".fx")?{fill:{color:C.accent6}}:{}),border:[{type:"none"},{type:"none"},{type:"solid",pt:.75,color:"DDE2EA"},{type:"none"}]}}})),{x:r.x,y:r.y,w:r.w,colW:W1,rowH:tr.map(t=>R(t).h),objectName:"표 "+no})}});
+    sl.addTable(tr.map(t=>[...t.cells].map(c=>{const hd=c.tagName=="TH"||c.matches(".sec"),sum=t.matches(".sum"),ln=[...c.childNodes].reduce((o,n)=>{if(n.nodeName=="DIV"||!o.length)o.push([]);o[o.length-1].push(n);if(n.nodeName=="DIV")o.push([]);return o},[]).filter(g=>g.length).flatMap(g=>{const w=document.createElement("div");g.forEach(n=>w.append(n.cloneNode(true)));return lines(w)}),fst=c.querySelector(":scope>b")&&c.querySelector(":scope>div"),bold=hd||sum||!!c.querySelector("b");
+     return{text:ln.map((x,n)=>({text:x,options:{lang:K,bold:fst?n==0:bold,fontSize:fs,color:hd?C.text2:C.text1,breakLine:n<ln.length-1}})),options:{fontSize:fs,bold,color:hd?C.text2:C.text1,align:c.matches(".num")?"right":"left",valign:"middle",margin:[Math.min(pd,.05),.083,Math.min(pd,.05),.083],...(c.colSpan>1?{colspan:c.colSpan}:{}),...(hd||sum?{fill:{color:C.background2}}:c.matches(".fx")?{fill:{color:C.accent6}}:{}),border:[{type:"none"},{type:"none"},{type:"solid",pt:.75,color:"DDE2EA"},{type:"none"}]}}})),{x:r.x,y:r.y,w:r.w,colW:W1,rowH:tr.map(t=>R(t).h),objectName:"표 "+no})}});
   // 발표자 노트: 작성 도움말 + 아직 확인이 필요한 내용
   const d=document.createElement("div");d.innerHTML=s.tip;const chk=[...new Set([...el.querySelectorAll('[data-s=ex]')].map(x=>x.textContent.trim()).filter(Boolean))];
   sl.addNotes([...d.querySelectorAll("h3,dt,dd")].map(x=>(x.tagName=="DT"?"■ ":"")+x.textContent).join("\n")+(chk.length?"\n\n■ 제안이거나 확인이 필요한 내용\n"+chk.map(x=>"- "+x).join("\n"):""))});
