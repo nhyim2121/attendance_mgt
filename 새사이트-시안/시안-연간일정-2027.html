@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027년 관리팀 연간 일정 (예시)</title>
+<style>
+@font-face{font-family:Jalnan2;src:url("../public/fonts/Jalnan2.otf")}
+@font-face{font-family:Paperlogy;font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:Paperlogy;font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:Paperlogy;font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--ink:#17213a;--mut:#5c677d;--line:#dde2ea;--sub:#f3f5f9;--navy:#0c3994;--nv1:#e6edfb;--red:#d9322f}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:var(--ink);font:15px/1.45 Paperlogy,"Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:1560px;margin:0 auto;padding:20px}
+.tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tool button{font:600 15px Paperlogy,sans-serif;border:1px solid #c5ccd8;background:#fff;color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer}
+.tool button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tool button:focus-visible{outline:3px solid #8fb4f5;outline-offset:2px}
+.tool .pr{margin-left:auto}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:400 28px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0;color:var(--navy)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mut)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.m{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 4px;border-radius:6px;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;border:2px solid var(--navy)}
+.m.s{background:var(--red);border-color:var(--red);color:#fff}
+.m.d{background:var(--navy);color:#fff}
+.m.c{background:#fff;color:var(--navy)}
+.lg .m{min-width:20px;height:18px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1180px;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+thead th{background:var(--navy);color:#fff;font-weight:600;border-color:var(--navy)}
+.g{white-space:nowrap;background:var(--nv1);color:var(--navy);font-weight:800;font-size:16px}
+.t{text-align:left;padding-left:10px;font-weight:800;line-height:1.3}
+.t small,.n{font-weight:400;color:var(--mut);font-size:13px}
+.t small{display:block}
+.n{text-align:left;padding:6px 8px;line-height:1.35;color:var(--ink)}
+tbody tr.first>*{border-top:2px solid #9fb2d8}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cards section{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cards h2{font:400 20px/1 Jalnan2,Paperlogy,sans-serif;color:var(--navy);margin:0 0 8px}
+.cards ul{list-style:none;margin:0;padding:0}
+.cards li{display:flex;gap:8px;align-items:center;padding:3px 0;line-height:1.3}
+.cards .m{flex:none;height:25px;width:50px}
+.chk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-top:14px}
+.chk h2{font-size:18px;margin:0 0 6px}.chk p{margin:0 0 8px;color:var(--mut)}
+.chk li{margin:5px 0;max-width:95ch}
+[hidden]{display:none!important}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding:10px}.sheet{padding:14px}.cards{grid-template-columns:minmax(0,1fr)}.tool .pr{margin-left:0}}
+@page{size:A4 landscape;margin:0}
+@media print{
+ body{background:#fff;font-size:11.5px}.tool,.chk{display:none}
+ .wrap{padding:0;max-width:none}
+ .sheet{width:297mm;height:209mm;break-after:page;padding:5mm;border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+ .hd{margin-bottom:2.5mm;flex-wrap:nowrap}h1{font-size:23px}.lg{font-size:11.5px;flex-wrap:nowrap}
+ .sc{flex:1;overflow:visible;min-height:0}table{height:100%;min-width:0}
+ th,td{padding:2px 3px}.t{padding-left:6px;font-size:12.5px}.t small,.n{font-size:10.5px}.n{padding:2px 5px}.g{font-size:13px;padding:0}
+ .m{min-width:27px;height:21px;font-size:12.5px}
+ th,td{padding:1px 3px}.t{padding-left:6px;line-height:1.2}
+ .cards{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:2.5mm}
+ .cards section{padding:2mm 3mm}.cards h2{font-size:18px;margin-bottom:1.5mm}.cards li{font-size:13px;padding:1.5px 0}.cards .m{height:22px}
+}
+.areas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.areas button{font:600 16px Paperlogy,sans-serif;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);padding:9px 14px;cursor:pointer}
+.areas button[aria-pressed=true]{color:var(--navy);border-color:var(--red);font-weight:800}
+.areas button:focus-visible{outline:3px solid #8fb4f5}
+.off{display:none}
+@media print{.areas{display:none}body.all .sheet.off{display:flex}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav class="areas" id="ar"></nav>
+ <div class="tool">
+  <button id="b1">연간 일정표</button><button id="b2">월별 할 일</button>
+  <button class="pr" id="p1">이 분야 인쇄 (A4 가로)</button><button id="p6">여섯 분야 모두 인쇄 (6장)</button>
+ </div>
+ <main id="m"></main>
+</div>
+<script>
+// 할 일 한 줄: [분야, 할 일, 담당, 기준·메모, 종류(s 제출 / d 실행 / c 확인), ["월-일", "월-일:종류", "월-일:종류:월별 보기 이름"]]
+const NEW=[
+{id:"ga",n:"총무관리",D:[
+["제2공장","정보통신설비 관리자","관리팀","선임 1월 7일까지, 신고 2월 6일까지","d",["1-6:d:정보통신설비 관리자 선임","2-4:s:정보통신설비 관리자 선임 신고"]],
+["제2공장","출입통제·CCTV 설치","관리팀 · 보안업체","견적 비교표 보고 후 설치","d",["1-13:c:보안업체 견적 비교","3-10"]],
+["제2공장","소재지 변경 신고","관리팀","연구소, 병역지정업체","s",["4-21"]],
+["입찰·계약","투찰 내역 분석","관리팀","2026년 낙찰·탈락 사유와 투찰률","d",["1-22"]],
+["입찰·계약","입찰·계약 진행표 점검","관리팀","적격심사·계약·보증·준공금","d",["1-6","2-3","3-3","4-7","5-6","6-2","7-7","8-4","9-1","10-6","11-3","12-1"]],
+["입찰·계약","공사업 실적신고","관리팀","건설·전기·소방, 협회 공지 날짜로","s",["2-17"]],
+["계약 갱신","홈페이지 유지보수","관리팀","1월 31일 계약 만료","c",["1-20"]],
+["계약 갱신","PC·서버 백신 교체","관리팀","V3 대체 제품, 견적 비교 후 설치","d",["1-14:c:백신 견적 비교","1-27"]],
+["계약 갱신","KT 약정 갱신","관리팀","11월 만료, 60일 전부터 비교","d",["9-10:c:KT 약정 조건 비교","11-3"]],
+["계약 갱신","AutoCAD 재구매","관리팀","12월 재구매","d",["10-13:c:AutoCAD 견적","12-2"]],
+["차량","보험·검사 만기 확인","관리팀","법인차량 9대, 분기마다","c",["1-12:c:차량 보험·검사 만기 확인","4-6:c:차량 보험·검사 만기 확인","7-6:c:차량 보험·검사 만기 확인","10-5:c:차량 보험·검사 만기 확인"]],
+["차량","운행일지·차량 비용 정리","관리팀","매월 마지막 근무일","d",["1-29","2-26","3-31","4-30","5-31","6-30","7-30","8-31","9-30","10-29","11-30","12-31"]],
+["비품·피복","피복 지급","관리팀","춘추복 3·9월, 하복 4월, 동복 10월","d",["2-24:c:피복 치수 조사","3-25:d:춘추복 지급","4-23:d:하복 지급","8-25:c:피복 치수 조사","9-10:d:춘추복 지급","10-15:d:동복 지급"]],
+["비품·피복","비품 실사","관리팀 · 전 부서","대장과 실물 대조","d",["8-19"]],
+["행사·문서","명절 선물","관리팀","설 2월 7일, 추석 9월 15일","d",["1-26:d:설 선물","9-2:d:추석 선물"]],
+["행사·문서","송년회","관리팀","장소 예약은 한 달 전","d",["11-16:c:송년회 장소 예약","12-17"]],
+["행사·문서","인증서·문서 보존기간 점검","관리팀","공동인증서 만료, 기한 지난 문서 폐기","c",["6-16"]],
+],C:[["소방·전기·건설 실적신고","협회마다 접수 기간이 다릅니다. 공지가 나오면 날짜를 나눠 적어야 합니다."],["동복 지급","업무분장에는 10월 15일, 사업계획서에는 11월로 되어 있습니다. 여기서는 10월로 넣었습니다."],["차량 보험·검사","9대의 만기가 서로 다릅니다. 법인차량 대장의 만기일로 바꾸면 정확해집니다."],["정보통신설비 관리자","1월 7일 선임 기한이 가장 가깝습니다. 선임할 사람이나 위탁업체를 먼저 정해야 합니다."]]},
+{id:"fin",n:"회계·재무",D:[
+["결산·감사","월 가결산 보고","관리팀","다음 달 15일까지","d",["1-15","2-15","3-15","4-15","5-14","6-15","7-15","8-13","9-13","10-15","11-15","12-15"]],
+["결산·감사","2026년 결산","관리팀 · 세무기장","1월 재고·잔액 자료, 3월 결산 확정","d",["1-27:d:결산 자료 정리 (재고·잔액)","3-26:d:결산 확정·주주총회"]],
+["결산·감사","외부감사","관리팀 · 감사인","2월 감사, 4월 감사보고서","d",["1-19:c:감사 제출 자료 목록 확인","2-22","4-14:d:감사보고서 완료"]],
+["결산·감사","외부감사 중간점검","관리팀 · 감사인","9월 준비, 10월 점검","d",["9-28:c:외부감사 중간점검 준비","10-27"]],
+["세무","원천세 신고·4대보험료","관리팀","매월 10일 (휴일이면 다음 근무일)","s",["1-11","2-10","3-10","4-12","5-10","6-10","7-12","8-10","9-10","10-12","11-10","12-10"]],
+["세무","부가가치세 신고","관리팀 · 세무기장","분기 다음 달 25일","s",["1-25","4-26","7-26","10-25"]],
+["세무","근로소득 지급명세서","관리팀","2026년분, 3월 10일까지","s",["3-9"]],
+["세무","법인세 신고","관리팀 · 세무기장","3월 31일까지, 중간예납 8월 31일까지","s",["3-31","8-31:s:법인세 중간예납"]],
+["세무","법인지방소득세 신고","관리팀 · 세무기장","4월 30일까지","s",["4-30"]],
+["세무","재산세·주민세 납부","관리팀","재산세 7·9월, 주민세 8월","d",["7-28:d:재산세 (건축물)","8-26:d:주민세 (사업소분)","9-29:d:재산세 (토지)"]],
+["자금","자금계획 보고","관리팀","매월, 대출 만기·이차보전 포함","d",["1-28","2-25","3-29","4-28","5-27","6-28","7-29","8-27","9-28","10-28","11-26","12-28"]],
+["자금","대출 만기·연장","관리팀 · 은행","만기 2개월 전 협의, 11월 연장 3건","d",["4-20:c:대출 연장 협의 (6월 만기)","6-17:d:대출 만기 처리","9-9:c:대출 연장 협의 (11월 3건)","11-11:d:대출 연장 (3건)"]],
+["자금","신용·기술평가","관리팀 · 평가기관","결산 확정 자료로 신청","d",["6-9"]],
+["자금","연간 자금 마감","관리팀","미수금·미지급금 확인","d",["12-29"]],
+["보험","공장 화재보험 갱신","관리팀","제1공장 5월, 제2공장 12월","d",["4-22:c:제1공장 화재보험 견적","5-12:d:제1공장 화재보험 갱신","11-17:c:제2공장 화재보험 견적","12-8:d:제2공장 화재보험 갱신"]],
+],C:[["감사보고서와 법인세 순서","사업계획서에는 감사보고서가 4월인데 법인세 신고는 3월 31일까지입니다. 감사가 끝나기 전에 신고할지, 기한 연장을 신청할지 세무기장 업체·감사인과 정해야 합니다."],["대출 만기일","6월과 11월이라는 달만 있고 날짜는 없습니다. 은행 약정서의 만기일로 바꿔 주세요."],["간이지급명세서","제출 주기를 확인하지 못해 넣지 않았습니다. 세무기장 업체에 물어보는 것이 좋습니다."],["연구비·고용장려금 정산","사업마다 날짜가 달라 넣지 않았습니다. 협약서의 정산일을 알려 주시면 추가합니다."]]},
+{id:"hr",n:"인사·노무",D:[
+["인력","산업기능요원 신청","관리팀","6월 서류 준비, 7월 신청","s",["6-9:c:산업기능요원 신청 서류","7-7"]],
+["인력","병역지정업체 자가점검","관리팀","분기마다","d",["2-17","5-12","8-11","11-10"]],
+["인력","병역지정업체 가점평가","관리팀","9월, 병무청 안내 날짜로","s",["9-28"]],
+["인력","도제·계약학과","관리팀 · 학교","도제 2월 28일 종료, 계약학과 3월 시작","d",["2-26:d:도제 과정 종료 처리","3-2:d:신성대 계약학과 시작"]],
+["급여·계약","근태 확정·급여 마감","관리팀","지난달 근태 집계, 급여일에 맞춤","d",["1-5","2-4","3-4","4-5","5-6","6-3","7-5","8-3","9-3","10-5","11-4","12-3"]],
+["급여·계약","연말정산","관리팀 · 전 직원","1월 서류 받기, 2월 급여에 반영","d",["1-20:d:연말정산 서류 받기","2-19:d:연말정산 확정"]],
+["급여·계약","고용·산재 보수총액 신고","관리팀","3월 15일까지 (근로복지공단)","s",["3-11"]],
+["급여·계약","연봉 조정·근로계약","관리팀","4월, 전 직원 계약서 교부","d",["3-17:c:연봉 조정안 확정","4-7"]],
+["휴가·노무","연차사용촉진","관리팀","1차 7월 초, 2차 10월 말까지","d",["7-5:d:연차사용촉진 1차 통보","10-22:d:연차사용촉진 2차 통보"]],
+["휴가·노무","하계휴가","전 직원","7월에 일정 조사","d",["7-8:c:하계휴가 일정 조사","8-4"]],
+["휴가·노무","노사협의회","노사위원","3개월마다, 회의록 보관","d",["3-25","6-24","9-30","12-16"]],
+["교육·선임","연간 교육계획·실적","관리팀","1월 계획, 12월 실적 정리","d",["1-13:d:연간 교육계획","12-14:d:교육 실적 정리"]],
+["교육·선임","법정의무교육","전 직원","성희롱 예방, 장애인 인식개선 등","d",["5-26:d:상반기 법정의무교육","10-20:d:하반기 법정의무교육"]],
+["교육·선임","소방 보조인력 교육","대상 기술자","1월 18~19일 (이틀)","d",["1-18"]],
+["교육·선임","기술자 선임·교육 기한 확인","관리팀","전기·소방·정보통신, 마감 2주 전 통보","c",["3-16","6-15","9-7","12-7"]],
+["평가","인사평가","부서장 · 관리팀","연봉 조정 전에 마무리","d",["11-24:c:인사평가 기준 안내","12-9"]],
+],C:[["급여일","근태 확정 날짜는 매월 초로 넣은 예시입니다. 급여일을 알려 주시면 그 앞으로 맞춥니다."],["노사협의회","30명 이상 사업장에 설치 의무가 있습니다. 지금 30명 안팎이라 대상인지 먼저 확인해야 합니다."],["연차사용촉진","회계연도 기준(1월~12월)으로 잡았습니다. 입사일 기준으로 주는 직원은 날짜가 따로 있습니다."],["건강보험 보수총액 신고","자동 정산으로 바뀌었다는 자료와 아직 신고한다는 자료가 섞여 있어 넣지 않았습니다. 공단에 확인이 필요합니다."],["날짜가 없는 일","입사자 1주·1개월 면담, 4대보험 취득·상실 신고, 퇴직금 지급(14일 안)은 일이 생길 때 합니다."]]},
+{id:"plan",n:"경영기획·지원",D:[
+["사업계획","사업계획 분기 점검","관리팀","목표 대비 실적, 늦어진 일 정리","d",["4-8","7-8","10-7"]],
+["사업계획","2028년 사업계획","관리팀","11월 자료 모으기, 12월 보고","d",["11-24:c:2028년 계획 자료 모으기","12-10"]],
+["사업계획","사내규정 개정","관리팀","복리후생·피복 규정 개정안","d",["1-26:c:규정 개정안 검토","3-4"]],
+["인증","인증 실적·유효기간 확인","관리팀","ISO·AEO·가족친화, 분기마다","d",["3-24","6-23","9-29","12-22"]],
+["인증","ISO 27001 심사","관리팀 · 심사기관","4월 준비, 5월 심사","d",["4-14:c:ISO 27001 심사 준비","5-19"]],
+["인증","ISO 사후심사","관리팀 · 심사기관","6월 내부심사·경영검토, 7월 심사","d",["6-16:c:ISO 내부심사·경영검토","7-21"]],
+["인증","ISO 50001 추진 결정","관리팀","상반기에 일정과 담당 확정","c",["3-17","6-9"]],
+["인증","AEO 자율평가 제출","관리팀","11월 제출 (관세청)","s",["10-13:c:AEO 자율평가 자료","11-17"]],
+["인증","중소기업확인서 발급","관리팀","결산 확정 후 4월","s",["4-7:s:중소기업확인서 신청"]],
+["지원사업","공고 확인·사전 검토","관리팀","자격, 필요 인력, 자부담을 한 장으로","d",["1-19","2-16","3-16","4-20","5-18","6-15","7-20","8-17","9-21","10-19","11-16","12-21"]],
+["지원사업","사전 검토표 확정","관리팀","2026년 중단된 사업의 원인 반영","d",["1-14"]],
+["지원사업","스마트안전장비 재신청","관리팀","2월, 공고 날짜로","s",["2-17"]],
+["지원사업","정산·결과 정리","관리팀","사업별 증빙과 결과보고","s",["12-8"]],
+["업무 자동화","자동화 적용","관리팀","분기마다 하나씩, 담당자가 최종 확인","d",["3-30:d:입찰·갱신 알림 적용","6-29:d:수주현황 관리 적용","9-28:d:총무 통합관리 적용","12-28:d:주간업무일지 적용"]],
+],C:[["심사 날짜","ISO와 AEO는 사업계획서에 달만 있습니다. 심사기관과 날짜가 정해지면 바꿔야 합니다."],["가족친화인증 등 유효기간","인증 현황에 있는 만료일을 넣으면 갱신 신청 일정(만료 2~3개월 전)을 추가할 수 있습니다."],["지원사업 정산","수행 중인 사업마다 협약서의 정산일이 다릅니다. 12월 8일은 자리만 잡아 둔 예시입니다."],["ISO 50001","취득하기로 정해지면 하반기에 준비와 심사 일정을 넣습니다."]]},
+];
+const ENV=[
+["대기","배출시설 운영일지 확인","생산팀 작성 · 관리팀 확인","매월 마지막 근무일에 빠진 날 확인","d",["1-29","2-26","3-31","4-30","5-31","6-30","7-30","8-31","9-30","10-29","11-30","12-31"]],
+["대기","대기 자가측정","관리팀 · 측정대행업체","반기 1회 이상, 3월에 대행 계약","d",["3-12:c:자가측정 대행 계약","6-9","9-8"]],
+["대기","대기 자가측정 결과 제출","관리팀","하반기분 1월 말, 상반기분 7월 말까지","s",["1-22","7-23"]],
+["대기","IoT 측정기기 확인","관리팀","부착 여부와 유예·면제 여부","c",["1-20"]],
+["수질","폐수 위탁처리","생산팀 · 관리팀","위탁 전 인계 입력, 처리확인서 보관","d",["2-24","4-21","6-23","8-25","10-20","12-15"]],
+["수질","폐수 위탁실적 보고","관리팀","전년도 실적, 1월 중 (시청 공문)","s",["1-15"]],
+["수질","전국오염원조사 제출","관리팀","폐수배출업소 조사표 (2024년 3월 8일 제출)","s",["3-5"]],
+["수질","폐수 위탁계약 확인","관리팀","계약 기간과 업체 허가증","c",["1-13","12-8"]],
+["폐기물","폐기물 인계·보관 점검","생산팀 · 관리팀","올바로 입력, 보관 장소와 표지","d",["3-24","6-16","9-29","12-22"]],
+["폐기물","폐기물 처리 실적 보고","관리팀","대상이면 2월 말까지 (올바로)","s",["2-19"]],
+["인허가","제2공장 배출시설 확인","관리팀","대상이면 가동 전에 허가·신고","c",["2-17","3-17","5-12:s:제2공장 허가·신고 (대상이면)"]],
+["인허가","허가·신고 내용 대조","관리팀 · 생산팀","시설·배출량이 허가증과 같은지","c",["4-14","10-13"]],
+["공통","불시점검 대비 자체 점검","관리팀 · 생산팀","일지·측정기록·저장조·표지판","d",["5-26","9-29"]],
+["공통","환경기술인 교육","선임자","신규 1년 안, 이후 3년마다","d",["1-13:c:환경기술인 교육 이수일 확인","5-20"]],
+["공통","2028년 일정·예산 작성","관리팀","측정·위탁 단가와 올해 실적 반영","c",["11-17"]],
+];
+const EHS=[
+["관리체계","경영방침·목표·예산 정하기","경영책임자 · 관리팀","연초에 정하고 게시","d",["1-20"]],
+["관리체계","안전·보건 관리자 선임 방식","관리팀","적용 여부 확인, 채용·위탁 비교 후 결정","c",["1-27","3-10"]],
+["관리체계","중대재해처벌법 이행 점검","관리팀 → 경영책임자 보고","반기 1회 이상, 비상 대응 매뉴얼 포함","d",["6-24","12-9"]],
+["안전교육","근로자 정기교육","관리팀","반기: 사무직 6시간, 그 밖 12시간","d",["1-21","2-18","3-18","4-15","5-20","6-17","7-15","8-19","9-9","10-21","11-18","12-16"]],
+["안전교육","관리감독자 교육","관리감독자","연 16시간, 8시간씩 두 번","d",["1-14:c:관리감독자 교육 신청","3-4","9-2"]],
+["안전교육","안전보건관리담당자 보수교육","담당자","2년마다, 마지막 이수일부터 확인","c",["1-14:c:담당자 보수교육 이수일 확인"]],
+["위험성평가","정기 위험성평가","전 부서 · 근로자 참여","매년 1회, 결과를 직원에게 알림","d",["3-24"]],
+["위험성평가","위험성평가 개선 확인","관리팀 · 생산팀","컨설팅에서 나온 개선사항도 함께","d",["5-12","8-18","11-10"]],
+["건강관리","일반·특수 건강진단","관리팀 · 검진기관","5월 신청 서류, 7월 검진 (2026년과 같은 때)","d",["5-18:c:건강진단 신청 서류","7-14"]],
+["건강관리","재검·사후관리","관리팀","재검 안내, 소견서에 따른 조치","d",["8-25"]],
+["건강관리","보건관리 위탁 방문","위탁기관 · 관리팀","매월, 지난달 지적사항 조치 확인","d",["1-12","2-16","3-9","4-13","5-11","6-8","7-13","8-10","9-7","10-12","11-9","12-14"]],
+["건강관리","보건관리 위탁계약 갱신","관리팀","2025년 10월 계약, 기간 확인","c",["9-8"]],
+["작업환경","작업환경측정","관리팀 · 측정기관","6개월 1회 이상 (결과에 따라 주기 조정)","d",["3-17","9-8"]],
+["작업환경","작업환경측정 결과 보고","관리팀 · 측정기관","시료채취 후 30일 안","s",["4-14","10-7"]],
+["작업환경","MSDS 게시·목록 점검","생산팀 · 관리팀","게시, 용기 경고표시, 새 물질 확인","d",["4-20","10-19"]],
+["점검·검사","소화기·비상구 점검","관리팀 · 생산팀","매월 마지막 근무일","d",["1-29","2-26","3-31","4-30","5-31","6-30","7-30","8-31","9-30","10-29","11-30","12-31"]],
+["점검·검사","크레인 안전검사","생산팀 · 검사기관","2년마다, 합격증의 만기로 확인","d",["2-24:c:크레인 검사 만기 확인","5-26"]],
+["점검·검사","소방 작동점검","관리팀 · 점검업체","매년 1회 이상, 건물마다 정해진 달","d",["10-13"]],
+["점검·검사","소방점검 결과 보고","관리팀","점검이 끝난 뒤 15일 안에 소방서로","s",["10-27"]],
+["점검·검사","전기설비 안전점검","관리팀 · 점검업체","매년 1회","d",["6-2"]],
+];
+const ul=id=>[...document.getElementById(id).content.querySelectorAll("li")].map(e=>e.innerHTML);
+const by=id=>NEW.find(a=>a.id===id);
+</script>
+<template id="ce">   <li><b>제출 기한</b>: 폐수 위탁실적과 오염원 조사는 해마다 서산시 공문에 적힌 날짜로 바꿔야 합니다. 자가측정 결과의 1월 말·7월 말도 공문으로 확인해 주세요.</li>
+   <li><b>폐수 위탁 횟수</b>: 두 달에 한 번은 예시입니다. 파일명으로 보면 2023년은 3·5·6월, 2024년은 2·4·7월에 처리했습니다.</li>
+   <li><b>폐기물</b>: 환경관리 폴더에 폐기물 서류가 없습니다. 배출자 신고 대상인지에 따라 2월 실적 보고가 필요 없을 수 있습니다.</li>
+   <li><b>환경기술인 교육</b>: 마지막 이수일을 모릅니다. 2027년이 3년째가 아니면 5월 교육은 뺍니다.</li>
+   <li><b>IoT 측정기기</b>: 기존 4·5종 사업장의 부착 기한은 2025년 6월 30일이었고, 이후 유예 규정이 생겼습니다. 부착했는지, 유예나 면제에 해당하는지 확인이 필요합니다.</li>
+  </template><template id="cs">   <li><b>안전·보건 관리자 선임</b>: 직원 명부 기준 30명이면 선임 의무(50명부터) 대상이 아닙니다. 보건관리를 위탁하고 선임보고까지 한 이유가 의무인지 자율인지 확인해야 합니다.</li>
+   <li><b>작업환경측정 횟수</b>: 파일명에는 2024~2026년 모두 상반기 결과만 보입니다. 1년에 한 번으로 조정된 사업장이면 9월 측정과 10월 보고를 뺍니다.</li>
+   <li><b>크레인 안전검사</b>: 합격증에 적힌 만기로 바꿔야 합니다. 2027년에 만기인 크레인이 없으면 5월 검사를 뺍니다.</li>
+   <li><b>소방점검</b>: 건물마다 점검하는 달이 정해져 있습니다. 1공장과 2공장의 지난 점검 결과서로 달을 맞춰 주세요.</li>
+   <li><b>보수교육</b>: 안전보건관리담당자의 마지막 이수일을 모릅니다. 2027년이 차례면 교육 날짜를 넣습니다.</li>
+   <li><b>날짜가 없는 일</b>: 채용 시 교육, 작업 변경 교육, 수시 위험성평가, 산업재해조사표(1개월 안)는 일이 생길 때 합니다. 근골격계 조사는 2026년에 해서 다음은 2029년입니다.</li>
+  </template>
+<script>
+const A=[by("ga"),by("fin"),by("hr"),{id:"ehs",n:"산업안전보건",D:EHS,H:ul("cs")},{id:"env",n:"환경관리",D:ENV,H:ul("ce")},by("plan")];
+const W="일월화수목금토",wd=e=>W[new Date(2027,e.m-1,e.d).getDay()];
+const mk=(e,w)=>`<i class="m ${e.k}" style="font-style:normal" title="${e.m}월 ${e.d}일 (${wd(e)})">${e.d}${w?`<span style="font-weight:400;font-size:.8em;margin-left:2px">${wd(e)}</span>`:""}</i>`;
+const LG='<div class="lg"><span><i class="m s"></i>신고·제출</span><span><i class="m d"></i>실행·점검</span><span><i class="m c"></i>확인·준비</span><span>숫자 = 예정일</span></div>';
+const all=[];
+A.forEach(a=>{const D=a.D,P=D.map(r=>r[5].map(x=>{const[t,k,l]=x.split(":"),[m,d]=t.split("-").map(Number);return{m,d,k:k||r[4],l:l||r[1]}}));all.push(...P.flat());
+ let h=`<table><colgroup><col style="width:6%"><col style="width:17%">${'<col style="width:4.6%">'.repeat(12)}<col></colgroup><thead><tr><th>분야</th><th>할 일</th>${[...Array(12)].map((_,i)=>`<th>${i+1}월</th>`).join("")}<th>기준·메모</th></tr></thead><tbody>`;
+ D.forEach((r,i)=>{const f=!i||D[i-1][0]!==r[0];
+  h+=`<tr class="${f?"first":""}">${f?`<th class="g" rowspan="${D.filter(x=>x[0]===r[0]).length}">${r[0]}</th>`:""}<td class="t">${r[1]}<small>${r[2]}</small></td>`;
+  for(let m=1;m<13;m++)h+=`<td>${P[i].filter(e=>e.m===m).map(e=>mk(e)).join(" ")}</td>`;
+  h+=`<td class="n">${r[3]}</td></tr>`});
+ const c=[...Array(12)].map((_,j)=>`<section><h2>${j+1}월</h2><ul>${P.flat().filter(e=>e.m===j+1).sort((x,y)=>x.d-y.d).map(e=>`<li>${mk(e,1)}<span>${e.l}</span></li>`).join("")}</ul></section>`).join("");
+ m.insertAdjacentHTML("beforeend",`<section class="sheet" data-a="${a.id}"><div class="hd"><h1>2027년 ${a.n} 연간 일정 (예시)</h1>${LG}</div><div class="sc v1">${h}</tbody></table></div><div class="cards v2">${c}</div></section>
+ <section class="chk" data-a="${a.id}"><h2>확정 전에 확인할 것</h2><p>이 칸은 인쇄되지 않습니다.</p><ul>${(a.H||a.C.map(x=>`<b>${x[0]}</b>: ${x[1]}`)).map(x=>`<li>${x}</li>`).join("")}</ul></section>`);
+ ar.insertAdjacentHTML("beforeend",`<button data-a="${a.id}">${a.n}</button>`)});
+let[cur,view]=(location.hash.slice(1)||"ga-1").split("-");view=+view||1;if(!A.some(a=>a.id===cur))cur="ga";
+function draw(){document.querySelectorAll("main>section").forEach(e=>e.classList.toggle("off",e.dataset.a!==cur));
+ ar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===cur));
+ document.querySelectorAll(".v1").forEach(e=>e.hidden=view!==1);document.querySelectorAll(".v2").forEach(e=>e.hidden=view!==2);
+ b1.setAttribute("aria-pressed",view===1);b2.setAttribute("aria-pressed",view===2);history.replaceState(null,"","#"+cur+"-"+view)}
+ar.onclick=e=>{const b=e.target.closest("button");if(b){cur=b.dataset.a;draw()}};
+b1.onclick=()=>{view=1;draw()};b2.onclick=()=>{view=2;draw()};
+p1.onclick=()=>{document.body.classList.remove("all");print()};
+p6.onclick=()=>{document.body.classList.add("all");print()};
+addEventListener("afterprint",()=>document.body.classList.remove("all"));
+if(location.search==="?all")document.body.classList.add("all");
+draw();
+// 주말·공휴일에 잡힌 날짜 점검
+const H=["1-1","2-6","2-7","2-8","2-9","3-1","5-3","5-5","5-13","6-6","7-19","8-15","8-16","9-14","9-15","9-16","10-3","10-4","10-9","10-11","12-25","12-27"];
+document.body.dataset.bad=all.filter(e=>"토일".includes(wd(e))||H.includes(e.m+"-"+e.d)).map(e=>e.m+"-"+e.d+e.l).join();document.body.dataset.n=A.map(a=>a.D.length).join();
+</script>
+</body>
+</html>

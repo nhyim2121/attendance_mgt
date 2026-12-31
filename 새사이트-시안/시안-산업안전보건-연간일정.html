@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027년 산업안전보건 연간 일정 (예시)</title>
+<style>
+@font-face{font-family:Jalnan2;src:url("../public/fonts/Jalnan2.otf")}
+@font-face{font-family:Paperlogy;font-weight:400;src:url("../public/fonts/Paperlogy-400.ttf")}
+@font-face{font-family:Paperlogy;font-weight:600;src:url("../public/fonts/Paperlogy-600.ttf")}
+@font-face{font-family:Paperlogy;font-weight:800;src:url("../public/fonts/Paperlogy-800.ttf")}
+:root{--ink:#17213a;--mut:#5c677d;--line:#dde2ea;--sub:#f3f5f9;--navy:#0c3994;--nv1:#e6edfb;--red:#d9322f}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:var(--ink);font:15px/1.45 Paperlogy,"Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:1560px;margin:0 auto;padding:20px}
+.tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tool button{font:600 15px Paperlogy,sans-serif;border:1px solid #c5ccd8;background:#fff;color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer}
+.tool button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tool button:focus-visible{outline:3px solid #8fb4f5;outline-offset:2px}
+.tool .pr{margin-left:auto}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:400 28px/1.2 Jalnan2,Paperlogy,sans-serif;margin:0;color:var(--navy)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mut)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.m{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 4px;border-radius:6px;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;border:2px solid var(--navy)}
+.m.s{background:var(--red);border-color:var(--red);color:#fff}
+.m.d{background:var(--navy);color:#fff}
+.m.c{background:#fff;color:var(--navy)}
+.lg .m{min-width:20px;height:18px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1180px;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+thead th{background:var(--navy);color:#fff;font-weight:600;border-color:var(--navy)}
+.g{white-space:nowrap;background:var(--nv1);color:var(--navy);font-weight:800;font-size:16px}
+.t{text-align:left;padding-left:10px;font-weight:800;line-height:1.3}
+.t small,.n{font-weight:400;color:var(--mut);font-size:13px}
+.t small{display:block}
+.n{text-align:left;padding:6px 8px;line-height:1.35;color:var(--ink)}
+tbody tr.first>*{border-top:2px solid #9fb2d8}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cards section{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cards h2{font:400 20px/1 Jalnan2,Paperlogy,sans-serif;color:var(--navy);margin:0 0 8px}
+.cards ul{list-style:none;margin:0;padding:0}
+.cards li{display:flex;gap:8px;align-items:center;padding:3px 0;line-height:1.3}
+.cards .m{flex:none;height:25px;width:50px}
+.chk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-top:14px}
+.chk h2{font-size:18px;margin:0 0 6px}.chk p{margin:0 0 8px;color:var(--mut)}
+.chk li{margin:5px 0;max-width:95ch}
+[hidden]{display:none!important}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding:10px}.sheet{padding:14px}.cards{grid-template-columns:minmax(0,1fr)}.tool .pr{margin-left:0}}
+@page{size:A4 landscape;margin:0}
+@media print{
+ body{background:#fff;font-size:11.5px}.tool,.chk{display:none}
+ .wrap{padding:0;max-width:none}
+ .sheet{width:297mm;height:209mm;padding:5mm;border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+ .hd{margin-bottom:2.5mm;flex-wrap:nowrap}h1{font-size:23px}.lg{font-size:11.5px;flex-wrap:nowrap}
+ .sc{flex:1;overflow:visible;min-height:0}table{height:100%;min-width:0}
+ th,td{padding:2px 3px}.t{padding-left:6px;font-size:12.5px}.t small,.n{font-size:10.5px}.n{padding:2px 5px}.g{font-size:13px;padding:0}
+ .m{min-width:27px;height:21px;font-size:12.5px}
+ th,td{padding:1px 3px}.t{padding-left:6px;line-height:1.2}
+ .cards{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2.5mm}
+ .cards section{padding:2mm 3mm}.cards h2{font-size:18px;margin-bottom:1.5mm}.cards li{font-size:13px;padding:1.5px 0}.cards .m{height:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="tool">
+  <button id="b1" aria-pressed="true">연간 일정표</button><button id="b2" aria-pressed="false">월별 할 일</button>
+  <button class="pr" onclick="print()">인쇄 · PDF 저장 (A4 가로)</button>
+ </div>
+ <main class="sheet">
+  <div class="hd"><h1>2027년 산업안전보건 연간 일정 (예시)</h1>
+   <div class="lg"><span><i class="m s"></i>관공서 제출</span><span><i class="m d"></i>측정·처리·점검</span><span><i class="m c"></i>확인·계약</span><span>숫자 = 예정일</span></div></div>
+  <div class="sc" id="v1"></div><div class="cards" id="v2" hidden></div>
+ </main>
+ <section class="chk">
+  <h2>확정 전에 확인할 것</h2>
+  <p>이 칸은 인쇄되지 않습니다.</p>
+  <ul>
+   <li><b>안전·보건 관리자 선임</b>: 직원 명부 기준 30명이면 선임 의무(50명부터) 대상이 아닙니다. 보건관리를 위탁하고 선임보고까지 한 이유가 의무인지 자율인지 확인해야 합니다.</li>
+   <li><b>작업환경측정 횟수</b>: 파일명에는 2024~2026년 모두 상반기 결과만 보입니다. 1년에 한 번으로 조정된 사업장이면 9월 측정과 10월 보고를 뺍니다.</li>
+   <li><b>크레인 안전검사</b>: 합격증에 적힌 만기로 바꿔야 합니다. 2027년에 만기인 크레인이 없으면 5월 검사를 뺍니다.</li>
+   <li><b>소방점검</b>: 건물마다 점검하는 달이 정해져 있습니다. 1공장과 2공장의 지난 점검 결과서로 달을 맞춰 주세요.</li>
+   <li><b>보수교육</b>: 안전보건관리담당자의 마지막 이수일을 모릅니다. 2027년이 차례면 교육 날짜를 넣습니다.</li>
+   <li><b>날짜가 없는 일</b>: 채용 시 교육, 작업 변경 교육, 수시 위험성평가, 산업재해조사표(1개월 안)는 일이 생길 때 합니다. 근골격계 조사는 2026년에 해서 다음은 2029년입니다.</li>
+  </ul>
+ </section>
+</div>
+<script>
+// [분야, 할 일, 담당, 기준·메모, 종류(s 제출 / d 실행 / c 확인), 날짜들("월-일" 또는 "월-일:종류")]
+const D=[
+["관리체계","경영방침·목표·예산 정하기","경영책임자 · 관리팀","연초에 정하고 게시","d",["1-20"]],
+["관리체계","안전·보건 관리자 선임 방식","관리팀","적용 여부 확인, 채용·위탁 비교 후 결정","c",["1-27","3-10"]],
+["관리체계","중대재해처벌법 이행 점검","관리팀 → 경영책임자 보고","반기 1회 이상, 비상 대응 매뉴얼 포함","d",["6-24","12-9"]],
+["안전교육","근로자 정기교육","관리팀","반기: 사무직 6시간, 그 밖 12시간","d",["1-21","2-18","3-18","4-15","5-20","6-17","7-15","8-19","9-9","10-21","11-18","12-16"]],
+["안전교육","관리감독자 교육","관리감독자","연 16시간, 8시간씩 두 번","d",["1-14:c","3-4","9-2"]],
+["안전교육","안전보건관리담당자 보수교육","담당자","2년마다, 마지막 이수일부터 확인","c",["1-14"]],
+["위험성평가","정기 위험성평가","전 부서 · 근로자 참여","매년 1회, 결과를 직원에게 알림","d",["3-24"]],
+["위험성평가","위험성평가 개선 확인","관리팀 · 생산팀","컨설팅에서 나온 개선사항도 함께","d",["5-12","8-18","11-10"]],
+["건강관리","일반·특수 건강진단","관리팀 · 검진기관","5월 신청 서류, 7월 검진 (2026년과 같은 때)","d",["5-18:c","7-14"]],
+["건강관리","재검·사후관리","관리팀","재검 안내, 소견서에 따른 조치","d",["8-25"]],
+["건강관리","보건관리 위탁 방문","위탁기관 · 관리팀","매월, 지난달 지적사항 조치 확인","d",["1-12","2-16","3-9","4-13","5-11","6-8","7-13","8-10","9-7","10-12","11-9","12-14"]],
+["건강관리","보건관리 위탁계약 갱신","관리팀","2025년 10월 계약, 기간 확인","c",["9-8"]],
+["작업환경","작업환경측정","관리팀 · 측정기관","6개월 1회 이상 (결과에 따라 주기 조정)","d",["3-17","9-8"]],
+["작업환경","작업환경측정 결과 보고","관리팀 · 측정기관","시료채취 후 30일 안","s",["4-14","10-7"]],
+["작업환경","MSDS 게시·목록 점검","생산팀 · 관리팀","게시, 용기 경고표시, 새 물질 확인","d",["4-20","10-19"]],
+["점검·검사","소화기·비상구 점검","관리팀 · 생산팀","매월 마지막 근무일","d",["1-29","2-26","3-31","4-30","5-31","6-30","7-30","8-31","9-30","10-29","11-30","12-31"]],
+["점검·검사","크레인 안전검사","생산팀 · 검사기관","2년마다, 합격증의 만기로 확인","d",["2-24:c","5-26"]],
+["점검·검사","소방 작동점검","관리팀 · 점검업체","매년 1회 이상, 건물마다 정해진 달","d",["10-13"]],
+["점검·검사","소방점검 결과 보고","관리팀","점검이 끝난 뒤 15일 안에 소방서로","s",["10-27"]],
+["점검·검사","전기설비 안전점검","관리팀 · 점검업체","매년 1회","d",["6-2"]],
+];
+const P=D.map(r=>r[5].map(x=>{const[a,k]=x.split(":"),[m,d]=a.split("-").map(Number);return{m,d,k:k||r[4]}}));
+const W="일월화수목금토",wd=e=>W[new Date(2027,e.m-1,e.d).getDay()];
+const mk=(e,w)=>`<i class="m ${e.k}" style="font-style:normal" title="${e.m}월 ${e.d}일 (${wd(e)})">${e.d}${w?`<span style="font-weight:400;font-size:.8em;margin-left:2px">${wd(e)}</span>`:""}</i>`;
+let h=`<table><colgroup><col style="width:6%"><col style="width:17%">${'<col style="width:4.6%">'.repeat(12)}<col></colgroup><thead><tr><th>분야</th><th>할 일</th>${[...Array(12)].map((_,i)=>`<th>${i+1}월</th>`).join("")}<th>기준·메모</th></tr></thead><tbody>`;
+D.forEach((r,i)=>{const f=!i||D[i-1][0]!==r[0];
+ h+=`<tr class="${f?"first":""}">${f?`<th class="g" rowspan="${D.filter(x=>x[0]===r[0]).length}">${r[0]}</th>`:""}<td class="t">${r[1]}<small>${r[2]}</small></td>`;
+ for(let m=1;m<13;m++)h+=`<td>${P[i].filter(e=>e.m===m).map(e=>mk(e)).join(" ")}</td>`;
+ h+=`<td class="n">${r[3]}</td></tr>`});
+v1.innerHTML=h+"</tbody></table>";
+const L={"4:c":"관리감독자 교육 신청","5:c":"담당자 보수교육 이수일 확인","8:c":"건강진단 신청 서류","16:c":"크레인 검사 만기 확인"};
+const nm=(i,e)=>L[i+":"+e.k]||D[i][1];
+v2.innerHTML=[...Array(12)].map((_,j)=>`<section><h2>${j+1}월</h2><ul>${P.flatMap((a,i)=>a.filter(e=>e.m===j+1).map(e=>({e,i}))).sort((a,b)=>a.e.d-b.e.d).map(({e,i})=>`<li>${mk(e,1)}<span>${nm(i,e)}</span></li>`).join("")}</ul></section>`).join("");
+function show(n){v1.hidden=n!==1;v2.hidden=n!==2;b1.setAttribute("aria-pressed",n===1);b2.setAttribute("aria-pressed",n===2)}
+b1.onclick=()=>show(1);b2.onclick=()=>show(2);if(location.hash==="#2")show(2);
+// 주말·공휴일에 잡힌 날짜가 있으면 콘솔에 알림
+const H=["1-1","2-6","2-7","2-8","2-9","3-1","5-3","5-5","5-13","6-6","7-19","8-15","8-16","9-14","9-15","9-16","10-3","10-4","10-9","10-11","12-25","12-27"];
+document.body.dataset.bad=P.flat().filter(e=>"토일".includes(wd(e))||H.includes(e.m+"-"+e.d)).map(e=>e.m+"-"+e.d).join();
+</script>
+</body>
+</html>
