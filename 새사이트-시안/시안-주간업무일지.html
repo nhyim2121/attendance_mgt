@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주간업무일지 시안 A·B·C·D</title>
+<style>
+  :root { --n: #0c3994; --n2: #e8eefb; --bd: #d6dae2; --mu: #6b7280; --g: #15803d; --o: #c2410c; --r: #c8211f; --y: #a16207; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; background: #f3f5f9; color: #1a1b1d; font-size: 14px; }
+  header.top { background: #fff; border-bottom: 1px solid var(--bd); padding: 18px 28px 0; position: sticky; top: 0; z-index: 5; }
+  header.top h1 { margin: 0 0 4px; font-size: 21px; color: var(--n); }
+  header.top p { margin: 0 0 12px; color: var(--mu); }
+  .sw { display: flex; gap: 4px; }
+  .sw button { border: 0; background: none; padding: 10px 18px; font: inherit; font-weight: 700; color: var(--mu); cursor: pointer; border-bottom: 3px solid transparent; }
+  .sw button.on { color: var(--n); border-color: var(--n); }
+  .sw small { display: block; font-weight: 400; font-size: 11.5px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 28px 60px; }
+  .pane { display: none; } .pane.on { display: block; }
+  .why { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .why b { color: var(--n); display: block; margin-bottom: 4px; font-size: 13px; }
+  .why ul { margin: 0; padding-left: 18px; color: #374151; line-height: 1.6; font-size: 13px; }
+  .card { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 16px 18px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .sp { flex: 1; }
+  .btn { border: 1px solid #c3c8d2; background: #fff; border-radius: 9px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn.pri { background: var(--n); border-color: var(--n); color: #fff; font-weight: 700; }
+  .tag { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 700; }
+  .t-ga { background: #dff3f7; color: #0e7490; } .t-hr { background: var(--n2); color: var(--n); } .t-bid { background: #fdebdc; color: var(--o); } .t-ehs { background: #e3f4e8; color: var(--g); } .t-etc { background: #eef0f4; color: #475569; }
+  .st { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+  .s-done { background: #e3f4e8; color: var(--g); } .s-ing { background: var(--n2); color: var(--n); } .s-late { background: #fdeaea; color: var(--r); } .s-hold { background: #eef0f4; color: #475569; }
+  .bar { height: 7px; background: #eceff4; border-radius: 99px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--n); border-radius: 99px; }
+  .bar i.full { background: var(--g); }
+  h3 { margin: 0 0 10px; font-size: 15px; color: var(--n); }
+  .muted { color: var(--mu); font-size: 12.5px; }
+  .note { margin-top: 14px; padding: 10px 14px; background: #fffbea; border: 1px solid #f4e3a1; border-radius: 10px; color: #5f4b00; font-size: 13px; }
+
+  /* A 결재 양식형 */
+  .paper { background: #fff; width: 100%; max-width: 1100px; margin: 0 auto; border: 1px solid #bfc5d0; box-shadow: 0 4px 18px rgba(12,57,148,.08); padding: 28px 32px; }
+  .paper-h { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 3px double #1a1b1d; padding-bottom: 10px; margin-bottom: 12px; }
+  .paper-h h2 { margin: 0; font-size: 26px; letter-spacing: 8px; }
+  .sign { border-collapse: collapse; } .sign td, .sign th { border: 1px solid #555; width: 70px; text-align: center; font-size: 12px; padding: 3px; } .sign td { height: 46px; }
+  .sign th.v { width: 22px; writing-mode: vertical-rl; letter-spacing: 4px; }
+  .meta { display: flex; gap: 22px; font-size: 13px; margin-bottom: 10px; } .meta b { color: var(--n); }
+  table.f { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.f th, table.f td { border: 1px solid #8a919e; padding: 6px 8px; vertical-align: top; }
+  table.f th { background: #eef2f9; font-weight: 700; text-align: center; }
+  table.f td[contenteditable] { background: #fffef6; outline: none; }
+  table.f td[contenteditable]:focus { box-shadow: inset 0 0 0 2px var(--n); background: #fff; }
+  .sec-t { background: #1f2f57; color: #fff; text-align: left !important; letter-spacing: 1px; }
+  .pct-c { text-align: center; white-space: nowrap; }
+  .tool { position: sticky; top: 92px; display: flex; gap: 8px; justify-content: flex-end; max-width: 1100px; margin: 0 auto 10px; }
+
+  /* B 카드 보드형 */
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .col { background: #eef1f6; border-radius: 14px; padding: 10px; min-height: 420px; }
+  .col h4 { margin: 2px 4px 10px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .col h4 span { margin-left: auto; background: #fff; border-radius: 99px; padding: 0 8px; font-size: 12px; color: var(--mu); }
+  .kc { background: #fff; border: 1px solid var(--bd); border-radius: 11px; padding: 10px 11px; margin-bottom: 8px; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .kc b { display: block; margin: 5px 0 4px; font-size: 13.5px; }
+  .kc p { margin: 0 0 7px; font-size: 12.5px; color: #4b5563; line-height: 1.5; }
+  .kc .row { font-size: 11.5px; color: var(--mu); }
+  .kc.drag { transform: rotate(-2deg); box-shadow: 0 8px 20px rgba(12,57,148,.18); border-color: var(--n); }
+  .add { border: 1.5px dashed #b9c0cc; border-radius: 11px; padding: 9px; text-align: center; color: var(--mu); font-size: 13px; }
+  .drawer { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* C 요일 기록형 */
+  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .day { background: #fff; border: 1px solid var(--bd); border-radius: 12px; padding: 10px; min-height: 300px; }
+  .day.today { border: 2px solid var(--n); }
+  .day h4 { margin: 0 0 8px; font-size: 13.5px; display: flex; justify-content: space-between; }
+  .day h4 small { color: var(--mu); font-weight: 400; }
+  .ev { border-left: 3px solid var(--n); background: #f6f8fc; border-radius: 0 8px 8px 0; padding: 6px 8px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.45; }
+  .ev.ga { border-color: #0e7490; } .ev.bid { border-color: var(--o); } .ev.ehs { border-color: var(--g); } .ev.auto { border-style: dashed; background: #fff; color: #4b5563; }
+  .ev small { display: block; color: var(--mu); font-size: 11px; }
+  .quick { display: flex; gap: 8px; margin-bottom: 12px; }
+  .quick input { flex: 1; height: 42px; border: 1.5px solid var(--n); border-radius: 11px; padding: 0 14px; font: inherit; font-size: 14px; }
+  .sum { margin-top: 12px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  .sum li { margin-bottom: 5px; line-height: 1.5; }
+
+  /* D 목표·신호등형 */
+  .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .goal { background: #fff; border: 1px solid var(--bd); border-radius: 14px; padding: 14px; position: relative; overflow: hidden; }
+  .goal::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--n); }
+  .goal .no { font-size: 11px; color: var(--mu); font-weight: 700; letter-spacing: 1px; }
+  .goal b { display: block; font-size: 15px; margin: 4px 0 10px; }
+  .ring { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--n); font-size: 14px; float: right; margin-top: -40px; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.list th { text-align: left; color: var(--mu); font-weight: 700; font-size: 12px; border-bottom: 1px solid var(--bd); padding: 7px 8px; }
+  table.list td { border-bottom: 1px solid #edf0f4; padding: 8px; vertical-align: middle; }
+  .lamp { display: inline-flex; gap: 3px; } .lamp i { width: 13px; height: 13px; border-radius: 50%; background: #e5e7eb; display: inline-block; cursor: pointer; }
+  .lamp i.g.on { background: #22a35a; } .lamp i.y.on { background: #f2b51d; } .lamp i.r.on { background: #e84340; }
+  .prio { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .prio ol { margin: 0; padding-left: 20px; line-height: 1.8; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi div { background: #fff; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; }
+  .kpi b { font-size: 22px; color: var(--n); display: block; } .kpi small { color: var(--mu); }
+  .cmp { margin-top: 18px; }
+  .cmp table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 13px; }
+  .cmp th, .cmp td { border: 1px solid var(--bd); padding: 8px 10px; text-align: center; }
+  .cmp th { background: #eef2f9; } .cmp td:first-child { text-align: left; font-weight: 700; background: #fafbfd; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📝 주간업무일지 시안 <span style="font-weight:400;font-size:14px;color:#6b7280">· 양식 + 작성 화면 (예시 데이터: 12월 2주차, 관리팀)</span></h1>
+  <p>위쪽 탭으로 시안을 바꿔 보세요. 칸은 눌러서 직접 써 볼 수 있습니다 (저장은 안 됨). 마음에 드는 시안이나 섞고 싶은 부분을 알려 주세요.</p>
+  <nav class="sw">
+    <button class="on" data-p="a">A. 결재 양식형<small>종이 양식 그대로 화면에서 작성</small></button>
+    <button data-p="b">B. 카드 보드형<small>업무 카드를 끌어서 상태 이동</small></button>
+    <button data-p="c">C. 요일 기록형<small>매일 한 줄 → 주간 자동 정리</small></button>
+    <button data-p="d">D. 목표·신호등형<small>이번 주 핵심 목표 + 상태 신호등</small></button>
+    <button data-p="z">비교표<small>한눈에 비교</small></button>
+  </nav>
+</header>
+<main>
+
+<!-- ===================== A ===================== -->
+<section class="pane on" id="a">
+  <div class="why">
+    <div><b>이런 분께</b><ul><li>지금처럼 결재 올리는 종이 양식이 기준</li><li>화면 = 인쇄물 (보이는 그대로 출력)</li></ul></div>
+    <div><b>새로 바뀌는 양식</b><ul><li>결재란(담당·팀장·대표) + 작성자·기간</li><li>Ⅰ 금주 실적 / Ⅱ 차주 계획을 위아래 두 표로 나눔</li><li>Ⅲ 이슈·건의, Ⅳ 업무협조 현황 자동 첨부</li></ul></div>
+    <div><b>추가 UI 기능</b><ul><li>칸을 누르면 바로 수정 (엑셀처럼 Tab 이동)</li><li>지난주 차주 계획 → 금주 계획 자동 채움</li><li>진행률 슬라이더, A4 한 장 꽉 채워 인쇄</li></ul></div>
+  </div>
+  <div class="tool"><span class="muted" style="align-self:center">● 저장 안 한 내용 있음 (Ctrl+S)</span><button class="btn">📥 지난주 불러오기</button><button class="btn">🧲 이번 주 기록 가져오기</button><button class="btn">🖨 인쇄</button><button class="btn pri">💾 저장</button></div>
+  <div class="paper">
+    <div class="paper-h">
+      <div><h2>주 간 업 무 일 지</h2><div class="meta" style="margin:8px 0 0"><span>부서 <b>관리팀</b></span><span>작성자 <b>김도아</b></span><span>기간 <b>2026. 12. 7(월) ~ 12. 11(금)</b></span><span>12월 2주차</span></div></div>
+      <table class="sign"><tr><th class="v" rowspan="2">결재</th><th>담당</th><th>팀장</th><th>대표이사</th></tr><tr><td>김도아</td><td></td><td></td></tr></table>
+    </div>
+    <table class="f">
+      <tr><th class="sec-t" colspan="6">Ⅰ. 금주 실적</th></tr>
+      <tr><th style="width:9%">구분</th><th style="width:17%">업무</th><th style="width:20%">금주 계획</th><th>추진 실적</th><th style="width:12%">진행률</th><th style="width:10%">비고</th></tr>
+      <tr><td contenteditable>입찰</td><td contenteditable><b>조달청 전동기 단가입찰</b></td><td contenteditable>서류 준비 및 투찰</td><td contenteditable>12/8 투찰 완료, 개찰 12/15 예정</td><td class="pct-c">90% <div class="bar"><i style="width:90%"></i></div></td><td contenteditable></td></tr>
+      <tr><td contenteditable>인사·노무</td><td contenteditable><b>연차촉진 2차 통보</b></td><td contenteditable>대상자 확정·통보</td><td contenteditable>대상 6명 통보, 사용계획서 4명 회수</td><td class="pct-c">70% <div class="bar"><i style="width:70%"></i></div></td><td contenteditable>2명 독촉</td></tr>
+      <tr><td contenteditable>총무</td><td contenteditable><b>법인차량 정기점검</b></td><td contenteditable>2대 점검 예약</td><td contenteditable>스타리아 점검 완료, 포터 12/12</td><td class="pct-c">50% <div class="bar"><i style="width:50%"></i></div></td><td contenteditable></td></tr>
+      <tr><td contenteditable>환경안전</td><td contenteditable><b>동절기 안전교육</b></td><td contenteditable>교육 자료 작성</td><td contenteditable>생산팀 32명 실시, 결과보고서 작성</td><td class="pct-c">100% <div class="bar"><i class="full" style="width:100%"></i></div></td><td contenteditable></td></tr>
+      <tr><th class="sec-t" colspan="6">Ⅱ. 차주 계획 <span style="font-weight:400;font-size:12px">(12. 14 ~ 12. 18)</span></th></tr>
+      <tr><th>구분</th><th>업무</th><th colspan="2">추진 계획</th><th>목표일</th><th>비고</th></tr>
+      <tr><td contenteditable>입찰</td><td contenteditable><b>단가입찰 개찰 확인</b></td><td colspan="2" contenteditable>개찰 결과 확인 후 낙찰 시 계약서류 준비</td><td class="pct-c" contenteditable>12/15</td><td contenteditable></td></tr>
+      <tr><td contenteditable>인사·노무</td><td contenteditable><b>연말정산 사전 안내</b></td><td colspan="2" contenteditable>간소화 자료 제출 일정 공지</td><td class="pct-c" contenteditable>12/17</td><td contenteditable></td></tr>
+      <tr><td contenteditable>총무</td><td contenteditable><b>포터 정기점검</b></td><td colspan="2" contenteditable>점검 후 차량 대장 기록</td><td class="pct-c" contenteditable>12/12</td><td contenteditable></td></tr>
+      <tr><th class="sec-t" colspan="6">Ⅲ. 문제점·건의사항</th></tr>
+      <tr><th>문제점</th><td colspan="5" contenteditable>연차 사용계획서 미제출 2명 → 팀장 협조 필요</td></tr>
+      <tr><th>건의·협조</th><td colspan="5" contenteditable>생산팀 동절기 방한복 추가 구매 검토 요청</td></tr>
+      <tr><th class="sec-t" colspan="6">Ⅳ. 업무협조 현황 <span style="font-weight:400;font-size:12px">(업무협조 화면에서 자동)</span></th></tr>
+      <tr><th>품질</th><td colspan="3">11월 출하 성적서 발행 요청</td><td class="pct-c"><span class="st s-ing">진행 중</span></td><td>~12/10</td></tr>
+      <tr><th>영업</th><td colspan="3">견적서 직인 날인</td><td class="pct-c"><span class="st s-done">완료</span></td><td></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== B ===================== -->
+<section class="pane" id="b">
+  <div class="why">
+    <div><b>이런 분께</b><ul><li>일이 여러 주에 걸쳐 이어지는 경우가 많음</li><li>"지금 뭐가 밀려 있지?"를 빨리 보고 싶음</li></ul></div>
+    <div><b>새로 바뀌는 양식</b><ul><li>업무 = 카드 한 장 (구분·업무·실적·진행률·기한)</li><li>차주 계획 / 진행 중 / 이번 주 완료 / 보류</li><li>인쇄하면 A안 같은 표 양식으로 자동 변환</li></ul></div>
+    <div><b>추가 UI 기능</b><ul><li>카드를 끌어서 상태 이동 (완료로 옮기면 100%)</li><li>미완료 카드는 다음 주로 자동으로 넘어감</li><li>기한 지난 카드는 빨간 테두리</li></ul></div>
+  </div>
+  <div class="row" style="margin-bottom:12px"><b style="font-size:16px">12월 2주차 <span class="muted">12/7 ~ 12/11</span></b><span class="sp"></span><span class="muted">카드 9장 · 평균 진행률 <b style="color:var(--n)">68%</b></span><button class="btn">🖨 표 양식으로 인쇄</button><button class="btn pri">💾 저장</button></div>
+  <div class="board">
+    <div class="col"><h4>🗓 차주 계획 <span>2</span></h4>
+      <div class="kc"><span class="tag t-hr">인사·노무</span><b>연말정산 사전 안내</b><p>간소화 자료 제출 일정 공지</p><div class="row">📅 12/17<span class="sp"></span>0%</div></div>
+      <div class="kc"><span class="tag t-bid">입찰</span><b>단가입찰 개찰 확인</b><p>낙찰 시 계약서류 준비</p><div class="row">📅 12/15<span class="sp"></span>0%</div></div>
+      <div class="add">＋ 카드 추가</div>
+    </div>
+    <div class="col"><h4>🔵 진행 중 <span>3</span></h4>
+      <div class="kc drag"><span class="tag t-hr">인사·노무</span><b>연차촉진 2차 통보</b><p>6명 통보, 4명 회수</p><div class="bar"><i style="width:70%"></i></div><div class="row" style="margin-top:5px">📅 12/11<span class="sp"></span>70%</div></div>
+      <div class="kc"><span class="tag t-ga">총무</span><b>법인차량 정기점검</b><p>스타리아 완료, 포터 12/12</p><div class="bar"><i style="width:50%"></i></div><div class="row" style="margin-top:5px">📅 12/12<span class="sp"></span>50%</div></div>
+      <div class="kc" style="border-color:#f3b4b4"><span class="tag t-ga">총무</span><b>사무용품 단가 재계약</b><p>업체 회신 대기</p><div class="bar"><i style="width:30%;background:#e84340"></i></div><div class="row" style="margin-top:5px;color:var(--r)">⚠ 기한 12/5 지남<span class="sp"></span>30%</div></div>
+    </div>
+    <div class="col"><h4>✅ 이번 주 완료 <span>3</span></h4>
+      <div class="kc"><span class="tag t-bid">입찰</span><b>조달청 단가입찰 투찰</b><p>12/8 투찰 완료</p><div class="bar"><i class="full" style="width:100%"></i></div></div>
+      <div class="kc"><span class="tag t-ehs">환경안전</span><b>동절기 안전교육</b><p>생산팀 32명 실시</p><div class="bar"><i class="full" style="width:100%"></i></div></div>
+      <div class="kc"><span class="tag t-etc">업무협조</span><b>영업 견적서 직인</b><p>12/9 처리</p><div class="bar"><i class="full" style="width:100%"></i></div></div>
+    </div>
+    <div class="col"><h4>⏸ 보류 <span>1</span></h4>
+      <div class="kc"><span class="tag t-ga">총무</span><b>휴게실 정수기 교체</b><p>예산 확정 후 진행</p><div class="row">사유: 내년 예산</div></div>
+    </div>
+  </div>
+  <div class="drawer">
+    <div class="card"><h3>🚩 문제점·이슈</h3><div contenteditable class="muted" style="min-height:50px">사무용품 업체 회신 지연 → 다른 업체 견적 병행</div></div>
+    <div class="card"><h3>🙋 건의·협조 요청</h3><div contenteditable class="muted" style="min-height:50px">방한복 추가 구매 검토 요청</div></div>
+  </div>
+</section>
+
+<!-- ===================== C ===================== -->
+<section class="pane" id="c">
+  <div class="why">
+    <div><b>이런 분께</b><ul><li>금요일에 한꺼번에 쓰면 기억이 안 남</li><li>매일 짧게 메모하는 게 편함</li></ul></div>
+    <div><b>새로 바뀌는 양식</b><ul><li>요일별 한 일 (월~금) + 주간 요약 + 차주 계획</li><li>인쇄: 앞부분 주간 요약 표, 뒷부분 요일별 기록</li></ul></div>
+    <div><b>추가 UI 기능</b><ul><li>한 줄 입력 → 오늘 칸에 바로 (#입찰 처럼 구분 태그)</li><li>일정·업무협조·입찰 마감은 점선 카드로 자동 표시</li><li>금요일에 [주간 요약 만들기] → 업무별로 묶어 줌</li></ul></div>
+  </div>
+  <div class="quick"><input placeholder="오늘 한 일을 한 줄로…  예) #입찰 조달청 단가입찰 투찰 완료" value="#총무 포터 점검 예약 (12/12 10시)"><button class="btn pri">＋ 오늘에 추가</button></div>
+  <div class="days">
+    <div class="day"><h4>월 <small>12/7</small></h4>
+      <div class="ev bid">조달청 단가입찰 서류 준비<small>#입찰</small></div>
+      <div class="ev">연차촉진 대상자 6명 확정<small>#인사·노무</small></div>
+      <div class="ev auto">📅 주간 회의 09:00<small>개인일정에서</small></div>
+    </div>
+    <div class="day"><h4>화 <small>12/8</small></h4>
+      <div class="ev bid">단가입찰 투찰 완료 ✅<small>#입찰</small></div>
+      <div class="ev ga">스타리아 정기점검 완료<small>#총무</small></div>
+    </div>
+    <div class="day today"><h4>수 <small>12/9 · 오늘</small></h4>
+      <div class="ev ehs">동절기 안전교육 (생산팀 32명)<small>#환경안전</small></div>
+      <div class="ev auto">🤝 영업 견적서 직인 → 완료<small>업무협조에서</small></div>
+      <div class="ev">연차 사용계획서 4명 회수<small>#인사·노무</small></div>
+    </div>
+    <div class="day"><h4>목 <small>12/10</small></h4>
+      <div class="ev auto">🔬 품질 성적서 발행 기한<small>업무협조 기한</small></div>
+    </div>
+    <div class="day"><h4>금 <small>12/11</small></h4>
+      <div class="ev auto">📅 연차촉진 회수 마감<small>개인일정에서</small></div>
+    </div>
+  </div>
+  <div class="sum">
+    <div class="card"><div class="row"><h3 style="margin:0">✨ 주간 요약 <span class="muted">(요일 기록을 구분별로 묶음 · 고칠 수 있음)</span></h3><span class="sp"></span><button class="btn">다시 만들기</button></div>
+      <ul style="margin-top:10px">
+        <li><span class="tag t-bid">입찰</span> 조달청 전동기 단가입찰 서류 준비 → 12/8 투찰 완료</li>
+        <li><span class="tag t-hr">인사·노무</span> 연차촉진 2차: 대상 6명 확정, 계획서 4명 회수</li>
+        <li><span class="tag t-ga">총무</span> 스타리아 정기점검 완료, 포터 12/12 예약</li>
+        <li><span class="tag t-ehs">환경안전</span> 동절기 안전교육 생산팀 32명 실시</li>
+      </ul></div>
+    <div class="card"><h3>🗓 차주 계획</h3><ul contenteditable><li>단가입찰 개찰 확인 (12/15)</li><li>연말정산 사전 안내 (12/17)</li><li>포터 정기점검 (12/12)</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== D ===================== -->
+<section class="pane" id="d">
+  <div class="why">
+    <div><b>이런 분께</b><ul><li>윗선 보고용: "이번 주 핵심이 뭐였나"가 중요</li><li>잡무까지 다 적기보다 중요한 것 위주</li></ul></div>
+    <div><b>새로 바뀌는 양식</b><ul><li>상단: 이번 주 핵심 목표 3개 + 달성률</li><li>업무 목록은 상태(완료·진행·지연·보류) + 신호등</li><li>차주 우선순위 1·2·3 / 리스크</li></ul></div>
+    <div><b>추가 UI 기능</b><ul><li>신호등 클릭으로 상태 바꿈 (지연은 사유 입력)</li><li>숫자 카드: 완료·진행·지연 건수 자동</li><li>월간 보고서로 4주를 모아 출력</li></ul></div>
+  </div>
+  <div class="kpi"><div><small>전체 업무</small><b>9건</b></div><div><small>완료</small><b style="color:var(--g)">4건</b></div><div><small>진행 중</small><b>3건</b></div><div><small>지연·보류</small><b style="color:var(--r)">2건</b></div></div>
+  <div class="goals">
+    <div class="goal"><div class="no">GOAL 1</div><b>조달청 단가입찰 투찰</b><div class="ring" style="background:conic-gradient(#22a35a 100%,#eceff4 0)"><span style="background:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center">100%</span></div><span class="st s-done">완료</span> <span class="muted">12/8 투찰</span></div>
+    <div class="goal"><div class="no">GOAL 2</div><b>연차촉진 2차 마무리</b><div class="ring" style="background:conic-gradient(var(--n) 70%,#eceff4 0)"><span style="background:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center">70%</span></div><span class="st s-ing">진행 중</span> <span class="muted">4/6명 회수</span></div>
+    <div class="goal"><div class="no">GOAL 3</div><b>동절기 안전교육</b><div class="ring" style="background:conic-gradient(#22a35a 100%,#eceff4 0)"><span style="background:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center">100%</span></div><span class="st s-done">완료</span> <span class="muted">32명 실시</span></div>
+  </div>
+  <div class="card">
+    <h3>업무 현황</h3>
+    <table class="list">
+      <tr><th style="width:80px">신호등</th><th style="width:90px">구분</th><th>업무</th><th>실적</th><th style="width:90px">상태</th><th style="width:70px">기한</th></tr>
+      <tr><td><span class="lamp"><i class="g on"></i><i class="y"></i><i class="r"></i></span></td><td><span class="tag t-bid">입찰</span></td><td><b>조달청 단가입찰 투찰</b></td><td>12/8 투찰 완료</td><td><span class="st s-done">완료</span></td><td>12/8</td></tr>
+      <tr><td><span class="lamp"><i class="g"></i><i class="y on"></i><i class="r"></i></span></td><td><span class="tag t-hr">인사·노무</span></td><td><b>연차촉진 2차 통보</b></td><td>6명 통보, 4명 회수</td><td><span class="st s-ing">진행 중</span></td><td>12/11</td></tr>
+      <tr><td><span class="lamp"><i class="g"></i><i class="y on"></i><i class="r"></i></span></td><td><span class="tag t-ga">총무</span></td><td><b>법인차량 정기점검</b></td><td>1/2대 완료</td><td><span class="st s-ing">진행 중</span></td><td>12/12</td></tr>
+      <tr><td><span class="lamp"><i class="g"></i><i class="y"></i><i class="r on"></i></span></td><td><span class="tag t-ga">총무</span></td><td><b>사무용품 단가 재계약</b></td><td>업체 회신 대기 <span class="muted">· 지연 사유: 업체 담당 변경</span></td><td><span class="st s-late">지연</span></td><td>12/5</td></tr>
+      <tr><td><span class="lamp"><i class="g on"></i><i class="y"></i><i class="r"></i></span></td><td><span class="tag t-ehs">환경안전</span></td><td><b>동절기 안전교육</b></td><td>생산팀 32명 실시</td><td><span class="st s-done">완료</span></td><td>12/9</td></tr>
+      <tr><td><span class="lamp"><i class="g"></i><i class="y"></i><i class="r"></i></span></td><td><span class="tag t-ga">총무</span></td><td><b>휴게실 정수기 교체</b></td><td>예산 확정 후</td><td><span class="st s-hold">보류</span></td><td>—</td></tr>
+    </table>
+  </div>
+  <div class="prio">
+    <div class="card"><h3>🎯 차주 우선순위</h3><ol contenteditable><li><b>단가입찰 개찰 확인</b> · 12/15</li><li>연차촉진 미제출 2명 마무리 · 12/14</li><li>연말정산 사전 안내 · 12/17</li></ol></div>
+    <div class="card"><h3>⚠ 리스크·지원 요청</h3><ul contenteditable style="margin:0;padding-left:20px;line-height:1.8"><li>사무용품 재계약 지연 → 대체 업체 견적 병행</li><li>방한복 추가 구매 검토 요청</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== 비교 ===================== -->
+<section class="pane" id="z">
+  <div class="cmp"><table>
+    <tr><th></th><th>A. 결재 양식형</th><th>B. 카드 보드형</th><th>C. 요일 기록형</th><th>D. 목표·신호등형</th></tr>
+    <tr><td>쓰는 방식</td><td>표 칸에 바로 입력</td><td>카드 만들고 끌어 옮기기</td><td>매일 한 줄 입력</td><td>목표 3개 + 업무 상태</td></tr>
+    <tr><td>쓰는 시점</td><td>금요일 한 번</td><td>수시로</td><td>매일 (1분)</td><td>월요일 목표 · 금요일 결과</td></tr>
+    <tr><td>결재·인쇄</td><td>★★★ 화면 = 인쇄물</td><td>★★ 표로 자동 변환</td><td>★★ 요약 표 + 기록</td><td>★★★ 보고용 한 장</td></tr>
+    <tr><td>밀린 일 파악</td><td>★</td><td>★★★</td><td>★</td><td>★★★</td></tr>
+    <tr><td>작성 부담</td><td>보통</td><td>낮음</td><td>가장 낮음</td><td>보통</td></tr>
+    <tr><td>지금 화면에서 바뀌는 정도</td><td>작음 (지금 표 개선)</td><td>큼</td><td>큼</td><td>중간</td></tr>
+  </table></div>
+  <div class="note">💡 추천: <b>A안을 기본 양식</b>(결재·인쇄용)으로 두고, 작성 화면에 <b>C안의 '매일 한 줄 기록 → 금요일 자동 채움'</b>을 붙이는 조합. 예) "A + C의 한 줄 기록", "D의 신호등만 A에 추가"처럼 섞어서 말씀하셔도 됩니다.</div>
+</section>
+</main>
+<script>
+  document.querySelectorAll(".sw button").forEach((b) => b.onclick = () => {
+    document.querySelectorAll(".sw button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === b.dataset.p));
+    scrollTo(0, 0);
+  });
+  document.querySelectorAll(".lamp").forEach((l) => l.querySelectorAll("i").forEach((i) => i.onclick = () => { l.querySelectorAll("i").forEach((x) => x.classList.remove("on")); i.classList.add("on"); }));
+</script>
+</body>
+</html>
