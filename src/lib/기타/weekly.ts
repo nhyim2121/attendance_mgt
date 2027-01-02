@@ -22,6 +22,7 @@ export interface WCard {
   memo: string;
   day?: string;                   // 적은 날 (캘린더 줄·체크형 일지에서 넣은 줄)
   cal?: string;                   // 캘린더에서 온 줄의 표시 (calLines.calKey)
+  calDone?: boolean;              // 마지막으로 읽었을 때 캘린더에서 취소선이 그어져 있었는지
 }
 export interface DayNote { id: string; day: string; text: string; card: string }
 export interface WkCfg { secs: string[]; who: string; title: string }

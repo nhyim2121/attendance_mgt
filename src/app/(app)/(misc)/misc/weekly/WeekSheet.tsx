@@ -3,8 +3,8 @@
  *  - 왼쪽: 캘린더(Calendar Task)에서 가져온 줄 + 직접 넣은 줄. 체크하면 오른쪽 일지의 '이번 주 한 일'로, 풀면 '다음 주로 이어지는 일'로
  *  - 오른쪽: 결재용 일지 한 장. 보이는 그대로 인쇄된다 (A4 가로, PrintFit)
  *  - 저장은 업무 카드(WCard) 그대로라 신호등 보드·업무 카드·중간 보고·엑셀과 이어진다 */
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { calKey, daysToRead, mergeCal, sheetOf, type SheetSec, sundayOf } from "@/lib/기타/calLines";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { daysToRead, mergeCal, mergeText, sheetOf, type SheetSec, sundayOf } from "@/lib/기타/calLines";
 import { blankCard, type DayNote, guessSec, SEC_COLORS, type WCard } from "@/lib/기타/weekly";
 import { addDays, weekday } from "@/lib/time";
 import { readCalendarLines, removeWeek, saveBoard } from "../actions";
@@ -17,7 +17,7 @@ const dots = (d: string) => `${+d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 1
 
 export interface SheetProps {
   monday: string; title: string; name: string; today: string; secs: string[]; cards0: WCard[]; carried: number;
-  daily: DayNote[]; issue: string; request: string; remark0: string; skip0: string[]; saved: string;
+  daily: DayNote[]; issue: string; request: string; remark0: string; skip0: string[]; saved: string; savedAuto: boolean;
   /** 연결된 캘린더가 있는 계정인지 · 열 때 자동으로 불러올지 */
   calendar: boolean; auto: boolean;
 }
@@ -49,15 +49,19 @@ export default function WeekSheet(p: SheetProps) {
   // 캘린더 불러오기: 기다리는 동안 고친 내용이 사라지지 않게, 돌아온 때의 최신 카드에 합친다
   const now = useRef({ cards, skip });
   useEffect(() => { now.current = { cards, skip }; });
+  const noted = useMemo(() => p.daily.map((d) => d.card).filter(Boolean), [p.daily]); // 요일 기록이 붙은 업무는 캘린더에서 지워도 남긴다
   const load = useCallback(() => startRead(async () => {
     setCalMsg(null);
-    const r = await readCalendarLines(daysToRead(monday, now.current.cards)).catch(() => ({ error: "캘린더를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.", lines: undefined }));
+    const days = daysToRead(monday, now.current.cards);
+    const r = await readCalendarLines(days).catch(() => ({ error: "캘린더를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.", lines: undefined }));
     if (!r.lines) { setCalMsg({ error: r.error }); return; }
-    const m = mergeCal(now.current.cards, r.lines, now.current.skip, monday, secs, rid);
-    setCards(m.cards);
-    if (m.added || m.closed) { setDirty(true); setMsg(null); }
-    setCalMsg({ ok: m.added || m.closed ? `캘린더에서 ${[m.added && `새로 ${m.added}건`, m.closed && `완료로 바뀐 ${m.closed}건`].filter(Boolean).join(", ")}을 가져왔습니다. 확인하고 저장하세요.` : "캘린더와 일지가 같습니다." });
-  }), [monday, secs]);
+    const m = mergeCal(now.current.cards, r.lines, now.current.skip, monday, secs, rid, days, noted);
+    const text = mergeText(m);
+    setCards(m.cards); setSkip(m.skip);
+    if (text) { setDirty(true); setMsg(null); }
+    if (m.empty) { setCalMsg({ error: "캘린더에서 읽은 줄이 하나도 없어 일지의 줄을 지우지 않았습니다. Calendar Task를 확인해 주세요." }); return; }
+    setCalMsg({ ok: text ? `캘린더에서 바뀐 내용을 반영했습니다: ${text}. 확인하고 저장하세요.` : "캘린더에서 바뀐 내용이 없습니다." });
+  }), [monday, secs, noted]);
   const first = useRef(true);
   useEffect(() => { if (first.current && p.calendar && p.auto) { first.current = false; load(); } }, [load, p.calendar, p.auto]);
 
@@ -79,7 +83,7 @@ export default function WeekSheet(p: SheetProps) {
   return (
     <div className="ws">
       <div className="ws-bar noprint">
-        <span className="muted" role="status">{dirty ? "● 저장 안 한 내용이 있습니다 (Ctrl+S)" : p.saved ? `마지막 저장 ${p.saved.slice(5, 16)}` : "아직 저장하지 않은 주입니다"}</span>
+        <span className="muted" role="status">{dirty ? "● 저장 안 한 내용이 있습니다 (Ctrl+S)" : p.saved ? `마지막 저장 ${p.saved.slice(5, 16)}${p.savedAuto ? " (자동)" : ""}` : "아직 저장하지 않은 주입니다"}{p.calendar && " · 매일 18시에 캘린더 내용이 자동으로 저장됩니다"}</span>
         {p.calendar && <button type="button" className="fd-btn" disabled={reading} onClick={load}>{reading ? "캘린더 읽는 중…" : "📅 캘린더 다시 불러오기"}</button>}
         {p.saved && <button type="button" className="fd-btn" onClick={() => { if (confirm(`${p.title} 일지를 지울까요?`)) start(async () => { await removeWeek(monday); location.reload(); }); }}>지우기</button>}
         {p.saved && <a className="fd-btn" href={`/api/misc/weekly?w=${monday}&who=me`}>📊 엑셀</a>}

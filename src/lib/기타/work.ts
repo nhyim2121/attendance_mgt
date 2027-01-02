@@ -11,6 +11,8 @@ export interface WeekLog {
   cards?: import("./weekly").WCard[]; daily?: import("./weekly").DayNote[]; remark?: string;
   /** 일지에서 지운 캘린더 줄 (다시 불러와도 넣지 않음) */
   calSkip?: string[];
+  /** 마지막 저장이 매일 18시 자동 저장이었는지 (autoWeek.ts) */
+  auto?: boolean;
 }
 export const WCATS = ["총무", "인사·노무", "입찰", "업무협조", "인증", "환경안전", "회계", "기타"] as const;
 

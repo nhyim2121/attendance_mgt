@@ -6,11 +6,12 @@
  *   DB는 켜져 있는데 포트로 연결이 안 되면 원인을 기록하고, 포트를 쓸 수 있으면 DB 컨테이너를 다시 시작한다.
  * - 10분마다 DB 백업(바뀌었을 때만), 1시간마다 업무 자료 폴더 백업.
  * - 08~20시 2시간마다 입찰 공고 자동 불러오기 (/api/bid/fetch, .env.local BID_CRON_KEY).
+ * - 매일 18시 주간업무일지 자동 저장 (/api/misc/weekly/auto, 같은 BID_CRON_KEY). 18시에 꺼져 있었으면 그날 켜진 뒤에 한다.
  * - 서버 출력: 데이터/logs/server-YYYYMMDD.log, 재시작 기록: 데이터/logs/watchdog.log
  * 실행: node 자동실행/run-server.mjs   (먼저 npm run build)
  */
 import { spawn, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { createConnection, createServer } from "node:net";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -65,6 +66,30 @@ function scheduleBidFetch() {
       log(`입찰 공고 자동 불러오기: ${j.message ?? res.status}`);
     } catch (e) { log(`입찰 공고 자동 불러오기 실패: ${e.message}`); }
   }, 5 * 60e3);
+}
+
+/** 주간업무일지 자동 저장: 매일 18시. 실패하면 10분 뒤 다시 (그날 안에서만). 끝낸 날짜는 파일에 적어 감시기를 다시 켜도 두 번 하지 않는다 */
+function scheduleWeeklySave() {
+  const mark = join(LOGS, "weekly-auto.txt");
+  const doneDay = () => { try { return readFileSync(mark, "utf8").trim(); } catch { return ""; } };
+  let tried = 0, busy = false, lastError = "";
+  setInterval(async () => {
+    const now = stamp(), key = envValue("BID_CRON_KEY");
+    if (busy || Number(now.slice(11, 13)) < 18 || doneDay() === now.slice(0, 10) || Date.now() - tried < 10 * 60e3) return;
+    if (!key || !envValue("CALENDAR_TASK_EXE") || !(await portInUse())) return;
+    busy = true; tried = Date.now();
+    try {
+      const res = await fetch(`http://127.0.0.1:${PORT}/api/misc/weekly/auto`, { method: "POST", headers: { "x-cron-key": key }, signal: AbortSignal.timeout(2 * 60e3) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw new Error(j.message ?? `응답 ${res.status}`);
+      writeFileSync(mark, now.slice(0, 10), "utf8");
+      log(`주간업무일지 자동 저장: ${j.message}`);
+      lastError = "";
+    } catch (e) {
+      if (e.message !== lastError) log(`주간업무일지 자동 저장 실패 (10분마다 다시 시도): ${e.message}`);
+      lastError = e.message;
+    } finally { busy = false; }
+  }, 30e3);
 }
 
 /** 자동 백업: 사이트가 켜져 있는 동안 10분마다 DB(바뀌었을 때만 새 파일), 1시간마다 업무 자료 폴더 */
@@ -192,6 +217,7 @@ async function main() {
   }
 
   scheduleBidFetch();
+  scheduleWeeklySave();
   scheduleBackups();
   scheduleHealthCheck();
   let quickFails = 0;

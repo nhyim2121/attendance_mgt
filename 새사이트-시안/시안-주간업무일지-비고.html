@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주간업무일지 시안 - 비고 넣은 양식</title>
+<style>
+:root{--n:#0c3994;--d:#1f2f57;--ln:#a9b1be;--hd:#eef2f9;--mu:#5b6472}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif;background:#f3f5f9;color:#1a1b1d;word-break:keep-all}
+header.top{background:#fff;border-bottom:1px solid #d6dae2;padding:16px 28px 0;position:sticky;top:0;z-index:5}
+header.top h1{margin:0;font-size:21px;color:var(--n)}header.top p{margin:2px 0 8px;color:var(--mu)}
+.sw{display:flex;flex-wrap:wrap;gap:4px}.sw button{border:0;background:none;padding:9px 16px;font:inherit;font-weight:700;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent;text-align:left}
+.sw button[aria-selected=true]{color:var(--n);border-color:var(--n)}.sw small{display:block;font-weight:400;font-size:12px}
+main{width:297mm;margin:0 auto;padding:18px 0 60px}
+.tool{display:flex;gap:8px;align-items:center;margin-bottom:12px}.tool p{margin:0 auto 0 0;font-size:15px}
+.btn{border:1px solid #c3c8d2;background:#fff;border-radius:9px;padding:8px 16px;font:inherit;cursor:pointer}.btn[aria-pressed=true]{border-color:var(--n);color:var(--n);font-weight:700}
+button:focus-visible{outline:3px solid #6f9bf5;outline-offset:2px}
+.pane{display:none}.pane.on{display:block}
+.pp{width:297mm;height:210mm;background:#fff;border:1px solid #bfc5d0;padding:8mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--n);padding-bottom:3mm}
+.ph h2{margin:0;font-size:27px;line-height:1.2;color:var(--n)}.ph p{margin:1mm 0 0;font-size:15px}
+.sign{border-collapse:collapse}.sign th,.sign td{border:1px solid #8a919e;width:20mm;text-align:center;font-weight:400;font-size:12.5px;padding:1px}.sign td{height:11mm}
+.fill{flex:1;min-height:0;display:flex}
+.t{width:100%;height:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.t th,.t td{border:1px solid var(--ln);padding:1mm 3mm;text-align:left;vertical-align:middle}
+.t th{background:var(--hd);text-align:center}.t tr.k th{height:8mm}.t th.h{background:var(--d);color:#fff;text-align:left;height:8.5mm}
+.t td.c{text-align:center}.it{padding-left:3.5mm;text-indent:-3.5mm}.it::before{content:"·";display:inline-block;width:3.5mm;text-indent:0;font-weight:700}
+.n{outline:0}.n:hover{background:#fffbe6}.n:focus{box-shadow:inset 0 0 0 2px var(--n)}
+body.blank .n{color:transparent}
+.ok{color:#126b33;font-weight:700}.go{color:var(--n);font-weight:700}
+.side{width:74mm;flex:none;border:1px solid var(--ln);border-left:0;display:flex;flex-direction:column}.side h3{margin:0;background:var(--d);color:#fff;font-size:15px;padding:0 3mm;height:8.5mm;line-height:8.5mm}
+.side h4{margin:0;background:var(--hd);border-bottom:1px solid var(--ln);padding:1mm 3mm;font-size:14px}.side div{flex:1;padding:2mm 3mm;border-bottom:1px solid var(--ln);white-space:pre-line;font-size:15px}.side div:last-child{border-bottom:0}
+@page{size:A4 landscape;margin:0}
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}header.top,.tool{display:none!important}main{padding:0;margin:0}.pp{border:0;height:209.5mm}}
+</style></head><body>
+<header class="top"><h1>주간업무일지 시안: 비고 넣은 양식</h1><p>‘적은 요일’ 칸을 빼고 ‘비고’를 넣었습니다. 내용은 가상의 예시이고, 비고 칸은 눌러서 바로 고쳐 볼 수 있습니다.</p><nav class="sw" role="tablist" id="tabs"></nav></header>
+<main id="m"></main>
+<script>
+// [구분, 업무, 완료 여부, 비고]
+const W=[
+["인사·노무","연차촉진 대상자 6명 확정",1,"2차 통보까지 완료"],
+["인사·노무","연차 사용계획서 4명 회수",1,"미제출 2명"],
+["총무·시설","법인차량(스타리아) 정기점검",1,"다음 점검 2027년 6월"],
+["영업·입찰","전동기 단가입찰 서류 준비 및 투찰",1,"투찰 마감일 12/8"],
+["품질·인증","출하 성적서 3부 발행",1,""],
+["안전·환경","동절기 안전교육(생산팀 32명)",1,"불참 1명 추가 교육 예정"],
+["인사·노무","연차 사용계획서 미제출 2명 회수",0,"12/14까지"],
+["총무·시설","포터 정기점검 예약",0,"정비소 일정 확인 중"],
+["구매·자재","사무용품 단가 재계약 견적 비교",0,"업체 1곳 회신 대기"],
+["영업·입찰","전동기 단가입찰 개찰 결과 확인",0,"12/15 오전 11시"]];
+const ed='class="n" contenteditable spellcheck="false"',li=(a,f)=>a.map(f).join("");
+const secs=l=>[...new Set(l.map(w=>w[0]))],by=(l,s)=>l.filter(w=>w[0]===s),done=W.filter(w=>w[2]),next=W.filter(w=>!w[2]),its=l=>li(l,w=>`<div class="it">${w[1]}</div>`);
+const notes=l=>l.map(w=>w[3]).filter(Boolean).join("<br>");
+const head=`<div class="ph"><div><h2>주간업무일지</h2><p>관리팀 · 2026.12.7(월) ~ 12.11(금) · 12월 2주차</p></div><table class="sign"><tr><th>담당</th><th>팀장</th><th>대표이사</th></tr><tr><td></td><td></td><td></td></tr></table></div>`;
+const col=(...w)=>`<colgroup>${li(w,x=>`<col${x?` style="width:${x}mm"`:""}>`)}</colgroup>`,sheet=(c,b)=>`<table class="t">${c}${b}</table>`;
+const two=(n,f)=>`<tr><th class="h" colspan="${n}">이번 주 한 일</th></tr>${f(done)}<tr><th class="h" colspan="${n}">다음 주로 이어지는 일</th></tr>${f(next)}`;
+const V={
+A:["구분별 비고","지금 양식에서 칸만 교체","지금 쓰는 양식 그대로이고, ‘적은 요일’ 자리에 더 넓은 비고 칸이 들어갑니다.",()=>sheet(col(34,0,78),two(3,l=>`<tr class="k"><th>구분</th><th>내용</th><th>비고</th></tr>`+li(secs(l),s=>`<tr><th>${s}</th><td>${its(by(l,s))}</td><td ${ed}>${notes(by(l,s))}</td></tr>`)))],
+B:["업무별 비고","업무 한 건마다 비고 한 칸","업무마다 줄을 나눠서, 어느 업무에 대한 비고인지 바로 보입니다.",()=>sheet(col(34,0,92),two(3,l=>`<tr class="k"><th>구분</th><th>업무 내용</th><th>비고</th></tr>`+li(secs(l),s=>li(by(l,s),(w,i)=>`<tr>${i?"":`<th rowspan="${by(l,s).length}">${s}</th>`}<td>${w[1]}</td><td ${ed}>${w[3]}</td></tr>`))))],
+C:["좌우 비교","한 일과 할 일을 나란히","구분마다 한 줄에 이번 주 한 일, 다음 주 할 일, 비고를 함께 놓습니다.",()=>sheet(col(32,0,0,62),`<tr><th class="h" style="text-align:center">구분</th><th class="h">이번 주 한 일</th><th class="h">다음 주로 이어지는 일</th><th class="h">비고</th></tr>`+li(secs(W),s=>`<tr><th>${s}</th><td>${its(by(done,s))||"-"}</td><td>${its(by(next,s))||"-"}</td><td ${ed}>${notes(by(W,s))}</td></tr>`))],
+D:["번호 목록","한 표에 완료 여부까지","표를 나누지 않고 번호를 매겨, 완료와 진행중을 한 목록에서 봅니다.",()=>sheet(col(14,34,0,24,84),`<tr><th class="h" style="text-align:center">번호</th><th class="h" style="text-align:center">구분</th><th class="h">업무 내용</th><th class="h" style="text-align:center">상태</th><th class="h">비고</th></tr>`+li(W,(w,i)=>`<tr><td class="c">${i+1}</td><td class="c">${w[0]}</td><td>${w[1]}</td><td class="c ${w[2]?"ok":"go"}">${w[2]?"완료":"진행중"}</td><td ${ed}>${w[3]}</td></tr>`))],
+E:["오른쪽 비고란","특이사항과 지시사항을 따로","표에는 업무만 두고, 오른쪽에 비고를 크게 모읍니다. 결재하는 분이 지시사항을 손으로 적을 자리도 있습니다.",()=>sheet(col(34,0),two(2,l=>li(secs(l),s=>`<tr><th>${s}</th><td>${its(by(l,s))}</td></tr>`)))+`<aside class="side"><h3>비고</h3><h4>특이사항</h4><div ${ed}>안전교육 불참 1명은 다음 주 추가 교육\n사무용품 업체 1곳 회신 대기</div><h4>협조 요청</h4><div ${ed}>연차 사용계획서 미제출 2명 제출 독려</div><h4>지시사항</h4><div class="n" contenteditable></div></aside>`]};
+const $=i=>document.getElementById(i);
+$("tabs").innerHTML=li(Object.entries(V),([k,v])=>`<button role="tab" data-k="${k}">${k}. ${v[0]}<small>${v[1]}</small></button>`);
+$("m").innerHTML=li(Object.entries(V),([k,v])=>`<section class="pane" id="p-${k}"><div class="tool"><p>${v[2]}</p><button class="btn" data-a="blank" aria-pressed="false">비고 빈칸으로 보기</button><button class="btn" data-a="print">인쇄</button></div><div class="pp">${head}<div class="fill">${v[3]()}</div></div></section>`);
+function show(k){if(!V[k])k="A";document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+k));document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));history.replaceState(null,"","#"+k);scrollTo(0,0)}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-k]");if(b)show(b.dataset.k)};
+$("m").onclick=e=>{const a=e.target.dataset.a;if(a==="print")print();if(a==="blank"){const on=document.body.classList.toggle("blank");document.querySelectorAll("[data-a=blank]").forEach(b=>b.setAttribute("aria-pressed",on))}};
+show(location.hash.slice(1));
+</script></body></html>

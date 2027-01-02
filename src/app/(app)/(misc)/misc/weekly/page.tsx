@@ -148,7 +148,7 @@ async function MyWeek({ me, monday, title, range, log, last, board }: { me: Me; 
     const thisMon = mondayOf(today);
     return (
       <WeekSheet key={monday} monday={monday} title={title} name={me.name} today={today} secs={cfg.secs} cards0={cards} carried={carried}
-        daily={log?.daily ?? []} issue={log?.issue ?? ""} request={log?.request ?? ""} remark0={log?.remark ?? ""} skip0={log?.calSkip ?? []} saved={log?.updatedAt ?? ""}
+        daily={log?.daily ?? []} issue={log?.issue ?? ""} request={log?.request ?? ""} remark0={log?.remark ?? ""} skip0={log?.calSkip ?? []} saved={log?.updatedAt ?? ""} savedAuto={!!log?.auto}
         calendar={ownsCalendar(me.loginId)} auto={monday === thisMon || (!log && monday === addDays(thisMon, -7))} />
     );
   }

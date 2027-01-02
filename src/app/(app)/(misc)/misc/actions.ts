@@ -43,13 +43,15 @@ export async function saveBoard(monday: string, p: { cards: WCard[]; daily: DayN
   const cards: WCard[] = (Array.isArray(p?.cards) ? p.cards : []).slice(0, 120).map((c) => ({
     id: t(c.id, 24) || newId(), sec: t(c.sec, 30) || "기타", title: t(c.title, 200), status: pick(String(c.status), WSTATUS, "진행중"),
     done: lines(c.done), next: lines(c.next), plan: lines(c.plan), due: isDay(String(c.due)) ? String(c.due) : "",
-    pct: Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))), proc: t(c.proc, 200), step: t(c.step, 40), memo: t(c.memo, 1000), day: isDay(String(c.day)) ? String(c.day) : "", cal: t(c.cal, 220),
+    pct: Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))), proc: t(c.proc, 200), step: t(c.step, 40), memo: t(c.memo, 1000), day: isDay(String(c.day)) ? String(c.day) : "", cal: t(c.cal, 220), ...(c.calDone ? { calDone: true } : {}),
   })).filter((c) => c.title || c.done.length || c.next.length || c.plan.length);
   const daily: DayNote[] = (Array.isArray(p?.daily) ? p.daily : []).slice(0, 300).map((d) => ({ id: t(d.id, 24) || newId(), day: isDay(String(d.day)) ? String(d.day) : monday, text: t(d.text, 500), card: t(d.card, 24) }))
     .filter((d) => d.text);
   const old = await loadLog(me.id, monday);
+  // 카드 보드에서 지운 캘린더 카드는 18시 자동 저장 때 다시 들어오지 않게 적어 둔다
+  const dropped = (old?.cards ?? []).filter((c) => c.cal && !cards.some((x) => x.id === c.id)).map((c) => c.cal!);
   const log: WeekLog = { name: me.name, rows: rowsFromCards(cards), cards, daily, issue: t(p?.issue, 4000), request: t(p?.request, 4000), remark: t(p?.remark, 4000), updatedAt: nowKst(),
-    calSkip: Array.isArray(p?.calSkip) ? p.calSkip.map((x) => t(x, 220)).filter(Boolean).slice(-300) : old?.calSkip ?? [] };
+    calSkip: Array.isArray(p?.calSkip) ? p.calSkip.map((x) => t(x, 220)).filter(Boolean).slice(-300) : [...new Set([...(old?.calSkip ?? []), ...dropped])].slice(-300) };
   if (!cards.length && !daily.length && !log.issue && !log.request && !log.remark && !old) return { error: "적은 내용이 없습니다." };
   await saveLog(me.id, monday, log);
   done();

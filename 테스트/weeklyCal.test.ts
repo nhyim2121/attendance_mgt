@@ -1,6 +1,6 @@
 /** 주간업무일지: 캘린더 줄 읽기·합치기, 일지 칸, 통계·기간 집계 */
 import { describe, expect, it } from "vitest";
-import { calKey, daysToRead, mergeCal, parseDay, sheetOf } from "@/lib/기타/calLines";
+import { calKey, daysToRead, mergeCal, mergeText, parseDay, sheetOf } from "@/lib/기타/calLines";
 import { blankCard, cardsOfWeek, DEFAULT_SECS, guessSec, rowsFromCards, type WCard } from "@/lib/기타/weekly";
 import { inPeriod, periodStat, rate, weekRows, weekStat } from "@/lib/기타/weekStats";
 import { emptyLog } from "@/lib/기타/work";
@@ -10,7 +10,7 @@ let n = 0;
 const id = () => `n${++n}`;
 const card = (p: Partial<WCard>): WCard => ({ ...blankCard(id(), "기타"), ...p });
 const raw = (text: string, done = false) => ({ text, done });
-const merge = (cards: WCard[], day: string, lines: { text: string; done: boolean }[], skip: string[] = []) => mergeCal(cards, parseDay(day, lines), skip, MON, DEFAULT_SECS, id);
+const merge = (cards: WCard[], day: string, lines: { text: string; done: boolean }[], skip: string[] = []) => mergeCal(cards, parseDay(day, lines), skip, MON, DEFAULT_SECS, id, [day]);
 
 describe("캘린더 줄 읽기", () => {
   it("꾸밈을 빼고, 제목 줄은 업무로 세지 않는다", () => {
@@ -48,8 +48,66 @@ describe("일지에 합치기", () => {
     const { cards, carried } = cardsOfWeek(null, last, DEFAULT_SECS, id);
     expect([carried, cards.map((c) => c.day)]).toEqual([2, ["", ""]]);
     expect(daysToRead(MON, cards)[0]).toBe(old);
-    const r = mergeCal(cards, [...parseDay(old, [raw("견적 확인", true), raw("예전 다른 일")]), ...parseDay(MON, [raw("계획서 회수")])], [], MON, DEFAULT_SECS, id);
+    const r = mergeCal(cards, [...parseDay(old, [raw("견적 확인", true), raw("예전 다른 일")]), ...parseDay(MON, [raw("계획서 회수")])], [], MON, DEFAULT_SECS, id, [old, MON]);
     expect(r.cards.map((c) => [c.title, c.status, c.day])).toEqual([["견적 확인", "완료", ""], ["계획서 회수", "진행중", MON]]);
+  });
+});
+
+describe("캘린더에서 고치거나 지운 줄", () => {
+  const TUE = "2026-12-08";
+  const two = (a: string[], b: string[] = []) => [...parseDay(MON, a.map((t) => raw(t))), ...parseDay(TUE, b.map((t) => raw(t)))];
+  const sync = (cards: WCard[], lines: ReturnType<typeof two>, skip: string[] = [], keep: string[] = [], days = [MON, TUE]) => mergeCal(cards, lines, skip, MON, DEFAULT_SECS, id, days, keep);
+  const base = () => sync([], two(["비품 정리", "견적 확인"])).cards;
+
+  it("지운 줄은 일지에서도 빠지고, 직접 넣은 줄은 남는다", () => {
+    const r = sync([...base(), card({ title: "직접 넣은 일", day: MON })], two(["견적 확인"]));
+    expect([r.removed, r.cards.map((c) => c.title)]).toEqual([1, ["견적 확인", "직접 넣은 일"]]);
+    expect(mergeText(r)).toBe("지운 줄 1건");
+  });
+  it("고친 글을 따라가고 같은 카드로 이어진다", () => {
+    const a = base();
+    const r = sync(a, two(["비품 정리 및 발주", "견적 확인"]));
+    expect([r.edited, r.added, r.removed]).toEqual([1, 0, 0]);
+    expect(r.cards[0]).toMatchObject({ id: a[0].id, title: "비품 정리 및 발주", cal: calKey(MON, "비품 정리 및 발주") });
+  });
+  it("일지에서 직접 고친 글·구분은 캘린더 글이 바뀌어도 그대로", () => {
+    const a = base(); a[0] = { ...a[0], title: "창고 비품 정돈", sec: "기타" };
+    expect(sync(a, two(["비품 정리 2층", "견적 확인"])).cards[0]).toMatchObject({ title: "창고 비품 정돈", sec: "기타", cal: calKey(MON, "비품 정리 2층") });
+  });
+  it("전혀 다른 글로 바꾸면 빼고 새로 넣는다", () => {
+    const r = sync(base(), two(["소방 점검", "견적 확인"]));
+    expect([r.removed, r.added, r.cards.map((c) => c.title)]).toEqual([1, 1, ["견적 확인", "소방 점검"]]);
+  });
+  it("다른 날로 옮기면 날짜만 바뀐다", () => {
+    const a = base(), r = sync(a, two(["견적 확인"], ["비품 정리"]));
+    expect([r.edited, r.removed, r.added]).toEqual([1, 0, 0]);
+    expect(r.cards[0]).toMatchObject({ id: a[0].id, day: TUE });
+  });
+  it("취소선을 지우면 다시 진행중, 일지에서 바꾼 체크는 그대로", () => {
+    const done = merge([], MON, [raw("비품 정리", true)]).cards;
+    const back = merge(done, MON, [raw("비품 정리")]);
+    expect([back.reopened, back.cards[0].status]).toEqual([1, "진행중"]);
+    const mine = [{ ...done[0], status: "진행중" as const, pct: 0 }]; // 일지에서 체크를 푼 것
+    expect(merge(mine, MON, [raw("비품 정리", true)]).cards[0].status).toBe("진행중");
+  });
+  it("한 일·메모나 요일 기록이 붙은 업무는 지워도 남긴다", () => {
+    const a = base(); a[0].memo = "업체 회신 대기";
+    const r = sync(a, two([], ["다른 일"]), [], [a[1].id]);
+    expect([r.kept, r.removed, r.cards.map((c) => c.cal)]).toEqual([2, 0, [undefined, undefined, calKey(TUE, "다른 일")]]);
+  });
+  it("읽지 않은 날의 줄과, 한 줄도 못 읽었을 때는 지우지 않는다", () => {
+    const a = base();
+    expect(sync(a, two([], ["다른 일"]), [], [], [TUE]).removed).toBe(0);
+    expect(sync(a, [])).toMatchObject({ empty: true, removed: 0, cards: a });
+  });
+  it("일지에서 뺀 줄은 캘린더에서 고쳐도 다시 들어오지 않는다", () => {
+    const r = sync([], two(["비품 정리 및 발주"]), [calKey(MON, "비품 정리")]);
+    expect([r.added, r.skip]).toEqual([0, [calKey(MON, "비품 정리 및 발주")]]);
+  });
+  it("두 번 합쳐도 결과가 같다", () => {
+    const l = two(["비품 정리 및 발주"], ["견적 확인"]), a = sync(base(), l);
+    const b = sync(a.cards, l, a.skip);
+    expect([b.cards, mergeText(b)]).toEqual([a.cards, ""]);
   });
 });
 
