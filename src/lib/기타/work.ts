@@ -9,6 +9,8 @@ export interface WeekLog {
   name: string; rows: WRow[]; issue: string; request: string; updatedAt: string;
   /** 카드 보드 (2026-12-07~, lib/기타/weekly.ts). 있으면 rows는 여기서 만든 사본 */
   cards?: import("./weekly").WCard[]; daily?: import("./weekly").DayNote[]; remark?: string;
+  /** 일지에서 지운 캘린더 줄 (다시 불러와도 넣지 않음) */
+  calSkip?: string[];
 }
 export const WCATS = ["총무", "인사·노무", "입찰", "업무협조", "인증", "환경안전", "회계", "기타"] as const;
 

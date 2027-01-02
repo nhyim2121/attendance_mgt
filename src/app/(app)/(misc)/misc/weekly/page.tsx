@@ -1,4 +1,4 @@
-/** 주간업무일지: 내 일지 쓰기(지난주 차주 계획 자동으로 불러오기·이번 주 기록에서 가져오기) · 팀 모아보기 · 지난 일지.
+/** 주간업무일지: 내 일지(캘린더 체크형, WeekSheet) · 대시보드(통계·집계, WeekDash) · 카드 보드(Board) · 신호등 · 업무 카드 · 팀 모아보기 · 지난 일지.
  *  인쇄(결재용 한 장)·엑셀 내려받기. 관리팀 계정 모두. */
 import Link from "next/link";
 import { type KpiProps, Kpis, Win } from "@/components/대시/parts";
@@ -7,7 +7,12 @@ import { allRows, todos } from "@/lib/대시/data";
 import { DATE_KEYS, DONE_STAGES, STAGES } from "@/lib/총무/bid";
 import { currentStage, GRANT_DONE, stageOf, stagePercent } from "@/lib/총무/grants";
 import { cardsOfWeek, type ProcHit } from "@/lib/기타/weekly";
+import { sheetOf } from "@/lib/기타/calLines";
+import { ownsCalendar } from "@/lib/기타/calendarTask";
+import { weekRows, weekStat } from "@/lib/기타/weekStats";
 import Board from "./Board";
+import WeekDash from "./WeekDash";
+import WeekSheet from "./WeekSheet";
 import { loadBids } from "@/lib/총무/bidStore";
 import { addDays, todayKst } from "@/lib/time";
 import { logAvg, mondayOf, occurrences, weekRange, weekTitle, type WRow } from "@/lib/기타/work";
@@ -28,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const today = todayKst();
   const thisMon = mondayOf(today);
   const monday = sp.w && /^\d{4}-\d{2}-\d{2}$/.test(sp.w) ? mondayOf(sp.w) : thisMon;
-  const view = sp.view === "team" || sp.view === "list" || sp.view === "lights" || sp.view === "cards" ? sp.view : "me";
+  const view = sp.view === "stats" || sp.view === "board" || sp.view === "team" || sp.view === "list" || sp.view === "lights" || sp.view === "cards" ? sp.view : "me";
   const title = weekTitle(monday), range = weekRange(monday);
   const q = (w: string, v = view) => `/misc/weekly?w=${w}${v !== "me" ? `&view=${v}` : ""}`;
 
@@ -49,9 +54,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <header className="u-hello ar noprint" style={{ ["--c" as string]: "#6d28d9" }}>
         <span className="u-date"><Link href="/misc">기타</Link> › 주간업무일지</span>
         <h1>주간업무일지 <mark>{title}</mark></h1>
-        <p>{range} · 업무를 카드로 등록하고 한 일은 한 줄씩 기록하세요. 편하게 적어도 정리되고, 인쇄하면 주간업무보고 양식으로 나옵니다.</p>
+        <p>{range} · 왼쪽 줄을 체크하면 오른쪽 일지에 바로 들어갑니다. 저장한 일지는 대시보드에서 통계로 모아 봅니다.</p>
         <span className="u-cover" aria-hidden>📓</span>
-        <div className="u-note"><b>작성 요령</b>업무마다 카드 한 장 · 한 일은 위 한 줄 기록으로 · 진행중 카드는 다음 주로 이어짐</div>
+        <div className="u-note"><b>작성 요령</b>끝낸 일은 체크 · 안 끝난 일은 다음 주로 이어짐 · 확인한 뒤 저장</div>
       </header>
       <div className="noprint"><Kpis items={kpis} /></div>
 
@@ -64,12 +69,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <form id="wk-go" action="/misc/weekly">{view !== "me" && <input type="hidden" name="view" value={view} />}<button className="fd-btn sm">이동</button></form>
         <span className="sp" />
         <div className="u-tabs">
-          {([["me", "✏️ 내 일지"], ["lights", "🚦 신호등 보드"], ["cards", "🗂 업무 카드"], ["team", "👥 팀 모아보기"], ["list", "🗂️ 지난 일지"]] as const).map(([v, t]) => <Link key={v} href={q(monday, v)} className={`tab${view === v ? " on" : ""}`}>{t}</Link>)}
+          {([["me", "✏️ 내 일지"], ["stats", "📊 대시보드"], ["board", "🗃️ 카드 보드"], ["lights", "🚦 신호등 보드"], ["cards", "🗂 업무 카드"], ["team", "👥 팀 모아보기"], ["list", "🗂️ 지난 일지"]] as const).map(([v, t]) => <Link key={v} href={q(monday, v)} className={`tab${view === v ? " on" : ""}`}>{t}</Link>)}
         </div>
       </div>
 
-      {view === "me" && <MyWeek me={me} monday={monday} title={title} range={range} log={log} last={last} />}
-      {(view === "me" || view === "lights" || view === "cards") && <WorkViews me={me} view={view} monday={monday} title={title} range={range} />}
+      {(view === "me" || view === "board") && <MyWeek me={me} monday={monday} title={title} range={range} log={log} last={last} board={view === "board"} />}
+      {view === "stats" && <Dash me={me} monday={monday} title={title} range={range} log={log} last={last} mine={mine} />}
+      {(view === "board" || view === "lights" || view === "cards") && <WorkViews me={me} view={view} monday={monday} title={title} range={range} />}
 
       {view === "team" && (
         <div className="u-grid">
@@ -112,7 +118,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 type Me = Awaited<ReturnType<typeof requireUser>>;
 
 /** 신호등 보드(시안 K) · 업무 카드(시안 L) · 업무 일정표(시안 M) — 2026-12-22. 이번 주(또는 고른 주) 내 업무 카드로 만든다 */
-async function WorkViews({ me, view, monday, title, range }: { me: Me; view: "me" | "lights" | "cards"; monday: string; title: string; range: string }) {
+async function WorkViews({ me, view, monday, title, range }: { me: Me; view: "board" | "lights" | "cards"; monday: string; title: string; range: string }) {
   const today = todayKst();
   // 고른 주 기준: 지난주를 보면 그 주 금요일을 '오늘'로 보고 계산
   const base = monday === mondayOf(today) ? today : addDays(monday, 4);
@@ -122,10 +128,10 @@ async function WorkViews({ me, view, monday, title, range }: { me: Me; view: "me
       <span className="noprint"><PrintButton label="🖨️ 인쇄·PDF" /></span></div>
   );
   return (
-    <div className={`u-grid wv${view === "me" ? " noprint" : ""}`}>
+    <div className={`u-grid wv${view === "board" ? " noprint" : ""}`}>
       {view === "lights" && <div className="s12 wv-wrap"><LightBoard tracks={w.tracks} cards={w.cards} today={base} head={head} /></div>}
       {view === "cards" && <div className="s12 wv-wrap"><MiniCards tracks={w.tracks} cards={w.cards} today={base} head={head} /></div>}
-      <Win en="TIMELINE" ko={`업무 일정표 · 시작 ~ 기한, 색칠 = 진행률`} more={["중간 보고 쓰기", "/misc/midrep"]} className={`s12${view === "me" ? "" : " noprint"}`}>
+      <Win en="TIMELINE" ko={`업무 일정표 · 시작 ~ 기한, 색칠 = 진행률`} more={["중간 보고 쓰기", "/misc/midrep"]} className={`s12${view === "board" ? "" : " noprint"}`}>
         <WorkGantt tracks={w.tracks} today={base} />
       </Win>
     </div>
@@ -133,9 +139,19 @@ async function WorkViews({ me, view, monday, title, range }: { me: Me; view: "me
 }
 type Log = Awaited<ReturnType<typeof loadLog>>;
 
-/** 내 일지 (2026-12-07 카드 보드): 이번 주 일지가 없으면 지난주 진행중 카드를 이어 받는다. 오른쪽 캘린더는 개인일정. */
-async function MyWeek({ me, monday, title, range, log, last }: { me: Me; monday: string; title: string; range: string; log: Log; last: Log }) {
+/** 내 일지 (체크형) · 카드 보드 (2026-12-07). 이번 주 일지가 없으면 지난주 진행중 카드를 이어 받는다. 둘 다 같은 카드를 고친다. */
+async function MyWeek({ me, monday, title, range, log, last, board }: { me: Me; monday: string; title: string; range: string; log: Log; last: Log; board: boolean }) {
   const today = todayKst();
+  if (!board) {
+    const cfg = await loadWkCfg(me.id, me.name);
+    const { cards, carried } = cardsOfWeek(log, last, cfg.secs, sid);
+    const thisMon = mondayOf(today);
+    return (
+      <WeekSheet key={monday} monday={monday} title={title} name={me.name} today={today} secs={cfg.secs} cards0={cards} carried={carried}
+        daily={log?.daily ?? []} issue={log?.issue ?? ""} request={log?.request ?? ""} remark0={log?.remark ?? ""} skip0={log?.calSkip ?? []} saved={log?.updatedAt ?? ""}
+        calendar={ownsCalendar(me.loginId)} auto={monday === thisMon || (!log && monday === addDays(thisMon, -7))} />
+    );
+  }
   const [cfg, plans, hits] = await Promise.all([loadWkCfg(me.id, me.name), loadPlans(me.id), procHits(me, today)]);
   const { cards, carried } = cardsOfWeek(log, last, cfg.secs, sid);
   return (
@@ -143,6 +159,15 @@ async function MyWeek({ me, monday, title, range, log, last }: { me: Me; monday:
       daily0={log?.daily ?? []} issue0={log?.issue ?? ""} request0={log?.request ?? ""} remark0={log?.remark ?? ""} saved={log?.updatedAt ?? ""}
       cfg0={cfg} hits={hits} plans={plans} key={monday} />
   );
+}
+
+/** 대시보드 (시안 F+C): 이번 주 통계 + 기간 집계. 저장한 일지로 만든다 */
+async function Dash({ me, monday, title, range, log, last, mine }: { me: Me; monday: string; title: string; range: string; log: Log; last: Log; mine: Awaited<ReturnType<typeof logsOf>> }) {
+  const { secs } = await loadWkCfg(me.id, me.name);
+  const { cards } = cardsOfWeek(log, last, secs, sid);
+  const sheet = sheetOf(cards, secs, monday);
+  return <WeekDash key={monday} monday={monday} title={title} range={range} name={me.name} today={todayKst()} saved={!!log}
+    stat={weekStat(cards, log?.daily ?? [], monday, secs)} done={sheet.done} next={sheet.next} rows={weekRows(mine, secs)} secs={secs} />;
 }
 
 /** 기한·진행률 후보: 사이트에서 기한이 있는 행정절차·일정을 모은다 (지난 30일 ~ 앞으로 120일).

@@ -20,6 +20,8 @@ export interface WCard {
   proc: string;                   // 연결한 절차·일정 (예: '입찰관리 · 투찰 마감')
   step: string;                   // 절차 단계 이름
   memo: string;
+  day?: string;                   // 적은 날 (캘린더 줄·체크형 일지에서 넣은 줄)
+  cal?: string;                   // 캘린더에서 온 줄의 표시 (calLines.calKey)
 }
 export interface DayNote { id: string; day: string; text: string; card: string }
 export interface WkCfg { secs: string[]; who: string; title: string }
@@ -95,15 +97,15 @@ export function findDue(s: string, year: number): string {
 }
 /** 글 → 구분 짐작 (위에서부터 먼저 걸리는 것: 지원사업 'CCTV 지원사업'은 전산보다, 입찰 '적격심사'는 인증보다 먼저) */
 const SEC_WORDS: [RegExp, string][] = [
-  [/지원사업|바우처|정부\s?과제|국책|발전\s?(?:사|㈜)|스마트공장|수혜|공모|ChangE|R&D|컨설팅|혁신\s?파트너십|상생/, "정부지원사업"],
-  [/입찰|투찰|개찰|적격|낙찰|공고|영업|견적서|수주|계약보증|선금|하자보증|준공|납품|출하|거래처|고객사/, "영업·입찰"],
+  [/지원사업|지원금|장려금|바우처|정부\s?과제|국책|발전\s?(?:사|㈜)|스마트공장|수혜|공모|ChangE|R&D|컨설팅|혁신\s?파트너십|상생/, "정부지원사업"],
+  [/입찰|투찰|개찰|적격|낙찰|공고|영업(?!소)|견적서|수주|계약보증|선금|하자보증|준공(?!식)|납품|출하(?!\s?(?:성적서|검사))|거래처|고객사/, "영업·입찰"],
   [/자금|계산서|입금|출금|지급|매입|매출|미수|미지급|세금|부가세|원천|외화|은행|대출|결산|회계|예산|정산|RCMS|자금사용|법인카드|경비/, "회계·자금"],
-  [/인사|급여|채용|면접|모집|입사|퇴사|퇴직|연차|훈련|일학습|4대|고용보험|국민연금|건강보험|노무|근태|근로계약|계약학과|산업기능요원|외국인|인력|평가|임금/, "인사·노무"],
+  [/인사|급여|채용|면접|모집|입사|퇴사|퇴직|연차|훈련|일학습|4대|고용보험|국민연금|건강보험|노무|근태|근로계약|계약학과|산업기능요원|외국인|법정의무교육|건설기술인|기술자|기술인력|인력|평가|임금/, "인사·노무"],
   [/구매|발주|자재|외주|단가|입고|재고|원자재|부품|협력업체|공급/, "구매·자재"],
-  [/품질|인증|ISO|KC|AEO|심사|성적서|수입검사|출하검사|불량|시험|교정|특허|벤처|이노비즈|메인비즈/, "품질·인증"],
+  [/품질|인증|ISO|KC|AEO|상표|심사|성적서|수입검사|출하검사|불량|시험|교정|특허|벤처|이노비즈|메인비즈/, "품질·인증"],
   [/안전|보건|환경|소방|위험성\s?평가|MSDS|폐기물|산재|보호구|작업환경|중대재해|특수검진|대기|배출/, "안전·환경"],
   [/전산|네트워크|서버|PC|컴퓨터|프린터|ERP|그룹웨어|보안|개인정보|CCTV|백업|홈페이지|메일|인터넷|와이파이|백신/, "전산·보안"],
-  [/총무|비품|차량|사무실|공장|이전|시설|화재보험|보험|경조|명함|행사|청소|수리|임대|건물|기숙사|식당|우편|등기|공문|직인|책상|파티션/, "총무·시설"],
+  [/총무|비품|차량|사무실|공장|이전|시설|화재보험|보험|경조|명함|명판|현판|표찰|사무용품|행사|송년회|워크숍|회식|준공식|뷔페|부페|케이크|감사패|경품|현수막|노래방|강당|정문|청소|수리|임대|건물|기숙사|식당|우편|등기|공문|직인|책상|파티션/, "총무·시설"],
 ];
 export function guessSec(s: string, secs: string[]): string {
   for (const [re, sec] of SEC_WORDS) if (re.test(s) && secs.includes(sec)) return sec;
@@ -149,7 +151,7 @@ export function cardsFromRows(rows: WRow[], secs: string[]): WCard[] {
 }
 /** 다른 화면(월별 캘린더·팀 모아보기·엑셀)이 쓰는 표 모양으로도 같이 저장 */
 export const rowsFromCards = (cards: WCard[]): WRow[] => cards.filter((c) => c.title.trim()).map((c) => ({
-  id: c.id, cat: c.sec, task: c.title, prev: c.plan.join("\n"), done: c.done.join("\n"), pct: c.status === "완료" ? 100 : c.pct,
+  id: c.id, cat: c.sec, task: c.title, prev: c.plan.join("\n"), done: c.done.join("\n") || (c.day && c.status === "완료" ? `${+c.day.slice(5, 7)}/${+c.day.slice(8, 10)} 완료` : ""), pct: c.status === "완료" ? 100 : c.pct,
   next: c.next.join("\n"), note: [c.status !== "진행중" ? c.status : "", c.due ? `기한 ${+c.due.slice(5, 7)}/${+c.due.slice(8, 10)}` : "", c.memo].filter(Boolean).join(" · "),
 }));
 /** 그 주 카드: 저장한 카드 → 예전 표 → 지난주에서 이어받기 (진행중만, 지난주 '다음 주 할 일'을 이번 주 할 일로) */
@@ -164,7 +166,7 @@ function cardsOfWeek0(log: WeekLog | null, last: WeekLog | null, secs: string[],
   if (log) return { cards: log.cards?.length ? log.cards : cardsFromRows(log.rows, secs), carried: 0 };
   if (!last) return { cards: [], carried: 0 };
   const prev = last.cards?.length ? last.cards : cardsFromRows(last.rows, secs);
-  const cards = prev.filter((c) => c.status === "진행중").map((c) => ({ ...c, id: newId(), done: [], plan: c.next.length ? c.next : c.plan.filter((p) => !c.done.includes(p)), next: [] }));
+  const cards = prev.filter((c) => c.status === "진행중").map((c) => ({ ...c, id: newId(), day: "", done: [], plan: c.next.length ? c.next : c.plan.filter((p) => !c.done.includes(p)), next: [] }));
   return { cards, carried: cards.length };
 }
 

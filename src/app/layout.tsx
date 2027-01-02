@@ -5,6 +5,7 @@ import "./d.css";
 import "./u.css";
 import "./u-bid.css";
 import "./u-work.css";
+import "./u-week.css";
 import "./u-page.css";
 import "./u-checks.css";
 import "./u-home.css";

@@ -8,6 +8,7 @@ import { newId } from "@/lib/대시/notes";
 import { nowKst, todayKst } from "@/lib/time";
 import { type Coop, COOP_DIR, COOP_STATUS, type CoopStatus, DEPTS, isOpen, type Plan, PLAN_KINDS, REPEATS, type WeekLog, type WRow } from "@/lib/기타/work";
 import { deleteCoop, deleteLog, loadCoop, loadLog, loadPlans, saveCoop, saveLog, savePlans, saveWkCfg } from "@/lib/기타/workStore";
+import type { CalLine } from "@/lib/기타/calLines";
 import { type DayNote, rowsFromCards, type WCard, type WkCfg, WSTATUS } from "@/lib/기타/weekly";
 
 type Res = { ok?: string; error?: string } | null;
@@ -33,7 +34,7 @@ export async function saveWeek(monday: string, rows: WRow[], issue: string, requ
   return { ok: `저장했습니다 (${log.updatedAt.slice(11, 16)}).` };
 }
 /** 카드 보드 저장 (2026-12-07): 카드·요일 기록·비고. 다른 화면용 표(rows)도 같이 만든다 */
-export async function saveBoard(monday: string, p: { cards: WCard[]; daily: DayNote[]; issue: string; request: string; remark: string }): Promise<Res> {
+export async function saveBoard(monday: string, p: { cards: WCard[]; daily: DayNote[]; issue: string; request: string; remark: string; calSkip?: string[] }): Promise<Res> {
   await requirePerm("update");
   const me = await requireUser();
   if (!isDay(monday)) return { error: "주를 알 수 없습니다." };
@@ -42,16 +43,30 @@ export async function saveBoard(monday: string, p: { cards: WCard[]; daily: DayN
   const cards: WCard[] = (Array.isArray(p?.cards) ? p.cards : []).slice(0, 120).map((c) => ({
     id: t(c.id, 24) || newId(), sec: t(c.sec, 30) || "기타", title: t(c.title, 200), status: pick(String(c.status), WSTATUS, "진행중"),
     done: lines(c.done), next: lines(c.next), plan: lines(c.plan), due: isDay(String(c.due)) ? String(c.due) : "",
-    pct: Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))), proc: t(c.proc, 200), step: t(c.step, 40), memo: t(c.memo, 1000),
+    pct: Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))), proc: t(c.proc, 200), step: t(c.step, 40), memo: t(c.memo, 1000), day: isDay(String(c.day)) ? String(c.day) : "", cal: t(c.cal, 220),
   })).filter((c) => c.title || c.done.length || c.next.length || c.plan.length);
   const daily: DayNote[] = (Array.isArray(p?.daily) ? p.daily : []).slice(0, 300).map((d) => ({ id: t(d.id, 24) || newId(), day: isDay(String(d.day)) ? String(d.day) : monday, text: t(d.text, 500), card: t(d.card, 24) }))
     .filter((d) => d.text);
   const old = await loadLog(me.id, monday);
-  const log: WeekLog = { name: me.name, rows: rowsFromCards(cards), cards, daily, issue: t(p?.issue, 4000), request: t(p?.request, 4000), remark: t(p?.remark, 4000), updatedAt: nowKst() };
+  const log: WeekLog = { name: me.name, rows: rowsFromCards(cards), cards, daily, issue: t(p?.issue, 4000), request: t(p?.request, 4000), remark: t(p?.remark, 4000), updatedAt: nowKst(),
+    calSkip: Array.isArray(p?.calSkip) ? p.calSkip.map((x) => t(x, 220)).filter(Boolean).slice(-300) : old?.calSkip ?? [] };
   if (!cards.length && !daily.length && !log.issue && !log.request && !log.remark && !old) return { error: "적은 내용이 없습니다." };
   await saveLog(me.id, monday, log);
   done();
   return { ok: `저장했습니다 (${log.updatedAt.slice(11, 16)}).` };
+}
+/** 캘린더(Calendar Task) 줄 읽기: 달력 주인 계정만. 저장은 하지 않고 화면에 돌려준다 */
+export async function readCalendarLines(days: string[]): Promise<{ lines?: CalLine[]; error?: string }> {
+  await requirePerm("update");
+  const me = await requireUser();
+  const { ownsCalendar, readCalendar } = await import("@/lib/기타/calendarTask");
+  if (!ownsCalendar(me.loginId)) return { error: "이 계정에는 연결된 캘린더가 없습니다." };
+  const list = (Array.isArray(days) ? days : []).map(String).filter(isDay).slice(0, 60);
+  try { return { lines: await readCalendar(list) }; }
+  catch (e) {
+    console.error("캘린더 읽기 실패:", e instanceof Error ? e.message : "알 수 없음");
+    return { error: "캘린더를 읽지 못했습니다. 서버 PC에서 Calendar Task가 켜져 있고 'AI 작업 플랫폼' 허용이 켜져 있는지 확인해 주세요." };
+  }
 }
 /** 주간업무보고 설정: 구분(업무분장) 목록 · 보고서 구분 칸 · 제목 */
 export async function saveWeeklyCfg(cfg: WkCfg): Promise<Res> {
