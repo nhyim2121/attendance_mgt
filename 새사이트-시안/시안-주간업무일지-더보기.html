@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주간업무일지 시안 더보기 E~I</title>
+<style>
+:root{--n:#0c3994;--n2:#e8eefb;--bd:#d6dae2;--mu:#5b6472}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif;background:#f3f5f9;color:#1a1b1d;word-break:keep-all}
+header.top{background:#fff;border-bottom:1px solid var(--bd);padding:16px 28px 0;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:21px;color:var(--n)}header p{margin:2px 0 8px;color:var(--mu)}header a{color:var(--n);font-weight:700;margin-left:12px}
+.sw{display:flex;flex-wrap:wrap;gap:4px}.sw button{border:0;background:none;padding:9px 16px;font:inherit;font-weight:700;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent;text-align:left}
+.sw button[aria-selected=true]{color:var(--n);border-color:var(--n)}.sw small{display:block;font-weight:400;font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:18px 28px 60px}
+.tool{display:flex;gap:8px;align-items:center;margin-bottom:12px}.tool p{margin:0 auto 0 0;font-size:15px}
+.btn{border:1px solid #c3c8d2;background:#fff;border-radius:9px;padding:8px 16px;font:inherit;cursor:pointer}.btn.pri{background:var(--n);border-color:var(--n);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #6f9bf5;outline-offset:2px}
+.pane{display:none}.pane.on{display:block}
+.pp{width:297mm;height:210mm;background:#fff;border:1px solid #bfc5d0;box-shadow:0 4px 18px #0c399414;padding:8mm;display:flex;flex-direction:column;gap:4mm;overflow:hidden}
+.ph{display:flex;align-items:flex-end;border-bottom:3px solid var(--n);padding-bottom:3mm}.ph h2{margin:0;font-size:27px;line-height:1.2;color:var(--n)}.ph p{margin:1mm 0 0;font-size:15px}
+.sign{border-collapse:collapse;margin-left:auto}.sign td,.sign th{border:1px solid #8a919e;width:21mm;text-align:center;font-size:12px;font-weight:400;padding:1px}.sign td{height:11mm}
+.c0{--c:#c2410c;--b:#fdebdc}.c1{--c:#0c3994;--b:#e8eefb}.c2{--c:#0e7490;--b:#dff3f7}.c3{--c:#15803d;--b:#e3f4e8}.c4{--c:#6d28d9;--b:#efe8fc}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--b);color:var(--c)}
+.st{border-radius:6px;padding:2px 9px;font-size:13px;font-weight:700;white-space:nowrap}.s0{background:#e3f4e8;color:#126b33}.s1{background:var(--n2);color:var(--n)}.s2{background:#fdeaea;color:#b01a18}.s3{background:#eef0f4;color:#475569}
+.bar{height:7px;background:#e6eaf1;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--n))}
+.pp h3{margin:0;font-size:17px;color:var(--n)}.pp ul{margin:0;padding:0;list-style:none}
+[contenteditable]{outline:0;border-radius:4px}[contenteditable]:hover{background:#fffbe6}[contenteditable]:focus{box-shadow:0 0 0 2px var(--n)}
+.box{border:1px solid var(--bd);border-radius:12px;padding:3.5mm 4.5mm}
+.t{width:100%;height:100%;border-collapse:collapse;font-size:15px}.t th{background:#eef2f9}.t td,.t th{border:1px solid #a9b1be;padding:1mm 2.5mm}.t .h{background:#1f2f57;color:#fff;text-align:left;font-size:15px}.fill{flex:1;min-height:0}
+/* E */
+#E.on{display:grid;grid-template-columns:286px 1fr;gap:14px}#E .tool{grid-column:1/-1;margin:0}#E .pp{zoom:.735}
+.cal{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px 14px}.cal h3{margin:0;color:var(--n);font-size:16px}.cal h4{margin:9px 0 2px;font-size:14px}.cal label{display:flex;gap:8px;padding:4px 0;cursor:pointer;line-height:1.4}.cal input{width:17px;height:17px;flex:none;accent-color:var(--n);margin:1px 0}.cal input:checked+span{text-decoration:line-through;color:var(--mu)}
+/* F */
+.fk{display:grid;grid-template-columns:62mm 1fr 1fr;gap:4mm}.don{display:flex;align-items:center;gap:4mm}.ring{width:27mm;height:27mm;border-radius:50%;display:grid;place-items:center;flex:none}.ring b{width:19mm;height:19mm;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:21px;color:var(--n)}
+.hb{display:grid;grid-template-columns:19mm 1fr 11mm;gap:1mm 3mm;align-items:center}.vb{display:grid;grid-template-columns:repeat(5,1fr);gap:4mm;height:25mm;text-align:center}.vb div{display:flex;flex-direction:column;justify-content:flex-end;font-size:13px}.vb i{background:var(--n);border-radius:4px 4px 0 0;display:block}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:4mm}.lst{display:flex;flex-direction:column}.lst ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}.lst li{font-size:15.5px;display:flex;gap:3mm;align-items:center}.lst li>span:nth-child(2){flex:1}
+/* G */
+.gg{display:grid;grid-template-columns:repeat(6,1fr);gap:4mm}.gc{grid-column:span 2;border:1px solid var(--bd);border-top:5px solid var(--c);border-radius:10px;padding:3mm 4mm;display:flex;flex-direction:column}.gc:nth-child(-n+2){grid-column:span 3}
+.gc h3{color:var(--c);font-size:19px}.gc .it{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:15px}.gc .it+.it{border-top:1px solid #e4e8ee}.gc .it b{display:flex;justify-content:space-between;gap:2mm;font-size:16px}.gc .nx{color:var(--c);font-weight:600}
+/* H */
+.h2w{width:100%;height:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}.h2w th{background:#eef2f9;border:1px solid var(--bd);font-size:14px;padding:1mm}.h2w td{border:1px solid #e3e7ee;padding:0 2.5mm}.h2w .w2{background:#f7f8fb}
+.gb{height:10mm;background:var(--b);border:1px solid var(--c);border-radius:7px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;padding-right:2mm;font-weight:700;font-size:14px}.gb i{position:absolute;inset:0 auto 0 0;background:var(--c);opacity:.38}.gb span{position:relative}
+/* I */
+.ig{display:grid;grid-template-rows:auto repeat(6,1fr);gap:2mm}.ir{display:grid;grid-template-columns:62mm 1fr 9mm 1fr 25mm;align-items:center;font-size:15.5px}.ir.hd{font-weight:700;color:var(--mu);font-size:14px}.ir b{display:block;font-size:16px}.ir .p,.ir .d{border-radius:9px;padding:0 4mm;height:100%;display:flex;align-items:center}.ir .p{background:#f0f2f6}.ir .d{background:var(--b)}.ir .ar{text-align:center;font-size:20px;color:var(--mu)}.ir .r{text-align:right}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;font-size:14px}.chips b{display:block;font-size:15px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2f57;color:#fff;padding:10px 20px;border-radius:10px;visibility:hidden}#toast.on{visibility:visible}
+@page{size:A4 landscape;margin:0}
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}header.top,.tool,.cal,#toast{display:none!important}main{padding:0;margin:0;max-width:none}#E.on{display:block}#E .pp{zoom:1}.pp{border:0;box-shadow:none;height:209.5mm}}
+</style></head><body>
+<header class="top"><h1>주간업무일지 시안 더보기</h1><p>내용은 가상의 예시입니다.<a href="시안-주간업무일지.html">맨 처음 시안 A~D</a><a href="시안-주간업무일지-BC.html">B+C 시안</a><a href="시안-주간업무일지-PPT.html">PPT 시안</a></p><nav class="sw" role="tablist" id="tabs"></nav></header>
+<main id="m"></main><div id="toast" role="status">시안이라 실제로 저장되지는 않습니다</div>
+<script>
+const SEC=["입찰","인사·노무","총무","환경안전","품질"],ST=["완료","진행중","지연","예정"],D=["월","화","수","목","금"];
+// [구분, 업무, 이번 주 계획, 한 일, 진행률, 상태, 다음 할 일, 날짜, 시작, 끝(2주 평일 0~9)]
+const W=[[0,"조달청 전동기 단가입찰","서류 준비 및 투찰","12/8 투찰 완료",90,1,"개찰 결과 확인","12/15",0,6],
+[1,"연차촉진 2차 통보","대상자 확정·통보","6명 통보, 계획서 4명 회수",70,1,"미제출 2명 계획서 회수","12/14",0,5],
+[1,"연말정산 사전 안내","","",0,3,"자료 제출 일정 공지","12/17",8,8],
+[2,"법인차량 정기점검","2대 점검 예약","스타리아 점검 완료",50,1,"포터 점검","12/14",1,5],
+[2,"사무용품 단가 재계약","업체 견적 비교","업체 회신 대기",30,2,"다른 업체 견적 받기","12/16",0,7],
+[3,"동절기 안전교육","교육 자료 작성","생산팀 32명 교육 실시",100,0,"","",0,2],
+[4,"11월 출하 성적서 발행","성적서 발행","성적서 3부 발행",100,0,"","",2,3]];
+// 캘린더 줄: [요일, 글, 취소선, 구분]
+const C=[[0,"단가입찰 서류 준비",1,0],[0,"연차촉진 대상자 6명 확정",1,1],[1,"단가입찰 투찰",1,0],[1,"스타리아 정기점검",1,2],[2,"동절기 안전교육(생산팀 32명)",1,3],[2,"연차 사용계획서 4명 회수",1,1],[3,"출하 성적서 3부 발행",1,4],[3,"사무용품 견적 업체 회신 확인",0,2],[4,"연차 사용계획서 미제출 2명 회수",0,1],[4,"포터 정기점검 예약",0,2]];
+const li=(a,f)=>a.map(f).join(""),ed='contenteditable spellcheck="false"',tag=s=>`<span class="tag c${s}">${SEC[s]}</span>`,st=s=>`<span class="st s${s}">${ST[s]}</span>`,now=W.filter(w=>w[3]),nxt=W.filter(w=>w[6]).sort((a,b)=>a[7]<b[7]?-1:1),okc=W.filter(w=>w[5]===0).length;
+const head=`<div class="ph"><div><h2>주간업무일지</h2><p>관리팀 · 2026.12.7(월) ~ 12.11(금) · 12월 2주차</p></div><table class="sign"><tr><th>담당</th><th>팀장</th><th>대표이사</th></tr><tr><td></td><td></td><td></td></tr></table></div>`;
+const avg=s=>{const a=now.filter(w=>w[0]===s);return Math.round(a.reduce((x,w)=>x+w[4],0)/a.length)},tot=Math.round(now.reduce((x,w)=>x+w[4],0)/now.length);
+const cnt=D.map((d,i)=>C.filter(c=>c[0]===i).length);
+const sheetE=()=>{const rows=(k,e)=>li(SEC.map((s,i)=>i).filter(i=>C.some(c=>c[3]===i&&c[2]==k)),i=>{const a=C.filter(c=>c[3]===i&&c[2]==k);return `<tr><th style="width:34mm">${SEC[i]}</th><td>${li(a,c=>`<div>· ${c[1]}</div>`)}</td><td style="width:38mm;text-align:center">${[...new Set(a.map(c=>D[c[0]]))].join(", ")}</td></tr>`})||`<tr><td colspan="3">${e}</td></tr>`;
+return head+`<div class="fill"><table class="t"><tr><th class="h" colspan="3">이번 주 한 일</th></tr><tr><th>구분</th><th>내용</th><th>적은 요일</th></tr>${rows(1,"완료한 일이 없습니다")}<tr><th class="h" colspan="3">다음 주로 이어지는 일</th></tr>${rows(0,"남은 일이 없습니다")}</table></div>`};
+const V={
+E:["캘린더 체크형","체크하면 일지가 바뀜","왼쪽 캘린더 줄을 체크하면 오른쪽 일지의 ‘한 일’로 바로 옮겨집니다.",()=>sheetE()],
+F:["현황판형","숫자와 그래프 먼저","진행률 그래프를 위에, 업무 목록을 아래에 둡니다.",()=>head+`<div class="fk"><div class="box don"><div class="ring" style="background:conic-gradient(var(--n) ${tot}%,#e6eaf1 0)"><b>${tot}%</b></div><div><h3>이번 주<br>진행률</h3>${now.length}건 중<br>${okc}건 완료</div></div><div class="box"><h3>구분별 진행률</h3><div class="hb">${li(SEC,(s,i)=>`<span>${s}</span><div class="bar c${i}"><i style="width:${avg(i)}%"></i></div><span>${avg(i)}%</span>`)}</div></div><div class="box"><h3>요일별 기록 수</h3><div class="vb">${li(D,(d,i)=>`<div>${cnt[i]}건<i style="height:${cnt[i]*5}mm"></i>${d}</div>`)}</div></div></div>
+<div class="two fill"><div class="box lst"><h3>이번 주 한 일</h3><ul>${li(now,w=>`<li><span style="width:23mm">${tag(w[0])}</span><span><b>${w[1]}</b><br><span ${ed}>${w[3]}</span></span>${st(w[5])}</li>`)}</ul></div><div class="box lst"><h3>다음 주 할 일</h3><ul>${li(nxt,w=>`<li><b style="width:13mm">${w[7]}</b><span><b>${w[1]}</b><br><span ${ed}>${w[6]}</span></span></li>`)}</ul></div></div>`],
+G:["구분 카드형","업무 분야마다 한 칸","분야마다 색이 다른 칸에 한 일과 다음 할 일을 모읍니다.",()=>head+`<div class="gg fill">${li([1,2,0,3,4],s=>`<div class="gc c${s}"><h3>${SEC[s]}</h3>${li(W.filter(w=>w[0]===s),w=>`<div class="it"><b>${w[1]}${st(w[5])}</b>${w[3]?`<span ${ed}>${w[3]}</span>`:""}${w[6]?`<span class="nx" ${ed}>다음: ${w[6]} (${w[7]})</span>`:""}</div>`)}</div>`)}</div>`],
+H:["2주 막대형","이번 주와 다음 주를 한눈에","업무가 언제 시작해 언제 끝나는지 막대로 보여 주고, 진한 부분이 진행률입니다.",()=>head+`<div class="fill"><table class="h2w"><colgroup><col style="width:27mm"><col style="width:66mm">${"<col>".repeat(10)}</colgroup><tr><th rowspan="2">구분</th><th rowspan="2">업무와 현재 상황</th><th colspan="5">이번 주</th><th colspan="5">다음 주</th></tr><tr>${li([7,8,9,10,11,14,15,16,17,18],(n,i)=>`<th>${D[i%5]}<br>${n}</th>`)}</tr>${li(W,w=>{let r="";for(let i=0;i<10;i++){if(i===w[8]){r+=`<td colspan="${w[9]-w[8]+1}" style="padding:0 1mm"><div class="gb c${w[0]}"><i style="width:${w[4]}%"></i><span>${w[4]}%</span></div></td>`;i=w[9]}else r+=`<td class="${i>4?"w2":""}"></td>`}return `<tr><td style="text-align:center;padding:0">${tag(w[0])}</td><td><b>${w[1]}</b><br><span ${ed}>${w[3]||w[6]}</span></td>${r}</tr>`})}</table></div>`],
+I:["계획·실적 비교형","하기로 한 일을 했는지","지난주에 세운 계획과 이번 주 실적을 나란히 비교합니다.",()=>head+`<div class="ig fill"><div class="ir hd"><span>업무</span><span>하기로 한 일</span><span></span><span>실제로 한 일</span><span class="r">결과</span></div>${li(now,w=>`<div class="ir c${w[0]}"><span>${tag(w[0])}<b>${w[1]}</b></span><span class="p"><span ${ed}>${w[2]}</span></span><span class="ar">→</span><span class="d"><span ${ed}>${w[3]}</span></span><span class="r">${st(w[5])}<br>${w[4]}%</span></div>`)}</div><div class="box"><h3 style="margin-bottom:2mm">다음 주 계획</h3><div class="chips">${li(nxt,w=>`<div><b>${w[7]} ${SEC[w[0]]}</b><span ${ed}>${w[6]}</span></div>`)}</div></div>`]};
+const $=i=>document.getElementById(i);
+$("tabs").innerHTML=Object.entries(V).map(([k,v])=>`<button role="tab" data-k="${k}">${k}. ${v[0]}<small>${v[1]}</small></button>`).join("");
+$("m").innerHTML=Object.entries(V).map(([k,v])=>`<section class="pane" id="${k}"><div class="tool"><p>${v[2]}</p><button class="btn" data-a="print">인쇄</button><button class="btn pri" data-a="save">저장</button></div>${k==="E"?`<div class="cal"><h3>캘린더에서 가져온 줄</h3>${li(D,(d,i)=>`<h4>${d} 12/${7+i}</h4>`+li(C.map((c,j)=>[c,j]).filter(x=>x[0][0]===i),([c,j])=>`<label><input type="checkbox" data-j="${j}" ${c[2]?"checked":""}><span>${c[1]}</span></label>`))}</div>`:""}<div class="pp">${v[3]()}</div></section>`).join("");
+function show(k){if(!V[k])k="E";document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===k));document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));history.replaceState(null,"","#"+k);scrollTo(0,0)}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-k]");if(b)show(b.dataset.k)};
+$("m").onclick=e=>{const a=e.target.dataset.a;if(a==="print")print();if(a==="save"){$("toast").classList.add("on");setTimeout(()=>$("toast").classList.remove("on"),2200)}};
+$("m").onchange=e=>{const j=e.target.dataset.j;if(j!==undefined){C[j][2]=+e.target.checked;document.querySelector("#E .pp").innerHTML=sheetE()}};
+show(location.hash.slice(1));
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주간업무일지 PPT 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 "맑은 고딕","Malgun Gothic",sans-serif;color:#1b2537;background:#f3f5f8;word-break:keep-all}
+main{max-width:1240px;margin:0 auto;padding:36px 24px 60px}h1{margin:0 0 6px;font-size:28px}h1+p{margin:0 0 22px;color:#4b5567}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}nav button{font:inherit;text-align:left;padding:12px;border:2px solid #d5dbe5;border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+nav button[aria-pressed=true]{border-color:var(--c);background:var(--s)}nav button:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+nav b{display:block;font-size:17px;color:var(--c)}nav span{font-size:14px;color:#4b5567}nav img{width:100%;display:block;margin-bottom:10px;border:1px solid #d5dbe5}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 14px}.act h2{margin:0 auto 0 0;font-size:21px}
+.act a{padding:9px 18px;border-radius:8px;border:1px solid var(--c);color:var(--c);text-decoration:none;font-weight:700;background:#fff}.act a.p{background:var(--c);color:#fff}
+.v{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0}figure img{width:100%;display:block;border:1px solid #cfd6e1;background:#fff}figcaption{margin-top:6px;font-size:14px;color:#4b5567}
+.v figure:last-child{grid-column:1/-1}
+@media(max-width:800px){nav{grid-template-columns:1fr 1fr}.v{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>주간업무일지 PPT 시안</h1><p>네 가지 모두 표지, 주차별 장, 월간 통계 순서입니다. 그림 속 내용은 가상의 예시입니다.</p>
+<nav id="n"></nav><div class="act" id="a"></div><div class="v" id="v"></div>
+</main><script>
+const D={A:["회사 양식","한 일과 다음 주 할 일을 나란히","#0c3994","#e9effa","회사양식"],B:["숫자판","주차마다 위에 건수·완료율","#0e6377","#e3f0f3","숫자판"],C:["업무 카드","업무 한 건을 카드 한 장에","#2c5f2d","#e6efe3","업무카드"],D:["요일별 기록","월~금 칸에 그날 한 일","#6d2e46","#f5e9ee","요일별기록"]};
+const P="주간업무일지-PPT/",$=i=>document.getElementById(i);
+function show(k){const d=D[k];document.querySelector("main").style.setProperty("--c",d[2]);
+$("n").innerHTML=Object.entries(D).map(([x,e])=>`<button data-k="${x}" aria-pressed="${x===k}" style="--c:${e[2]};--s:${e[3]}"><img src="${P}미리보기/${x}-2.png" alt=""><b>${x}. ${e[0]}</b><span>${e[1]}</span></button>`).join("");
+$("a").innerHTML=`<h2>${k}. ${d[0]}</h2><a class="p" download href="${P}빈양식/주간업무일지_${k}_${d[4]}.pptm">빈 양식 받기</a><a download href="${P}작성예시/주간업무일지_${k}_${d[4]}_예시.pptm">작성 예시 받기</a>`;
+$("v").innerHTML=[[1,"표지: 부서·이름·대상 월과 쓰는 법"],[2,"주차 장: 직원이 적는 곳"],[7,"마지막 장: 자동으로 집계된 월간 통계"]].map(([n,t])=>`<figure><img src="${P}미리보기/${k}-${n}.png" alt="${k}안 ${t}"><figcaption>${t}</figcaption></figure>`).join("")}
+$("n").onclick=e=>{const b=e.target.closest("button");if(b){show(b.dataset.k);$("n").querySelector(`[data-k=${b.dataset.k}]`).focus()}};show("A");
+</script></body></html>
